@@ -33,9 +33,7 @@ class DashboardTest extends TestCase
 
     public function test_a_member_sees_an_empty_dashboard_with_their_company_and_no_sample_data(): void
     {
-        $member = User::factory()->create();
-        $tenant = Tenant::create(['name' => 'Acme Sensors', 'slug' => 'acme']);
-        Membership::create(['tenant_id' => $tenant->id, 'user_id' => $member->id, 'level' => 'member']);
+        $member = $this->member($this->company('Acme Sensors'));
 
         $this->actingAs($member)->get('/')
             ->assertOk()
@@ -47,13 +45,26 @@ class DashboardTest extends TestCase
             ->assertDontSee('style="', false);
     }
 
-    public function test_a_disabled_membership_does_not_name_the_workspace(): void
+    public function test_a_disabled_membership_does_not_open_the_workspace(): void
     {
         $member = User::factory()->create();
-        $tenant = Tenant::create(['name' => 'Acme Sensors', 'slug' => 'acme']);
+        $tenant = $this->company('Acme Sensors');
         Membership::create(['tenant_id' => $tenant->id, 'user_id' => $member->id, 'level' => 'member', 'status' => 'disabled']);
 
-        $this->actingAs($member)->get('/')->assertOk()->assertDontSee('Acme Sensors');
+        $this->actingAs($member)->get('/')->assertForbidden()->assertSee('Your account has no workspace')->assertDontSee('Acme Sensors');
+    }
+
+    public function test_the_super_admin_inside_a_company_sees_its_empty_dashboard_not_the_sample(): void
+    {
+        $company = $this->company('Acme Sensors');
+
+        $this->actingAs(User::factory()->superAdmin()->create())
+            ->withSession([\App\Tenancy\Workspace::SESSION_KEY => $company->id])
+            ->get('/')
+            ->assertOk()
+            ->assertSee('Acme Sensors')
+            ->assertSee('Nothing here yet')
+            ->assertDontSee('Sample numbers.');
     }
 
     public function test_initials_take_the_first_letters_of_two_words(): void

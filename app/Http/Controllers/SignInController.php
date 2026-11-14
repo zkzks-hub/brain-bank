@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityEntry;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,7 +14,8 @@ use Illuminate\Support\Str;
 /**
  * Sign-in and sign-out. Accounts are created by the platform owner
  * (php artisan brainbank:create-admin now, invitations in S2): there is no
- * registration and no password reset yet.
+ * registration and no password reset yet. Sign-in and sign-out are written to
+ * the activity log as platform entries (no company).
  */
 class SignInController extends Controller
 {
@@ -65,12 +67,14 @@ class SignInController extends Controller
         RateLimiter::clear($accountKey);
         $request->session()->regenerate();
         $request->user()->forceFill(['last_sign_in_at' => now()])->save();
+        ActivityEntry::record('access.signed_in');
 
         return redirect()->intended('/');
     }
 
     public function destroy(Request $request): RedirectResponse
     {
+        ActivityEntry::record('access.signed_out');
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

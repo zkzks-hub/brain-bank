@@ -83,5 +83,21 @@
     @case('gear')
         <circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>
         @break
+    {{-- Platform --}}
+    @case('building')
+        <path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M2.5 21h19"/><path d="M8 8h3M8 12h3M8 16h3"/>
+        @break
+    @case('plus')
+        <path d="M12 5v14M5 12h14"/>
+        @break
+    @case('calendar')
+        <rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>
+        @break
+    @case('arrow-left')
+        <path d="M19 12H5M11 6l-6 6 6 6"/>
+        @break
+    @case('pause')
+        <circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>
+        @break
 @endswitch
 </svg>
