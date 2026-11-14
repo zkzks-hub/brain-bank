@@ -4,6 +4,8 @@
     Phones: top bar with the mark, the workspace and the account menu, and a tab bar at the bottom, in thumb reach.
     No scripts: the account menu is a <details> element.
     Pages pass $active (the navigation key), and may pass $workspace and $sample.
+    The workspace (company) comes from App\Tenancy\Workspace: a member with several companies, and the
+    Super Admin, get a workspace menu to switch.
 --}}
 @extends('layout')
 
@@ -12,7 +14,9 @@
     $user = auth()->user();
     $active ??= null;
     $sample ??= false;
-    $workspace ??= $user->currentTenant()?->name ?? ($user->is_super_admin ? 'Platform' : null);
+    $current = \App\Tenancy\Workspace::current();
+    $workspace ??= $current?->tenant?->name ?? ($user->is_super_admin ? 'Platform' : null);
+    $switchable = ! $sample && ($user->is_super_admin || ($current && $current->others()->isNotEmpty()));
     // route => null: planned screen, not built yet. phone => shown in the tab bar.
     $navigation = [
         ['key' => 'dashboard', 'label' => 'Dashboard', 'icon' => 'home', 'url' => url('/'), 'phone' => true],
@@ -22,6 +26,9 @@
         ['key' => 'activity', 'label' => 'Activity', 'icon' => 'activity', 'url' => null, 'phone' => true],
         ['key' => 'people', 'label' => 'People', 'icon' => 'users', 'url' => null, 'phone' => false],
     ];
+    $platformNavigation = $user->is_super_admin ? [
+        ['key' => 'companies', 'label' => 'Companies', 'icon' => 'building', 'url' => route('platform.companies')],
+    ] : [];
 @endphp
 <div class="shell">
     <aside class="rail">
@@ -38,13 +45,51 @@
                     </li>
                 @endforeach
             </ul>
+            @if ($platformNavigation)
+                <p class="rail-heading" id="rail-platform">Platform</p>
+                <ul aria-labelledby="rail-platform">
+                    @foreach ($platformNavigation as $item)
+                        <li><a class="nav-item" href="{{ $item['url'] }}" @if ($active === $item['key']) aria-current="page" @endif><x-icon :name="$item['icon']" />{{ $item['label'] }}</a></li>
+                    @endforeach
+                </ul>
+            @endif
         </nav>
     </aside>
 
     <div class="shell-main">
         <header class="topbar">
             <a class="brand-link topbar-brand" href="{{ url('/') }}"><x-brand /></a>
-            @if ($workspace)
+            @if ($workspace && $switchable)
+                <details class="menu workspace-menu">
+                    <summary class="menu-trigger">
+                        <span class="workspace">
+                            <span class="workspace-label">Workspace</span>
+                            <span class="workspace-name">{{ $workspace }}</span>
+                        </span>
+                        <x-icon name="chevron-down" />
+                    </summary>
+                    <div class="menu-panel">
+                        @if ($user->is_super_admin)
+                            @if ($current?->tenant)
+                                <a class="menu-item" href="{{ route('platform.companies.show', $current->tenant) }}"><x-icon name="building" />Company details</a>
+                                <form method="post" action="{{ route('workspace.switch') }}">
+                                    @csrf
+                                    <button type="submit" class="menu-item" name="company" value="platform"><x-icon name="arrow-left" />Back to the platform</button>
+                                </form>
+                            @endif
+                            <a class="menu-item" href="{{ route('platform.companies') }}"><x-icon name="building" />All companies</a>
+                        @else
+                            <p class="menu-label">Switch to</p>
+                            @foreach ($current->others() as $other)
+                                <form method="post" action="{{ route('workspace.switch') }}">
+                                    @csrf
+                                    <button type="submit" class="menu-item" name="company" value="{{ $other->id }}"><x-icon name="building" />{{ $other->name }}</button>
+                                </form>
+                            @endforeach
+                        @endif
+                    </div>
+                </details>
+            @elseif ($workspace)
                 <div class="workspace">
                     <span class="workspace-label">Workspace</span>
                     <span class="workspace-name">{{ $workspace }}@if ($sample) <span class="chip">Sample</span>@endif</span>
@@ -65,6 +110,7 @@
                         @endif
                     </div>
                     @if ($user->is_super_admin)
+                        <a class="menu-item" href="{{ route('platform.companies') }}"><x-icon name="building" />Companies</a>
                         <a class="menu-item" href="{{ route('design') }}"><x-icon name="gear" />Design system</a>
                     @endif
                     <form method="post" action="{{ route('sign-out') }}">
@@ -76,6 +122,12 @@
         </header>
 
         <main id="main" class="shell-content">
+            @if ($user->is_super_admin && $current?->tenant && ! $current->tenant->hasAccess())
+                <p class="alert alert-warning"><x-icon name="alert-triangle" /><span><strong>{{ $current->tenant->name }} has no running contract.</strong> Its members cannot use the workspace. You see it as the Super Admin.</span></p>
+            @endif
+            @if (session('status'))
+                <p class="alert alert-success" role="status"><x-icon name="check-circle" /><span>{{ session('status') }}</span></p>
+            @endif
             @yield('content')
         </main>
     </div>

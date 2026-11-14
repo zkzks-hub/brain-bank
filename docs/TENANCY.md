@@ -39,6 +39,33 @@ system plan.
 - **An ended or suspended subscription** blocks the tenant's members. Data is
   kept and can be exported on request.
 
+## How it works (S2 part 1, built)
+
+- **Access rule.** A company's members can work on a day when one of its
+  contracts has status `active` and its dates cover that day (the end date is
+  the last day). Otherwise they get a "paused" page (403; the API answers 403
+  JSON) and can only sign out or switch to another company. The Super Admin is
+  never stopped, and sees a warning inside a company without a running contract.
+  Code: `Subscription::covers()`, `Tenant::hasAccess()`,
+  `App\Http\Middleware\ResolveWorkspace`.
+- **Suspend, end early, renew** are contract changes: status `suspended` or
+  `ended`, or a new contract that starts the day after the last one ends.
+  Contracts that are not ended may not overlap, so the current one is never
+  ambiguous. `tenants.status` is not read for access.
+- **Workspace per request.** `App\Tenancy\Workspace::current()` gives the
+  company the request works in: the member's choice (kept in the session) among
+  their active memberships, else the first with access. The Super Admin works on
+  the platform and opens a company from its page; that is logged as
+  `workspace.opened` in the company's log.
+- **Platform screens** at `/platform/companies` (Super Admin only, 404 for
+  everyone else): list with totals, new company with its first contract, company
+  page (current contract, all contracts, people, recent activity), edit company,
+  new and edit contract.
+- **Activity log** (`activity_log`, append only): company and contract changes
+  with the changed fields before and after (contract notes are logged as
+  changed, never their text), workspace opened, sign-in and sign-out (platform
+  entries, no company). IP, device and a hash of the session are kept with each.
+
 ## Not now
 
 Online payment, self sign-up, custom domains per tenant, a dedicated database
@@ -50,7 +77,9 @@ entry, so a tenant that demands its own database later is a config change.
 | Step | Adds |
 |---|---|
 | S0 | No client name in the server config. Tables `tenants`, `subscriptions`, `memberships` and platform-wide `users` (with `is_super_admin`) created; nothing reads them yet. |
-| S2 | Tenants, subscriptions, memberships, platform dashboard, tenant switcher |
+| S2 part 1 | Platform screens for companies and contracts, access rule, workspace switcher, activity log table (built) |
+| S2 part 2 | Invitations (people join a company with a level), password set and reset, lockout, second factor, sessions |
+| S2 part 3 | Departments, permission editor, profile shell, people screens, activity log screens |
 | S3 | `tenant_id` on every table, the scoped data layer, cross-tenant isolation tests |
 | S9, S11 | Publishing and the advisor per tenant |
 

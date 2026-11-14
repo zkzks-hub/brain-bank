@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\EnsureSuperAdmin;
+use App\Http\Middleware\ResolveWorkspace;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -29,6 +31,13 @@ $app = Application::configure(basePath: dirname(__DIR__))
             StartSession::class,
             ValidateCsrfToken::class,
         ]);
+
+        // The company each signed-in request works in; members of a company
+        // without a running contract are stopped here (docs/TENANCY.md).
+        $middleware->web(append: [ResolveWorkspace::class]);
+        $middleware->api(append: [ResolveWorkspace::class]);
+
+        $middleware->alias(['super-admin' => EnsureSuperAdmin::class]);
 
         $middleware->redirectGuestsTo('/');
         $middleware->redirectUsersTo('/');
