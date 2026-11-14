@@ -520,7 +520,7 @@ a.tab:hover { color: var(--color-text); }
 .key-c { background: var(--color-border); border: var(--border-width) solid var(--color-border-control); }
 
 /* Tables */
-.table-wrap { overflow-x: auto; background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); }
+.table-wrap { position: relative; overflow-x: auto; background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); }
 .table { inline-size: 100%; border-collapse: collapse; font-size: var(--text-sm); }
 .table th, .table td { padding: var(--space-3) var(--space-4); text-align: start; vertical-align: middle; border-block-end: var(--border-width) solid var(--color-border); }
 .table thead th {

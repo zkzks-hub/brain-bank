@@ -52,6 +52,14 @@
         'ai.caps_updated' => 'changed the monthly AI spending caps',
         'ai.cap_alert' => 'warned that an AI spending cap is nearly used',
         'ai.cap_reached' => 'stopped new AI requests: a spending cap is reached',
+        'ai.account_updated' => "changed a person's AI model, effort or budget",
+        'ai.department_updated' => "changed a department's AI defaults",
+        'ai.budget_mode_updated' => 'changed what happens when an AI budget is used',
+        'ai.budget_reached' => "noted that a person's monthly AI budget is used",
+        'ai.boost_requested' => 'asked for an AI effort boost',
+        'ai.boost_granted' => 'granted an AI effort boost',
+        'ai.boost_declined' => 'declined a request for an AI effort boost',
+        'ai.boost_revoked' => 'ended an AI effort boost early',
     ][$entry->action] ?? $entry->action;
     $labels = ['name' => 'Name', 'slug' => 'Short name', 'plan' => 'Plan', 'starts_on' => 'Starts on', 'ends_on' => 'Ends on',
         'status' => 'Status', 'source' => 'Source', 'contract_ref' => 'Reference', 'notes' => 'Notes',
@@ -62,7 +70,8 @@
         'active' => 'In use', 'ok' => 'Connected', 'note' => 'Result', 'model' => 'Model', 'label' => 'Label', 'input_price' => 'Input price',
         'cached_input_price' => 'Cached input price', 'output_price' => 'Output price', 'max_output_tokens' => 'Output limit', 'effort' => 'Effort',
         'task' => 'Task', 'main' => 'Main model', 'fallback' => 'Fallback', 'internal_providers' => 'Providers allowed internal knowledge',
-        'cap' => 'Cap', 'month' => 'Month', 'spent' => 'Spent', 'limit' => 'Cap'];
+        'cap' => 'Cap', 'month' => 'Month', 'spent' => 'Spent', 'limit' => $entry->action === 'ai.cap_reached' || $entry->action === 'ai.cap_alert' ? 'Cap' : 'Limit',
+        'ceiling' => 'Effort ceiling', 'budget' => 'Monthly budget', 'when_used' => 'When a budget is used', 'until' => 'Until', 'reason' => 'Reason'];
     $levels = \App\Models\Membership::LEVELS;
     $show = fn ($value, $field = null) => match (true) {
         $value === null || $value === '' || $value === [] => 'empty',

@@ -13,6 +13,10 @@ use InvalidArgumentException;
  * internal facts or staff input and run only on providers that may receive
  * internal knowledge (plan 8.4). A caller can mark one run internal; it can
  * never mark an internal task public.
+ *
+ * personal: a person uses the task directly (AI chat, Test, restating a
+ * correction, splitting added text), so it runs with their model, effort and
+ * budget (plan 8.7, TaskRunner::personal). Pipeline work keeps the routing.
  */
 final class Tasks
 {
@@ -31,16 +35,19 @@ final class Tasks
             'label' => 'Restate a correction',
             'about' => 'Rewrites a statement with the correction a reviewer typed, in the same style, without adding anything.',
             'data' => 'internal', 'version' => 'v1', 'inputs' => ['statement', 'correction'], 'max_output_tokens' => 1500, 'effort' => 'light',
+            'personal' => true,
         ],
         'split_added_text' => [
             'label' => 'Split added text',
             'about' => 'Splits text a reviewer added into separate statements, one fact each.',
             'data' => 'internal', 'version' => 'v1', 'inputs' => ['product', 'text'], 'max_output_tokens' => 3000, 'effort' => 'light',
+            'personal' => true,
         ],
         'answer' => [
             'label' => 'Answer a question',
             'about' => 'Answers a question from the facts it is given only, naming the facts it used, or says what is missing.',
             'data' => 'public', 'version' => 'v1', 'inputs' => ['question', 'facts'], 'max_output_tokens' => 3000, 'effort' => 'standard',
+            'personal' => true,
         ],
     ];
 
@@ -57,6 +64,12 @@ final class Tasks
         }
 
         return self::ALL[$task] + ['name' => $task];
+    }
+
+    /** @return array<string, array> the tasks a person uses directly, by name */
+    public static function personal(): array
+    {
+        return array_filter(self::ALL, fn (array $task) => ! empty($task['personal']));
     }
 
     public static function internal(string $task): bool

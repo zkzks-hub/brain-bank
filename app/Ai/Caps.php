@@ -38,14 +38,19 @@ final class Caps
         return (int) config('ai.cap_alert', 80);
     }
 
-    /** The scopes one request falls under: [scope, ref] pairs. */
-    public static function keys(?int $tenantId, ?int $providerId, string $task): array
+    /**
+     * The scopes one request falls under: [scope, ref] pairs. $account: the
+     * person's budget ref (AccountAi::ref) for a personal request outside a boost;
+     * it has no cap row, only a spend row the budget is checked against.
+     */
+    public static function keys(?int $tenantId, ?int $providerId, string $task, ?string $account = null): array
     {
         return array_values(array_filter([
             ['overall', ''],
             $providerId ? ['provider', (string) $providerId] : null,
             ['task', $task],
             $tenantId ? ['company', (string) $tenantId] : null,
+            $account !== null ? ['account', $account] : null,
         ]));
     }
 
@@ -89,7 +94,9 @@ final class Caps
             return;
         }
         $month = $call->created_at?->format('Y-m') ?? self::month();
-        $keys = self::keys($call->tenant_id, $call->ai_provider_id, $call->task);
+        $account = $call->personal && ! $call->ai_boost_id && $call->tenant_id && $call->user_id
+            ? AccountAi::ref($call->tenant_id, $call->user_id) : null;
+        $keys = self::keys($call->tenant_id, $call->ai_provider_id, $call->task, $account);
         foreach ($keys as [$scope, $ref]) {
             DB::insert('insert into ai_spend (month, scope, ref, cost, calls) values (?, ?, ?, ?, 1)
                 on duplicate key update cost = cost + ?, calls = calls + 1', [$month, $scope, $ref, $cost, $cost]);
