@@ -14,8 +14,8 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class ResolveWorkspace
 {
-    /** Routes a paused member can still use. */
-    private const ALWAYS_OPEN = ['sign-out', 'workspace.switch'];
+    /** Routes a paused member can still use: sign out, switch, and their own account security. */
+    private const ALWAYS_OPEN = ['sign-out', 'workspace.switch', 'account.*'];
 
     public function handle(Request $request, Closure $next): Response
     {

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AccountGuard;
 use App\Http\Middleware\EnsureSuperAdmin;
 use App\Http\Middleware\ResolveWorkspace;
 use App\Http\Middleware\SecurityHeaders;
@@ -34,8 +35,10 @@ $app = Application::configure(basePath: dirname(__DIR__))
 
         // The company each signed-in request works in; members of a company
         // without a running contract are stopped here (docs/TENANCY.md).
-        $middleware->web(append: [ResolveWorkspace::class]);
-        $middleware->api(append: [ResolveWorkspace::class]);
+        // Before that: disabled accounts and ended sessions are signed out, and
+        // accounts that need two-step verification are sent to set it up.
+        $middleware->web(append: [AccountGuard::class, ResolveWorkspace::class]);
+        $middleware->api(append: [AccountGuard::class, ResolveWorkspace::class]);
 
         $middleware->alias(['super-admin' => EnsureSuperAdmin::class]);
 

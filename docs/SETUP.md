@@ -78,8 +78,18 @@ Databases live under this site in hPanel (`u980201709_thcore`,
 site.
 
 The command asks for email, name and password (hidden). Running it again with
-the same email resets that password: this is the recovery path until password
-reset arrives in S2.
+the same email resets that password. Everyone else joins by invitation from
+the company page and uses "Forgot your password?" on the sign-in screen.
+
+**Account recovery over SSH** (when email is not set up or a phone is lost):
+
+```sh
+php artisan brainbank:password-link someone@example.com   # prints a 60-minute, single-use link
+php artisan brainbank:reset-two-step someone@example.com  # turns two-step off, ends sessions
+```
+
+The Super Admin must turn on two-step verification at the first sign-in after
+S2 part 2 is deployed; the app asks for it before anything else.
 
 **6. Cron.** hPanel, Advanced, Cron Jobs, Custom, every minute:
 
@@ -100,6 +110,29 @@ php artisan brainbank:check
 Every line should say OK. Then open the site: the browser asks for the site
 password, then the sign-in screen appears. Any other address sends you back
 to it.
+
+**8. Email (optional, for invitations and password links).** With
+`MAIL_MAILER=log` nothing is sent: the company page shows each invitation
+link once so you can send it yourself, and password links go to the log.
+To send real email, create a mailbox in hPanel (Emails) and set in `.env`:
+
+```
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.hostinger.com
+MAIL_PORT=465
+MAIL_SCHEME=smtps
+MAIL_USERNAME=the mailbox address
+MAIL_PASSWORD='the mailbox password'
+MAIL_FROM_ADDRESS=the mailbox address
+MAIL_FROM_NAME="Brain Bank"
+```
+
+**9. Session length.** `SESSION_LIFETIME` is how long an idle session lasts,
+in minutes. The app ends sessions 12 hours after sign-in for the Super Admin
+and CEOs and 14 days after sign-in for members, so members stay signed in on
+their phones only if this is long enough: set `SESSION_LIFETIME=20160`
+(14 days). With 120 everyone is signed out after 2 idle hours, which is safe
+but stricter.
 
 ## After each deploy
 

@@ -45,7 +45,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('tenant_id')->constrained()->restrictOnDelete();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete(); // indexed by the key: "my companies"
-            $table->string('level', 32);                 // ceo | manager | member (S2)
+            $table->string('level', 32);                 // ceo | member (Membership::LEVELS)
             $table->string('department', 64)->nullable();
             $table->string('status', 16)->default('active'); // active | disabled
             $table->timestamps();

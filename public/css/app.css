@@ -797,6 +797,9 @@ select.input { appearance: auto; }
 .details dd { margin: 0; font-weight: var(--weight-semibold); overflow-wrap: anywhere; }
 .table a { font-weight: var(--weight-semibold); }
 .table .nowrap { white-space: nowrap; }
+.input[readonly] { color: var(--color-text-muted); background: var(--color-surface-sunken); }
+.security-block { padding-block-start: var(--space-4); border-block-start: var(--border-width) solid var(--color-border); }
+.security-block h3 { font-size: var(--text-md); }
 .change { font-size: var(--text-sm); color: var(--color-text-muted); overflow-wrap: anywhere; }
 .change b { color: var(--color-text); font-weight: var(--weight-semibold); }
 .tiles-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -809,3 +812,20 @@ select.input { appearance: auto; }
 }
 
 .summary-mark-paused { color: var(--color-warning); background: var(--color-warning-soft); }
+
+/*
+ * Account security: two-step setup and recovery codes.
+ */
+.setup-steps { margin: 0; padding: 0; list-style: none; }
+.setup-steps h2 { font-size: var(--text-lg); }
+.qr { inline-size: 12.5rem; padding: var(--space-2); background: #FFFFFF; border: var(--border-width) solid var(--color-border); border-radius: var(--radius-md); }
+.qr svg { display: block; inline-size: 100%; block-size: auto; }
+.setup-key, .recovery-codes code { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--color-text); overflow-wrap: anywhere; }
+.setup-key { padding: 0.125rem var(--space-1); background: var(--color-surface-sunken); border-radius: var(--radius-sm); }
+.input-code { max-inline-size: 10rem; font-family: var(--font-mono); font-size: var(--text-lg); letter-spacing: 0.15em; }
+.recovery-codes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); margin: 0; padding: var(--space-4); list-style: none; background: var(--color-surface-sunken); border-radius: var(--radius-md); }
+.recovery-codes code { font-size: var(--text-md); }
+.nowrap { white-space: nowrap; }
+.input[readonly] { color: var(--color-text-muted); background: var(--color-surface-sunken); }
+.security-block { padding-block-start: var(--space-4); border-block-start: var(--border-width) solid var(--color-border); }
+.security-block h3 { font-size: var(--text-md); }

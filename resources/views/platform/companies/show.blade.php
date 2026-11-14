@@ -24,6 +24,22 @@
     </div>
 </div>
 
+@if ($sent = session('invitation_link'))
+    <section class="card stack" aria-labelledby="invite-link">
+        <h2 id="invite-link">Invitation link for {{ $sent['email'] }}</h2>
+        @if ($sent['mailed'])
+            <p>The invitation was emailed. If it does not arrive, send this link yourself.</p>
+        @else
+            <p class="alert alert-warning"><x-icon name="alert-triangle" /><span><strong>The email was not sent</strong> (mail is not set up on the server, or the send failed). Send this link to the person yourself.</span></p>
+        @endif
+        <div class="field">
+            <label class="label" for="invite-link-value">Link (works once, for 72 hours)</label>
+            <input class="input" id="invite-link-value" type="text" value="{{ $sent['link'] }}" readonly>
+            <p class="hint">Shown only now. Sending the invitation again makes a new link.</p>
+        </div>
+    </section>
+@endif
+
 @unless (in_array($state, ['active', 'ending'], true))
     <p class="alert alert-warning"><x-icon name="alert-triangle" /><span><strong>No access today.</strong> People in this company see a "paused" page until a contract is active and its dates cover the day. Their data is kept.</span></p>
 @endunless
@@ -87,8 +103,8 @@
     <div class="stack-lg">
         <section class="card stack" aria-labelledby="people">
             <div class="card-head">
-                <h2 id="people">People</h2>
-                <span class="muted">{{ $peopleCount }}</span>
+                <h2 id="people">People <span class="muted">{{ $peopleCount }}</span></h2>
+                <a class="btn btn-sm btn-secondary" href="{{ route('platform.invitations.create', $company) }}"><x-icon name="plus" />Invite</a>
             </div>
             @if ($people->isEmpty())
                 <p class="muted">No people in this company yet.</p>
@@ -101,7 +117,7 @@
                                 <span class="row-meta">{{ $membership->user->email }}</span>
                             </span>
                             <span class="cluster">
-                                <span class="chip">{{ ['ceo' => 'CEO'][$membership->level] ?? ucfirst($membership->level) }}</span>
+                                <span class="chip">{{ \App\Models\Membership::LEVELS[$membership->level] ?? ucfirst($membership->level) }}</span>
                                 @if ($membership->status !== 'active')
                                     <span class="chip chip-danger"><x-icon name="pause" />Disabled</span>
                                 @endif
@@ -111,6 +127,41 @@
                 </ul>
             @endif
         </section>
+
+        @if ($invitations->isNotEmpty())
+            <section class="card stack" aria-labelledby="invitations">
+                <h2 id="invitations">Invitations waiting <span class="muted">{{ $invitations->count() }}</span></h2>
+                <ul class="list">
+                    @foreach ($invitations as $invitation)
+                        <li class="stack-sm">
+                            <span class="row">
+                                <span class="row-main">
+                                    <span class="row-title">{{ $invitation->name }}</span>
+                                    <span class="row-meta">{{ $invitation->email }}</span>
+                                </span>
+                                <span class="chip">{{ \App\Models\Membership::LEVELS[$invitation->level] ?? $invitation->level }}</span>
+                            </span>
+                            <span class="cluster">
+                                @if ($invitation->expires_at->isPast())
+                                    <span class="chip chip-warning"><x-icon name="clock" />Expired</span>
+                                @else
+                                    <span class="row-meta">Link works until {{ $invitation->expires_at->format('j M, H:i') }} UTC</span>
+                                @endif
+                                <form method="post" action="{{ route('platform.invitations.resend', [$company, $invitation]) }}">
+                                    @csrf
+                                    <button type="submit" class="btn btn-sm btn-ghost"><x-icon name="mail" />Send again<span class="visually-hidden"> to {{ $invitation->email }}</span></button>
+                                </form>
+                                <form method="post" action="{{ route('platform.invitations.destroy', [$company, $invitation]) }}">
+                                    @csrf
+                                    @method('delete')
+                                    <button type="submit" class="btn btn-sm btn-ghost"><x-icon name="x" />Cancel<span class="visually-hidden"> the invitation for {{ $invitation->email }}</span></button>
+                                </form>
+                            </span>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
 
         <section class="card stack" aria-labelledby="activity">
             <h2 id="activity">Recent activity</h2>
