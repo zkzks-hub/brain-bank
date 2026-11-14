@@ -52,6 +52,11 @@ Put the printed key in `APP_KEY`, and the two database users and passwords
 Manager. Put passwords in single quotes (`DB_CORE_PASSWORD='...'`): a `#` or
 `$` in an unquoted value is read as a comment or a variable.
 
+Never change `APP_KEY` once the application is in use: two-step secrets and
+the AI provider keys are encrypted with it. After a change, every two-step
+account must be reset and every provider key typed in again. Keep a copy of
+`.env` somewhere safe outside the server.
+
 The folder is 711, not 700: the web server must reach `.htpasswd` inside it,
 and 711 lets it open that file without listing the folder.
 
@@ -151,6 +156,7 @@ to `.env` and survives deploys.
 | Sign-in only, generic error, CSRF, rate limit per account and per address, constant time for failures | `SignInController`, `config/auth.php` |
 | Cookies Secure, HttpOnly, SameSite=Lax | `config/session.php` |
 | Guests: `/` only, other addresses redirect to `/`, API answers 401 | `routes/web.php`, `routes/api.php` |
+| AI provider keys encrypted with `APP_KEY`, never rendered, kept out of errors and the log | `App\Models\AiProvider`, `App\Ai\Adapters\HttpAdapter` |
 
 ## Moving to another host or address
 
