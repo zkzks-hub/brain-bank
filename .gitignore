@@ -1,0 +1,6 @@
+# Server-side config with credentials lives outside the repository
+config.local.php
+.env
+*.log
+/uploads/
+/cache/
