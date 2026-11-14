@@ -1,6 +1,11 @@
 # Server-side config with credentials lives outside the repository
+expert-desk-private/
 config.local.php
 .env
 *.log
-/uploads/
-/cache/
+
+# Written by WordPress on the server
+/app/uploads/
+/app/cache/
+/app/upgrade/
+/app/debug.log
