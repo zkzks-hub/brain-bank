@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Platform;
 
 use App\Http\Controllers\Controller;
 use App\Models\ActivityEntry;
+use App\Models\Department;
 use App\Models\Tenant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -57,6 +58,7 @@ class CompanyController extends Controller
         $company = DB::transaction(function () use ($data) {
             $company = Tenant::create(['name' => $data['name'], 'slug' => $data['slug']]);
             ActivityEntry::record('company.created', $company, $company, after: ['name' => $company->name, 'slug' => $company->slug]);
+            Department::createDefaults($company);
 
             $contract = $company->subscriptions()->create(ContractController::fields($data) + ['status' => 'active', 'source' => 'offline']);
             ActivityEntry::record('contract.created', $company, $contract, after: ContractController::summary($contract));
@@ -77,7 +79,7 @@ class CompanyController extends Controller
             'company' => $company,
             'today' => $today,
             'standing' => $company->standing($today),
-            'people' => $company->memberships()->with('user')->orderBy('status')->orderBy('id')->limit(50)->get(),
+            'people' => $company->memberships()->with(['user', 'department'])->orderBy('status')->orderBy('id')->limit(50)->get(),
             'peopleCount' => $company->memberships()->count(),
             'invitations' => $company->invitations()->open()->orderBy('expires_at')->limit(50)->get(),
             'activity' => ActivityEntry::query()->where('tenant_id', $company->id)->with('user')->orderByDesc('id')->limit(20)->get(),

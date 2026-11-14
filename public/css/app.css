@@ -829,3 +829,21 @@ select.input { appearance: auto; }
 .input[readonly] { color: var(--color-text-muted); background: var(--color-surface-sunken); }
 .security-block { padding-block-start: var(--space-4); border-block-start: var(--border-width) solid var(--color-border); }
 .security-block h3 { font-size: var(--text-md); }
+
+/* People, departments, permissions and the activity log (S2 part 3) */
+.switch-groups { display: grid; gap: var(--space-5); }
+@media (min-width: 60rem) { .switch-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+.choice-compact { min-block-size: 2.5rem; padding-block: var(--space-1); }
+.switch-code { flex: none; min-inline-size: 1.75rem; font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.switch-list { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.switch-list li { display: flex; gap: var(--space-2); align-items: baseline; }
+.filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); }
+.filters .field { flex: 1 1 10rem; min-inline-size: 0; }
+.filters .field-wide { flex-basis: 16rem; }
+.filters .form-actions { margin: 0; }
+.pager { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3); }
+.person-grid { display: grid; gap: var(--space-5); }
+@media (min-width: 60rem) { .person-grid { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; } }
+.inline-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); }
+.inline-form .field { flex: 1 1 14rem; min-inline-size: 0; }
+.avatar-lg { inline-size: 3.5rem; block-size: 3.5rem; font-size: var(--text-lg); }

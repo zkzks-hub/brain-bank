@@ -21,6 +21,11 @@ class Tenant extends Model
         return $this->hasMany(Membership::class);
     }
 
+    public function departments(): HasMany
+    {
+        return $this->hasMany(Department::class);
+    }
+
     public function invitations(): HasMany
     {
         return $this->hasMany(Invitation::class);

@@ -97,6 +97,40 @@ system plan.
   account deletes its sessions and password links, and the guard signs it out
   on its next request.
 
+## People, departments and permissions (S2 part 3, built)
+
+- **Departments** belong to one company (`departments`, retired, never
+  deleted). A new company starts with Sales, Site Engineer, Tech Support,
+  Website Admin and the platform team (system plan 5.5; the list is in
+  `App\Access\Permissions`). A department gives new people their starting
+  switches; changing it later does not change the people already in it. A
+  department with people cannot be retired. A person's department is keyed
+  on `(tenant_id, department_id)`, so it can only be one of their company's.
+- **Permission switches** are the fixed list of plan 5.4 (R, T, K, W, M, C),
+  stored per membership in `memberships.permissions`. CEOs start with the CEO
+  set and belong to no department. `User::holds($switch, $tenant)` reads
+  them; the Super Admin holds every switch. Families come with the catalog.
+- **Who changes whom.** The Super Admin changes anyone and is the only one who
+  changes a level, places people in the platform team or edits it. A CEO
+  manages departments and the members of their company, never themselves,
+  another CEO or the platform team (they see them and their activity).
+  The platform team needs two-step verification and 12-hour sessions.
+- **Disable.** A CEO disables a person's access to their company (the
+  membership); when it was the person's last company, their sessions end. The
+  Super Admin disables the whole account at `/platform/accounts` (sessions and
+  password links end), and can reset someone's two-step verification there.
+- **Activity log screens.** `/activity` inside a company shows everything to
+  the Super Admin, CEOs and M2 (including what the Super Admin did there), the
+  department's entries to M1, and one's own entries to everyone else. Filters:
+  person, area, dates; pages by id, newest first. CSV export needs M4 and is
+  logged; opening a log beyond your own is logged once per session.
+  `/platform/activity` (Super Admin) covers every company and the platform
+  entries, with a company filter. Sign-in and security entries belong to no
+  company, so they show on the platform log and on each person's own profile.
+- **Screens.** People (`/people`), a person (`/people/{id}`), Departments
+  (`/departments`), Activity (`/activity`), My profile (`/profile`), and on the
+  platform Accounts and Activity log.
+
 ## Not now
 
 Online payment, self sign-up, custom domains per tenant, a dedicated database
@@ -110,7 +144,7 @@ entry, so a tenant that demands its own database later is a config change.
 | S0 | No client name in the server config. Tables `tenants`, `subscriptions`, `memberships` and platform-wide `users` (with `is_super_admin`) created; nothing reads them yet. |
 | S2 part 1 | Platform screens for companies and contracts, access rule, workspace switcher, activity log table (built) |
 | S2 part 2 | Invitations (people join a company with a level), password set and reset, lockout, second factor, sessions (built) |
-| S2 part 3 | Departments, permission editor, profile shell, people screens, activity log screens |
+| S2 part 3 | Departments, permission editor, profile shell, people screens, activity log screens (built) |
 | S3 | `tenant_id` on every table, the scoped data layer, cross-tenant isolation tests |
 | S9, S11 | Publishing and the advisor per tenant |
 

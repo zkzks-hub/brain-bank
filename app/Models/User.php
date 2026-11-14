@@ -26,6 +26,9 @@ class User extends Authenticatable
 
     private ?bool $needsTwoStep = null;
 
+    /** @var array<int, ?Membership> active memberships already looked up, by tenant id */
+    private array $activeMemberships = [];
+
     protected function casts(): array
     {
         return [
@@ -64,11 +67,41 @@ class User extends Authenticatable
         return $this->hasMany(Membership::class);
     }
 
-    /** Super Admin and company CEOs must use an authenticator app (system plan 5.7). */
+    /** The Super Admin, company CEOs and the platform team must use an authenticator app (system plan 5.7). */
     public function requiresTwoStep(): bool
     {
         return $this->needsTwoStep ??= $this->is_super_admin
-            || $this->memberships()->where('status', 'active')->where('level', 'ceo')->exists();
+            || $this->memberships()->where('status', 'active')
+                ->where(fn ($query) => $query->where('level', 'ceo')
+                    ->orWhereIn('department_id', Department::query()->where('platform_team', true)->select('id')))
+                ->exists();
+    }
+
+    /** This account's active membership in $tenant, if any. Looked up once per request. */
+    public function membershipIn(?Tenant $tenant): ?Membership
+    {
+        if (! $tenant) {
+            return null;
+        }
+        if (! array_key_exists($tenant->id, $this->activeMemberships)) {
+            $membership = $this->memberships()->where('tenant_id', $tenant->id)->where('status', 'active')->with('department')->first();
+            $membership?->setRelation('tenant', $tenant);
+            $this->activeMemberships[$tenant->id] = $membership;
+        }
+
+        return $this->activeMemberships[$tenant->id];
+    }
+
+    /** Sets departments and switches, disables and enables people in $tenant: the Super Admin and the company's CEOs. */
+    public function managesPeopleIn(?Tenant $tenant): bool
+    {
+        return $tenant !== null && ($this->is_super_admin || (bool) $this->membershipIn($tenant)?->isCeo());
+    }
+
+    /** Holds a permission switch (App\Access\Permissions) in $tenant. The Super Admin holds every switch. */
+    public function holds(string $switch, ?Tenant $tenant): bool
+    {
+        return $tenant !== null && ($this->is_super_admin || (bool) $this->membershipIn($tenant)?->allows($switch));
     }
 
     public function hasTwoStep(): bool

@@ -104,7 +104,14 @@
         <section class="card stack" aria-labelledby="people">
             <div class="card-head">
                 <h2 id="people">People <span class="muted">{{ $peopleCount }}</span></h2>
-                <a class="btn btn-sm btn-secondary" href="{{ route('platform.invitations.create', $company) }}"><x-icon name="plus" />Invite</a>
+                <span class="cluster">
+                    <form method="post" action="{{ route('workspace.switch') }}">
+                        @csrf
+                        <input type="hidden" name="next" value="/people">
+                        <button type="submit" class="btn btn-sm btn-ghost" name="company" value="{{ $company->id }}"><x-icon name="users" />Manage</button>
+                    </form>
+                    <a class="btn btn-sm btn-secondary" href="{{ route('platform.invitations.create', $company) }}"><x-icon name="plus" />Invite</a>
+                </span>
             </div>
             @if ($people->isEmpty())
                 <p class="muted">No people in this company yet.</p>
@@ -117,7 +124,7 @@
                                 <span class="row-meta">{{ $membership->user->email }}</span>
                             </span>
                             <span class="cluster">
-                                <span class="chip">{{ \App\Models\Membership::LEVELS[$membership->level] ?? ucfirst($membership->level) }}</span>
+                                <span class="chip">{{ $membership->levelLabel() }}@if ($membership->department) · {{ $membership->department->name }}@endif</span>
                                 @if ($membership->status !== 'active')
                                     <span class="chip chip-danger"><x-icon name="pause" />Disabled</span>
                                 @endif

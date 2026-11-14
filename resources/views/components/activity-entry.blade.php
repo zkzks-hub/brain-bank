@@ -1,5 +1,9 @@
-{{-- One activity log entry as a sentence, with the changed fields before and after. --}}
-@props(['entry'])
+{{--
+    One activity log entry as a sentence, with the changed fields before and after.
+    A field in "before" shows as before → after; permission lists show what was added and removed.
+    :company adds the company name; :details adds the network address and device (full log screens).
+--}}
+@props(['entry', 'company' => false, 'details' => false])
 @php
     $what = [
         'access.signed_in' => 'signed in',
@@ -27,13 +31,34 @@
         'invitation.cancelled' => 'cancelled an invitation',
         'invitation.accepted' => 'joined the company from an invitation',
         'membership.created' => 'gave an existing account access',
+        'membership.updated' => "changed a person's access",
+        'membership.disabled' => 'disabled a person in the company',
+        'membership.enabled' => 'enabled a person in the company',
+        'department.created' => 'added a department',
+        'department.updated' => 'changed a department',
+        'department.retired' => 'retired a department',
+        'department.restored' => 'brought back a department',
+        'account.disabled' => 'disabled an account',
+        'account.enabled' => 'enabled an account',
+        'activity.opened' => 'opened the activity log',
+        'activity.exported' => 'exported the activity log',
     ][$entry->action] ?? $entry->action;
     $labels = ['name' => 'Name', 'slug' => 'Short name', 'plan' => 'Plan', 'starts_on' => 'Starts on', 'ends_on' => 'Ends on',
         'status' => 'Status', 'source' => 'Source', 'contract_ref' => 'Reference', 'notes' => 'Notes',
-        'email' => 'Email', 'account' => 'Account', 'level' => 'Level', 'method' => 'With', 'sessions' => 'Sessions'];
-    $show = fn ($value) => $value === null || $value === '' ? 'empty' : (is_scalar($value) ? (string) $value : json_encode($value));
+        'email' => 'Email', 'account' => 'Account', 'level' => 'Level', 'method' => 'With', 'sessions' => 'Sessions',
+        'department' => 'Department', 'permissions' => 'Permissions', 'scope' => 'Showing', 'person' => 'Person', 'area' => 'Area',
+        'from' => 'From', 'to' => 'To', 'company' => 'Company'];
     $levels = \App\Models\Membership::LEVELS;
-    $isChange = str_ends_with($entry->action, '.updated');
+    $show = fn ($value, $field = null) => match (true) {
+        $value === null || $value === '' || $value === [] => 'empty',
+        $field === 'level' => $levels[$value] ?? (string) $value,
+        $field === 'scope' => ['all' => 'everything in the company', 'department' => 'their department', 'own' => 'their own', 'platform' => 'the whole platform'][$value] ?? (string) $value,
+        $field === 'area' => \App\Activity\LogFilter::AREAS[$value][0] ?? (string) $value,
+        is_array($value) && array_is_list($value) => implode(', ', array_map('strval', $value)),
+        is_scalar($value) => (string) $value,
+        default => json_encode($value),
+    };
+    $before = (array) ($entry->before ?? []);
 @endphp
 <div class="event">
     <span @class(['avatar', 'avatar-system' => ! $entry->user]) aria-hidden="true">{{ $entry->user?->initials() ?? 'S' }}</span>
@@ -42,14 +67,20 @@
         @if ($entry->after)
             <span class="change">
                 @foreach ($entry->after as $field => $value)
-                    @if ($isChange)
-                        <b>{{ $labels[$field] ?? $field }}</b> {{ $show($entry->before[$field] ?? null) }} → {{ $show($value) }}@if (! $loop->last) · @endif
+                    @if ($field === 'permissions' && array_key_exists($field, $before) && is_array($value))
+                        @php($diff = array_filter([
+                            ($added = array_diff($value, (array) $before[$field])) ? 'added '.implode(', ', $added) : null,
+                            ($removed = array_diff((array) $before[$field], $value)) ? 'removed '.implode(', ', $removed) : null,
+                        ]))
+                        <b>{{ $labels[$field] }}</b> {{ $diff ? implode('; ', $diff) : 'unchanged' }}@if (! $loop->last) · @endif
+                    @elseif (array_key_exists($field, $before))
+                        <b>{{ $labels[$field] ?? $field }}</b> {{ $show($before[$field], $field) }} → {{ $show($value, $field) }}@if (! $loop->last) · @endif
                     @elseif ($value !== null && $field !== 'source')
-                        <b>{{ $labels[$field] ?? $field }}</b> {{ $field === 'level' ? ($levels[$value] ?? $show($value)) : $show($value) }}@if (! $loop->last) · @endif
+                        <b>{{ $labels[$field] ?? $field }}</b> {{ $show($value, $field) }}@if (! $loop->last) · @endif
                     @endif
                 @endforeach
             </span>
         @endif
-        <span class="row-meta"><time datetime="{{ $entry->created_at->toIso8601String() }}">{{ $entry->created_at->format('j M Y, H:i') }} UTC</time></span>
+        <span class="row-meta"><time datetime="{{ $entry->created_at->toIso8601String() }}">{{ $entry->created_at->format('j M Y, H:i') }} UTC</time>@if ($company) · {{ $entry->tenant?->name ?? 'Platform' }}@endif @if ($details && $entry->ip_address) · {{ $entry->ip_address }}@endif @if ($details && $entry->device) · {{ \App\Http\Controllers\Account\SecurityController::device($entry->device) }}@endif</span>
     </div>
 </div>

@@ -35,6 +35,19 @@
             <p class="field-error" id="f-level-error"><x-icon name="alert-circle" />{{ $message }}</p>
         @enderror
     </fieldset>
+    <div class="field">
+        <label class="label" for="f-department-id">Department <span class="muted">(members only, optional)</span></label>
+        <select class="input" id="f-department-id" name="department_id" aria-describedby="f-department-id-hint @error('department_id') f-department-id-error @enderror" @error('department_id') aria-invalid="true" @enderror>
+            <option value="">Choose later</option>
+            @foreach ($departments as $department)
+                <option value="{{ $department->id }}" @selected((string) old('department_id') === (string) $department->id)>{{ $department->name }}</option>
+            @endforeach
+        </select>
+        <p class="hint" id="f-department-id-hint">Their permissions start from the department's defaults. A CEO belongs to no department.</p>
+        @error('department_id')
+            <p class="field-error" id="f-department-id-error"><x-icon name="alert-circle" />{{ $message }}</p>
+        @enderror
+    </div>
     <div class="form-actions">
         <button type="submit" class="btn"><x-icon name="mail" />Send the invitation</button>
         <a class="btn btn-ghost" href="{{ route('platform.companies.show', $company) }}">Cancel</a>
