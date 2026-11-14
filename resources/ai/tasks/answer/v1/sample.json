@@ -1,0 +1,8 @@
+{
+  "question": "Can I use the MT-100 on a steel container that sits outside in a Canadian winter?",
+  "facts": [
+    {"id": "f1", "text": "Read range is up to 6 m on metal at 4 W EIRP."},
+    {"id": "f2", "text": "Operating temperature is -40 to 85 °C."},
+    {"id": "f3", "text": "Rated IP68."}
+  ]
+}

@@ -13,6 +13,7 @@
         <a class="btn" href="{{ route('platform.ai.create') }}"><x-icon name="plus" />Add provider</a>
     </div>
 </div>
+@include('platform.ai._tabs', ['tab' => 'providers'])
 
 @if ($providers->isEmpty())
     <section class="card empty stack">

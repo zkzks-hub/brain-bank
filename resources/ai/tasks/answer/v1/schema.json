@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "properties": {
+    "answer": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "answered": {"type": "boolean"},
+    "fact_ids": {"type": "array", "items": {"type": "string"}},
+    "missing": {"type": ["string", "null"], "maxLength": 500}
+  },
+  "required": ["answer", "answered", "fact_ids", "missing"],
+  "additionalProperties": false
+}
