@@ -25,7 +25,7 @@ final class LogFilter
         'people' => ['People and departments', ['membership.', 'department.', 'account.', 'invitation.']],
         'company' => ['Company and contracts', ['company.', 'contract.', 'workspace.']],
         'log' => ['Log opened and exported', ['activity.']],
-        'ai' => ['AI providers, models and routing', ['ai.']],
+        'ai' => ['AI providers, routing and caps', ['ai.']],
     ];
 
     private function __construct(

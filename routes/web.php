@@ -10,10 +10,12 @@ use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\Platform\AccountController;
 use App\Http\Controllers\Platform\ActivityController as PlatformActivityController;
 use App\Http\Controllers\Platform\AiCallController;
+use App\Http\Controllers\Platform\AiCapController;
 use App\Http\Controllers\Platform\AiConsentController;
 use App\Http\Controllers\Platform\AiModelController;
 use App\Http\Controllers\Platform\AiProviderController;
 use App\Http\Controllers\Platform\AiTaskController;
+use App\Http\Controllers\Platform\AiUsageController;
 use App\Http\Controllers\Platform\CompanyController;
 use App\Http\Controllers\Platform\ContractController;
 use App\Http\Controllers\Platform\InvitationController as PlatformInvitationController;
@@ -151,6 +153,11 @@ Route::middleware(['auth', 'super-admin'])->prefix('platform/ai')->name('platfor
     Route::put('/tasks/{task}', [AiTaskController::class, 'update'])->whereIn('task', $tasks)->name('.tasks.update');
     Route::post('/tasks/{task}/try', [AiTaskController::class, 'try'])->whereIn('task', $tasks)->name('.tasks.try');
     Route::get('/calls', [AiCallController::class, 'index'])->name('.calls');
+
+    // Usage and caps (plan 8.5).
+    Route::get('/usage', [AiUsageController::class, 'index'])->name('.usage');
+    Route::get('/caps', [AiCapController::class, 'index'])->name('.caps');
+    Route::put('/caps', [AiCapController::class, 'update'])->name('.caps.update');
 });
 
 // Any other address: guests go back to /, signed-in users get "not found".
