@@ -79,6 +79,7 @@ class CompanyController extends Controller
             'standing' => $company->standing($today),
             'people' => $company->memberships()->with('user')->orderBy('status')->orderBy('id')->limit(50)->get(),
             'peopleCount' => $company->memberships()->count(),
+            'invitations' => $company->invitations()->open()->orderBy('expires_at')->limit(50)->get(),
             'activity' => ActivityEntry::query()->where('tenant_id', $company->id)->with('user')->orderByDesc('id')->limit(20)->get(),
         ]);
     }

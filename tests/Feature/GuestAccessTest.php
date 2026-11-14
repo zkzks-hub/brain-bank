@@ -39,17 +39,23 @@ class GuestAccessTest extends TestCase
         $this->get('/api')->assertUnauthorized();
     }
 
-    public function test_there_is_no_registration_or_password_reset_route(): void
+    public function test_there_is_no_registration_route(): void
     {
         $uris = collect(app('router')->getRoutes()->getRoutes())->map->uri();
 
         $this->assertSame(
-            ['/', 'api', 'api/me', 'api/{fallbackPlaceholder}', 'design',
+            ['/', 'account/password', 'account/security', 'account/sessions/end-others', 'account/two-step', 'account/two-step',
+                'account/two-step', 'account/two-step/recovery-codes', 'account/two-step/recovery-codes',
+                'api', 'api/me', 'api/{fallbackPlaceholder}', 'design', 'forgot-password', 'forgot-password',
+                'invitation/{token}', 'invitation/{token}',
                 'platform/companies', 'platform/companies', 'platform/companies/new', 'platform/companies/{company}',
                 'platform/companies/{company}', 'platform/companies/{company}/contracts', 'platform/companies/{company}/contracts/new',
                 'platform/companies/{company}/contracts/{contract}', 'platform/companies/{company}/contracts/{contract}/edit',
-                'platform/companies/{company}/edit',
-                'review', 'review/restart', 'review/{card}', 'review/{card}/undo', 'sign-in', 'sign-out', 'workspace', '{fallbackPlaceholder}'],
+                'platform/companies/{company}/edit', 'platform/companies/{company}/invitations', 'platform/companies/{company}/invitations/new',
+                'platform/companies/{company}/invitations/{invitation}', 'platform/companies/{company}/invitations/{invitation}/resend',
+                'reset-password', 'reset-password/{token}',
+                'review', 'review/restart', 'review/{card}', 'review/{card}/undo', 'sign-in', 'sign-in/code', 'sign-in/code',
+                'sign-out', 'workspace', '{fallbackPlaceholder}'],
             $uris->sort()->values()->all(),
         );
     }

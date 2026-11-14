@@ -21,6 +21,11 @@ class Tenant extends Model
         return $this->hasMany(Membership::class);
     }
 
+    public function invitations(): HasMany
+    {
+        return $this->hasMany(Invitation::class);
+    }
+
     /** The contract that gives access today, if any. Reads the loaded contracts (a company has few). */
     public function currentSubscription(?CarbonInterface $today = null): ?Subscription
     {

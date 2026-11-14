@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Auth\Totp;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -20,9 +21,15 @@ class UserFactory extends Factory
         ];
     }
 
+    /** The Super Admin must use two-step verification, so the state includes a confirmed authenticator. */
     public function superAdmin(): static
     {
-        return $this->state(fn () => ['is_super_admin' => true]);
+        return $this->state(fn () => ['is_super_admin' => true])->withTwoStep();
+    }
+
+    public function withTwoStep(?string $secret = null): static
+    {
+        return $this->state(fn () => ['two_factor_secret' => $secret ?? Totp::newSecret(), 'two_factor_confirmed_at' => now()]);
     }
 
     public function disabled(): static
