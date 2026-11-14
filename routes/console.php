@@ -27,3 +27,10 @@ Schedule::call(fn () => Artisan::call('queue:work', [
     ->everyMinute()
     ->name('queue-worker')
     ->withoutOverlapping(10);
+
+// Site connector clean-up (docs/CONNECTOR.md): request ids older than the
+// signature window are forgotten, and exports with no chunk for a day fail.
+Schedule::call(fn () => \App\Connector\Housekeeping::run())
+    ->hourly()
+    ->name('connector-housekeeping')
+    ->withoutOverlapping(10);

@@ -60,6 +60,11 @@
         'ai.boost_granted' => 'granted an AI effort boost',
         'ai.boost_declined' => 'declined a request for an AI effort boost',
         'ai.boost_revoked' => 'ended an AI effort boost early',
+        'connector.updated' => 'changed the site connection',
+        'connector.secret_made' => 'made the site connection secret',
+        'connector.secret_replaced' => 'replaced the site connection secret',
+        'catalog.export_received' => 'received a catalog export',
+        'catalog.export_failed' => 'marked a catalog export as failed',
     ][$entry->action] ?? $entry->action;
     $labels = ['name' => 'Name', 'slug' => 'Short name', 'plan' => 'Plan', 'starts_on' => 'Starts on', 'ends_on' => 'Ends on',
         'status' => 'Status', 'source' => 'Source', 'contract_ref' => 'Reference', 'notes' => 'Notes',
@@ -71,7 +76,8 @@
         'cached_input_price' => 'Cached input price', 'output_price' => 'Output price', 'max_output_tokens' => 'Output limit', 'effort' => 'Effort',
         'task' => 'Task', 'main' => 'Main model', 'fallback' => 'Fallback', 'internal_providers' => 'Providers allowed internal knowledge',
         'cap' => 'Cap', 'month' => 'Month', 'spent' => 'Spent', 'limit' => $entry->action === 'ai.cap_reached' || $entry->action === 'ai.cap_alert' ? 'Cap' : 'Limit',
-        'ceiling' => 'Effort ceiling', 'budget' => 'Monthly budget', 'when_used' => 'When a budget is used', 'until' => 'Until', 'reason' => 'Reason'];
+        'ceiling' => 'Effort ceiling', 'budget' => 'Monthly budget', 'when_used' => 'When a budget is used', 'until' => 'Until', 'reason' => 'Reason',
+        'site_url' => 'Site address', 'secret' => 'Secret', 'family' => 'Family', 'items' => 'Products', 'site_user' => 'Sent by'];
     $levels = \App\Models\Membership::LEVELS;
     $show = fn ($value, $field = null) => match (true) {
         $value === null || $value === '' || $value === [] => 'empty',
@@ -88,7 +94,7 @@
 <div class="event">
     <span @class(['avatar', 'avatar-system' => ! $entry->user]) aria-hidden="true">{{ $entry->user?->initials() ?? 'S' }}</span>
     <div class="row-main">
-        <span><strong>{{ $entry->user?->name ?? ($entry->actor === 'guest' ? 'Someone' : 'System') }}</strong> {{ $what }}</span>
+        <span><strong>{{ $entry->user?->name ?? (['guest' => 'Someone', 'connector' => 'The site connector'][$entry->actor] ?? 'System') }}</strong> {{ $what }}</span>
         @if ($entry->after)
             <span class="change">
                 @foreach ($entry->after as $field => $value)

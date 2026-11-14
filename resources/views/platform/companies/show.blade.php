@@ -125,6 +125,28 @@
                 </form>
             @endif
         </section>
+
+        <section class="card stack" aria-labelledby="site">
+            <div class="card-head">
+                <h2 id="site">Site connection</h2>
+                <a class="btn btn-sm btn-ghost" href="{{ route('platform.companies.site', $company) }}"><x-icon name="plug" />Open</a>
+            </div>
+            <p class="muted">
+                @switch($connector?->state() ?? 'off')
+                    @case('connected')
+                        Connected. Last contact {{ $connector->last_contact_at->format('j M Y, H:i') }} UTC.
+                        @break
+                    @case('waiting')
+                        Switched on. Waiting for the first call from the site.
+                        @break
+                    @default
+                        Off. Make a secret and switch it on so the site can send its catalog.
+                @endswitch
+            </p>
+            @if ($lastExport)
+                <p class="row-meta">Latest export: {{ $lastExport->family_name }}, {{ number_format($lastExport->items_received) }} products, {{ strtolower(\App\Models\CatalogExport::STATUSES[$lastExport->status]) }}.</p>
+            @endif
+        </section>
     </div>
 
     <div class="stack-lg">

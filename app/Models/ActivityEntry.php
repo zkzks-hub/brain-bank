@@ -34,13 +34,13 @@ class ActivityEntry extends Model
      *
      * @param  array<string, mixed>  $before  the changed fields as they were
      * @param  array<string, mixed>  $after  the same fields as they are now
-     * @param  ?string  $kind  who acted when it is not the actor: "guest" for someone not signed in
+     * @param  ?string  $kind  who acted when it is not the actor: "guest" for someone not signed in, "connector" for the client site
      */
     public static function record(string $action, ?Tenant $tenant = null, ?Model $subject = null,
         array $before = [], array $after = [], ?User $actor = null, ?string $kind = null): self
     {
         $request = request();
-        $actor ??= $kind === 'system' ? null : $request->user(); // the system acts for nobody
+        $actor ??= in_array($kind, ['system', 'connector'], true) ? null : $request->user(); // the system and the site connector act for nobody
         $session = $request->hasSession() ? $request->session()->getId() : null;
 
         return static::create([
@@ -101,6 +101,8 @@ class ActivityEntry extends Model
             $subject instanceof AiModel => 'ai_model',
             $subject instanceof AiRoute => 'ai_route',
             $subject instanceof AiBoost => 'ai_boost',
+            $subject instanceof SiteConnector => 'site_connector',
+            $subject instanceof CatalogExport => 'catalog_export',
             default => strtolower(class_basename($subject)),
         };
     }
