@@ -27,7 +27,7 @@ class TenancySchemaTest extends TestCase
 
     public function test_ids_are_unsigned_bigint_and_text_is_utf8mb4(): void
     {
-        foreach (['users', 'tenants', 'subscriptions', 'memberships', 'activity_log'] as $table) {
+        foreach (['users', 'tenants', 'subscriptions', 'memberships', 'activity_log', 'ai_providers', 'ai_models'] as $table) {
             $id = collect(Schema::getColumns($table))->firstWhere('name', 'id');
             $this->assertMatchesRegularExpression('/^bigint(\(20\))? unsigned$/', $id['type'], "{$table}.id");
         }
