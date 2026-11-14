@@ -1,0 +1,139 @@
+{{-- Platform: one product family, its products and their defect report (system plan A6). Super Admin only. --}}
+@extends('shell')
+
+@section('title', $family->name.' · Families')
+
+@section('content')
+@php
+    $kinds = \App\Models\CatalogDefect::KINDS;
+    $counts = $report ? ($family->defect_counts ?? []) : [];
+    $latest = $family->latestExport;
+    $busy = in_array($family->check_status, ['queued', 'running'], true);
+@endphp
+<a class="back-link" href="{{ route('platform.companies.families', $company) }}"><x-icon name="arrow-left" />Product families</a>
+<div class="page-head">
+    <div class="stack-sm">
+        <h1>{{ $family->name }}</h1>
+        <div class="cluster">
+            @include('platform.families._check', ['family' => $family])
+            <span class="muted">{{ $family->slug }}@if ($family->site_term_id) · term {{ $family->site_term_id }}@endif</span>
+        </div>
+    </div>
+    @if ($export)
+        <div class="page-head-actions">
+            @if ($report)
+                <a class="btn btn-ghost" href="{{ route('platform.companies.families.csv', [$company, $family->id]) }}"><x-icon name="draft" />Download the report</a>
+            @endif
+            <form method="post" action="{{ route('platform.companies.families.check', [$company, $family->id]) }}">
+                @csrf
+                <button type="submit" class="btn btn-secondary" @disabled($busy)><x-icon name="undo" />{{ $family->checked_export_id ? 'Check again' : 'Check now' }}</button>
+            </form>
+        </div>
+    @endif
+</div>
+
+@if ($family->check_status === 'failed')
+    <p class="alert alert-error"><x-icon name="alert-circle" /><span><strong>The last check stopped.</strong> {{ $family->check_error }} Press Check again; if it stops again, the activity log and the failed jobs show more.</span></p>
+@endif
+@if ($latest && $latest->id !== $family->current_export_id)
+    @if ($latest->status === 'receiving')
+        <p class="alert alert-info"><x-icon name="info" /><span>A newer export is arriving ({{ $latest->chunks_received }} of {{ $latest->chunks_expected }} parts). This page switches to it when it is complete.</span></p>
+    @elseif ($latest->status === 'failed')
+        <p class="alert alert-warning"><x-icon name="alert-triangle" /><span><strong>The latest export did not finish.</strong> {{ $latest->failed_reason }} @if ($export) The report below is from the export of {{ $export->completed_at?->format('j M Y, H:i') }} UTC.@endif</span></p>
+    @endif
+@endif
+
+<section class="card stack" aria-labelledby="pipeline">
+    <h2 id="pipeline">Pipeline</h2>
+    <ol class="steps">
+        <li class="{{ $export ? 'step-done' : '' }}">
+            <span class="step-title">1. Export from the site</span>
+            <span class="row-meta">
+                @if ($export)
+                    {{ number_format($export->items_received) }} products, finished {{ $export->completed_at?->format('j M Y, H:i') }} UTC{{ $export->site_user ? ", sent by {$export->site_user}" : "" }}.
+                    @if ($statuses->count() > 1 || $statuses->keys()->first() !== 'publish')
+                        {{ $statuses->map(fn ($n, $s) => number_format($n).' '.$s)->implode(', ') }}.
+                    @endif
+                    <a href="{{ route('platform.companies.site.export', [$company, $export->id]) }}">Open the export</a>
+                @else
+                    No complete export yet.
+                @endif
+            </span>
+        </li>
+        <li class="{{ $report ? 'step-done' : '' }}">
+            <span class="step-title">2. Defect report</span>
+            <span class="row-meta">
+                @if ($report)
+                    Made {{ $family->checked_at?->format('j M Y, H:i') }} UTC: {{ number_format($family->defects) }} {{ $family->defects === 1 ? 'defect' : 'defects' }} on {{ number_format($family->products_with_defects) }} of {{ number_format($export->items_received) }} products.
+                @elseif ($busy)
+                    {{ \App\Models\CatalogFamily::CHECK_STATUSES[$family->check_status] }}. The report appears here within a minute or two.
+                @elseif ($export)
+                    Not made yet for this export.
+                @else
+                    Made when the export is complete.
+                @endif
+            </span>
+        </li>
+        <li>
+            <span class="step-title">3. Snapshots of the sources</span>
+            <span class="row-meta">Product page, datasheet and manufacturer page, stored with their date. Not started.</span>
+        </li>
+    </ol>
+</section>
+
+@if ($export)
+    <section class="stack" aria-labelledby="products">
+        <h2 id="products">Products</h2>
+        @if ($report && $family->defects > 0)
+            <nav class="subnav subnav-wrap" aria-label="Show">
+                <a href="{{ route('platform.companies.families.show', [$company, $family->id]) }}" @if (! $only) aria-current="page" @endif>All {{ number_format($export->items_received) }}</a>
+                <a href="{{ route('platform.companies.families.show', [$company, $family->id, 'defects' => 1]) }}" @if ($only && ! $kind) aria-current="page" @endif>With defects {{ number_format($family->products_with_defects) }}</a>
+                @foreach ($counts as $k => $n)
+                    <a href="{{ route('platform.companies.families.show', [$company, $family->id, 'kind' => $k]) }}" @if ($kind === $k) aria-current="page" @endif>{{ $kinds[$k] ?? $k }} {{ number_format($n) }}</a>
+                @endforeach
+            </nav>
+        @endif
+
+        @if ($items->isEmpty())
+            <div class="card empty"><p class="muted">{{ $only ? 'No product has this defect.' : 'No products arrived in this export.' }}</p></div>
+        @else
+            <ul class="card list product-list">
+                @foreach ($items as $item)
+                    @php
+                        $found = $defects[$item->id] ?? collect();
+                    @endphp
+                    <li class="stack-sm">
+                        <div class="row">
+                            <div class="row-main">
+                                <span class="row-title">{{ $item->title !== '' ? $item->title : '(no title)' }}</span>
+                                <span class="row-meta">{{ $item->sku ?? 'No code' }} · {{ $item->status }} · #{{ $item->site_id }}@if ($item->url && preg_match('#^https?://#i', $item->url)) · <a href="{{ $item->url }}" rel="noopener noreferrer" target="_blank">On the site</a>@endif</span>
+                            </div>
+                            @if ($report)
+                                @if ($found->isEmpty())
+                                    <span class="chip chip-success"><x-icon name="check" />No defects</span>
+                                @else
+                                    <span class="chip chip-warning">{{ $found->count() }}</span>
+                                @endif
+                            @endif
+                        </div>
+                        @if ($found->isNotEmpty())
+                            <ul class="defects">
+                                @foreach ($found as $defect)
+                                    <li>
+                                        <span class="chip {{ in_array($defect->kind, ['duplicate_code', 'contradiction', 'broken_html'], true) ? 'chip-danger' : '' }}">{{ $kinds[$defect->kind] ?? $defect->kind }}</span>
+                                        <span class="defect-detail">{{ $defect->detail }}</span>
+                                        @if ($defect->sample)
+                                            <code class="defect-sample">{{ $defect->sample }}</code>
+                                        @endif
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
+                    </li>
+                @endforeach
+            </ul>
+            @include('pagination', ['paginator' => $items])
+        @endif
+    </section>
+@endif
+@endsection

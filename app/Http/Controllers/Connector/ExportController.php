@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Connector;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\CheckFamily;
 use App\Models\ActivityEntry;
 use App\Models\CatalogExport;
 use App\Models\CatalogExportChunk;
+use App\Models\CatalogFamily;
 use App\Models\CatalogItem;
 use App\Models\CatalogItemBody;
 use App\Models\SiteConnector;
@@ -84,7 +86,7 @@ class ExportController extends Controller
                 ->lockForUpdate()->get()
                 ->each(fn (CatalogExport $old) => self::fail($old, 'A newer export of the family started.', 'connector'));
 
-            return CatalogExport::create([
+            $export = CatalogExport::create([
                 'tenant_id' => $connector->tenant_id,
                 'export_key' => $data['export_key'],
                 'family_site_id' => $data['family']['site_id'] ?? null,
@@ -99,6 +101,9 @@ class ExportController extends Controller
                 'site_url' => $data['site_url'] ?? null,
                 'plugin_version' => $data['plugin_version'] ?? null,
             ]);
+            CatalogFamily::started($export);
+
+            return $export;
         });
 
         return response()->json($this->state($export), 201);
@@ -226,6 +231,8 @@ class ExportController extends Controller
             ActivityEntry::record('catalog.export_received', $export->tenant, $export, after: [
                 'family' => $export->family_name, 'items' => $export->items_received, 'site_user' => $export->site_user,
             ], kind: 'connector');
+            // The family now reads this export; its defect report is made by the queue.
+            CheckFamily::dispatch(CatalogFamily::completed($export)->id)->afterCommit();
 
             return response()->json($this->state($export));
         });

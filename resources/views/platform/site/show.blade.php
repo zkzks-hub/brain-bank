@@ -98,7 +98,10 @@
 </div>
 
 <section class="stack" aria-labelledby="exports">
-    <h2 id="exports">Exports received</h2>
+    <div class="card-head">
+        <h2 id="exports">Exports received</h2>
+        <a class="btn btn-sm btn-ghost" href="{{ route('platform.companies.families', $company) }}"><x-icon name="drawers" />Product families</a>
+    </div>
     @if ($exports->isEmpty())
         <div class="card empty stack">
             <p class="muted">None yet. When the site sends a family, it appears here with each product it contained.</p>
