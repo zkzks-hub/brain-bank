@@ -29,7 +29,7 @@ in `app/`.
 One folder next to `public_html`:
 
 ```
-/home/u980201709/domains/lime-marten-921534.hostingersite.com/brain-bank-private/
+/home/u980201709/domains/honeydew-louse-397902.hostingersite.com/brain-bank-private/
 ├── config.php   database credentials and the base address (docs/config.sample.php)
 ├── .htpasswd    folder password
 ├── cron.lock    created by bin/cron.php
@@ -50,12 +50,12 @@ Databases (Hostinger, both on `localhost`, each with its own user):
 Cron (Hostinger, every five minutes):
 
 ```
-/usr/bin/php /home/u980201709/domains/lime-marten-921534.hostingersite.com/public_html/rfid/rfid-canada-expert-desk/bin/cron.php
+/usr/bin/php /home/u980201709/domains/honeydew-louse-397902.hostingersite.com/public_html/bin/cron.php
 ```
 
 ## Deploy
 
-Hostinger pulls `main` into `public_html/rfid/rfid-canada-expert-desk` on every
+Hostinger pulls `main` into `public_html` (the site's document root) on every
 push. Work happens on branches with draft pull requests; merging deploys.
 
 WordPress cannot change its own files (`DISALLOW_FILE_MODS`): no plugin or

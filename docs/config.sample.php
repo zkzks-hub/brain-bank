@@ -5,7 +5,7 @@
  *   <folder above the web root>/brain-bank-private/config.php
  *
  * On the current hosting that is:
- *   /home/u980201709/domains/lime-marten-921534.hostingersite.com/brain-bank-private/config.php
+ *   /home/u980201709/domains/honeydew-louse-397902.hostingersite.com/brain-bank-private/config.php
  *
  * Never commit the real file. wp-config.php finds it by looking in the
  * folders above the application and refuses a copy inside the web root.
