@@ -1,5 +1,20 @@
-# Server-side secrets live outside the repository
+# Server-side secrets live outside the repository (brain-bank-private/)
 brain-bank-private/
 .env
 .env.*
+!.env.example
+auth.json
+
+# Dependencies are installed by the Build workflow (deploy branch)
+/vendor
+
 *.log
+.phpunit.result.cache
+/.phpunit.cache
+/storage/*.key
+/public/storage
+/public/hot
+/.idea
+/.vscode
+.DS_Store
+Thumbs.db

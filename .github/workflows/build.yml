@@ -1,0 +1,81 @@
+name: Build
+
+# Every push: run the tests on MariaDB.
+# Push to main (a merge): after the tests pass, publish main plus vendor/ to
+# the deploy branch. The hosting auto-deploys the deploy branch, so the server
+# never runs Composer and gets exactly the files that were tested.
+
+on:
+  push:
+    branches-ignore: [deploy]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    services:
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: root
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PHP version
+        run: php -v | head -1 && php -m | grep -qi pdo_mysql
+
+      - name: Databases
+        run: |
+          mysql -h127.0.0.1 -uroot -proot -e "
+            CREATE DATABASE bb_core_test; CREATE DATABASE bb_public_test;
+            CREATE USER 'bb_test'@'%' IDENTIFIED BY 'bb_test';
+            GRANT ALL ON bb_core_test.* TO 'bb_test'@'%';
+            GRANT ALL ON bb_public_test.* TO 'bb_test'@'%';"
+
+      - name: Dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Tests
+        run: vendor/bin/phpunit
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Production dependencies
+        run: composer install --no-dev --no-interaction --no-progress --prefer-dist --optimize-autoloader
+
+      - name: Publish to the deploy branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch --depth=1 origin +refs/heads/deploy:refs/remotes/origin/deploy || true
+
+          # Without composer.json the hosting has nothing to run Composer on.
+          git rm -q --cached composer.json
+          git add -f vendor
+          tree=$(git write-tree)
+
+          # Each deploy commit sits on the previous one, so the hosting's pull
+          # is always a fast-forward. The second parent is the main commit.
+          if parent=$(git rev-parse -q --verify refs/remotes/origin/deploy); then
+            commit=$(git commit-tree "$tree" -p "$parent" -p "$GITHUB_SHA" -m "Deploy ${GITHUB_SHA::7}")
+          else
+            commit=$(git commit-tree "$tree" -p "$GITHUB_SHA" -m "Deploy ${GITHUB_SHA::7}")
+          fi
+          git push origin "$commit:refs/heads/deploy"
+          echo "deploy is now $commit (main ${GITHUB_SHA::7})"

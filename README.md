@@ -2,8 +2,13 @@
 
 Multi-company knowledge platform. Private repository.
 
-The code here is the source of truth. The hosting pulls from the `main` branch.
+Laravel 13, PHP 8.3, MariaDB (two databases: core and public).
 
-The first version was built on a WordPress engine and is kept in the history
-(up to commit 7d13a21). The application is being rebuilt on Laravel.
-Tenancy model: [docs/TENANCY.md](docs/TENANCY.md).
+- Setup and deploy: [docs/SETUP.md](docs/SETUP.md)
+- Tenancy model: [docs/TENANCY.md](docs/TENANCY.md)
+- Data at scale: [docs/DATA-AT-SCALE.md](docs/DATA-AT-SCALE.md)
+
+`main` is the source of truth. The Build workflow tests every push and
+publishes `main` plus `vendor/` to the `deploy` branch, which the hosting
+pulls. The first version, on a WordPress engine, is kept in the history up to
+commit 7d13a21.

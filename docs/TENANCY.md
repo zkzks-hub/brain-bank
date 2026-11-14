@@ -49,7 +49,7 @@ entry, so a tenant that demands its own database later is a config change.
 
 | Step | Adds |
 |---|---|
-| S0 | No client name in the server config. No application tables yet. |
+| S0 | No client name in the server config. Tables `tenants`, `subscriptions`, `memberships` and platform-wide `users` (with `is_super_admin`) created; nothing reads them yet. |
 | S2 | Tenants, subscriptions, memberships, platform dashboard, tenant switcher |
 | S3 | `tenant_id` on every table, the scoped data layer, cross-tenant isolation tests |
 | S9, S11 | Publishing and the advisor per tenant |

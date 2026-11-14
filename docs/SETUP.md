@@ -1,0 +1,123 @@
+# Setup on the hosting (S0)
+
+Site: `honeydew-louse-397902.hostingersite.com` (Hostinger web hosting, PHP 8.3).
+Folder layout on the server:
+
+```
+domains/honeydew-louse-397902.hostingersite.com/
+  public_html/          the repository (deploy branch). Only public/ is served.
+  brain-bank-private/   secrets, outside the web root
+    .env                settings and database passwords (from docs/env.example)
+    .htpasswd           site password (basic auth)
+    tenants/<id>/       original files per tenant (from S3)
+```
+
+## How code reaches the server
+
+1. Work happens on branches; pull requests go to `main`.
+2. The **Build** workflow runs the tests on every push. After a merge to
+   `main` it runs `composer install --no-dev` and publishes main plus
+   `vendor/` to the **`deploy`** branch.
+3. Hostinger auto-deploys the `deploy` branch into `public_html` (hard reset
+   and pull: edits made on the server to tracked files are lost; untracked
+   files stay). `deploy` has no `composer.json`, so the server never runs
+   Composer and gets exactly what was tested.
+
+Never commit to `deploy` by hand.
+
+## First-time setup
+
+One time, in this order.
+
+**1. Point auto-deploy at `deploy`.** hPanel, the site, Advanced, GIT,
+auto-deployment: branch `deploy` (was `main`). Repository `zkzks-hub/brain-bank`,
+directory empty (document root).
+
+**2. SSH.** hPanel, Advanced, SSH Access: enable it and note host and port
+(65002). From Windows: `ssh -p 65002 u980201709@<host>`.
+
+**3. Settings file.**
+
+```sh
+cd ~/domains/honeydew-louse-397902.hostingersite.com
+mkdir -p brain-bank-private && chmod 700 brain-bank-private
+cp public_html/docs/env.example brain-bank-private/.env
+chmod 600 brain-bank-private/.env
+cd public_html && php artisan key:generate --show
+```
+
+Put the printed key in `APP_KEY`, and the two database users and passwords
+(they are in the old `brain-bank-private/config.php`) in the `DB_CORE_*` and
+`DB_PUBLIC_*` lines. Edit with `nano ../brain-bank-private/.env` or in File
+Manager. The old `config.php` can be deleted after that.
+
+**4. Site password.** The password is typed, never put on the command line:
+
+```sh
+read -rs -p 'Site password: ' P; echo
+P="$P" php -r 'echo "brainbank:".password_hash(getenv("P"), PASSWORD_BCRYPT)."\n";' > ../brain-bank-private/.htpasswd
+unset P; chmod 644 ../brain-bank-private/.htpasswd
+```
+
+If `.htpasswd` is missing the site answers 500 to everyone (fails closed).
+
+**5. Tables and the Super Admin.**
+
+```sh
+php artisan migrate --force
+php artisan brainbank:create-admin
+```
+
+The command asks for email, name and password (hidden). Running it again with
+the same email resets that password: this is the recovery path until password
+reset arrives in S2.
+
+**6. Cron.** hPanel, Advanced, Cron Jobs, Custom, every minute:
+
+```
+/usr/bin/php /home/u980201709/domains/honeydew-louse-397902.hostingersite.com/public_html/artisan schedule:run
+```
+
+It writes a heartbeat and works the database queue for up to 50 seconds a
+minute (one worker, overlap lock). Tasks run inside that process, so they do
+not need `proc_open`.
+
+**7. Check.**
+
+```sh
+php artisan brainbank:check
+```
+
+Every line should say OK. Then open the site: the browser asks for the site
+password, then the sign-in screen appears. Any other address sends you back
+to it.
+
+## After each deploy
+
+When a merge adds migrations, run `php artisan migrate --force` over SSH.
+Do not run `config:cache` or `route:cache`: a cached config would hide changes
+to `.env` and survives deploys.
+
+## What is protected, and where
+
+| Rule | Where |
+|---|---|
+| Only `public/` is served; `.env`, `.git`, `vendor/`, `storage/`, `bootstrap/`, `config/`, `database/`, `routes/`, `tests/`, `composer.*`, `artisan` unreachable | root `.htaccess` |
+| Site password, fails closed | root `.htaccess` + `brain-bank-private/.htpasswd` |
+| HTTPS only, no indexing (`X-Robots-Tag`, `robots.txt`) | root `.htaccess`, `SecurityHeaders` |
+| CSP without inline code, frame and referrer rules, HSTS, `no-store` | `app/Http/Middleware/SecurityHeaders.php` |
+| Sign-in only, generic error, CSRF, rate limit per account and per address, constant time for failures | `SignInController`, `config/auth.php` |
+| Cookies Secure, HttpOnly, SameSite=Lax | `config/session.php` |
+| Guests: `/` only, other addresses redirect to `/`, API answers 401 | `routes/web.php`, `routes/api.php` |
+
+## Moving to another host or address
+
+Change `AuthUserFile` in `.htaccess`, `APP_URL` in `.env`, and the cron
+path. If the private folder is not next to the web root, set the environment
+variable `BRAIN_BANK_PRIVATE` to its path.
+
+## Local development
+
+PHP 8.3 with pdo_mysql, Composer, MariaDB. `composer install`, then create
+`bb_core_test` and `bb_public_test` for user `bb_test` (password `bb_test`,
+see `phpunit.xml`) and run `vendor/bin/phpunit`.

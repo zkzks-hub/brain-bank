@@ -1,3 +1,49 @@
-# Nothing is served until the Laravel version lands.
-Options -Indexes
-Require all denied
+# Brain Bank web rules.
+# The repository root is the document root (public_html). Only public/ is
+# served: every request is passed into public/, so .env, .git, vendor/,
+# storage/, bootstrap/, config/, database/, routes/, tests/, composer.* and
+# artisan are never reachable as files. Development copy: password on the
+# whole site and no indexing.
+
+Options -Indexes -MultiViews
+DirectorySlash Off
+
+# Password on the site. The password file sits outside the web root.
+# If the file is missing, nobody gets in. Change the path when the
+# application moves to another address or hosting account (docs/SETUP.md).
+AuthType Basic
+AuthName "Restricted"
+AuthUserFile /home/u980201709/domains/honeydew-louse-397902.hostingersite.com/brain-bank-private/.htpasswd
+Require valid-user
+
+# Repository files by name, in case a request ever reaches them directly.
+<FilesMatch "^(\.|composer\.(json|lock)$|artisan$|phpunit\.xml$)">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header set X-Robots-Tag "noindex, nofollow, noarchive"
+    Header set X-Content-Type-Options "nosniff"
+    Header unset X-Powered-By
+</IfModule>
+
+# Without rewriting the rules below cannot protect the repository: serve nothing.
+<IfModule !mod_rewrite.c>
+    RedirectMatch 404 .*
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # HTTPS only.
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+    # Dot files and folders, wherever they are.
+    RewriteRule (^|/)\. - [R=404,L]
+
+    # Everything else goes to public/. Its own .htaccess sends what is not a
+    # file there to the Laravel front controller.
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
