@@ -89,6 +89,8 @@ class CompanyController extends Controller
             'aiConsents' => AiConsent::query()->where('tenant_id', $company->id)->pluck('ai_provider_id')->map(fn ($id) => (int) $id)->all(),
             'connector' => \App\Models\SiteConnector::query()->where('tenant_id', $company->id)->first(),
             'lastExport' => \App\Models\CatalogExport::query()->where('tenant_id', $company->id)->orderByDesc('id')->first(),
+            'families' => \App\Models\CatalogFamily::query()->where('tenant_id', $company->id)
+                ->selectRaw('count(*) as total, sum(case when check_status = ? and checked_export_id = current_export_id then 1 else 0 end) as checked, sum(defects) as defects', ['done'])->first(),
         ]);
     }
 
