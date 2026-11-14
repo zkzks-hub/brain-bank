@@ -4,12 +4,15 @@ namespace App\Ai;
 
 use App\Models\AiCall;
 use App\Models\AiModel;
+use App\Models\ActivityEntry;
 use App\Models\AiRoute;
+use App\Models\Membership;
 use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 
 /**
  * The one contract for AI work (system plan 8.1): a task name and its inputs
@@ -25,6 +28,9 @@ use Illuminate\Support\Str;
  * Before every request the monthly caps are checked (App\Ai\Caps): a
  * provider's cap moves the run to the fallback, any other cap ends it.
  * A run never throws for a provider's failure: it ends with ok = false.
+ *
+ * A person's own AI features go through personal(): their model first, their
+ * effort under their ceiling or a boost, and their monthly budget (plan 8.7).
  */
 final class TaskRunner
 {
@@ -42,6 +48,19 @@ final class TaskRunner
 
     private ?string $stopped = null;
 
+    /** Set by personal() for the run() it starts: the plan, the per-request limits, the after-call check. */
+    private ?array $pending = null;
+
+    /** @var list<callable(): ?string> */
+    private array $limits = [];
+
+    private ?\Closure $after = null;
+
+    /** A personal limit (budget or boost) stopped the run. */
+    private bool $paused = false;
+
+    private ?string $notice = null;
+
     public function __construct(private readonly Router $router, private readonly Caps $caps) {}
 
     /**
@@ -54,6 +73,8 @@ final class TaskRunner
     public function run(string $task, array $inputs, ?Tenant $tenant, ?AiModel $model = null, ?string $effort = null,
         bool $internal = false, ?int $budget = null, ?User $user = null): TaskRun
     {
+        $personal = $this->pending;
+        $this->pending = null;
         $definition = Tasks::get($task);
         $internal = $internal || $definition['data'] === 'internal';
         $route = $model ? null : AiRoute::query()->where('task', $task)->first();
@@ -71,12 +92,24 @@ final class TaskRunner
         $this->calls = [];
         $this->capped = false;
         $this->stopped = null;
+        $this->paused = false;
+        $this->limits = $personal['limits'] ?? [];
+        $this->after = $personal['after'] ?? null;
+        $this->notice = $personal['notice'] ?? null;
         $this->context = [
             'tenant_id' => $tenant?->id, 'task' => $task, 'prompt_version' => $definition['version'],
             'effort' => $effort, 'user_id' => ($user ?? auth()->user())?->id,
+            'personal' => $personal !== null, 'ai_boost_id' => $personal['boost']?->id ?? null,
         ];
 
-        [$candidates, $reasons] = $this->router->candidates($task, $tenant, $internal, $model);
+        if (isset($personal['blocked'])) {
+            $this->paused = true;
+            $this->record(null, 'account', 'first', null, 'blocked', $personal['blocked']);
+
+            return $this->finish(false, null, $personal['blocked']);
+        }
+
+        [$candidates, $reasons] = $this->router->candidates($task, $tenant, $internal, $model, $model ? null : ($personal['model'] ?? null));
         if ($candidates === []) {
             $error = 'No model may take this task. '.implode(' ', $reasons);
             $this->record($model, $model ? 'chosen' : 'main', 'first', null, 'blocked', $error);
@@ -171,6 +204,15 @@ final class TaskRunner
 
                 return [null, $step];
             }
+            foreach ($this->limits as $limit) {
+                if ($message = $limit()) {
+                    $this->paused = true;
+                    $this->record($model, $route, $try === 1 ? $step : 'retry', null, 'blocked', $message);
+                    $errors[] = $this->stopped = $message;
+
+                    return [null, $step];
+                }
+            }
             try {
                 return [$model->provider->adapter(timeout: $left)->send($request), $try === 1 ? $step : 'retry'];
             } catch (ProviderError $e) {
@@ -234,11 +276,62 @@ final class TaskRunner
             'error' => $error === null ? null : mb_substr($error, 0, 255),
             'created_at' => now(),
         ]), fn (AiCall $call) => $this->caps->add($call)));
+        if ($this->after && $result) {
+            ($this->after)(end($this->calls));
+        }
     }
 
     private function finish(bool $ok, ?array $data, ?string $error): TaskRun
     {
         return new TaskRun($this->runId, $this->context['task'], $ok, $data, $error === null ? null : mb_substr($error, 0, 1000), $this->calls,
-            capped: ! $ok && $this->capped);
+            capped: ! $ok && $this->capped, paused: ! $ok && $this->paused, notice: $this->notice);
+    }
+
+    /**
+     * A person's own AI feature (plan 8.7): restating a correction, splitting
+     * added text, Test and the AI chat (Tasks::personal()). Runs in the
+     * person's company with their model first, their effort held to their
+     * ceiling (or raised by a live boost), and their monthly budget: when it is
+     * used, the run pauses or drops to Light effort, as set in Settings.
+     * Requests under a boost count toward the boost's cost limit, not the budget.
+     *
+     * @param  ?string  $effort  the step the person asked for; else their default
+     *
+     * @throws InvalidArgumentException for a task people do not use directly
+     */
+    public function personal(Membership $membership, string $task, array $inputs, ?string $effort = null, ?int $budget = null): TaskRun
+    {
+        if (empty(Tasks::get($task)['personal'])) {
+            throw new InvalidArgumentException("The {$task} task is not one people use directly.");
+        }
+        $membership->loadMissing(['tenant', 'user', 'department']);
+        $plan = AccountAi::plan($membership, $task, $effort);
+
+        $limits = [];
+        $after = null;
+        if ($boost = $plan['boost']) {
+            $limits[] = fn () => $boost->used()
+                ? 'The boost\'s cost limit of $'.number_format((float) $boost->cost_limit, 2).' is used. New requests use your own settings again.' : null;
+        } elseif (($limit = $plan['budget']) !== null) {
+            $amount = '$'.number_format($limit, 2);
+            if (AccountAi::mode() === 'pause') {
+                $limits[] = fn () => AccountAi::spent($membership) >= $limit
+                    ? "Your monthly AI budget of {$amount} is used. Your AI features are paused until next month." : null;
+            }
+            // Log the request that uses up the budget, once.
+            $after = function (AiCall $call) use ($membership, $limit, $amount) {
+                $spent = AccountAi::spent($membership);
+                if ($limit > 0 && $spent >= $limit && $spent - (float) $call->cost < $limit) {
+                    ActivityEntry::record('ai.budget_reached', tenant: $membership->tenant, subject: $membership, after: [
+                        'person' => $membership->user->name, 'limit' => $amount, 'spent' => '$'.number_format($spent, 2),
+                    ], kind: 'system');
+                }
+            };
+        }
+
+        $this->pending = ['model' => $plan['model'], 'boost' => $plan['boost'], 'blocked' => $plan['blocked'],
+            'notice' => $plan['notice'], 'limits' => $limits, 'after' => $after];
+
+        return $this->run($task, $inputs, $membership->tenant, effort: $plan['effort'], budget: $budget, user: $membership->user);
     }
 }

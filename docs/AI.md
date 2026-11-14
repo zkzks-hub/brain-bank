@@ -123,7 +123,39 @@ JSON; `reasoning_effort` none/low/high/max). Plan 8.2's assumption holds.
 - **Usage** (`/platform/ai/usage`): one month of the ledger by day, task,
   provider and company, filter by company, read straight from `ai_calls`.
 
-## Still to build (S3 part 4)
+## Per account: model, effort, budget and boosts (S3 part 4, built)
 
-Model, effort and monthly budget per account, department defaults, boosts
-(plan 8.7). See the handover note in the project files.
+Applies to the AI features a person uses directly (plan 8.7): tasks marked
+`personal` in `App\Ai\Tasks` (answer, restate a correction, split added text).
+Pipeline work and the public advisor keep calling `run()` and the task routing.
+
+```php
+$run = app(TaskRunner::class)->personal($membership, 'answer', $inputs, effort: 'deep');
+// $run->ok, $run->data, $run->error, $run->paused (budget or boost limit), $run->notice (tell the person)
+```
+
+- **Settings** live on the membership (`ai_custom`, `ai_model_id`, `ai_effort`,
+  `ai_effort_ceiling`, `ai_monthly_usd`). Without `ai_custom` the department's
+  `ai_*` columns apply, live: changing a department changes everyone following it.
+  `App\Ai\AccountAi::settings()` resolves them.
+- **Model**: tried first (ledger route `account`), then the task's main and fallback.
+  Only models whose provider may receive internal knowledge and that the company
+  allowed can be chosen (`AccountAi::refusal()`); the router checks again at run time.
+- **Effort**: asked step, else the person's default, else the route's, else the
+  task's; held to the ceiling with a notice.
+- **Budget**: monthly, per person per company, in `ai_spend` scope `account`
+  (ref `tenant_id:user_id`), only from `ai_calls.personal` rows outside a boost.
+  When used: Settings key `ai.budget_spent` = `pause` (default: blocked before every
+  request, the crossing request finishes) or `light` (runs at Light, with a notice).
+  `ai.budget_reached` is logged once in the company log.
+- **Boosts** (`ai_boosts`): effort for one task or all, expiry, cost limit, reason.
+  A member asks from My profile (one open request); the company's CEOs and the
+  Super Admin grant, decline or end them at `/boosts`. A CEO cannot boost
+  themselves or another CEO and cannot set a model; the Super Admin can. Calls
+  under a boost carry `ai_boost_id`, count toward the company cap and the boost's
+  limit, not the person's budget.
+- **Screens**: `/platform/ai/accounts` (tab "Per account": the budget rule,
+  department defaults, people), `/platform/ai/accounts/{membership}` (settings,
+  this month, try as the person, boosts), `/platform/ai/departments/{department}`,
+  `/boosts`, and "My AI" on My profile.
+- `settings` table + `App\Models\Setting::get()/put()` is the platform settings store.

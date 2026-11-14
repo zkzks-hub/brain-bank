@@ -29,7 +29,7 @@ class AiCall extends Model
 
     protected function casts(): array
     {
-        return ['cost' => 'decimal:6', 'created_at' => 'datetime'];
+        return ['cost' => 'decimal:6', 'created_at' => 'datetime', 'personal' => 'boolean'];
     }
 
     protected static function booted(): void
@@ -51,6 +51,11 @@ class AiCall extends Model
     public function tenant(): BelongsTo
     {
         return $this->belongsTo(Tenant::class);
+    }
+
+    public function boost(): BelongsTo
+    {
+        return $this->belongsTo(AiBoost::class, 'ai_boost_id');
     }
 
     public function user(): BelongsTo

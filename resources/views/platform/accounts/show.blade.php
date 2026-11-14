@@ -49,6 +49,7 @@
                                 <span class="row-title">{{ $membership->tenant->name }}</span>
                                 <span class="row-meta">{{ $membership->levelLabel() }}@if ($membership->department) · {{ $membership->department->name }}@endif @unless ($membership->isActive()) · Disabled @endunless</span>
                             </span>
+                            <a class="btn btn-sm btn-ghost" href="{{ route('platform.ai.accounts.show', $membership) }}"><x-icon name="plug" />AI<span class="visually-hidden"> settings in {{ $membership->tenant->name }}</span></a>
                             <form method="post" action="{{ route('workspace.switch') }}">
                                 @csrf
                                 <input type="hidden" name="next" value="/people/{{ $membership->id }}">

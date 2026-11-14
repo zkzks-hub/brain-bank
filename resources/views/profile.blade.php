@@ -46,8 +46,72 @@
 
         <section class="card stack" aria-labelledby="numbers">
             <h2 id="numbers">My work</h2>
-            <p class="muted">Cards waiting for you, your numbers, the facts that carry your name, points and your AI budget appear here once reviewing starts.</p>
+            <p class="muted">Cards waiting for you, your numbers, the facts that carry your name and points appear here once reviewing starts.</p>
         </section>
+
+        @if ($membership)
+            @php($steps = \App\Ai\Providers::EFFORT)
+            <section class="card stack" aria-labelledby="my-ai">
+                <h2 id="my-ai">My AI</h2>
+                <dl class="details">
+                    <div><dt>Model</dt><dd>{{ $ai['model']?->label ?? 'Chosen per task' }}</dd></div>
+                    <div><dt>Effort</dt><dd>{{ $steps[$ai['effort']] ?? 'Each task\'s own' }}@if ($ai['ceiling']), up to {{ $steps[$ai['ceiling']] }}@endif</dd></div>
+                    <div><dt>Budget</dt><dd>
+                        @if ($aiBudget)
+                            ${{ number_format($aiBudget['spent'], 2) }} of ${{ number_format($aiBudget['limit'], 2) }} this month ({{ $aiBudget['percent'] }} %)
+                        @else
+                            No monthly budget
+                        @endif
+                    </dd></div>
+                </dl>
+                @if ($aiBudget)
+                    <x-meter :parts="[['value' => min($aiBudget['spent'], $aiBudget['limit']), 'label' => 'used', 'class' => $aiBudget['state'] === 'ok' ? 'meter-a' : 'meter-b'], ['value' => max(0, $aiBudget['limit'] - $aiBudget['spent']), 'label' => 'left', 'class' => 'meter-c']]"
+                        :label="'$'.number_format($aiBudget['spent'], 2).' of $'.number_format($aiBudget['limit'], 2).' used'" />
+                    @if ($aiBudget['state'] === 'reached')
+                        <p class="alert alert-warning" role="status"><x-icon name="alert-triangle" /><span>Your budget for {{ now()->format('F') }} is used. {{ $aiMode === 'pause' ? 'Your AI features are paused until next month.' : 'Your AI features run at Light effort until next month.' }} A boost lets you go on.</span></p>
+                    @endif
+                @endif
+                @if ($boosts->isNotEmpty())
+                    <ul class="list">
+                        @foreach ($boosts as $boost)
+                            @include('boosts._row', ['boost' => $boost, 'person' => false])
+                        @endforeach
+                    </ul>
+                @endif
+                @error('boost')
+                    <p class="alert alert-error" role="alert"><x-icon name="alert-circle" /><span>{{ $message }}</span></p>
+                @enderror
+                @unless ($boosts->contains('status', 'requested'))
+                    <details class="disclosure" @if ($errors->has('request_reason')) open @endif>
+                        <summary>Ask for more effort</summary>
+                        <form class="stack" method="post" action="{{ route('boosts.ask') }}" novalidate>
+                            @csrf
+                            <div class="form-row">
+                                <div class="field">
+                                    <label class="label" for="f-boost-task">For</label>
+                                    <select class="input" id="f-boost-task" name="task">
+                                        <option value="">All my AI features</option>
+                                        @foreach (\App\Ai\Tasks::personal() as $name => $task)
+                                            <option value="{{ $name }}" @selected(old('task') === $name)>{{ $task['label'] }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label class="label" for="f-boost-effort">Effort</label>
+                                    <select class="input" id="f-boost-effort" name="effort">
+                                        @foreach ($steps as $step => $label)
+                                            <option value="{{ $step }}" @selected(old('effort', 'deep') === $step)>{{ $label }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
+                            <x-field name="request_reason" label="What is it for" :required="true" maxlength="500" hint="Your CEO and the Super Admin see this." />
+                            <div class="form-actions"><button type="submit" class="btn btn-secondary"><x-icon name="bolt" />Ask</button></div>
+                        </form>
+                    </details>
+                @endunless
+            </section>
+        @endif
 
         @if ($membership)
             <section class="card stack" aria-labelledby="can">
