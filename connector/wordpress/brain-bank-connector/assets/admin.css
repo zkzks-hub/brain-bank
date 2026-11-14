@@ -1,0 +1,15 @@
+.bbc-wrap .form-table th { width: 220px; }
+.bbc-ping { margin: 12px 0 8px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.bbc-last-ping.is-ok, .bbc-ok { color: #00702b; }
+.bbc-last-ping.is-bad, .bbc-bad { color: #b32d2e; }
+.bbc-families { max-width: 1100px; }
+.bbc-families .num { text-align: right; width: 140px; }
+.bbc-families .bbc-actions { white-space: nowrap; width: 1%; }
+.bbc-families .bbc-restart { margin-left: 8px; }
+.bbc-families tr.is-done .bbc-state { color: #00702b; }
+.bbc-families tr.is-failed .bbc-state { color: #b32d2e; }
+@media (max-width: 782px) {
+	.bbc-families .num { width: auto; }
+	.bbc-families td, .bbc-families td.num, .bbc-families th { display: block; width: auto; text-align: left; }
+	.bbc-families thead { display: none; }
+}
