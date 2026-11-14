@@ -5,7 +5,9 @@ The client's website sends its catalog to Brain Bank, one family at a time
 never calls the site and never changes it in this step.
 
 S4 part 1 built the receiving end: this protocol, the tables, and the
-connection screen. The plugin on the site (S4 part 2) follows this file.
+connection screen. S4 part 2 built the plugin on the site,
+`connector/wordpress/brain-bank-connector` (install and use:
+`connector/wordpress/README.md`).
 
 ## Setting up a company
 
@@ -107,7 +109,8 @@ earlier one failed.
 }]}
 ```
 
-1 to 100 items; `fields` up to 512 KB each and kept exactly as sent. A chunk
+1 to 100 items; `fields` up to 512 KB each and kept exactly as sent (these
+routes skip Laravel's string trimming and empty-to-null conversion). A chunk
 sent again with the same body answers 200 `"chunk": "already_received"`; with
 another body 409 `chunk_differs`. The same `site_id` twice in one export is
 422 `duplicate_item`. Invalid items answer 422 `invalid` with `fields`.
