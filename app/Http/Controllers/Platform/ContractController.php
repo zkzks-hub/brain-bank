@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Carbon\Carbon;
+use Closure;
 use Illuminate\View\View;
 
 /**
@@ -82,7 +83,14 @@ class ContractController extends Controller
         return [
             'plan' => ['required', 'string', 'max:64'],
             'starts_on' => ['required', 'date_format:Y-m-d'],
-            'ends_on' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:starts_on'],
+            // Compared as Y-m-d strings, not with after_or_equal:starts_on, which first tries
+            // to parse "starts_on" as a date (an exception that Xdebug turns into an error).
+            'ends_on' => ['nullable', 'date_format:Y-m-d', function (string $attribute, mixed $value, Closure $fail) {
+                $start = request()->input('starts_on');
+                if (is_string($value) && is_string($start) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $start) && $value < $start) {
+                    $fail('The end date must be on or after the start date.');
+                }
+            }],
             'contract_ref' => ['nullable', 'string', 'max:120'],
             'notes' => ['nullable', 'string', 'max:2000'],
         ] + ($withStatus ? ['status' => ['required', Rule::in(Subscription::STATUSES)]] : []);
