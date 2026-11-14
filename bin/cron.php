@@ -21,9 +21,19 @@ $xd_started = microtime( true );
 
 register_shutdown_function(
 	function () {
-		if ( ! defined( 'XD_CRON_READY' ) ) {
-			echo gmdate( 'c' ) . " not ready: config, database or installation missing\n";
+		if ( defined( 'XD_CRON_READY' ) ) {
+			return;
 		}
+		if ( ! defined( 'XD_PRIVATE_DIR' ) ) {
+			$why = 'brain-bank-private/config.php not found above the web root';
+		} elseif ( empty( $GLOBALS['wpdb'] ) || empty( $GLOBALS['wpdb']->dbh ) ) {
+			$why = 'cannot connect to the core database';
+		} elseif ( function_exists( 'is_blog_installed' ) && ! is_blog_installed() ) {
+			$why = 'WordPress is not installed yet (run the installer in the browser)';
+		} else {
+			$why = 'WordPress stopped while loading';
+		}
+		echo gmdate( 'c' ) . ' not ready: ' . $why . "\n";
 	}
 );
 
