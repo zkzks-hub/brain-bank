@@ -1,4 +1,4 @@
-@extends('layout')
+@extends('shell')
 
 @section('title', 'Design system')
 

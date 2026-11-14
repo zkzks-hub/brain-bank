@@ -35,4 +35,18 @@ class User extends Authenticatable
     {
         return $this->hasMany(Membership::class);
     }
+
+    /** The company shown in the top bar. Until the switcher arrives (S2): the first active membership. */
+    public function currentTenant(): ?Tenant
+    {
+        return $this->memberships()->where('status', 'active')->orderBy('id')->with('tenant')->first()?->tenant;
+    }
+
+    /** Up to two letters for the account badge, for example "MS". */
+    public function initials(): string
+    {
+        $words = preg_split('/\s+/u', trim((string) $this->name), -1, PREG_SPLIT_NO_EMPTY) ?: ['?'];
+
+        return mb_strtoupper(implode('', array_map(fn ($word) => mb_substr($word, 0, 1), array_slice($words, 0, 2))));
+    }
 }

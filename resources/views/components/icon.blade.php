@@ -26,5 +26,62 @@
     @case('sign-out')
         <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/>
         @break
+    {{-- Navigation --}}
+    @case('home')
+        <path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>
+        @break
+    @case('cards')
+        <rect x="4" y="7" width="13" height="13" rx="2"/><path d="M8 4h10a2 2 0 0 1 2 2v10"/>
+        @break
+    @case('drawers')
+        <rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M4 12h16M10 7.75h4M10 16.25h4"/>
+        @break
+    @case('facts')
+        <path d="M5 19.5V4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5 1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="m9 10.5 2 2 4-4"/>
+        @break
+    @case('activity')
+        <path d="M3 12h4l3-8 4 16 3-8h4"/>
+        @break
+    @case('users')
+        <circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/>
+        @break
+    @case('chevron-down')
+        <path d="m6 9 6 6 6-6"/>
+        @break
+    @case('x')
+        <path d="M6 6l12 12M18 6 6 18"/>
+        @break
+    {{-- Review decisions --}}
+    @case('check')
+        <path d="m5 12.5 4.5 4.5L19 7.5"/>
+        @break
+    @case('pencil')
+        <path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>
+        @break
+    @case('skip')
+        <path d="m5 6 6 6-6 6M13 6l6 6-6 6"/>
+        @break
+    @case('forward')
+        <path d="m14 5 6 6-6 6"/><path d="M20 11H10a6 6 0 0 0-6 6v2"/>
+        @break
+    @case('lock')
+        <rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5v-3a4 4 0 0 1 8 0v3"/>
+        @break
+    @case('undo')
+        <path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>
+        @break
+    {{-- Dashboard --}}
+    @case('scale')
+        <path d="M12 4v16M8 20h8M5 7h14"/><path d="m5 7-3 6.5a3 3 0 0 0 6 0zM19 7l-3 6.5a3 3 0 0 0 6 0z"/>
+        @break
+    @case('clock')
+        <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+        @break
+    @case('wallet')
+        <rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/>
+        @break
+    @case('gear')
+        <circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>
+        @break
 @endswitch
 </svg>

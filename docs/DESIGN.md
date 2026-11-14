@@ -12,6 +12,8 @@ Direction **Vault**, chosen on 14 Nov 2026: deep green for actions, brass for wh
 | `public/img/favicon.svg`, `public/favicon.ico`, `public/img/apple-touch-icon.png` | The mark at tab and home-screen sizes. |
 | `resources/views/components/brand.blade.php` | `<x-brand />`: the mark plus `config('app.name')`. `variant="panel"` for the green panel, `size="lg"` for larger. |
 | `resources/views/components/icon.blade.php` | `<x-icon name="…" />`: interface icons on a 24 px grid. |
+| `resources/views/components/meter.blade.php` | `<x-meter :parts="[…]" />`: a segmented bar in SVG (coverage, budget, session progress). |
+| `resources/views/shell.blade.php` | The application shell for signed-in pages. Pages pass `$active` (navigation key) and may pass `$workspace` and `$sample`. |
 | `resources/views/design.blade.php` | The live reference at `/design`, Super Admin only. |
 
 ## Rules
@@ -27,6 +29,11 @@ Direction **Vault**, chosen on 14 Nov 2026: deep green for actions, brass for wh
 
 ## Components so far
 
-Buttons (`.btn`, `.btn-secondary`, `.btn-ghost`, `.btn-danger`, `.btn-sm`, `.btn-block`), form fields (`.field`, `.label`, `.input`, `.hint`, `.field-error`), alerts, status chips, cards, big numbers (`.stat`), the meter and legend, tables, the brand lockup and the sign-in layout.
+Buttons (`.btn`, `.btn-secondary`, `.btn-ghost`, `.btn-danger`, `.btn-sm`, `.btn-block`, `.btn-icon`), form fields (`.field`, `.label`, `.input`, `.hint`, `.field-error`), choice lists (`.choice-list`, `.choice`), alerts, status chips, cards, big numbers (`.stat`) and number tiles (`.tile`), the meter and legend, lists (`.list`, `.row`, `.event`), tables, menus (`.menu`, `.menu-panel`, `.menu-item`), the account badge (`.avatar`), the notice with undo (`.toast`), the empty state (`.empty`), the brand lockup and the sign-in layout.
 
-Next (S1 part 2): the application shell (navigation for desktop and phone), the dashboard, and the review card on a phone, for approval before S2.
+## Shell and screens (S1 part 2)
+
+- **Shell.** Wide screens (60rem and up): green side rail with the brand and navigation, top bar with the workspace (company) and the account menu. Phones: top bar with the mark, the workspace and the account menu, and a tab bar fixed at the bottom with four destinations. Planned screens show as "Soon" and are not links.
+- **Menus** are `<details>` elements, so they work without scripts.
+- **Focus screens** (the review session) leave the shell: an exit button, progress and points at the top, the decision bar fixed at the bottom on phones (Approve on the lowest row, in thumb reach), under the card from 48rem.
+- **Prototype content.** The dashboard and the review session show sample content from `app/Prototype/SampleData.php` to the Super Admin only, labelled as sample. Other accounts see the empty state. The review decisions live in the session only. Both are replaced by the real tables in S3 to S5; the routes and form fields of the review session stay.
