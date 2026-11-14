@@ -18,6 +18,7 @@ use App\Http\Controllers\Platform\AiModelController;
 use App\Http\Controllers\Platform\AiProviderController;
 use App\Http\Controllers\Platform\AiTaskController;
 use App\Http\Controllers\Platform\AiUsageController;
+use App\Http\Controllers\Platform\CatalogFamilyController;
 use App\Http\Controllers\Platform\CompanyController;
 use App\Http\Controllers\Platform\ContractController;
 use App\Http\Controllers\Platform\InvitationController as PlatformInvitationController;
@@ -149,6 +150,12 @@ Route::middleware(['auth', 'super-admin'])->prefix('platform/companies')->name('
     Route::put('/{company}/site', [SiteConnectorController::class, 'update'])->whereNumber('company')->name('companies.site.update');
     Route::post('/{company}/site/secret', [SiteConnectorController::class, 'secret'])->whereNumber('company')->name('companies.site.secret');
     Route::get('/{company}/site/exports/{export}', [SiteConnectorController::class, 'export'])->whereNumber(['company', 'export'])->name('companies.site.export');
+
+    // Product families and their defect reports (docs/CATALOG.md).
+    Route::get('/{company}/families', [CatalogFamilyController::class, 'index'])->whereNumber('company')->name('companies.families');
+    Route::get('/{company}/families/{family}', [CatalogFamilyController::class, 'show'])->whereNumber(['company', 'family'])->name('companies.families.show');
+    Route::post('/{company}/families/{family}/check', [CatalogFamilyController::class, 'check'])->whereNumber(['company', 'family'])->name('companies.families.check');
+    Route::get('/{company}/families/{family}/defects.csv', [CatalogFamilyController::class, 'csv'])->whereNumber(['company', 'family'])->name('companies.families.csv');
 });
 
 // Platform: AI providers and their models (system plan 8.5). Super Admin only.

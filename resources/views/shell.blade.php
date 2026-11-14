@@ -23,7 +23,7 @@
     $navigation = array_values(array_filter([
         ['key' => 'dashboard', 'label' => 'Dashboard', 'icon' => 'home', 'url' => url('/'), 'phone' => true],
         ['key' => 'review', 'label' => 'Review', 'icon' => 'cards', 'url' => $user->is_super_admin ? route('review') : null, 'phone' => true],
-        ['key' => 'families', 'label' => 'Families', 'icon' => 'drawers', 'url' => null, 'phone' => true],
+        ['key' => 'families', 'label' => 'Families', 'icon' => 'drawers', 'url' => $company && $user->is_super_admin ? route('platform.companies.families', $company) : null, 'phone' => true],
         ['key' => 'facts', 'label' => 'Facts', 'icon' => 'facts', 'url' => null, 'phone' => false],
         $company || ! $user->is_super_admin
             ? ['key' => 'activity', 'label' => 'Activity', 'icon' => 'activity', 'url' => $company ? route('activity') : null, 'phone' => true] : null,

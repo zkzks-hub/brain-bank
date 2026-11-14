@@ -65,6 +65,9 @@
         'connector.secret_replaced' => 'replaced the site connection secret',
         'catalog.export_received' => 'received a catalog export',
         'catalog.export_failed' => 'marked a catalog export as failed',
+        'catalog.family_checked' => 'made the defect report of a product family',
+        'catalog.check_requested' => 'asked for the defect report of a product family',
+        'catalog.report_exported' => 'downloaded the defect report of a product family',
     ][$entry->action] ?? $entry->action;
     $labels = ['name' => 'Name', 'slug' => 'Short name', 'plan' => 'Plan', 'starts_on' => 'Starts on', 'ends_on' => 'Ends on',
         'status' => 'Status', 'source' => 'Source', 'contract_ref' => 'Reference', 'notes' => 'Notes',
@@ -77,7 +80,7 @@
         'task' => 'Task', 'main' => 'Main model', 'fallback' => 'Fallback', 'internal_providers' => 'Providers allowed internal knowledge',
         'cap' => 'Cap', 'month' => 'Month', 'spent' => 'Spent', 'limit' => $entry->action === 'ai.cap_reached' || $entry->action === 'ai.cap_alert' ? 'Cap' : 'Limit',
         'ceiling' => 'Effort ceiling', 'budget' => 'Monthly budget', 'when_used' => 'When a budget is used', 'until' => 'Until', 'reason' => 'Reason',
-        'site_url' => 'Site address', 'secret' => 'Secret', 'family' => 'Family', 'items' => 'Products', 'site_user' => 'Sent by'];
+        'site_url' => 'Site address', 'secret' => 'Secret', 'family' => 'Family', 'items' => 'Products', 'site_user' => 'Sent by', 'products' => 'Products', 'defects' => 'Defects'];
     $levels = \App\Models\Membership::LEVELS;
     $show = fn ($value, $field = null) => match (true) {
         $value === null || $value === '' || $value === [] => 'empty',

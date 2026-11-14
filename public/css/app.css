@@ -866,3 +866,16 @@ select.input { appearance: auto; }
 @media (min-width: 72rem) { .usage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
 .cap-input { max-inline-size: 9rem; }
 .cap-state { display: grid; gap: var(--space-1); min-inline-size: 9rem; }
+
+/* Product families and the defect report (S4 part 3) */
+.cell-sub { display: block; }
+.steps { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.steps > li { display: grid; gap: 0.125rem; padding-inline-start: var(--space-4); border-inline-start: 3px solid var(--color-border); }
+.steps > li.step-done { border-inline-start-color: var(--color-primary); }
+.step-title { font-weight: var(--weight-semibold); }
+.product-list > li { min-inline-size: 0; }
+.defects { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.defects > li { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); font-size: var(--text-sm); min-inline-size: 0; }
+.defect-detail { flex: 1 1 18rem; min-inline-size: 0; overflow-wrap: anywhere; }
+.defect-sample { flex: 1 1 100%; display: block; padding: var(--space-2) var(--space-3); font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-text-muted); background: var(--color-surface-sunken); border-radius: var(--radius-sm); overflow-wrap: anywhere; white-space: pre-wrap; }
+.subnav-wrap { border-radius: var(--radius-lg); }

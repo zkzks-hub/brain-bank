@@ -147,6 +147,20 @@
                 <p class="row-meta">Latest export: {{ $lastExport->family_name }}, {{ number_format($lastExport->items_received) }} products, {{ strtolower(\App\Models\CatalogExport::STATUSES[$lastExport->status]) }}.</p>
             @endif
         </section>
+
+        <section class="card stack" aria-labelledby="families">
+            <div class="card-head">
+                <h2 id="families">Product families</h2>
+                <a class="btn btn-sm btn-ghost" href="{{ route('platform.companies.families', $company) }}"><x-icon name="drawers" />Open</a>
+            </div>
+            <p class="muted">
+                @if ((int) $families->total === 0)
+                    None yet. Families appear when the site sends them.
+                @else
+                    {{ (int) $families->total }} {{ (int) $families->total === 1 ? 'family' : 'families' }}, {{ (int) $families->checked }} with a current defect report{{ (int) $families->checked ? ': '.number_format((int) $families->defects).' defects' : '' }}.
+                @endif
+            </p>
+        </section>
     </div>
 
     <div class="stack-lg">
