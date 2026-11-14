@@ -9,6 +9,8 @@ use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\Platform\AccountController;
 use App\Http\Controllers\Platform\ActivityController as PlatformActivityController;
+use App\Http\Controllers\Platform\AiModelController;
+use App\Http\Controllers\Platform\AiProviderController;
 use App\Http\Controllers\Platform\CompanyController;
 use App\Http\Controllers\Platform\ContractController;
 use App\Http\Controllers\Platform\InvitationController as PlatformInvitationController;
@@ -122,6 +124,21 @@ Route::middleware(['auth', 'super-admin'])->prefix('platform/companies')->name('
     Route::post('/{company}/invitations', [PlatformInvitationController::class, 'store'])->whereNumber('company')->name('invitations.store');
     Route::post('/{company}/invitations/{invitation}/resend', [PlatformInvitationController::class, 'resend'])->whereNumber(['company', 'invitation'])->name('invitations.resend');
     Route::delete('/{company}/invitations/{invitation}', [PlatformInvitationController::class, 'destroy'])->whereNumber(['company', 'invitation'])->name('invitations.destroy');
+});
+
+// Platform: AI providers and their models (system plan 8.5). Super Admin only.
+Route::middleware(['auth', 'super-admin'])->prefix('platform/ai')->name('platform.ai')->group(function () {
+    Route::get('/', [AiProviderController::class, 'index']);
+    Route::get('/new', [AiProviderController::class, 'create'])->name('.create');
+    Route::post('/', [AiProviderController::class, 'store'])->name('.store');
+    Route::get('/{provider}', [AiProviderController::class, 'show'])->whereNumber('provider')->name('.show');
+    Route::get('/{provider}/edit', [AiProviderController::class, 'edit'])->whereNumber('provider')->name('.edit');
+    Route::put('/{provider}', [AiProviderController::class, 'update'])->whereNumber('provider')->name('.update');
+    Route::post('/{provider}/test', [AiProviderController::class, 'test'])->whereNumber('provider')->name('.test');
+    Route::get('/{provider}/models/new', [AiModelController::class, 'create'])->whereNumber('provider')->name('.models.create');
+    Route::post('/{provider}/models', [AiModelController::class, 'store'])->whereNumber('provider')->name('.models.store');
+    Route::get('/{provider}/models/{model}/edit', [AiModelController::class, 'edit'])->whereNumber(['provider', 'model'])->name('.models.edit');
+    Route::put('/{provider}/models/{model}', [AiModelController::class, 'update'])->whereNumber(['provider', 'model'])->name('.models.update');
 });
 
 // Any other address: guests go back to /, signed-in users get "not found".

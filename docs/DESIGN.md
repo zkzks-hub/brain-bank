@@ -54,3 +54,14 @@ Buttons (`.btn`, `.btn-secondary`, `.btn-ghost`, `.btn-danger`, `.btn-sm`, `.btn
 - `.filters`: a card of filter fields that wrap; `.inline-form` for one field and its button; `.pager` for Previous/Next or Newest/Older links (`pagination` view, no page numbers).
 - `.person-grid`: main column and side column on wide screens (person, account and profile pages); `.avatar-lg` for the profile header.
 - `<x-activity-entry :entry :company :details />`: `company` adds the company name (platform log), `details` the network address and device. Permission changes read as "added … removed …".
+
+## AI provider screens (S3 part 1)
+
+- `/platform/ai`: table of providers (models in use, internal-knowledge chip,
+  last test chip, status). Provider page: details list, "Test connection"
+  (secondary), "Add model" (primary), models table with prices and the effort
+  map. A failed test shows a warning banner with the cleaned provider message.
+- Forms reuse `form-section`, `x-field`, `choice` checkboxes. The key input is
+  `type=password`, `autocomplete=new-password`, never pre-filled.
+- New icon `plug` (connections). A `warning` flash joins `status` in the shell.
+

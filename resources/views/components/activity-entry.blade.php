@@ -42,12 +42,20 @@
         'account.enabled' => 'enabled an account',
         'activity.opened' => 'opened the activity log',
         'activity.exported' => 'exported the activity log',
+        'ai.provider_created' => 'added an AI provider',
+        'ai.provider_updated' => 'changed an AI provider',
+        'ai.provider_tested' => 'tested the connection to an AI provider',
+        'ai.model_created' => 'added an AI model',
+        'ai.model_updated' => 'changed an AI model',
     ][$entry->action] ?? $entry->action;
     $labels = ['name' => 'Name', 'slug' => 'Short name', 'plan' => 'Plan', 'starts_on' => 'Starts on', 'ends_on' => 'Ends on',
         'status' => 'Status', 'source' => 'Source', 'contract_ref' => 'Reference', 'notes' => 'Notes',
         'email' => 'Email', 'account' => 'Account', 'level' => 'Level', 'method' => 'With', 'sessions' => 'Sessions',
         'department' => 'Department', 'permissions' => 'Permissions', 'scope' => 'Showing', 'person' => 'Person', 'area' => 'Area',
-        'from' => 'From', 'to' => 'To', 'company' => 'Company'];
+        'from' => 'From', 'to' => 'To', 'company' => 'Company',
+        'kind' => 'Type', 'base_url' => 'Address', 'api_key' => 'Key', 'options' => 'Request options', 'internal_knowledge' => 'May receive internal knowledge',
+        'active' => 'In use', 'ok' => 'Connected', 'note' => 'Result', 'model' => 'Model', 'label' => 'Label', 'input_price' => 'Input price',
+        'cached_input_price' => 'Cached input price', 'output_price' => 'Output price', 'max_output_tokens' => 'Output limit', 'effort' => 'Effort'];
     $levels = \App\Models\Membership::LEVELS;
     $show = fn ($value, $field = null) => match (true) {
         $value === null || $value === '' || $value === [] => 'empty',
@@ -55,6 +63,7 @@
         $field === 'scope' => ['all' => 'everything in the company', 'department' => 'their department', 'own' => 'their own', 'platform' => 'the whole platform'][$value] ?? (string) $value,
         $field === 'area' => \App\Activity\LogFilter::AREAS[$value][0] ?? (string) $value,
         is_array($value) && array_is_list($value) => implode(', ', array_map('strval', $value)),
+        is_bool($value) => $value ? 'yes' : 'no',
         is_scalar($value) => (string) $value,
         default => json_encode($value),
     };

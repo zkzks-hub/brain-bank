@@ -34,6 +34,7 @@
         ['key' => 'companies', 'label' => 'Companies', 'icon' => 'building', 'url' => route('platform.companies')],
         ['key' => 'accounts', 'label' => 'Accounts', 'icon' => 'users', 'url' => route('platform.accounts')],
         ['key' => 'platform-activity', 'label' => 'Activity log', 'icon' => 'activity', 'url' => route('platform.activity')],
+        ['key' => 'ai', 'label' => 'AI providers', 'icon' => 'plug', 'url' => route('platform.ai')],
     ] : [];
 @endphp
 <div class="shell">
@@ -121,6 +122,7 @@
                         <a class="menu-item" href="{{ route('platform.companies') }}"><x-icon name="building" />Companies</a>
                         <a class="menu-item" href="{{ route('platform.accounts') }}"><x-icon name="users" />Accounts</a>
                         <a class="menu-item" href="{{ route('platform.activity') }}"><x-icon name="activity" />Activity log</a>
+                        <a class="menu-item" href="{{ route('platform.ai') }}"><x-icon name="plug" />AI providers</a>
                         <a class="menu-item" href="{{ route('design') }}"><x-icon name="gear" />Design system</a>
                     @endif
                     <form method="post" action="{{ route('sign-out') }}">
@@ -137,6 +139,9 @@
             @endif
             @if (session('status'))
                 <p class="alert alert-success" role="status"><x-icon name="check-circle" /><span>{{ session('status') }}</span></p>
+            @endif
+            @if (session('warning'))
+                <p class="alert alert-warning" role="status"><x-icon name="alert-triangle" /><span>{{ session('warning') }}</span></p>
             @endif
             @yield('content')
         </main>
