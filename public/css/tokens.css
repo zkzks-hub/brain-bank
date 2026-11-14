@@ -1,0 +1,252 @@
+/*
+ * Brain Bank design tokens. Direction: Vault (chosen 14 Nov 2026).
+ *
+ * Every colour, font, size, radius, shadow and motion value of the interface
+ * lives here. Components in app.css read these tokens only, so a change to
+ * the look is a change to this file.
+ *
+ * Themes: light by default, dark when the system asks for it, and either one
+ * forced with data-theme="light" or data-theme="dark" on <html>.
+ * Contrast (WCAG 2.2 AA) was checked for every text and control pair below:
+ * text 4.5:1 or more, control borders and focus rings 3:1 or more.
+ */
+
+/* Fonts are served from this site: no requests to other hosts. Licences: /fonts/OFL-*.txt */
+@font-face {
+    font-family: "Fraunces";
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url("../fonts/fraunces-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: "Fraunces";
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url("../fonts/fraunces-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: "Source Sans 3";
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url("../fonts/source-sans-3-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: "Source Sans 3";
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url("../fonts/source-sans-3-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+    color-scheme: light;
+
+    /* Brand palette (fixed in both themes) */
+    --bb-green-900: #0A3B34;
+    --bb-green-800: #0A4A41;
+    --bb-green-700: #0E5A4F;   /* Vault green: actions, links */
+    --bb-mint-400: #5CC8AE;    /* Vault green for dark surfaces */
+    --bb-brass-500: #C9973F;   /* Brass: points, badges, highlights. Fills and icons only on light. */
+    --bb-brass-700: #8A6421;   /* Brass for words on light surfaces */
+    --bb-mist-50: #F3F6F4;
+    --bb-ink-900: #14201D;
+
+    /* Surfaces and text */
+    --color-bg: #F3F6F4;
+    --color-surface: #FFFFFF;
+    --color-surface-sunken: #F8FAF9;
+    --color-border: #D9E2DE;
+    --color-border-control: #7F918B;   /* inputs: 3.3:1 on white */
+    --color-text: #14201D;
+    --color-text-muted: #52625D;
+
+    /* Actions */
+    --color-primary: #0E5A4F;
+    --color-primary-hover: #0A4A41;
+    --color-primary-active: #0A3B34;
+    --color-on-primary: #FFFFFF;
+    --color-primary-soft: #E3EFEC;
+    --color-on-primary-soft: #0A3B34;
+    --color-focus: #0E5A4F;
+
+    /* Brass accent */
+    --color-accent: #C9973F;
+    --color-accent-text: #8A6421;
+    --color-accent-soft: #F6EEDD;
+
+    /* Status: always shown with an icon and a word, never by colour alone */
+    --color-success: #1E7A3C;
+    --color-success-soft: #E6F4EA;
+    --color-warning: #8A5300;
+    --color-warning-soft: #FBF1DC;
+    --color-danger: #B42318;
+    --color-danger-soft: #FDECEA;
+    --color-on-danger: #FFFFFF;
+    --color-info: #1F5FA8;
+    --color-info-soft: #E8F0FB;
+    --color-draft: #52625D;
+    --color-draft-soft: #EEF2F0;
+
+    /* Brand panel (sign-in side panel, later the app header) */
+    --color-panel: #0A3B34;
+    --color-on-panel: #E6EEEB;
+    --color-on-panel-muted: #A9C4BC;
+
+    /* Logo mark */
+    --mark-bg: #0E5A4F;
+    --mark-drawer: #F3F6F4;
+    --mark-pull: #C9973F;
+
+    /* Type */
+    --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+    --font-ui: "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+    --text-xs: 0.75rem;     /* 12 */
+    --text-sm: 0.875rem;    /* 14 */
+    --text-md: 1rem;        /* 16 */
+    --text-lg: 1.125rem;    /* 18 */
+    --text-xl: 1.375rem;    /* 22 */
+    --text-2xl: 1.75rem;    /* 28 */
+    --text-3xl: 2.25rem;    /* 36 */
+    --text-4xl: 3rem;       /* 48 */
+
+    --leading-tight: 1.2;
+    --leading-normal: 1.5;
+    --weight-regular: 400;
+    --weight-semibold: 600;
+    --weight-bold: 700;
+    --tracking-label: 0.08em;
+
+    /* Spacing: 8 px grid, with a 4 px half step */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.5rem;
+    --space-6: 2rem;
+    --space-7: 3rem;
+    --space-8: 4rem;
+
+    /* Shape */
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-pill: 999px;
+    --border-width: 1px;
+    --focus-ring: 3px;
+
+    /* Depth */
+    --shadow-1: 0 1px 2px rgba(14, 40, 35, 0.06);
+    --shadow-2: 0 1px 2px rgba(14, 40, 35, 0.06), 0 6px 18px rgba(14, 40, 35, 0.07);
+    --shadow-3: 0 2px 4px rgba(14, 40, 35, 0.08), 0 16px 40px rgba(14, 40, 35, 0.14);
+
+    /* Motion: short, and none when the system asks for reduced motion */
+    --duration-fast: 120ms;
+    --duration-base: 200ms;
+    --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+    /* Sizes */
+    --control-height: 2.75rem;      /* 44 px: main actions, phone friendly */
+    --control-height-sm: 2.25rem;   /* 36 px: secondary actions in dense tables */
+    --measure: 68ch;
+    --content-max: 72rem;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --color-bg: #0B1513;
+        --color-surface: #12201D;
+        --color-surface-sunken: #0F1B19;
+        --color-border: #22332F;
+        --color-border-control: #5E746D;
+        --color-text: #E6EEEB;
+        --color-text-muted: #9AABA6;
+        --color-primary: #5CC8AE;
+        --color-primary-hover: #74D3BC;
+        --color-primary-active: #4AB59B;
+        --color-on-primary: #0B1513;
+        --color-primary-soft: #173A33;
+        --color-on-primary-soft: #BFE9DE;
+        --color-focus: #5CC8AE;
+        --color-accent: #D8B266;
+        --color-accent-text: #D8B266;
+        --color-accent-soft: #2A2212;
+        --color-success: #7DD99A;
+        --color-success-soft: #13291B;
+        --color-warning: #E8B04B;
+        --color-warning-soft: #2A2212;
+        --color-danger: #FF8A80;
+        --color-danger-soft: #3A1715;
+        --color-on-danger: #2A0E0B;
+        --color-info: #8CB8F2;
+        --color-info-soft: #142338;
+        --color-draft: #9AABA6;
+        --color-draft-soft: #1A2926;
+        --color-panel: #0F2A25;
+        --color-on-panel: #E6EEEB;
+        --color-on-panel-muted: #A9C4BC;
+        --mark-bg: #5CC8AE;
+        --mark-drawer: #0B1513;
+        --mark-pull: #C9973F;
+        --shadow-1: none;
+        --shadow-2: none;
+        --shadow-3: 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --color-bg: #0B1513;
+    --color-surface: #12201D;
+    --color-surface-sunken: #0F1B19;
+    --color-border: #22332F;
+    --color-border-control: #5E746D;
+    --color-text: #E6EEEB;
+    --color-text-muted: #9AABA6;
+    --color-primary: #5CC8AE;
+    --color-primary-hover: #74D3BC;
+    --color-primary-active: #4AB59B;
+    --color-on-primary: #0B1513;
+    --color-primary-soft: #173A33;
+    --color-on-primary-soft: #BFE9DE;
+    --color-focus: #5CC8AE;
+    --color-accent: #D8B266;
+    --color-accent-text: #D8B266;
+    --color-accent-soft: #2A2212;
+    --color-success: #7DD99A;
+    --color-success-soft: #13291B;
+    --color-warning: #E8B04B;
+    --color-warning-soft: #2A2212;
+    --color-danger: #FF8A80;
+    --color-danger-soft: #3A1715;
+    --color-on-danger: #2A0E0B;
+    --color-info: #8CB8F2;
+    --color-info-soft: #142338;
+    --color-draft: #9AABA6;
+    --color-draft-soft: #1A2926;
+    --color-panel: #0F2A25;
+    --color-on-panel: #E6EEEB;
+    --color-on-panel-muted: #A9C4BC;
+    --mark-bg: #5CC8AE;
+    --mark-drawer: #0B1513;
+    --mark-pull: #C9973F;
+    --shadow-1: none;
+    --shadow-2: none;
+    --shadow-3: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --duration-fast: 0ms;
+        --duration-base: 0ms;
+    }
+}
