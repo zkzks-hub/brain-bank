@@ -1,0 +1,137 @@
+# Site connector
+
+The client's website sends its catalog to Brain Bank, one family at a time
+(system plan 12, build step S4). The site always starts the call. Brain Bank
+never calls the site and never changes it in this step.
+
+S4 part 1 built the receiving end: this protocol, the tables, and the
+connection screen. The plugin on the site (S4 part 2) follows this file.
+
+## Setting up a company
+
+Platform, Companies, the company, **Site connection** (`/platform/companies/{id}/site`):
+
+1. **Make the secret.** The screen shows the Brain Bank address, the connector
+   id and the secret **once**. The secret is stored encrypted with `APP_KEY`;
+   only its last four characters are shown again.
+2. Tick **Accept requests from the site** and save.
+3. Enter the three values in the connector on the site, and press its test button.
+
+**Make a new secret** replaces the old one at once. Switching the connection
+off refuses every request; exports already received are kept. A company
+without a running contract is refused too (`paused`). Every change is in the
+company's activity log (area "Site connection and catalog").
+
+## Signing
+
+Every request carries four headers:
+
+| Header | Value |
+|---|---|
+| `X-Brain-Bank-Connector` | the connector id (`bbc_…`) |
+| `X-Brain-Bank-Time` | Unix time in seconds |
+| `X-Brain-Bank-Nonce` | 16 to 64 characters `[A-Za-z0-9_-]`, new for every request |
+| `X-Brain-Bank-Signature` | lowercase hex HMAC-SHA256 with the secret over the text below |
+
+```
+v1\n{time}\n{nonce}\n{METHOD}\n{/path}\n{sha256 hex of the raw body}
+```
+
+`/path` is the path only, for example `/api/connector/ping` (no host, no query).
+An empty body hashes as the empty string. Reference: `App\Connector\Signature`.
+
+A request is refused when the time is more than 300 seconds off the server's
+clock, when the signature does not match, or when the nonce was seen before.
+Bodies over 8 MB are refused. Each address may make 120 requests a minute.
+There is no session and no cookie on these routes.
+
+**The development copy has a site password** (basic auth on the whole site,
+docs/SETUP.md). The connector sends that user and password as well, in the
+usual `Authorization: Basic` header. No path is left open without it.
+
+Refusals answer JSON `{"error": "<code>"}`:
+
+| Status | Code | Meaning |
+|---|---|---|
+| 401 | `unknown_connector` | no connector with that id |
+| 401 | `bad_headers` | a header is missing or malformed |
+| 401 | `clock` | time more than 5 minutes off |
+| 401 | `signature` | the signature does not match the secret |
+| 401 | `replayed` | the nonce was used before |
+| 403 | `connector_off` | the connection is switched off |
+| 403 | `no_secret` | no secret, or it cannot be read after an `APP_KEY` change |
+| 403 | `paused` | no contract covers today |
+| 413 | `too_large` | body over 8 MB |
+| 429 | `rate_limited` | over 120 requests a minute |
+
+The last refusal and its time show on the connection screen.
+
+## Endpoints
+
+All under `/api/connector`, JSON in and out.
+
+**`POST /ping`**, body `{}`: `{"ok": true, "protocol": 1, "company": "…", "server_time": …, "max_chunk_items": 100, "max_items": 20000}`.
+
+**`POST /exports`** starts an export of one family:
+
+```json
+{
+  "export_key": "uuid made by the site",
+  "family": {"site_id": 57, "slug": "mount-on-metal-tags", "name": "Mount-On-Metal Tags"},
+  "items": 230,
+  "chunks": 3,
+  "site_user": "the site user who pressed Send",
+  "site_url": "http://rfid.local",
+  "plugin_version": "0.1.0"
+}
+```
+
+`chunks` is between `ceil(items / 100)` and `items`; 0 only when `items` is 0.
+201 with the export state. Sending the same start again answers 200 with the
+same export; the same key with other numbers answers 409 `export_key_taken`.
+Starting a family while an earlier export of it is still arriving marks the
+earlier one failed.
+
+**`PUT /exports/{export_key}/chunks/{n}`**, `n` from 1, in any order:
+
+```json
+{"items": [{
+  "site_id": 4001,
+  "kind": "product",
+  "sku": "MOM-1",
+  "title": "…",
+  "status": "publish",
+  "url": "http://rfid.local/product/…/",
+  "modified_at": "2026-10-04T12:00:00Z",
+  "fields": {"…": "everything the defect report and snapshots need, as the site has it"}
+}]}
+```
+
+1 to 100 items; `fields` up to 512 KB each and kept exactly as sent. A chunk
+sent again with the same body answers 200 `"chunk": "already_received"`; with
+another body 409 `chunk_differs`. The same `site_id` twice in one export is
+422 `duplicate_item`. Invalid items answer 422 `invalid` with `fields`.
+
+**`GET /exports/{export_key}`**: the state, to resume after an interruption.
+
+**`POST /exports/{export_key}/finish`**: 200 `complete` when every chunk and
+item arrived, else 422 `missing_chunks` with the `missing` numbers, or
+`item_count`. Finishing twice is harmless. A finished export never changes.
+
+An export with no chunk for 24 hours is marked failed by the hourly clean-up,
+which also forgets nonces older than 10 minutes (`App\Connector\Housekeeping`).
+
+## Where the data goes
+
+| Table | Holds |
+|---|---|
+| `site_connectors` | one per company: id, encrypted secret, switch, last contact, last refusal |
+| `connector_nonces` | nonces seen in the last minutes |
+| `catalog_exports` | one push of one family: counts, state, who sent it |
+| `catalog_export_chunks` | which chunks arrived, with the sha256 of each body |
+| `catalog_items` | one row per product per export: site id, code, title, status, address, sha256 of its fields |
+| `catalog_item_bodies` | the fields JSON (big text in its own table) |
+
+Every table carries `tenant_id` and its indexes start with it. An export is a
+fixed record of what the site said at that time; the defect report (S4 part 3)
+and the snapshots (S4 part 4) read the latest complete export of a family.

@@ -87,6 +87,8 @@ class CompanyController extends Controller
             'activity' => ActivityEntry::query()->where('tenant_id', $company->id)->with('user')->orderByDesc('id')->limit(20)->get(),
             'aiProviders' => AiProvider::query()->where('active', true)->orderBy('name')->get(),
             'aiConsents' => AiConsent::query()->where('tenant_id', $company->id)->pluck('ai_provider_id')->map(fn ($id) => (int) $id)->all(),
+            'connector' => \App\Models\SiteConnector::query()->where('tenant_id', $company->id)->first(),
+            'lastExport' => \App\Models\CatalogExport::query()->where('tenant_id', $company->id)->orderByDesc('id')->first(),
         ]);
     }
 
