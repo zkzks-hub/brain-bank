@@ -2,27 +2,29 @@
 
 namespace App\Http\Controllers;
 
+use App\Auth\SignIn;
 use App\Models\ActivityEntry;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
+use Illuminate\Support\Timebox;
 
 /**
- * Sign-in and sign-out. Accounts are created by the platform owner
- * (php artisan brainbank:create-admin now, invitations in S2): there is no
- * registration and no password reset yet. Sign-in and sign-out are written to
- * the activity log as platform entries (no company).
+ * Sign-in and sign-out. Accounts come from invitations (or
+ * php artisan brainbank:create-admin for the Super Admin); there is no
+ * registration. Accounts with two-step verification go on to the code step.
+ *
+ * Every failure takes the same time and shows the same text, whether or not
+ * the email has an account, and whether or not it is logged against one.
+ * Five failures lock the email for 15 minutes (App\Auth\SignIn).
  */
 class SignInController extends Controller
 {
-    /** Same text for every failure, so it never tells whether an account exists. */
     private const FAILED = 'Sign-in failed. Check the email and password and try again.';
-
-    private const MAX_PER_ACCOUNT = 5;
 
     private const MAX_PER_ADDRESS = 20;
 
@@ -35,39 +37,57 @@ class SignInController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $email = Str::lower(trim((string) $request->input('email')));
-        $accountKey = 'sign-in:'.sha1($email).'|'.$request->ip();
+        $email = SignIn::normalise($request->input('email'));
+        $password = (string) $request->input('password');
         $addressKey = 'sign-in-ip:'.$request->ip();
 
-        foreach ([$accountKey => self::MAX_PER_ACCOUNT, $addressKey => self::MAX_PER_ADDRESS] as $key => $max) {
-            if (RateLimiter::tooManyAttempts($key, $max)) {
-                $seconds = RateLimiter::availableIn($key);
+        if (RateLimiter::tooManyAttempts($addressKey, self::MAX_PER_ADDRESS)) {
+            $seconds = RateLimiter::availableIn($addressKey);
 
-                return $this->failed($email, "Too many attempts. Wait {$seconds} seconds and try again.");
-            }
+            return $this->failed($email, "Too many attempts from this network. Wait {$seconds} seconds and try again.");
+        }
+        if ($minutes = SignIn::lockedFor($email)) {
+            return $this->failed($email, self::lockedMessage($minutes));
         }
 
         $valid = Validator::make(
-            ['email' => $email, 'password' => $request->input('password')],
+            ['email' => $email, 'password' => $password],
             ['email' => ['required', 'string', 'email', 'max:254'], 'password' => ['required', 'string', 'max:1024']],
         )->passes();
 
-        $signedIn = $valid && Auth::attemptWhen(
-            ['email' => $email, 'password' => (string) $request->input('password')],
-            fn (User $user) => $user->isActive(),
-        );
+        // The failure path (hash check, counting, logging) runs inside the timebox.
+        $user = (new Timebox)->call(function (Timebox $timebox) use ($valid, $email, $password, $addressKey) {
+            $account = $valid ? User::where('email', $email)->first() : null;
+            if ($account && $account->isActive() && Hash::check($password, $account->password)) {
+                $timebox->returnEarly();
 
-        if (! $signedIn) {
-            RateLimiter::hit($accountKey, 60);
+                return $account;
+            }
+
             RateLimiter::hit($addressKey, 60);
+            if ($valid) {
+                ActivityEntry::record('access.sign_in_failed', subject: $account,
+                    after: $account ? ['account' => $account->email] : [], kind: 'guest');
+                SignIn::failed($email, $account);
+            }
 
-            return $this->failed($email, self::FAILED);
+            return null;
+        }, (int) config('auth.timebox_duration'));
+
+        if (! $user) {
+            return ($minutes = SignIn::lockedFor($email))
+                ? $this->failed($email, self::lockedMessage($minutes))
+                : $this->failed($email, self::FAILED);
         }
 
-        RateLimiter::clear($accountKey);
-        $request->session()->regenerate();
-        $request->user()->forceFill(['last_sign_in_at' => now()])->save();
-        ActivityEntry::record('access.signed_in');
+        if ($user->hasTwoStep()) {
+            $request->session()->regenerate();
+            $request->session()->put(SignIn::PENDING, [$user->id, now()->getTimestamp()]);
+
+            return redirect()->route('two-step.challenge');
+        }
+
+        SignIn::complete($request, $user);
 
         return redirect()->intended('/');
     }
@@ -80,6 +100,12 @@ class SignInController extends Controller
         $request->session()->regenerateToken();
 
         return redirect('/');
+    }
+
+    public static function lockedMessage(int $minutes): string
+    {
+        return 'Too many failed attempts. Sign-in for this account is locked for '
+            .($minutes === 1 ? '1 more minute.' : "{$minutes} more minutes.");
     }
 
     private function failed(string $email, string $message): RedirectResponse

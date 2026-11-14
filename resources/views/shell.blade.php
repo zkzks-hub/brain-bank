@@ -109,6 +109,7 @@
                             <span><span class="chip chip-brass"><x-icon name="award" />Super Admin</span></span>
                         @endif
                     </div>
+                    <a class="menu-item" href="{{ route('account.security') }}" @if ($active === 'security') aria-current="page" @endif><x-icon name="shield" />Security</a>
                     @if ($user->is_super_admin)
                         <a class="menu-item" href="{{ route('platform.companies') }}"><x-icon name="building" />Companies</a>
                         <a class="menu-item" href="{{ route('design') }}"><x-icon name="gear" />Design system</a>

@@ -66,6 +66,37 @@ system plan.
   changed, never their text), workspace opened, sign-in and sign-out (platform
   entries, no company). IP, device and a hash of the session are kept with each.
 
+## Accounts and sign-in (S2 part 2, built)
+
+- **Invitations.** The Super Admin invites a person into a company with a
+  level (`ceo` or `member`, `Membership::LEVELS`) from the company page. The
+  email carries a single-use link valid for 72 hours; only its sha256 is
+  stored. The link is also shown once on the company page, for when mail is
+  not set up. Sending again makes a new link (the old one dies); cancel
+  closes it. Opening the link sets the name and password, creates the account
+  and its membership in one transaction, and signs the person in. An email
+  that already has an account gets the membership at once instead.
+- **Passwords.** 12 characters or more, paste allowed. "Forgot your
+  password?" emails a 60-minute single-use link (Laravel's broker); the reply
+  and its timing are the same for any email. A new or changed password ends
+  the account's other sessions.
+- **Lockout.** Five failed attempts (password or code) on an email lock it
+  for 15 minutes, whatever the network address, and whether or not the email
+  has an account. Each failure and each lockout is logged (the typed email is
+  kept only when it belongs to an account; passwords never). Three lockouts of
+  one account in 24 hours email the Super Admin. Code: `App\Auth\SignIn`.
+- **Two-step verification.** Authenticator app codes (RFC 6238, own
+  implementation in `App\Auth\Totp`; QR code by bacon/bacon-qr-code). Required
+  for the Super Admin and anyone with an active CEO membership: they are sent
+  to set it up before anything else. Optional for members. Each code works
+  once. Eight recovery codes, shown once, stored as keyed hashes. Lost phone:
+  `php artisan brainbank:reset-two-step`.
+- **Sessions.** Kept in the `sessions` table. They end 12 hours after sign-in
+  for two-step accounts and 14 days for members (`App\Http\Middleware\AccountGuard`).
+  The Security page lists them and signs out everywhere else. Disabling an
+  account deletes its sessions and password links, and the guard signs it out
+  on its next request.
+
 ## Not now
 
 Online payment, self sign-up, custom domains per tenant, a dedicated database
@@ -78,7 +109,7 @@ entry, so a tenant that demands its own database later is a config change.
 |---|---|
 | S0 | No client name in the server config. Tables `tenants`, `subscriptions`, `memberships` and platform-wide `users` (with `is_super_admin`) created; nothing reads them yet. |
 | S2 part 1 | Platform screens for companies and contracts, access rule, workspace switcher, activity log table (built) |
-| S2 part 2 | Invitations (people join a company with a level), password set and reset, lockout, second factor, sessions |
+| S2 part 2 | Invitations (people join a company with a level), password set and reset, lockout, second factor, sessions (built) |
 | S2 part 3 | Departments, permission editor, profile shell, people screens, activity log screens |
 | S3 | `tenant_id` on every table, the scoped data layer, cross-tenant isolation tests |
 | S9, S11 | Publishing and the advisor per tenant |

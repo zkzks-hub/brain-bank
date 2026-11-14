@@ -58,7 +58,7 @@ class SignInTest extends TestCase
         // Even the right password is refused while the limit holds.
         $this->post('/sign-in', ['email' => 'ada@example.com', 'password' => 'password'])
             ->assertSessionHasErrors('email');
-        $this->assertStringStartsWith('Too many attempts.', session('errors')->first('email'));
+        $this->assertStringStartsWith('Too many failed attempts.', session('errors')->first('email'));
         $this->assertGuest();
     }
 
