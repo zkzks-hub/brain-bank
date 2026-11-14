@@ -13,12 +13,12 @@ class TenancySchemaTest extends TestCase
 
     public function test_tenant_owned_tables_carry_tenant_id_and_their_indexes_start_with_it(): void
     {
-        foreach (['subscriptions', 'memberships', 'activity_log'] as $table) {
+        foreach (['subscriptions', 'memberships', 'departments', 'activity_log'] as $table) {
             $this->assertTrue(Schema::hasColumn($table, 'tenant_id'), "{$table}.tenant_id");
 
             foreach (Schema::getIndexes($table) as $index) {
-                if ($index['primary'] || $index['columns'] === ['user_id']) {
-                    continue; // primary key; the foreign key index for "my companies"
+                if ($index['primary'] || $index['columns'] === ['user_id'] || ($table === 'activity_log' && $index['columns'] === ['user_id', 'id'])) {
+                    continue; // primary key; "my companies"; one account's timeline across companies (platform screens)
                 }
                 $this->assertSame('tenant_id', $index['columns'][0], "{$table} index {$index['name']}");
             }

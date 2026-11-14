@@ -47,3 +47,10 @@ Buttons (`.btn`, `.btn-secondary`, `.btn-ghost`, `.btn-danger`, `.btn-sm`, `.btn
 - `.details` for label and value pairs, `.back-link` above a page title, `.page-head-actions` for up to three actions, `.tiles-4` for four number tiles.
 - The rail has a "Platform" group for the Super Admin (`.rail-heading`). The workspace in the top bar becomes a menu (`.workspace-menu`) for the Super Admin and for members of several companies.
 
+
+## People and activity screens (S2 part 3)
+
+- `<x-switches :selected :readonly />`: the permission switches as checklists, one fieldset per group (two columns from 60rem), or as a read-only list. Posts `permissions[]`.
+- `.filters`: a card of filter fields that wrap; `.inline-form` for one field and its button; `.pager` for Previous/Next or Newest/Older links (`pagination` view, no page numbers).
+- `.person-grid`: main column and side column on wide screens (person, account and profile pages); `.avatar-lg` for the profile header.
+- `<x-activity-entry :entry :company :details />`: `company` adds the company name (platform log), `details` the network address and device. Permission changes read as "added … removed …".

@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Mail\AddedToCompany;
 use App\Mail\InvitationLink;
 use App\Models\ActivityEntry;
+use App\Models\Department;
 use App\Models\Invitation;
 use App\Models\Membership;
 use App\Models\Tenant;
@@ -34,7 +35,11 @@ class InvitationController extends Controller
 {
     public function create(Tenant $company): View
     {
-        return view('platform.invitations.create', ['active' => 'companies', 'company' => $company]);
+        return view('platform.invitations.create', [
+            'active' => 'companies',
+            'company' => $company,
+            'departments' => $company->departments()->inUse()->orderBy('name')->get(),
+        ]);
     }
 
     public function store(Request $request, Tenant $company): RedirectResponse
@@ -44,14 +49,19 @@ class InvitationController extends Controller
             'name' => AccountRules::name(),
             'email' => ['required', 'string', 'email', 'max:254'],
             'level' => ['required', Rule::in(array_keys(Membership::LEVELS))],
-        ]);
+            'department_id' => ['nullable', 'integer', Rule::exists('departments', 'id')->where('tenant_id', $company->id)->whereNull('retired_at')],
+        ], ['department_id.exists' => 'Choose one of the company\'s departments.']);
         $level = Membership::LEVELS[$data['level']];
+        // CEOs belong to no department (system plan 5.1).
+        $department = $data['level'] === 'member' && ! empty($data['department_id']) ? Department::find($data['department_id']) : null;
 
         if ($user = User::where('email', $data['email'])->first()) {
             $this->refuseExisting($user, $company);
 
-            $membership = Membership::create(['tenant_id' => $company->id, 'user_id' => $user->id, 'level' => $data['level'], 'status' => 'active']);
-            ActivityEntry::record('membership.created', $company, $membership, after: ['account' => $user->email, 'level' => $data['level']]);
+            $membership = Membership::create(['tenant_id' => $company->id, 'user_id' => $user->id, 'level' => $data['level'],
+                'department_id' => $department?->id, 'permissions' => Membership::startingPermissions($data['level'], $department), 'status' => 'active']);
+            ActivityEntry::record('membership.created', $company, $membership,
+                after: array_filter(['account' => $user->email, 'level' => $data['level'], 'department' => $department?->name]));
             $this->mail($user->email, new AddedToCompany($user->name, $company->name, $level));
 
             return redirect()->route('platform.companies.show', $company)
@@ -62,12 +72,13 @@ class InvitationController extends Controller
             throw ValidationException::withMessages(['email' => 'An invitation to this email is already waiting. Send it again from the company page instead.']);
         }
 
-        [$invitation, $token] = DB::transaction(function () use ($company, $data, $request) {
+        [$invitation, $token] = DB::transaction(function () use ($company, $data, $department, $request) {
             $invitation = new Invitation(['tenant_id' => $company->id, 'email' => $data['email'], 'name' => $data['name'],
-                'level' => $data['level'], 'invited_by' => $request->user()->id]);
+                'level' => $data['level'], 'department_id' => $department?->id, 'invited_by' => $request->user()->id]);
             $token = $invitation->issueToken();
             $invitation->save();
-            ActivityEntry::record('invitation.sent', $company, $invitation, after: ['email' => $invitation->email, 'level' => $invitation->level]);
+            ActivityEntry::record('invitation.sent', $company, $invitation,
+                after: array_filter(['email' => $invitation->email, 'level' => $invitation->level, 'department' => $department?->name]));
 
             return [$invitation, $token];
         });

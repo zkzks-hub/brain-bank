@@ -2,11 +2,17 @@
 
 use App\Http\Controllers\Account\SecurityController;
 use App\Http\Controllers\Account\TwoStepController;
+use App\Http\Controllers\Company\ActivityController;
+use App\Http\Controllers\Company\DepartmentController;
+use App\Http\Controllers\Company\PeopleController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\Platform\AccountController;
+use App\Http\Controllers\Platform\ActivityController as PlatformActivityController;
 use App\Http\Controllers\Platform\CompanyController;
 use App\Http\Controllers\Platform\ContractController;
 use App\Http\Controllers\Platform\InvitationController as PlatformInvitationController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReviewSessionController;
 use App\Http\Controllers\SignInController;
 use App\Http\Controllers\TwoStepChallengeController;
@@ -59,6 +65,46 @@ Route::middleware('auth')->controller(ReviewSessionController::class)->group(fun
 
 // Switch the company you work in (members), or open one (Super Admin).
 Route::post('/workspace', [WorkspaceController::class, 'switch'])->middleware('auth')->name('workspace.switch');
+
+// Inside the current company: people, departments (the CEOs and the Super Admin),
+// the activity log (scoped by permission switches) and my profile.
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', ProfileController::class)->name('profile');
+
+    Route::controller(PeopleController::class)->prefix('people')->name('people')->group(function () {
+        Route::get('/', 'index');
+        Route::get('/{membership}', 'show')->whereNumber('membership')->name('.show');
+        Route::put('/{membership}/department', 'department')->whereNumber('membership')->name('.department');
+        Route::put('/{membership}/permissions', 'permissions')->whereNumber('membership')->name('.permissions');
+        Route::put('/{membership}/level', 'level')->whereNumber('membership')->name('.level');
+        Route::post('/{membership}/disable', 'disable')->whereNumber('membership')->name('.disable');
+        Route::post('/{membership}/enable', 'enable')->whereNumber('membership')->name('.enable');
+    });
+
+    Route::controller(DepartmentController::class)->prefix('departments')->name('departments')->group(function () {
+        Route::get('/', 'index');
+        Route::get('/new', 'create')->name('.create');
+        Route::post('/', 'store')->name('.store');
+        Route::get('/{department}/edit', 'edit')->whereNumber('department')->name('.edit');
+        Route::put('/{department}', 'update')->whereNumber('department')->name('.update');
+        Route::post('/{department}/retire', 'retire')->whereNumber('department')->name('.retire');
+        Route::post('/{department}/restore', 'restore')->whereNumber('department')->name('.restore');
+    });
+
+    Route::get('/activity', [ActivityController::class, 'index'])->name('activity');
+    Route::get('/activity/export', [ActivityController::class, 'export'])->name('activity.export');
+});
+
+// Platform: every account, and the whole activity log. Super Admin only.
+Route::middleware(['auth', 'super-admin'])->prefix('platform')->name('platform.')->group(function () {
+    Route::get('/accounts', [AccountController::class, 'index'])->name('accounts');
+    Route::get('/accounts/{account}', [AccountController::class, 'show'])->whereNumber('account')->name('accounts.show');
+    Route::post('/accounts/{account}/disable', [AccountController::class, 'disable'])->whereNumber('account')->name('accounts.disable');
+    Route::post('/accounts/{account}/enable', [AccountController::class, 'enable'])->whereNumber('account')->name('accounts.enable');
+    Route::post('/accounts/{account}/reset-two-step', [AccountController::class, 'resetTwoStep'])->whereNumber('account')->name('accounts.reset-two-step');
+    Route::get('/activity', [PlatformActivityController::class, 'index'])->name('activity');
+    Route::get('/activity/export', [PlatformActivityController::class, 'export'])->name('activity.export');
+});
 
 // Platform: companies and their contracts. Super Admin only; anyone else gets "not found".
 Route::middleware(['auth', 'super-admin'])->prefix('platform/companies')->name('platform.')->group(function () {
