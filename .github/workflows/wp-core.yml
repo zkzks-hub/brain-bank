@@ -1,0 +1,80 @@
+name: WordPress core
+
+# Keeps wp/ at the latest WordPress release. Only core is kept: wp/wp-content
+# is removed, because the application's content folder is app/.
+#
+# - Push to a working branch that changes this file: adds or updates core on that branch.
+# - Weekly, or by hand: when a new release is out, pushes a branch and opens a
+#   draft pull request against main. Merging it deploys the update.
+
+on:
+  push:
+    branches-ignore: [main]
+    paths: ['.github/workflows/wp-core.yml']
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: wp-core-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compare versions
+        id: v
+        run: |
+          latest=$(curl -fsSL https://api.wordpress.org/core/version-check/1.7/ | jq -r '.offers[0].version')
+          current=none
+          if [ -f wp/wp-includes/version.php ]; then
+            current=$(sed -n "s/^\$wp_version = '\([^']*\)';.*/\1/p" wp/wp-includes/version.php)
+          fi
+          echo "Latest: $latest. In the repository: $current."
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+          echo "current=$current" >> "$GITHUB_OUTPUT"
+
+      - name: Download and verify
+        if: steps.v.outputs.latest != steps.v.outputs.current
+        env:
+          V: ${{ steps.v.outputs.latest }}
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSLO "https://wordpress.org/wordpress-$V.tar.gz"
+          echo "$(curl -fsSL "https://wordpress.org/wordpress-$V.tar.gz.sha1")  wordpress-$V.tar.gz" | sha1sum -c -
+          tar -xzf "wordpress-$V.tar.gz"
+          rm -rf wordpress/wp-content
+          cd "$GITHUB_WORKSPACE"
+          rm -rf wp
+          mv "$RUNNER_TEMP/wordpress" wp
+
+      - name: Commit
+        if: steps.v.outputs.latest != steps.v.outputs.current
+        env:
+          V: ${{ steps.v.outputs.latest }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            git add -A wp
+            git commit -m "WordPress core $V"
+            git push
+          else
+            branch="wp-core-$V"
+            git switch -c "$branch"
+            git add -A wp
+            git commit -m "WordPress core $V"
+            git push -u origin "$branch"
+            gh pr create --draft --base main --head "$branch" \
+              --title "WordPress core $V" \
+              --body "Updates wp/ from ${{ steps.v.outputs.current }} to $V. Checksum verified against wordpress.org. Merge to deploy." \
+              || echo "::notice::Branch $branch pushed. Open the pull request by hand (Actions may not be allowed to open pull requests in this repository)."
+          fi
