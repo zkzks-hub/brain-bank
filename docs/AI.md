@@ -46,9 +46,63 @@ Facts checked on 14 Nov 2026: DeepSeek's API is OpenAI-compatible at
 `max_tokens`; `response_format` `json_object` only, and the prompt must ask for
 JSON; `reasoning_effort` none/low/high/max). Plan 8.2's assumption holds.
 
-## Still to build (S3 parts 2 to 4)
+## Request contract, routing and the ledger (S3 part 2, built)
 
-The `run(task, inputs)` contract with prompt templates and schema checks,
-routing per task with fallback, the ledger (`ai_calls`), caps and usage
-screens, and model, effort and budget per account with boosts. See the
-handover note in the project files.
+- **One call for all AI work** (plan 8.1): `app(App\Ai\TaskRunner::class)->run($task, $inputs, $company)`
+  returns `App\Ai\TaskRun`: `ok`, `data` (the checked answer), `error` (words fit
+  for a screen), `calls` (ledger rows), `cost()`. A provider failure never throws.
+  Options: `model:` (one model, no routing: the "Try" button), `effort:` (our step
+  for this run), `internal: true` (a public task given internal inputs, such as
+  internal test questions; it can never make an internal task public),
+  `budget:` (seconds for the whole run; default `config('ai.run_budget')` = 120),
+  `user:`. Pass `$company` as null only for platform work on sample input.
+- **Tasks** (`App\Ai\Tasks`): extract statements and answer (public); draft
+  selection knowledge, restate a correction, split added text (internal). Each
+  has versioned files in `resources/ai/tasks/<task>/<version>/`: `system.md`,
+  `prompt.md` (inputs as `{{name}}`, filled in one pass), `schema.json`,
+  `sample.json`. The prompt always ends with the schema, so providers without
+  a schema mode still get it. A new prompt version is a new folder plus the
+  `version` value; the ledger records which version answered.
+- **Router** (`App\Ai\Router`): the task's main model, then its fallback, each
+  skipped when the model or provider is off or has no key. **Data rule (8.4):**
+  internal work goes only to a provider whose switch is on AND, for a company's
+  work, that the company allowed (`ai_consents`, set on the company page). The
+  router enforces it whatever the routing table says.
+- **Check** (`App\Ai\Schema`): reads the JSON object out of the answer (code fences
+  and text around it are dropped) and checks it against the task schema (type,
+  properties, required, additionalProperties false, items, enum, lengths,
+  item counts, minimum, maximum). Providers get the schema without the length,
+  count and range words, which some JSON modes refuse; our check covers them.
+- **Order of attempts for each model:** send; on an error that can pass (429,
+  5xx, time-out) retry twice after 2 s and 6 s (`config/ai.php`); a final error
+  (401, 404, 400) moves on at once. A valid answer ends the run. An answer that
+  is not valid gets one repair request on the same model, with the problems
+  and the previous answer. A refusal or an answer cut at the output limit gets
+  no repair. Then the fallback gets the same chances. No time is left: stop.
+- **Ledger** `ai_calls`, one row per request (retries, repairs and fallbacks
+  each get one), grouped by `run`: company (null = platform), task, prompt
+  version, route (main, fallback, chosen), step (first, retry, repair),
+  provider, model, the model id that answered, effort, tokens (input including
+  cached, cached, output), cost in US dollars from the model's prices at the
+  time, milliseconds, stop, outcome (ok, invalid, limit, refused, error,
+  blocked), a short error. Append only. A run blocked before any request also
+  leaves one row (outcome blocked) so it shows up.
+- **Routing** `ai_routes`, one row per task: main model, fallback (a different
+  model; best on another provider), effort step, output limit (empty = the
+  task's own; never above the model's own limit). An internal task cannot be
+  routed to a provider whose switch is off.
+- **Screens** (Super Admin): `/platform/ai/tasks` (every task, its routes and
+  last outcome), `/platform/ai/tasks/{task}` (routing form, "Try on the sample"
+  through the whole contract, latest calls), `/platform/ai/calls` (the ledger
+  with task, company and outcome filters, and totals for the filter). The
+  company page has "AI and internal knowledge". Log entries:
+  `ai.route_updated` (platform), `ai.consent_updated` (company log).
+- **Time.** The queue worker runs with `--timeout=45`. A queued AI job must
+  call `run(..., budget: 40)` so the run ends inside it; each request's time
+  limit is cut to what is left of the budget. "Try" uses 100 s.
+
+## Still to build (S3 parts 3 and 4)
+
+Caps per provider, per task and overall (80 % alert, 100 % stop) and the usage
+screen by task, provider and day; then model, effort and budget per account
+with boosts. See the handover note in the project files.

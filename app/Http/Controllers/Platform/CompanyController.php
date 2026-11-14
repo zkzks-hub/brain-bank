@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Platform;
 
 use App\Http\Controllers\Controller;
 use App\Models\ActivityEntry;
+use App\Models\AiConsent;
+use App\Models\AiProvider;
 use App\Models\Department;
 use App\Models\Tenant;
 use Illuminate\Http\RedirectResponse;
@@ -83,6 +85,8 @@ class CompanyController extends Controller
             'peopleCount' => $company->memberships()->count(),
             'invitations' => $company->invitations()->open()->orderBy('expires_at')->limit(50)->get(),
             'activity' => ActivityEntry::query()->where('tenant_id', $company->id)->with('user')->orderByDesc('id')->limit(20)->get(),
+            'aiProviders' => AiProvider::query()->where('active', true)->orderBy('name')->get(),
+            'aiConsents' => AiConsent::query()->where('tenant_id', $company->id)->pluck('ai_provider_id')->map(fn ($id) => (int) $id)->all(),
         ]);
     }
 

@@ -33,6 +33,11 @@ class AiProvider extends Model
         ];
     }
 
+    public function consents(): HasMany
+    {
+        return $this->hasMany(AiConsent::class);
+    }
+
     public function models(): HasMany
     {
         return $this->hasMany(AiModel::class);
@@ -67,8 +72,12 @@ class AiProvider extends Model
         return $this->options[$name] ?? $default;
     }
 
-    /** @throws ProviderError when no key is saved or it can no longer be read */
-    public function adapter(): Adapter
+    /**
+     * $timeout shortens the saved time limit for this adapter (a run with little time left).
+     *
+     * @throws ProviderError when no key is saved or it can no longer be read
+     */
+    public function adapter(?int $timeout = null): Adapter
     {
         try {
             $key = (string) $this->api_key;
@@ -79,9 +88,14 @@ class AiProvider extends Model
             throw new ProviderError('No key is saved for this provider.');
         }
 
+        $options = $this->options ?? [];
+        if ($timeout !== null) {
+            $options['timeout'] = min($timeout, (int) ($options['timeout'] ?? \App\Ai\Providers::DEFAULT_TIMEOUT));
+        }
+
         return match ($this->kind) {
-            'anthropic' => new Anthropic($this->base_url, $key, $this->options ?? []),
-            default => new OpenAiCompatible($this->base_url, $key, $this->options ?? []),
+            'anthropic' => new Anthropic($this->base_url, $key, $options),
+            default => new OpenAiCompatible($this->base_url, $key, $options),
         };
     }
 }

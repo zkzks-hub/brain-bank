@@ -47,6 +47,8 @@
         'ai.provider_tested' => 'tested the connection to an AI provider',
         'ai.model_created' => 'added an AI model',
         'ai.model_updated' => 'changed an AI model',
+        'ai.route_updated' => 'changed the routing of an AI task',
+        'ai.consent_updated' => 'changed which AI providers may receive internal knowledge',
     ][$entry->action] ?? $entry->action;
     $labels = ['name' => 'Name', 'slug' => 'Short name', 'plan' => 'Plan', 'starts_on' => 'Starts on', 'ends_on' => 'Ends on',
         'status' => 'Status', 'source' => 'Source', 'contract_ref' => 'Reference', 'notes' => 'Notes',
@@ -55,7 +57,8 @@
         'from' => 'From', 'to' => 'To', 'company' => 'Company',
         'kind' => 'Type', 'base_url' => 'Address', 'api_key' => 'Key', 'options' => 'Request options', 'internal_knowledge' => 'May receive internal knowledge',
         'active' => 'In use', 'ok' => 'Connected', 'note' => 'Result', 'model' => 'Model', 'label' => 'Label', 'input_price' => 'Input price',
-        'cached_input_price' => 'Cached input price', 'output_price' => 'Output price', 'max_output_tokens' => 'Output limit', 'effort' => 'Effort'];
+        'cached_input_price' => 'Cached input price', 'output_price' => 'Output price', 'max_output_tokens' => 'Output limit', 'effort' => 'Effort',
+        'task' => 'Task', 'main' => 'Main model', 'fallback' => 'Fallback', 'internal_providers' => 'Providers allowed internal knowledge'];
     $levels = \App\Models\Membership::LEVELS;
     $show = fn ($value, $field = null) => match (true) {
         $value === null || $value === '' || $value === [] => 'empty',

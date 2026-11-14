@@ -98,6 +98,33 @@
                 </div>
             @endif
         </section>
+
+        <section class="card stack" aria-labelledby="ai-consent">
+            <h2 id="ai-consent">AI and internal knowledge</h2>
+            <p class="muted">The company decides which AI providers may receive its internal facts and staff input. Record its choice here. A provider also needs its own switch on.</p>
+            @if ($aiProviders->isEmpty())
+                <p class="muted">No AI providers are in use yet.</p>
+            @else
+                <form class="stack" method="post" action="{{ route('platform.companies.ai-consent', $company) }}">
+                    @csrf
+                    @method('put')
+                    <div class="choice-list">
+                        @foreach ($aiProviders as $provider)
+                            <label class="choice">
+                                <input type="checkbox" name="providers[]" value="{{ $provider->id }}" @checked(in_array($provider->id, $aiConsents, true))>
+                                <span class="row-main">
+                                    <span class="row-title">{{ $provider->name }}</span>
+                                    <span class="row-meta">{{ $provider->internal_knowledge ? 'Its switch allows internal knowledge.' : 'Its own switch is off, so it gets none until that is on too.' }}</span>
+                                </span>
+                            </label>
+                        @endforeach
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-secondary">Save choices</button>
+                    </div>
+                </form>
+            @endif
+        </section>
     </div>
 
     <div class="stack-lg">

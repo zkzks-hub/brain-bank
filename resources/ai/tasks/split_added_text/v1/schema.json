@@ -1,0 +1,17 @@
+{
+  "type": "object",
+  "properties": {
+    "statements": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {"type": "string", "minLength": 1, "maxLength": 600}
+    },
+    "skipped": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {"type": "string", "maxLength": 600}
+    }
+  },
+  "required": ["statements", "skipped"],
+  "additionalProperties": false
+}
