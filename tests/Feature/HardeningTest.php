@@ -25,6 +25,7 @@ class HardeningTest extends TestCase
                 ->assertHeader('X-Frame-Options', 'DENY')
                 ->assertHeader('Referrer-Policy', 'same-origin');
             $this->assertStringContainsString("default-src 'none'", $response->headers->get('Content-Security-Policy'));
+            $this->assertStringContainsString("font-src 'self'", $response->headers->get('Content-Security-Policy'));
             $this->assertStringNotContainsString('unsafe-inline', $response->headers->get('Content-Security-Policy'));
             $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
         }

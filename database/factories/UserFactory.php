@@ -20,6 +20,11 @@ class UserFactory extends Factory
         ];
     }
 
+    public function superAdmin(): static
+    {
+        return $this->state(fn () => ['is_super_admin' => true]);
+    }
+
     public function disabled(): static
     {
         return $this->state(fn () => ['status' => 'disabled']);
