@@ -1,9 +1,8 @@
 <?php
 /**
- * Plugin Name: Expert Desk access gate
+ * Plugin Name: Access gate
  * Description: Guests see the sign-in screen and nothing else. Members never reach the WordPress admin screens.
  * Version: 0.1.0
- * Author: ParaGuru LLC
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -27,8 +26,9 @@ function xd_current_route() {
 }
 
 /**
- * Who may open the WordPress admin screens. Only the Super Admin, for
- * maintenance. Departments and permission switches arrive in S2.
+ * Who may open the WordPress admin screens: the platform Super Admin only,
+ * for maintenance. Company accounts, their roles and departments are
+ * application records (S2), never WordPress administrators.
  */
 function xd_can_use_wp_admin() {
 	return current_user_can( 'manage_options' );
@@ -53,7 +53,7 @@ function xd_render_screen( $screen, $status = 200, $data = array() ) {
 		$xd = $data;
 		require $template;
 	} else {
-		echo '<!doctype html><meta charset="utf-8"><title>Expert Desk</title><p>Expert Desk is unavailable. Please try again later.</p>';
+		echo '<!doctype html><meta charset="utf-8"><title>Unavailable</title><p>This service is unavailable. Please try again later.</p>';
 	}
 
 	exit;
@@ -192,6 +192,27 @@ add_action(
 		wp_safe_redirect( home_url( '/' ) );
 		exit;
 	}
+);
+
+/*
+ * The installer and the database upgrade screen stay reachable for the
+ * Super Admin only once WordPress is installed.
+ */
+add_action(
+	'init',
+	function () {
+		$script = isset( $_SERVER['SCRIPT_FILENAME'] ) ? realpath( (string) $_SERVER['SCRIPT_FILENAME'] ) : false;
+		$guard  = array( realpath( ABSPATH . 'wp-admin/install.php' ), realpath( ABSPATH . 'wp-admin/upgrade.php' ) );
+		if ( ! $script || ! in_array( $script, $guard, true ) ) {
+			return;
+		}
+		if ( ! is_blog_installed() || xd_can_use_wp_admin() ) {
+			return;
+		}
+		wp_safe_redirect( home_url( '/' ) );
+		exit;
+	},
+	0
 );
 
 /*

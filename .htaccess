@@ -1,4 +1,4 @@
-# Expert Desk web rules.
+# Web rules.
 # Development copy on the hosting: password on the folder, no indexing.
 
 Options -Indexes
@@ -8,8 +8,8 @@ DirectoryIndex index.php
 # If the file is missing, nobody gets in. Change the path when the
 # application moves to another address or hosting account (docs/SETUP.md).
 AuthType Basic
-AuthName "Expert Desk"
-AuthUserFile /home/u980201709/domains/lime-marten-921534.hostingersite.com/expert-desk-private/.htpasswd
+AuthName "Restricted"
+AuthUserFile /home/u980201709/domains/lime-marten-921534.hostingersite.com/brain-bank-private/.htpasswd
 Require valid-user
 
 <FilesMatch "^(wp-config\.php|\.git.*|\.ht.*)$">

@@ -1,12 +1,12 @@
 <?php
 /**
- * Start page for signed-in members. Placeholder until the dashboard (S1, S2).
+ * Start page for signed-in members. Placeholder until the platform and
+ * company dashboards (S1, S2).
  */
 
 defined( 'ABSPATH' ) || exit;
 
 $xd_user      = wp_get_current_user();
-$xd_workspace = xd_workspace_name();
 $xd_labels    = array(
 	'ok'   => 'OK',
 	'warn' => 'Check',
@@ -28,10 +28,7 @@ xd_screen_open( 'Start', 'xd-page' );
 
 <main id="main" class="xd-shell">
 	<h1>Welcome, <?php echo esc_html( $xd_user->display_name ); ?></h1>
-	<?php if ( '' !== $xd_workspace ) : ?>
-		<p class="xd-lead"><?php echo esc_html( $xd_workspace ); ?> workspace</p>
-	<?php endif; ?>
-	<p>The workspace is being set up. Screens arrive with the next releases.</p>
+	<p>The platform is being set up. Screens arrive with the next releases.</p>
 
 	<?php if ( xd_can_use_wp_admin() ) : ?>
 		<section class="xd-card" aria-labelledby="xd-setup-title">

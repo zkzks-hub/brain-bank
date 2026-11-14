@@ -38,12 +38,16 @@ function wp_install_defaults( $user_id ) {
 	);
 
 	update_option( 'blogdescription', '' );
-	update_option( 'users_can_register', 0 );
 	update_option( 'default_role', 'subscriber' );
 	update_option( 'default_comment_status', 'closed' );
 	update_option( 'default_ping_status', 'closed' );
 	update_option( 'default_pingback_flag', 0 );
-	update_option( 'blog_public', 0 );
+
+	// Written directly: the hardening plugin filters these two options, so
+	// update_option() would see no change and skip the write.
+	foreach ( array( 'users_can_register', 'blog_public' ) as $option ) {
+		$wpdb->update( $wpdb->options, array( 'option_value' => '0' ), array( 'option_name' => $option ) );
+	}
 
 	// Clean addresses for application screens.
 	$wp_rewrite->set_permalink_structure( '/%postname%/' );

@@ -1,5 +1,5 @@
 # Server-side config with credentials lives outside the repository
-expert-desk-private/
+brain-bank-private/
 config.local.php
 .env
 *.log

@@ -1,6 +1,6 @@
 <?php
 /**
- * Expert Desk theme helpers: the page frame shared by every screen.
+ * Theme helpers: the page frame shared by every screen.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -17,10 +17,10 @@ function xd_asset_url( $file ) {
 }
 
 /**
- * Workspace name from the server config, for example the client's name.
+ * Product name. One value, set in wp-config.php (overridable in the server config).
  */
-function xd_workspace_name() {
-	return defined( 'XD_WORKSPACE_NAME' ) ? XD_WORKSPACE_NAME : '';
+function xd_product_name() {
+	return defined( 'XD_PRODUCT_NAME' ) ? XD_PRODUCT_NAME : 'Brain Bank';
 }
 
 /**
@@ -37,7 +37,7 @@ function xd_screen_open( $title, $body = '' ) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="color-scheme" content="light dark">
-<title><?php echo esc_html( $title . ' | Expert Desk' ); ?></title>
+<title><?php echo esc_html( $title . ' | ' . xd_product_name() ); ?></title>
 <link rel="stylesheet" href="<?php echo esc_url( xd_asset_url( 'app.css' ) ); ?>">
 </head>
 <body class="<?php echo esc_attr( $body ); ?>">
@@ -46,13 +46,12 @@ function xd_screen_open( $title, $body = '' ) {
 }
 
 /**
- * Product mark: the name, with the maker underneath.
+ * Product mark. Text only until the product's own identity (S1).
  */
 function xd_brand() {
 	?>
 	<div class="xd-brand">
-		<span class="xd-brand__name">Expert Desk</span>
-		<span class="xd-brand__by">by ParaGuru</span>
+		<span class="xd-brand__name"><?php echo esc_html( xd_product_name() ); ?></span>
 	</div>
 	<?php
 }
@@ -62,9 +61,6 @@ function xd_brand() {
  */
 function xd_screen_close() {
 	?>
-<footer class="xd-footer">
-	<p>&copy; <?php echo esc_html( gmdate( 'Y' ) ); ?> ParaGuru LLC</p>
-</footer>
 </body>
 </html>
 	<?php

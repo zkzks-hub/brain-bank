@@ -1,9 +1,9 @@
 /*
- * Expert Desk application styles.
+ * Application styles.
  *
  * Design tokens first. Every rule below reads tokens only, so a brand change
  * is a change to this block. The colour values are interim and neutral; the
- * ParaGuru brand tokens replace them in S1 (brand and design system).
+ * product's own identity and colours replace them in S1 (design system).
  * Contrast targets: text 4.5:1, large text and controls 3:1 (WCAG 2.2 AA).
  */
 
@@ -154,11 +154,6 @@ a {
 	letter-spacing: -0.01em;
 }
 
-.xd-brand__by {
-	font-size: var(--xd-text-xs);
-	color: var(--xd-text-muted);
-}
-
 /* Sign-in */
 
 .xd-auth {
@@ -180,11 +175,6 @@ a {
 
 .xd-auth__title {
 	margin-block-start: var(--xd-space-6);
-}
-
-.xd-auth__workspace {
-	color: var(--xd-text-muted);
-	margin-block-start: calc(-1 * var(--xd-space-2));
 }
 
 .xd-auth__note {
@@ -436,18 +426,6 @@ a {
 	.xd-topbar {
 		padding-inline: var(--xd-space-4);
 	}
-}
-
-.xd-footer {
-	padding: var(--xd-space-4) var(--xd-space-5);
-	font-size: var(--xd-text-xs);
-	color: var(--xd-text-muted);
-	text-align: center;
-}
-
-.xd-footer p {
-	margin: 0;
-	max-inline-size: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

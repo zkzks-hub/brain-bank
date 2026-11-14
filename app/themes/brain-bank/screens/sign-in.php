@@ -8,7 +8,6 @@
 defined( 'ABSPATH' ) || exit;
 
 $xd_error     = isset( $xd['error'] ) ? (string) $xd['error'] : '';
-$xd_workspace = xd_workspace_name();
 
 xd_screen_open( 'Sign in', 'xd-page xd-page--auth' );
 ?>
@@ -17,9 +16,6 @@ xd_screen_open( 'Sign in', 'xd-page xd-page--auth' );
 		<?php xd_brand(); ?>
 
 		<h1 class="xd-auth__title">Sign in</h1>
-		<?php if ( '' !== $xd_workspace ) : ?>
-			<p class="xd-auth__workspace"><?php echo esc_html( $xd_workspace ); ?> workspace</p>
-		<?php endif; ?>
 
 		<?php if ( '' !== $xd_error ) : ?>
 			<div class="xd-notice xd-notice--error" role="alert" id="xd-sign-in-error">

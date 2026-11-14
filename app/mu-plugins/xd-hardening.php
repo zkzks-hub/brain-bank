@@ -1,9 +1,8 @@
 <?php
 /**
- * Plugin Name: Expert Desk hardening
- * Description: Security baseline for the Expert Desk engine. Always on.
+ * Plugin Name: Hardening
+ * Description: Security baseline for the engine. Always on.
  * Version: 0.1.0
- * Author: ParaGuru LLC
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -32,13 +31,14 @@ add_filter(
 
 /*
  * REST API: signed-in users only.
- * Priority 101 runs after the core cookie and nonce check, so a request that
- * failed that check is treated as a guest and refused here.
+ * Priority 101 runs after the core cookie and nonce check. That check returns
+ * true for a request without a valid nonce and signs it out, so anything that
+ * is not an error is judged here by whether a user is still signed in.
  */
 add_filter(
 	'rest_authentication_errors',
 	function ( $result ) {
-		if ( ! empty( $result ) ) {
+		if ( is_wp_error( $result ) ) {
 			return $result;
 		}
 		if ( ! is_user_logged_in() ) {

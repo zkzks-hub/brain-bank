@@ -1,9 +1,9 @@
 <?php
 /**
- * Expert Desk engine configuration.
+ * Engine configuration.
  *
  * This file holds no secrets. Database credentials and the base address are
- * read from expert-desk-private/config.php, a file that lives on the server,
+ * read from brain-bank-private/config.php, a file that lives on the server,
  * outside the web root and outside this repository. See docs/SETUP.md.
  *
  * WordPress core sits in wp/ and is never edited by hand. The application's
@@ -12,7 +12,7 @@
 
 $xd_config = null;
 
-// Look for expert-desk-private/config.php in the folders above this one.
+// Look for brain-bank-private/config.php in the folders above this one.
 // On a web request, a copy inside the document root is refused.
 $xd_docroot = ! empty( $_SERVER['DOCUMENT_ROOT'] ) ? realpath( $_SERVER['DOCUMENT_ROOT'] ) : false;
 $xd_dir     = __DIR__;
@@ -22,7 +22,7 @@ for ( $xd_i = 0; $xd_i < 6; $xd_i++ ) {
 		break;
 	}
 	$xd_dir  = $xd_parent;
-	$xd_file = $xd_dir . '/expert-desk-private/config.php';
+	$xd_file = $xd_dir . '/brain-bank-private/config.php';
 	if ( ! is_file( $xd_file ) ) {
 		continue;
 	}
@@ -30,14 +30,14 @@ for ( $xd_i = 0; $xd_i < 6; $xd_i++ ) {
 		continue;
 	}
 	$xd_config = require $xd_file;
-	define( 'XD_PRIVATE_DIR', $xd_dir . '/expert-desk-private' );
+	define( 'XD_PRIVATE_DIR', $xd_dir . '/brain-bank-private' );
 	break;
 }
 unset( $xd_docroot, $xd_dir, $xd_i, $xd_parent, $xd_file );
 
 if ( ! is_array( $xd_config ) || empty( $xd_config['base_url'] ) || empty( $xd_config['db_core']['name'] ) ) {
 	if ( 'cli' === PHP_SAPI ) {
-		fwrite( STDERR, "Expert Desk: expert-desk-private/config.php is missing or incomplete.\n" );
+		fwrite( STDERR, "brain-bank-private/config.php is missing or incomplete.\n" );
 		exit( 1 );
 	}
 	header( 'HTTP/1.1 503 Service Unavailable' );
@@ -82,9 +82,10 @@ define( 'WP_HOME', rtrim( $xd_config['base_url'], '/' ) );
 define( 'WP_SITEURL', WP_HOME . '/wp' );
 define( 'WP_CONTENT_DIR', __DIR__ . '/app' );
 define( 'WP_CONTENT_URL', WP_HOME . '/app' );
-define( 'WP_DEFAULT_THEME', 'expert-desk' );
+define( 'WP_DEFAULT_THEME', 'brain-bank' );
 
-define( 'XD_WORKSPACE_NAME', isset( $xd_config['workspace_name'] ) ? (string) $xd_config['workspace_name'] : '' );
+// Product name, shown on every screen. One value; the server config can override it.
+define( 'XD_PRODUCT_NAME', ! empty( $xd_config['product_name'] ) ? (string) $xd_config['product_name'] : 'Brain Bank' );
 define( 'WP_ENVIRONMENT_TYPE', isset( $xd_config['environment'] ) ? $xd_config['environment'] : 'development' );
 
 // Code changes come from the repository only. No editor, no installs, no
