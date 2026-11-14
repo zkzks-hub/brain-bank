@@ -21,7 +21,13 @@ class Membership extends Model
 
     protected function casts(): array
     {
-        return ['permissions' => 'array'];
+        return ['permissions' => 'array', 'ai_custom' => 'boolean', 'ai_monthly_usd' => 'decimal:2'];
+    }
+
+    /** The AI model set here (plan 8.7); null: the task's routing. */
+    public function aiModel(): BelongsTo
+    {
+        return $this->belongsTo(AiModel::class, 'ai_model_id');
     }
 
     public function tenant(): BelongsTo

@@ -10,6 +10,7 @@ use App\Models\Tenant;
 /**
  * Picks the models a task may run on (system plan 8.1 step 2): the task's
  * main model, then its fallback, each only when it can take the request.
+ * A personal run puts the person's own model in front of them.
  * The data rule (8.4) is enforced here, whatever the routing table says:
  * internal work goes only to a provider whose switch is on and, for a
  * company's work, that the company allowed.
@@ -20,13 +21,19 @@ final class Router
      * @return array{0: list<array{0: string, 1: AiModel}>, 1: list<string>}
      *                                                                        the usable [route, model] pairs in order, and why the others were left out
      */
-    public function candidates(string $task, ?Tenant $tenant, bool $internal, ?AiModel $chosen = null): array
+    public function candidates(string $task, ?Tenant $tenant, bool $internal, ?AiModel $chosen = null, ?AiModel $preferred = null): array
     {
         if ($chosen) {
             $list = [['chosen', $chosen]];
         } else {
+            // A person's own model (plan 8.7) goes first; the task's routing stays behind it.
             $route = AiRoute::query()->with(['mainModel.provider', 'fallbackModel.provider'])->where('task', $task)->first();
-            $list = array_values(array_filter([['main', $route?->mainModel], ['fallback', $route?->fallbackModel]], fn ($pair) => $pair[1] !== null));
+            $list = [];
+            foreach ([['account', $preferred], ['main', $route?->mainModel], ['fallback', $route?->fallbackModel]] as [$name, $model]) {
+                if ($model && ! in_array($model->id, array_map(fn ($pair) => $pair[1]->id, $list), true)) {
+                    $list[] = [$name, $model];
+                }
+            }
             if ($list === []) {
                 return [[], ['No model is routed for this task.']];
             }

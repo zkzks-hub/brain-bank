@@ -3,12 +3,14 @@
 use App\Http\Controllers\Account\SecurityController;
 use App\Http\Controllers\Account\TwoStepController;
 use App\Http\Controllers\Company\ActivityController;
+use App\Http\Controllers\Company\BoostController;
 use App\Http\Controllers\Company\DepartmentController;
 use App\Http\Controllers\Company\PeopleController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\Platform\AccountController;
 use App\Http\Controllers\Platform\ActivityController as PlatformActivityController;
+use App\Http\Controllers\Platform\AiAccountController;
 use App\Http\Controllers\Platform\AiCallController;
 use App\Http\Controllers\Platform\AiCapController;
 use App\Http\Controllers\Platform\AiConsentController;
@@ -100,6 +102,16 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/activity', [ActivityController::class, 'index'])->name('activity');
     Route::get('/activity/export', [ActivityController::class, 'export'])->name('activity.export');
+
+    // AI effort boosts (plan 8.7): a person asks; the company's CEOs and the Super Admin answer.
+    Route::post('/profile/boost', [BoostController::class, 'ask'])->name('boosts.ask');
+    Route::controller(BoostController::class)->prefix('boosts')->name('boosts')->group(function () {
+        Route::get('/', 'index');
+        Route::post('/', 'store')->name('.store');
+        Route::post('/{boost}/grant', 'grant')->whereNumber('boost')->name('.grant');
+        Route::post('/{boost}/decline', 'decline')->whereNumber('boost')->name('.decline');
+        Route::post('/{boost}/revoke', 'revoke')->whereNumber('boost')->name('.revoke');
+    });
 });
 
 // Platform: every account, and the whole activity log. Super Admin only.
@@ -158,6 +170,15 @@ Route::middleware(['auth', 'super-admin'])->prefix('platform/ai')->name('platfor
     Route::get('/usage', [AiUsageController::class, 'index'])->name('.usage');
     Route::get('/caps', [AiCapController::class, 'index'])->name('.caps');
     Route::put('/caps', [AiCapController::class, 'update'])->name('.caps.update');
+
+    // Model, effort and budget per account, department defaults (plan 8.7).
+    Route::get('/accounts', [AiAccountController::class, 'index'])->name('.accounts');
+    Route::put('/accounts/when-used', [AiAccountController::class, 'mode'])->name('.accounts.mode');
+    Route::get('/accounts/{membership}', [AiAccountController::class, 'show'])->whereNumber('membership')->name('.accounts.show');
+    Route::put('/accounts/{membership}', [AiAccountController::class, 'update'])->whereNumber('membership')->name('.accounts.update');
+    Route::post('/accounts/{membership}/try', [AiAccountController::class, 'try'])->whereNumber('membership')->name('.accounts.try');
+    Route::get('/departments/{department}', [AiAccountController::class, 'department'])->whereNumber('department')->name('.departments.show');
+    Route::put('/departments/{department}', [AiAccountController::class, 'updateDepartment'])->whereNumber('department')->name('.departments.update');
 });
 
 // Any other address: guests go back to /, signed-in users get "not found".

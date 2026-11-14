@@ -100,6 +100,7 @@ class ActivityEntry extends Model
             $subject instanceof AiProvider => 'ai_provider',
             $subject instanceof AiModel => 'ai_model',
             $subject instanceof AiRoute => 'ai_route',
+            $subject instanceof AiBoost => 'ai_boost',
             default => strtolower(class_basename($subject)),
         };
     }

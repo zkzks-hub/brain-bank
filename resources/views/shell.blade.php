@@ -29,6 +29,8 @@
             ? ['key' => 'activity', 'label' => 'Activity', 'icon' => 'activity', 'url' => $company ? route('activity') : null, 'phone' => true] : null,
         $user->managesPeopleIn($company)
             ? ['key' => 'people', 'label' => 'People', 'icon' => 'users', 'url' => route('people'), 'phone' => true] : null,
+        $user->managesPeopleIn($company)
+            ? ['key' => 'boosts', 'label' => 'Boosts', 'icon' => 'bolt', 'url' => route('boosts'), 'phone' => false] : null,
     ]));
     $platformNavigation = $user->is_super_admin ? [
         ['key' => 'companies', 'label' => 'Companies', 'icon' => 'building', 'url' => route('platform.companies')],
