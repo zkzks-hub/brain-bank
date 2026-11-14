@@ -15,7 +15,7 @@ class ReviewSessionTest extends TestCase
         $this->get('/review')->assertRedirect('/');
         $this->post('/review/1', ['action' => 'approve'])->assertRedirect('/');
 
-        $member = User::factory()->create();
+        $member = $this->member();
         $this->actingAs($member)->get('/review')->assertNotFound();
         $this->actingAs($member)->post('/review/1', ['action' => 'approve'])->assertNotFound();
         $this->actingAs($member)->post('/review/1/undo')->assertNotFound();

@@ -36,12 +36,6 @@ class User extends Authenticatable
         return $this->hasMany(Membership::class);
     }
 
-    /** The company shown in the top bar. Until the switcher arrives (S2): the first active membership. */
-    public function currentTenant(): ?Tenant
-    {
-        return $this->memberships()->where('status', 'active')->orderBy('id')->with('tenant')->first()?->tenant;
-    }
-
     /** Up to two letters for the account badge, for example "MS". */
     public function initials(): string
     {

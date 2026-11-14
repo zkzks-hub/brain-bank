@@ -44,7 +44,7 @@ class DesignSystemTest extends TestCase
 
     public function test_members_get_not_found_on_the_design_page(): void
     {
-        $this->actingAs(User::factory()->create())->get('/design')->assertNotFound();
+        $this->actingAs($this->member())->get('/design')->assertNotFound();
     }
 
     public function test_the_super_admin_sees_the_design_page(): void
@@ -60,6 +60,6 @@ class DesignSystemTest extends TestCase
     public function test_the_super_admin_home_links_to_the_design_page(): void
     {
         $this->actingAs(User::factory()->superAdmin()->create())->get('/')->assertSee(route('design'), false);
-        $this->actingAs(User::factory()->create())->get('/')->assertDontSee(route('design'), false);
+        $this->actingAs($this->member())->get('/')->assertOk()->assertDontSee(route('design'), false);
     }
 }

@@ -14,7 +14,7 @@ class SignInTest extends TestCase
 
     public function test_a_user_signs_in_and_sees_the_home_screen(): void
     {
-        $user = User::factory()->create(['email' => 'ada@example.com', 'password' => 'correct horse battery']);
+        $user = $this->member(attributes: ['email' => 'ada@example.com', 'password' => 'correct horse battery']);
 
         $this->post('/sign-in', ['email' => ' ADA@example.com ', 'password' => 'correct horse battery'])
             ->assertRedirect('/');
@@ -72,7 +72,7 @@ class SignInTest extends TestCase
 
     public function test_signed_in_users_get_not_found_for_unknown_addresses(): void
     {
-        $this->actingAs(User::factory()->create());
+        $this->actingAs($this->member());
 
         $this->get('/nothing-here')->assertNotFound()->assertSee('Not Found');
         $this->getJson('/api/nothing-here')->assertNotFound();

@@ -37,3 +37,13 @@ Buttons (`.btn`, `.btn-secondary`, `.btn-ghost`, `.btn-danger`, `.btn-sm`, `.btn
 - **Menus** are `<details>` elements, so they work without scripts.
 - **Focus screens** (the review session) leave the shell: an exit button, progress and points at the top, the decision bar fixed at the bottom on phones (Approve on the lowest row, in thumb reach), under the card from 48rem.
 - **Prototype content.** The dashboard and the review session show sample content from `app/Prototype/SampleData.php` to the Super Admin only, labelled as sample. Other accounts see the empty state. The review decisions live in the session only. Both are replaced by the real tables in S3 to S5; the routes and form fields of the review session stay.
+
+## Platform screens (S2 part 1)
+
+- `<x-field name label type value hint required list maxlength />`: a labelled input, date or textarea with its hint and error, wired with `aria-describedby` and `aria-invalid`. Old input wins after a failed submit.
+- `<x-contract-state :state :days />`: a contract or company standing as a chip (Active, Ends in N days, Starts later, Expired, Suspended, Ended, No contract).
+- `<x-activity-entry :entry />`: one log entry as a sentence, with changed fields as `before → after`.
+- Forms: `.form-card`, `.form-section` (fieldset with a floated legend, so the divider is not cut), `.form-row` (two columns from 40rem), `.form-actions`. Plan names use a `<datalist>`, so suggestions need no script.
+- `.details` for label and value pairs, `.back-link` above a page title, `.page-head-actions` for up to three actions, `.tiles-4` for four number tiles.
+- The rail has a "Platform" group for the Super Admin (`.rail-heading`). The workspace in the top bar becomes a menu (`.workspace-menu`) for the Super Admin and for members of several companies.
+

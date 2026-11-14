@@ -1,0 +1,129 @@
+{{-- Platform: one company with its current contract, contract history, people and recent activity. --}}
+@extends('shell')
+
+@section('title', $company->name)
+
+@section('content')
+@php([$state, $contract] = $standing)
+<a class="back-link" href="{{ route('platform.companies') }}"><x-icon name="arrow-left" />Companies</a>
+<div class="page-head">
+    <div class="stack-sm">
+        <h1>{{ $company->name }}</h1>
+        <div class="cluster">
+            <x-contract-state :state="$state" :days="$contract?->daysLeft($today)" />
+            <span class="muted">Short name: {{ $company->slug }}</span>
+        </div>
+    </div>
+    <div class="page-head-actions">
+        <a class="btn btn-ghost" href="{{ route('platform.companies.edit', $company) }}"><x-icon name="pencil" />Edit</a>
+        <form method="post" action="{{ route('workspace.switch') }}">
+            @csrf
+            <button type="submit" class="btn btn-secondary" name="company" value="{{ $company->id }}"><x-icon name="arrow-right" />Open workspace</button>
+        </form>
+        <a class="btn" href="{{ route('platform.contracts.create', $company) }}"><x-icon name="plus" />New contract</a>
+    </div>
+</div>
+
+@unless (in_array($state, ['active', 'ending'], true))
+    <p class="alert alert-warning"><x-icon name="alert-triangle" /><span><strong>No access today.</strong> People in this company see a "paused" page until a contract is active and its dates cover the day. Their data is kept.</span></p>
+@endunless
+
+<div class="company-grid">
+    <div class="stack-lg">
+        <section class="card stack" aria-labelledby="current">
+            <h2 id="current">{{ in_array($state, ['active', 'ending'], true) ? 'Current contract' : 'Latest contract' }}</h2>
+            @if ($contract)
+                <dl class="details">
+                    <div><dt>Plan</dt><dd>{{ $contract->plan }}</dd></div>
+                    <div><dt>Starts on</dt><dd>{{ $contract->starts_on->format('j M Y') }}</dd></div>
+                    <div><dt>Ends on</dt><dd>{{ $contract->ends_on?->format('j M Y') ?? 'No end date' }}</dd></div>
+                    @if (in_array($state, ['active', 'ending'], true) && $contract->ends_on)
+                        <div><dt>Days left</dt><dd>{{ $contract->daysLeft($today) }}</dd></div>
+                    @endif
+                    <div><dt>Reference</dt><dd>{{ $contract->contract_ref ?? '—' }}</dd></div>
+                    <div><dt>Source</dt><dd>Offline</dd></div>
+                </dl>
+                @if ($contract->notes)
+                    <p class="hint">{{ $contract->notes }}</p>
+                @endif
+            @else
+                <p class="muted">No contract yet.</p>
+            @endif
+        </section>
+
+        <section class="stack" aria-labelledby="contracts">
+            <h2 id="contracts">All contracts</h2>
+            @if ($company->subscriptions->isEmpty())
+                <p class="muted">None yet.</p>
+            @else
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Plan</th>
+                                <th scope="col">Period</th>
+                                <th scope="col">State</th>
+                                <th scope="col">Reference</th>
+                                <th scope="col"><span class="visually-hidden">Actions</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($company->subscriptions as $row)
+                                <tr>
+                                    <td>{{ $row->plan }}</td>
+                                    <td class="nowrap">{{ $row->starts_on->format('j M Y') }} – {{ $row->ends_on?->format('j M Y') ?? 'no end date' }}</td>
+                                    <td><x-contract-state :state="$row->state($today)" :days="$row->daysLeft($today)" /></td>
+                                    <td>{{ $row->contract_ref ?? '—' }}</td>
+                                    <td class="num"><a class="btn btn-sm btn-ghost" href="{{ route('platform.contracts.edit', [$company, $row]) }}"><x-icon name="pencil" />Edit<span class="visually-hidden"> the {{ $row->plan }} contract from {{ $row->starts_on->format('j M Y') }}</span></a></td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </section>
+    </div>
+
+    <div class="stack-lg">
+        <section class="card stack" aria-labelledby="people">
+            <div class="card-head">
+                <h2 id="people">People</h2>
+                <span class="muted">{{ $peopleCount }}</span>
+            </div>
+            @if ($people->isEmpty())
+                <p class="muted">No people in this company yet.</p>
+            @else
+                <ul class="list">
+                    @foreach ($people as $membership)
+                        <li class="row">
+                            <span class="row-main">
+                                <span class="row-title">{{ $membership->user->name }}</span>
+                                <span class="row-meta">{{ $membership->user->email }}</span>
+                            </span>
+                            <span class="cluster">
+                                <span class="chip">{{ ['ceo' => 'CEO'][$membership->level] ?? ucfirst($membership->level) }}</span>
+                                @if ($membership->status !== 'active')
+                                    <span class="chip chip-danger"><x-icon name="pause" />Disabled</span>
+                                @endif
+                            </span>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </section>
+
+        <section class="card stack" aria-labelledby="activity">
+            <h2 id="activity">Recent activity</h2>
+            @if ($activity->isEmpty())
+                <p class="muted">Nothing recorded yet.</p>
+            @else
+                <ul class="list">
+                    @foreach ($activity as $entry)
+                        <li><x-activity-entry :entry="$entry" /></li>
+                    @endforeach
+                </ul>
+            @endif
+        </section>
+    </div>
+</div>
+@endsection
