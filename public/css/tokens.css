@@ -98,6 +98,11 @@
     --color-panel: #0A3B34;
     --color-on-panel: #E6EEEB;
     --color-on-panel-muted: #A9C4BC;
+    --color-panel-hover: #0A4A41;
+    --color-panel-active: #0E5A4F;
+    --color-on-panel-accent: #5CC8AE;   /* focus ring and icons on the panel: 6:1 */
+    --color-avatar: #0A3B34;
+    --color-on-avatar: #E6EEEB;
 
     /* Logo mark */
     --mark-bg: #0E5A4F;
@@ -158,6 +163,8 @@
     --control-height-sm: 2.25rem;   /* 36 px: secondary actions in dense tables */
     --measure: 68ch;
     --content-max: 72rem;
+    --rail-width: 15rem;            /* side navigation on wide screens */
+    --bar-height: 4rem;             /* phone tab bar */
 }
 
 @media (prefers-color-scheme: dark) {
@@ -194,6 +201,11 @@
         --color-panel: #0F2A25;
         --color-on-panel: #E6EEEB;
         --color-on-panel-muted: #A9C4BC;
+        --color-panel-hover: #153A33;
+        --color-panel-active: #1C4A41;
+        --color-on-panel-accent: #5CC8AE;
+        --color-avatar: #1C4A41;
+        --color-on-avatar: #E6EEEB;
         --mark-bg: #5CC8AE;
         --mark-drawer: #0B1513;
         --mark-pull: #C9973F;
@@ -236,6 +248,11 @@
     --color-panel: #0F2A25;
     --color-on-panel: #E6EEEB;
     --color-on-panel-muted: #A9C4BC;
+    --color-panel-hover: #153A33;
+    --color-panel-active: #1C4A41;
+    --color-on-panel-accent: #5CC8AE;
+    --color-avatar: #1C4A41;
+    --color-on-avatar: #E6EEEB;
     --mark-bg: #5CC8AE;
     --mark-drawer: #0B1513;
     --mark-pull: #C9973F;

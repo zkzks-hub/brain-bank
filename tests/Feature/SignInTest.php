@@ -21,7 +21,7 @@ class SignInTest extends TestCase
 
         $this->assertAuthenticatedAs($user);
         $this->assertNotNull($user->fresh()->last_sign_in_at);
-        $this->get('/')->assertOk()->assertSee('Welcome, '.e($user->name), false)->assertSee('Sign out');
+        $this->get('/')->assertOk()->assertSee(e($user->name), false)->assertSee('Dashboard')->assertSee('Sign out');
     }
 
     public function test_wrong_password_and_unknown_email_get_the_same_message(): void
