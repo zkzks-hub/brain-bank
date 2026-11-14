@@ -1,11 +1,5 @@
-# Server-side config with credentials lives outside the repository
+# Server-side secrets live outside the repository
 brain-bank-private/
-config.local.php
 .env
+.env.*
 *.log
-
-# Written by WordPress on the server
-/app/uploads/
-/app/cache/
-/app/upgrade/
-/app/debug.log

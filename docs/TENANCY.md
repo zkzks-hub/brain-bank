@@ -19,7 +19,7 @@ system plan.
   the application reads access from (status and dates). Each row has
   `source = offline` and an empty external reference. A payment extension
   would write rows with `source = online`; nothing else changes.
-- **Accounts are platform-wide.** A WordPress user is one identity. A
+- **Accounts are platform-wide.** A user is one identity. A
   `memberships` row links a user to a tenant with a level, a department and a
   status. One person can belong to more than one tenant (the platform team).
   Permissions belong to the membership, not the user.
