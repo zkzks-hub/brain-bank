@@ -859,3 +859,10 @@ select.input { appearance: auto; }
 .stat-grid .stat-value { font-size: var(--text-2xl); overflow-wrap: anywhere; }
 .disclosure summary { cursor: pointer; font-size: var(--text-sm); font-weight: var(--weight-semibold); min-block-size: 2.5rem; display: flex; align-items: center; }
 .code-block { margin: 0; padding: var(--space-4); max-block-size: 28rem; overflow: auto; font-family: var(--font-mono); font-size: var(--text-sm); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--color-text); background: var(--color-surface-sunken); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-md); }
+
+/* AI usage and caps */
+.meter-cell { inline-size: 30%; min-inline-size: 7rem; }
+.usage-grid { display: grid; gap: var(--space-5); }
+@media (min-width: 72rem) { .usage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+.cap-input { max-inline-size: 9rem; }
+.cap-state { display: grid; gap: var(--space-1); min-inline-size: 9rem; }

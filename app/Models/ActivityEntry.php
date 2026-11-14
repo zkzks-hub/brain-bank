@@ -40,7 +40,7 @@ class ActivityEntry extends Model
         array $before = [], array $after = [], ?User $actor = null, ?string $kind = null): self
     {
         $request = request();
-        $actor ??= $request->user();
+        $actor ??= $kind === 'system' ? null : $request->user(); // the system acts for nobody
         $session = $request->hasSession() ? $request->session()->getId() : null;
 
         return static::create([

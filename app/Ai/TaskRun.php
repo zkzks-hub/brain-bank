@@ -7,7 +7,9 @@ use App\Models\AiCall;
 /**
  * How one run(task, inputs) ended. $data is the checked answer when $ok;
  * otherwise $error says why, in words fit for a screen. $calls are the
- * ledger rows of the run, in order.
+ * ledger rows of the run, in order. $capped: it failed and a monthly cap
+ * stopped at least one request, so the caller can offer its fallback (the
+ * advisor shows the contact form).
  */
 final class TaskRun
 {
@@ -19,6 +21,7 @@ final class TaskRun
         public readonly ?array $data,
         public readonly ?string $error,
         public readonly array $calls,
+        public readonly bool $capped = false,
     ) {}
 
     public function cost(): float
