@@ -1,13 +1,13 @@
 {{-- Platform: the AI ledger. Every request sent to a provider, newest first, with filters. Super Admin only. --}}
 @extends('shell')
 
-@section('title', 'Calls and cost')
+@section('title', 'Calls')
 
 @section('content')
 <div class="page-head">
     <div class="stack-sm">
-        <h1>Calls and cost</h1>
-        <p class="muted measure">Every request sent to a provider: retries, repair requests and fallbacks each have their own line. Cost comes from the model's prices at the time of the call.</p>
+        <h1>Calls</h1>
+        <p class="muted measure">Every request sent to a provider: retries, repair requests and fallbacks each have their own line. Cost comes from the model's prices at the time of the call. Totals by day, task and provider are on Usage and cost.</p>
     </div>
 </div>
 @include('platform.ai._tabs', ['tab' => 'calls'])

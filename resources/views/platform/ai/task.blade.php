@@ -22,6 +22,14 @@
                 <span class="chip">Public material</span>
             @endif
             <span class="muted">Prompt {{ $task['version'] }}</span>
+            <span class="muted">
+                @if ($cap['state'] === 'none')
+                    No monthly cap · ${{ number_format($cap['spent'], 2) }} this month
+                @else
+                    ${{ number_format($cap['spent'], 2) }} of its ${{ number_format($cap['limit'], 2) }} monthly cap ({{ $cap['percent'] }} %)
+                @endif
+                · <a href="{{ route('platform.ai.caps') }}">Caps</a>
+            </span>
         </div>
     </div>
 </div>

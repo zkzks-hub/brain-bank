@@ -7,6 +7,7 @@ use App\Models\AiModel;
 use App\Models\AiRoute;
 use App\Models\Tenant;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 
@@ -21,6 +22,8 @@ use Illuminate\Support\Str;
  * it (main, then fallback) under the data rule; the adapter call; our own JSON
  * and schema check with one repair request per model; retries with backoff
  * on errors that can pass, then the fallback; one ledger row per request.
+ * Before every request the monthly caps are checked (App\Ai\Caps): a
+ * provider's cap moves the run to the fallback, any other cap ends it.
  * A run never throws for a provider's failure: it ends with ok = false.
  */
 final class TaskRunner
@@ -34,7 +37,12 @@ final class TaskRunner
 
     private array $context = [];
 
-    public function __construct(private readonly Router $router) {}
+    /** A cap stopped a request in this run; $stopped: the cap that ends it, in words. */
+    private bool $capped = false;
+
+    private ?string $stopped = null;
+
+    public function __construct(private readonly Router $router, private readonly Caps $caps) {}
 
     /**
      * @param  ?Tenant  $tenant  the company whose work this is; null for platform work on sample input
@@ -61,6 +69,8 @@ final class TaskRunner
         $this->runId = (string) Str::uuid();
         $this->attempt = 0;
         $this->calls = [];
+        $this->capped = false;
+        $this->stopped = null;
         $this->context = [
             'tenant_id' => $tenant?->id, 'task' => $task, 'prompt_version' => $definition['version'],
             'effort' => $effort, 'user_id' => ($user ?? auth()->user())?->id,
@@ -86,6 +96,9 @@ final class TaskRunner
             );
 
             [$result, $step] = $this->send($request, $aiModel, $routeName, 'first', $deadline, $errors);
+            if ($this->stopped !== null) {
+                break;
+            }
             if ($result === null) {
                 continue;
             }
@@ -112,6 +125,9 @@ final class TaskRunner
                 schema: $request->schema,
             );
             [$result, $step] = $this->send($repair, $aiModel, $routeName, 'repair', $deadline, $errors);
+            if ($this->stopped !== null) {
+                break;
+            }
             if ($result === null) {
                 continue;
             }
@@ -123,7 +139,7 @@ final class TaskRunner
             $errors[] = $aiModel->label.' after a repair request: '.$this->describe($outcome, $problems);
         }
 
-        return $this->finish(false, null, 'The task failed. '.implode(' ', array_slice($errors, -4)));
+        return $this->finish(false, null, $this->stopped ?? 'The task failed. '.implode(' ', array_slice($errors, -4)));
     }
 
     /**
@@ -142,6 +158,16 @@ final class TaskRunner
             $left = (int) floor(($deadline - hrtime(true)) / 1e9);
             if ($left < 5) {
                 $errors[] = 'The time for this run ran out.';
+
+                return [null, $step];
+            }
+            if ($cap = $this->caps->blocking($this->context['tenant_id'], $model->ai_provider_id, $this->context['task'])) {
+                $this->capped = true;
+                $this->record($model, $route, $try === 1 ? $step : 'retry', null, 'blocked', $cap['message']);
+                $errors[] = $cap['message'];
+                if ($cap['scope'] !== 'provider') {
+                    $this->stopped = $cap['message'];
+                }
 
                 return [null, $step];
             }
@@ -190,7 +216,7 @@ final class TaskRunner
 
     private function record(?AiModel $model, string $route, string $step, ?AiResult $result, string $outcome, ?string $error): void
     {
-        $this->calls[] = AiCall::create($this->context + [
+        $this->calls[] = DB::transaction(fn () => tap(AiCall::create($this->context + [
             'run' => $this->runId,
             'attempt' => ++$this->attempt,
             'route' => $route,
@@ -207,11 +233,12 @@ final class TaskRunner
             'outcome' => $outcome,
             'error' => $error === null ? null : mb_substr($error, 0, 255),
             'created_at' => now(),
-        ]);
+        ]), fn (AiCall $call) => $this->caps->add($call)));
     }
 
     private function finish(bool $ok, ?array $data, ?string $error): TaskRun
     {
-        return new TaskRun($this->runId, $this->context['task'], $ok, $data, $error === null ? null : mb_substr($error, 0, 1000), $this->calls);
+        return new TaskRun($this->runId, $this->context['task'], $ok, $data, $error === null ? null : mb_substr($error, 0, 1000), $this->calls,
+            capped: ! $ok && $this->capped);
     }
 }

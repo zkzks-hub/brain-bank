@@ -2,17 +2,20 @@
 
 namespace App\Http\Controllers\Platform;
 
+use App\Ai\Caps;
 use App\Ai\Providers;
 use App\Ai\TaskRunner;
 use App\Ai\Tasks;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityEntry;
 use App\Models\AiCall;
+use App\Models\AiCap;
 use App\Models\AiModel;
 use App\Models\AiRoute;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -39,8 +42,12 @@ class AiTaskController extends Controller
         $tryCalls = $tried && ($tried['task'] ?? null) === $task
             ? AiCall::query()->with('aiModel.provider')->where('run', $tried['run'])->orderBy('attempt')->get() : collect();
 
+        $cap = AiCap::query()->where('scope', 'task')->where('ref', $task)->first();
+        $spent = (float) DB::table('ai_spend')->where(['month' => Caps::month(), 'scope' => 'task', 'ref' => $task])->value('cost');
+
         return view('platform.ai.task', [
             'active' => 'ai',
+            'cap' => $cap ? Caps::measure($spent, (float) $cap->monthly_usd) : ['spent' => $spent, 'limit' => null, 'state' => 'none'],
             'task' => Tasks::get($task),
             'route' => $route,
             'models' => $this->models(),

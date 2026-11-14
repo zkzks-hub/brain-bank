@@ -101,8 +101,29 @@ JSON; `reasoning_effort` none/low/high/max). Plan 8.2's assumption holds.
   call `run(..., budget: 40)` so the run ends inside it; each request's time
   limit is cut to what is left of the budget. "Try" uses 100 s.
 
-## Still to build (S3 parts 3 and 4)
+## Caps and usage (S3 part 3, built)
 
-Caps per provider, per task and overall (80 % alert, 100 % stop) and the usage
-screen by task, provider and day; then model, effort and budget per account
-with boosts. See the handover note in the project files.
+- **Caps** (`ai_caps`, screen `/platform/ai/caps`): a monthly limit in US
+  dollars per scope: overall, per provider, per task, per company. Empty means
+  no cap; 0 stops every request in that scope. Months are calendar months, UTC.
+- **Check** (`App\Ai\Caps::blocking`): `TaskRunner` asks before every request
+  it sends (first try, retry, repair). A stop writes a ledger row with outcome
+  `blocked` and the reason. A provider's cap moves the task to its fallback;
+  an overall, task or company cap ends the run. The request that crosses the
+  line still finishes, so a month can end slightly above a cap.
+- **`TaskRun->capped`** is true when a run failed and a cap stopped a request:
+  the advisor (S11) shows the contact form then.
+- **Spend** (`ai_spend`): this month's cost per scope, added in the same
+  transaction as each ledger row that cost something. The upsert locks the row
+  until the commit, so the check reads a few small rows, never the ledger.
+  The migration fills it from calls made before it.
+- **Alert** at 80 % (`config/ai.php` `cap_alert`): a banner on every AI screen;
+  crossing 80 % and 100 % is logged once each (`ai.cap_alert`,
+  `ai.cap_reached`, platform log, actor System). Email and the bell come in S8.
+- **Usage** (`/platform/ai/usage`): one month of the ledger by day, task,
+  provider and company, filter by company, read straight from `ai_calls`.
+
+## Still to build (S3 part 4)
+
+Model, effort and monthly budget per account, department defaults, boosts
+(plan 8.7). See the handover note in the project files.
