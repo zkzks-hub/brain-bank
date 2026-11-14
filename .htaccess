@@ -9,7 +9,7 @@ DirectoryIndex index.php
 # application moves to another address or hosting account (docs/SETUP.md).
 AuthType Basic
 AuthName "Restricted"
-AuthUserFile /home/u980201709/domains/lime-marten-921534.hostingersite.com/brain-bank-private/.htpasswd
+AuthUserFile /home/u980201709/domains/honeydew-louse-397902.hostingersite.com/brain-bank-private/.htpasswd
 Require valid-user
 
 <FilesMatch "^(wp-config\.php|\.git.*|\.ht.*)$">
