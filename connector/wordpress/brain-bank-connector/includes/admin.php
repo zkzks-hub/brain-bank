@@ -1,0 +1,378 @@
+<?php
+/**
+ * Tools > Brain Bank: the connection form, the test button and the families.
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+const BBC_PAGE = 'brain-bank-connector';
+
+add_action( 'admin_menu', 'bbc_admin_menu' );
+add_action( 'admin_post_bbc_save', 'bbc_handle_save' );
+add_action( 'admin_post_bbc_ping', 'bbc_handle_ping' );
+add_action( 'wp_ajax_bbc_step', 'bbc_ajax_step' );
+add_filter( 'plugin_action_links_' . plugin_basename( BBC_FILE ), 'bbc_action_links' );
+
+function bbc_admin_menu() {
+	$hook = add_management_page(
+		__( 'Brain Bank', 'brain-bank-connector' ),
+		__( 'Brain Bank', 'brain-bank-connector' ),
+		BBC_CAPABILITY,
+		BBC_PAGE,
+		'bbc_render_page'
+	);
+	add_action( 'admin_print_scripts-' . $hook, 'bbc_admin_assets' );
+}
+
+function bbc_action_links( $links ) {
+	array_unshift( $links, '<a href="' . esc_url( bbc_page_url() ) . '">' . esc_html__( 'Settings', 'brain-bank-connector' ) . '</a>' );
+
+	return $links;
+}
+
+function bbc_page_url( array $args = array() ) {
+	return add_query_arg( array_merge( array( 'page' => BBC_PAGE ), $args ), admin_url( 'tools.php' ) );
+}
+
+function bbc_admin_assets() {
+	$url = plugin_dir_url( BBC_FILE );
+	wp_enqueue_style( 'bbc-admin', $url . 'assets/admin.css', array(), BBC_VERSION );
+	wp_enqueue_script( 'bbc-admin', $url . 'assets/admin.js', array(), BBC_VERSION, true );
+	wp_localize_script(
+		'bbc-admin',
+		'bbcAdmin',
+		array(
+			'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+			'nonce'   => wp_create_nonce( 'bbc_step' ),
+			'text'    => array(
+				'starting'  => __( 'Starting…', 'brain-bank-connector' ),
+				/* translators: 1: parts sent, 2: all parts */
+				'progress'  => __( 'Sending part %1$s of %2$s…', 'brain-bank-connector' ),
+				'finishing' => __( 'Finishing…', 'brain-bank-connector' ),
+				/* translators: %s: seconds */
+				'waiting'   => __( 'Brain Bank is busy; trying again in %s seconds…', 'brain-bank-connector' ),
+				'stopped'   => __( 'Stopped. Press Resume to go on from where it stopped.', 'brain-bank-connector' ),
+				'restart'   => __( 'Start this family again from the beginning? The send under way is dropped.', 'brain-bank-connector' ),
+			),
+		)
+	);
+}
+
+function bbc_check_access( $action ) {
+	if ( ! current_user_can( BBC_CAPABILITY ) ) {
+		wp_die( esc_html__( 'You are not allowed to do this.', 'brain-bank-connector' ), 403 );
+	}
+	check_admin_referer( $action );
+}
+
+/** Show a notice once after a redirect. */
+function bbc_flash( $type, $message ) {
+	set_transient( 'bbc_flash_' . get_current_user_id(), array( 'type' => $type, 'message' => $message ), 60 );
+}
+
+function bbc_handle_save() {
+	bbc_check_access( 'bbc_save' );
+	// phpcs:disable WordPress.Security.NonceVerification.Missing -- checked in bbc_check_access().
+	$post   = wp_unslash( $_POST );
+	$values = array();
+	$errors = array();
+
+	if ( ! bbc_setting_locked( 'base_url' ) && isset( $post['base_url'] ) ) {
+		$url = bbc_clean_base_url( $post['base_url'] );
+		if ( is_wp_error( $url ) ) {
+			$errors[] = $url->get_error_message();
+		} else {
+			$values['base_url'] = $url;
+		}
+	}
+	if ( ! bbc_setting_locked( 'connector_id' ) && isset( $post['connector_id'] ) ) {
+		$id = trim( sanitize_text_field( $post['connector_id'] ) );
+		if ( '' !== $id && ! preg_match( '/^bbc_[A-Za-z0-9]{4,20}$/', $id ) ) {
+			$errors[] = __( 'The connector id starts with bbc_ and has letters and digits only.', 'brain-bank-connector' );
+		} else {
+			$values['connector_id'] = $id;
+		}
+	}
+	if ( ! bbc_setting_locked( 'secret' ) && isset( $post['secret'] ) && '' !== trim( $post['secret'] ) ) {
+		$secret = trim( $post['secret'] );
+		if ( strlen( $secret ) < 32 || preg_match( '/\s/', $secret ) ) {
+			$errors[] = __( 'The secret looks incomplete. Copy it again from Brain Bank.', 'brain-bank-connector' );
+		} else {
+			$values['secret_enc']   = bbc_encrypt( $secret );
+			$values['secret_last4'] = substr( $secret, -4 );
+		}
+	}
+	if ( ! bbc_setting_locked( 'site_user' ) && isset( $post['site_user'] ) ) {
+		$values['site_user'] = sanitize_text_field( $post['site_user'] );
+	}
+	if ( ! bbc_setting_locked( 'site_password' ) ) {
+		if ( ! empty( $post['site_password_clear'] ) ) {
+			$values['site_password_enc'] = '';
+		} elseif ( isset( $post['site_password'] ) && '' !== $post['site_password'] ) {
+			$values['site_password_enc'] = bbc_encrypt( (string) $post['site_password'] );
+		}
+	}
+	if ( isset( $post['family_taxonomy'] ) ) {
+		$tax = sanitize_key( $post['family_taxonomy'] );
+		if ( '' === $tax || ( taxonomy_exists( $tax ) && is_object_in_taxonomy( 'product', $tax ) ) ) {
+			$values['family_taxonomy'] = $tax;
+		}
+	}
+	// phpcs:enable
+
+	if ( $errors ) {
+		bbc_flash( 'error', implode( ' ', $errors ) );
+	} else {
+		bbc_save_settings( $values );
+		bbc_flash( 'success', __( 'Saved. Press Test connection.', 'brain-bank-connector' ) );
+	}
+	wp_safe_redirect( bbc_page_url() );
+	exit;
+}
+
+function bbc_handle_ping() {
+	bbc_check_access( 'bbc_ping' );
+	$result = bbc_ping();
+	bbc_flash( $result['ok'] ? 'success' : 'error', $result['message'] );
+	wp_safe_redirect( bbc_page_url() );
+	exit;
+}
+
+/** One step of a family send, called by admin.js. */
+function bbc_ajax_step() {
+	if ( ! current_user_can( BBC_CAPABILITY ) ) {
+		wp_send_json_error( array( 'message' => __( 'You are not allowed to do this.', 'brain-bank-connector' ) ), 403 );
+	}
+	check_ajax_referer( 'bbc_step', 'nonce' );
+
+	$term_id = isset( $_POST['term_id'] ) ? absint( $_POST['term_id'] ) : 0;
+	$op      = isset( $_POST['op'] ) ? sanitize_key( wp_unslash( $_POST['op'] ) ) : '';
+
+	switch ( $op ) {
+		case 'start':
+			$result = bbc_job_start( $term_id, ! empty( $_POST['restart'] ) );
+			break;
+		case 'chunk':
+			$result = bbc_job_send_chunk( $term_id, isset( $_POST['number'] ) ? absint( $_POST['number'] ) : 0 );
+			break;
+		case 'finish':
+			$result = bbc_job_finish( $term_id );
+			break;
+		default:
+			$result = new WP_Error( 'bbc_state', __( 'Unknown step.', 'brain-bank-connector' ) );
+	}
+
+	if ( is_wp_error( $result ) ) {
+		wp_send_json_error(
+			array(
+				'retry'   => 'bbc_retry' === $result->get_error_code(),
+				'message' => $result->get_error_message(),
+			)
+		);
+	}
+	wp_send_json_success( $result );
+}
+
+/** Whether the industry auto-assignment kill switch is running on this site. */
+function bbc_kill_switch_status() {
+	return function_exists( 'rfid_kb_disable_auto_industry_assignment' );
+}
+
+function bbc_render_page() {
+	if ( ! current_user_can( BBC_CAPABILITY ) ) {
+		return;
+	}
+	$raw   = bbc_settings_raw();
+	$ping  = $raw['last_ping'];
+	$flash = get_transient( 'bbc_flash_' . get_current_user_id() );
+	if ( $flash ) {
+		delete_transient( 'bbc_flash_' . get_current_user_id() );
+	}
+	$taxonomies = get_object_taxonomies( 'product', 'objects' );
+	$family_tax = bbc_family_taxonomy();
+	?>
+	<div class="wrap bbc-wrap">
+		<h1><?php esc_html_e( 'Brain Bank', 'brain-bank-connector' ); ?></h1>
+		<p class="description"><?php esc_html_e( 'Sends this site\'s products to Brain Bank, one family at a time. It only reads products; nothing on the site is changed.', 'brain-bank-connector' ); ?></p>
+
+		<?php if ( $flash ) : ?>
+			<div class="notice notice-<?php echo 'success' === $flash['type'] ? 'success' : 'error'; ?> is-dismissible"><p><?php echo esc_html( $flash['message'] ); ?></p></div>
+		<?php endif; ?>
+
+		<h2><?php esc_html_e( 'Connection', 'brain-bank-connector' ); ?></h2>
+		<p><?php esc_html_e( 'Copy these values from Brain Bank: Platform, Companies, the company, Site connection.', 'brain-bank-connector' ); ?></p>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+			<input type="hidden" name="action" value="bbc_save">
+			<?php wp_nonce_field( 'bbc_save' ); ?>
+			<table class="form-table" role="presentation">
+				<?php
+				bbc_field_row( 'base_url', __( 'Brain Bank address', 'brain-bank-connector' ), 'url', bbc_setting( 'base_url' ), 'https://…' );
+				bbc_field_row( 'connector_id', __( 'Connector id', 'brain-bank-connector' ), 'text', bbc_setting( 'connector_id' ), 'bbc_…' );
+				?>
+				<tr>
+					<th scope="row"><label for="bbc-secret"><?php esc_html_e( 'Secret', 'brain-bank-connector' ); ?></label></th>
+					<td>
+						<?php if ( bbc_setting_locked( 'secret' ) ) : ?>
+							<code><?php esc_html_e( 'Set in wp-config.php', 'brain-bank-connector' ); ?></code>
+						<?php else : ?>
+							<input type="password" id="bbc-secret" name="secret" class="regular-text" autocomplete="new-password" value="">
+							<p class="description">
+								<?php
+								if ( '' !== $raw['secret_enc'] && '' === bbc_setting( 'secret' ) ) {
+									esc_html_e( 'The saved secret can no longer be read (the site\'s salts changed). Paste it again.', 'brain-bank-connector' );
+								} elseif ( '' !== $raw['secret_last4'] ) {
+									/* translators: %s: last four characters */
+									echo esc_html( sprintf( __( 'Saved, ending in …%s. Leave empty to keep it.', 'brain-bank-connector' ), $raw['secret_last4'] ) );
+								} else {
+									esc_html_e( 'Brain Bank shows the secret only once, when it is made.', 'brain-bank-connector' );
+								}
+								?>
+							</p>
+						<?php endif; ?>
+					</td>
+				</tr>
+				<?php bbc_field_row( 'site_user', __( 'Site password: user', 'brain-bank-connector' ), 'text', bbc_setting( 'site_user' ), '' ); ?>
+				<tr>
+					<th scope="row"><label for="bbc-site-password"><?php esc_html_e( 'Site password: password', 'brain-bank-connector' ); ?></label></th>
+					<td>
+						<?php if ( bbc_setting_locked( 'site_password' ) ) : ?>
+							<code><?php esc_html_e( 'Set in wp-config.php', 'brain-bank-connector' ); ?></code>
+						<?php else : ?>
+							<input type="password" id="bbc-site-password" name="site_password" class="regular-text" autocomplete="new-password" value="">
+							<?php if ( '' !== $raw['site_password_enc'] ) : ?>
+								<label><input type="checkbox" name="site_password_clear" value="1"> <?php esc_html_e( 'Remove', 'brain-bank-connector' ); ?></label>
+							<?php endif; ?>
+							<p class="description"><?php esc_html_e( 'Only while Brain Bank\'s address has a site password (the browser asks for it). Leave empty to keep the saved one.', 'brain-bank-connector' ); ?></p>
+						<?php endif; ?>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="bbc-family-taxonomy"><?php esc_html_e( 'Families are', 'brain-bank-connector' ); ?></label></th>
+					<td>
+						<select id="bbc-family-taxonomy" name="family_taxonomy">
+							<?php foreach ( $taxonomies as $tax ) : ?>
+								<option value="<?php echo esc_attr( $tax->name ); ?>" <?php selected( $family_tax, $tax->name ); ?>><?php echo esc_html( $tax->labels->name . ' (' . $tax->name . ')' ); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</td>
+				</tr>
+			</table>
+			<?php submit_button( __( 'Save', 'brain-bank-connector' ), 'primary', 'submit', false ); ?>
+		</form>
+
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="bbc-ping">
+			<input type="hidden" name="action" value="bbc_ping">
+			<?php wp_nonce_field( 'bbc_ping' ); ?>
+			<?php submit_button( __( 'Test connection', 'brain-bank-connector' ), 'secondary', 'submit', false, bbc_is_configured() ? array() : array( 'disabled' => 'disabled' ) ); ?>
+			<?php if ( ! empty( $ping['at'] ) ) : ?>
+				<span class="bbc-last-ping <?php echo $ping['ok'] ? 'is-ok' : 'is-bad'; ?>">
+					<?php
+					$when = sprintf( /* translators: %s: time ago */ __( '%s ago', 'brain-bank-connector' ), human_time_diff( (int) $ping['at'] ) );
+					echo esc_html(
+						$ping['ok']
+							/* translators: 1: company, 2: time ago */
+							? sprintf( __( 'Last test: connected as %1$s, %2$s.', 'brain-bank-connector' ), $ping['company'], $when )
+							/* translators: 1: reason, 2: time ago */
+							: sprintf( __( 'Last test failed (%1$s), %2$s.', 'brain-bank-connector' ), $ping['error'], $when )
+					);
+					?>
+				</span>
+			<?php endif; ?>
+		</form>
+
+		<h2><?php esc_html_e( 'Industry auto-assignment', 'brain-bank-connector' ); ?></h2>
+		<?php if ( bbc_kill_switch_status() ) : ?>
+			<p class="bbc-ok"><?php esc_html_e( 'Switched off by the RFID Knowledge Review plugin, as it should be.', 'brain-bank-connector' ); ?></p>
+		<?php else : ?>
+			<p class="bbc-bad"><?php esc_html_e( 'The switch from the RFID Knowledge Review plugin is not running on this site, so the site may assign every industry to products again. Keep that plugin active.', 'brain-bank-connector' ); ?></p>
+		<?php endif; ?>
+
+		<h2><?php esc_html_e( 'Families', 'brain-bank-connector' ); ?></h2>
+		<?php bbc_render_families( $family_tax ); ?>
+	</div>
+	<?php
+}
+
+function bbc_field_row( $key, $label, $type, $value, $placeholder ) {
+	$id = 'bbc-' . str_replace( '_', '-', $key );
+	?>
+	<tr>
+		<th scope="row"><label for="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $label ); ?></label></th>
+		<td>
+			<?php if ( bbc_setting_locked( $key ) ) : ?>
+				<code><?php echo esc_html( $value ); ?></code> <span class="description"><?php esc_html_e( '(set in wp-config.php)', 'brain-bank-connector' ); ?></span>
+			<?php else : ?>
+				<input type="<?php echo esc_attr( $type ); ?>" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $key ); ?>" class="regular-text" value="<?php echo esc_attr( $value ); ?>" placeholder="<?php echo esc_attr( $placeholder ); ?>" autocomplete="off">
+			<?php endif; ?>
+		</td>
+	</tr>
+	<?php
+}
+
+function bbc_render_families( $family_tax ) {
+	$families = bbc_families();
+	if ( ! $families ) {
+		echo '<p>' . esc_html(
+			/* translators: %s: taxonomy name */
+			sprintf( __( 'No terms in %s.', 'brain-bank-connector' ), $family_tax )
+		) . '</p>';
+
+		return;
+	}
+	$ready = bbc_is_configured();
+	?>
+	<table class="widefat striped bbc-families">
+		<thead>
+			<tr>
+				<th><?php esc_html_e( 'Family', 'brain-bank-connector' ); ?></th>
+				<th class="num"><?php esc_html_e( 'Products to send', 'brain-bank-connector' ); ?></th>
+				<th><?php esc_html_e( 'Last send', 'brain-bank-connector' ); ?></th>
+				<th><span class="screen-reader-text"><?php esc_html_e( 'Actions', 'brain-bank-connector' ); ?></span></th>
+			</tr>
+		</thead>
+		<tbody>
+		<?php foreach ( $families as $term ) : ?>
+			<?php
+			$job     = bbc_get_job( $term->term_id );
+			$sending = $job && 'sending' === $job['status'];
+			?>
+			<tr data-term="<?php echo esc_attr( $term->term_id ); ?>">
+				<td><strong><?php echo esc_html( $term->name ); ?></strong> <code><?php echo esc_html( $term->slug ); ?></code></td>
+				<td class="num"><?php echo esc_html( number_format_i18n( count( bbc_family_product_ids( $term ) ) ) ); ?></td>
+				<td class="bbc-state" aria-live="polite"><?php echo esc_html( bbc_job_summary( $job ) ); ?></td>
+				<td class="bbc-actions">
+					<button type="button" class="button bbc-send" data-send-label="<?php esc_attr_e( 'Send', 'brain-bank-connector' ); ?>" <?php disabled( ! $ready ); ?>>
+						<?php echo $sending ? esc_html__( 'Resume', 'brain-bank-connector' ) : esc_html__( 'Send', 'brain-bank-connector' ); ?>
+					</button>
+					<?php if ( $sending ) : ?>
+						<button type="button" class="button-link bbc-restart" <?php disabled( ! $ready ); ?>><?php esc_html_e( 'Start again', 'brain-bank-connector' ); ?></button>
+					<?php endif; ?>
+				</td>
+			</tr>
+		<?php endforeach; ?>
+		</tbody>
+	</table>
+	<?php
+}
+
+/** One line for the Last send column. */
+function bbc_job_summary( $job ) {
+	if ( ! $job ) {
+		return __( 'Never sent', 'brain-bank-connector' );
+	}
+	$when = sprintf( /* translators: %s: time ago */ __( '%s ago', 'brain-bank-connector' ), human_time_diff( (int) $job['updated_at'] ) );
+	if ( 'complete' === $job['status'] ) {
+		/* translators: 1: number of products, 2: time ago */
+		return sprintf( __( 'Received: %1$s products, %2$s', 'brain-bank-connector' ), number_format_i18n( $job['items'] ), $when );
+	}
+	$view = bbc_job_view( $job );
+	if ( 'failed' === $job['status'] ) {
+		/* translators: 1: reason, 2: time ago */
+		return sprintf( __( 'Failed: %1$s (%2$s)', 'brain-bank-connector' ), $job['message'], $when );
+	}
+
+	/* translators: 1: parts sent, 2: all parts, 3: time ago */
+	return sprintf( __( 'Stopped at part %1$s of %2$s, %3$s', 'brain-bank-connector' ), $view['sent'], $view['chunks'], $when );
+}

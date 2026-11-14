@@ -49,6 +49,10 @@ $app = Application::configure(basePath: dirname(__DIR__))
 
         // Requests from a client site: rate limited per address, then the signature.
         $middleware->group('connector', ['throttle:connector', VerifyConnectorSignature::class, SubstituteBindings::class]);
+        // Catalog fields are kept exactly as the site sent them: no trimming, '' stays ''.
+        $connector = fn (Request $request) => $request->is('api/connector/*');
+        $middleware->trimStrings(except: [$connector]);
+        $middleware->convertEmptyStringsToNull(except: [$connector]);
 
         $middleware->redirectGuestsTo('/');
         $middleware->redirectUsersTo('/');
