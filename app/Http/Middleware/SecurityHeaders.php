@@ -9,10 +9,11 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Headers on every response the application sends.
  * Pages load no scripts, no inline styles and nothing from other hosts.
+ * Fonts are served from this site (public/fonts), hence font-src 'self'.
  */
 class SecurityHeaders
 {
-    private const CSP = "default-src 'none'; style-src 'self'; img-src 'self'; form-action 'self'; "
+    private const CSP = "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; form-action 'self'; "
         ."frame-ancestors 'none'; base-uri 'none'";
 
     public function handle(Request $request, Closure $next): Response
