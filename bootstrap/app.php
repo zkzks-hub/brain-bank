@@ -4,6 +4,7 @@ use App\Http\Middleware\AccountGuard;
 use App\Http\Middleware\EnsureSuperAdmin;
 use App\Http\Middleware\ResolveWorkspace;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\VerifyConnectorSignature;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use App\Foundation\Application;
@@ -11,6 +12,8 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Session\TokenMismatchException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -20,6 +23,8 @@ $app = Application::configure(basePath: dirname(__DIR__))
         web: __DIR__.'/../routes/web.php',
         api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
+        // The client site's connector: signed requests, no session (docs/CONNECTOR.md).
+        then: fn () => Route::prefix('api/connector')->middleware('connector')->group(__DIR__.'/../routes/connector.php'),
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // Every response, including errors and redirects.
@@ -41,6 +46,9 @@ $app = Application::configure(basePath: dirname(__DIR__))
         $middleware->api(append: [AccountGuard::class, ResolveWorkspace::class]);
 
         $middleware->alias(['super-admin' => EnsureSuperAdmin::class]);
+
+        // Requests from a client site: rate limited per address, then the signature.
+        $middleware->group('connector', ['throttle:connector', VerifyConnectorSignature::class, SubstituteBindings::class]);
 
         $middleware->redirectGuestsTo('/');
         $middleware->redirectUsersTo('/');

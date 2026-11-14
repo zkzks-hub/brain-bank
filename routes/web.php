@@ -21,6 +21,7 @@ use App\Http\Controllers\Platform\AiUsageController;
 use App\Http\Controllers\Platform\CompanyController;
 use App\Http\Controllers\Platform\ContractController;
 use App\Http\Controllers\Platform\InvitationController as PlatformInvitationController;
+use App\Http\Controllers\Platform\SiteConnectorController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReviewSessionController;
 use App\Http\Controllers\SignInController;
@@ -142,6 +143,12 @@ Route::middleware(['auth', 'super-admin'])->prefix('platform/companies')->name('
     Route::post('/{company}/invitations/{invitation}/resend', [PlatformInvitationController::class, 'resend'])->whereNumber(['company', 'invitation'])->name('invitations.resend');
     Route::delete('/{company}/invitations/{invitation}', [PlatformInvitationController::class, 'destroy'])->whereNumber(['company', 'invitation'])->name('invitations.destroy');
     Route::put('/{company}/ai-consent', [AiConsentController::class, 'update'])->whereNumber('company')->name('companies.ai-consent');
+
+    // The company's site connection and the catalog exports it pushed (docs/CONNECTOR.md).
+    Route::get('/{company}/site', [SiteConnectorController::class, 'show'])->whereNumber('company')->name('companies.site');
+    Route::put('/{company}/site', [SiteConnectorController::class, 'update'])->whereNumber('company')->name('companies.site.update');
+    Route::post('/{company}/site/secret', [SiteConnectorController::class, 'secret'])->whereNumber('company')->name('companies.site.secret');
+    Route::get('/{company}/site/exports/{export}', [SiteConnectorController::class, 'export'])->whereNumber(['company', 'export'])->name('companies.site.export');
 });
 
 // Platform: AI providers and their models (system plan 8.5). Super Admin only.

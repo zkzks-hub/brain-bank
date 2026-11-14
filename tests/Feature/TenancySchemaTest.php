@@ -13,12 +13,14 @@ class TenancySchemaTest extends TestCase
 
     public function test_tenant_owned_tables_carry_tenant_id_and_their_indexes_start_with_it(): void
     {
-        foreach (['subscriptions', 'memberships', 'departments', 'activity_log'] as $table) {
+        foreach (['subscriptions', 'memberships', 'departments', 'activity_log', 'site_connectors', 'connector_nonces',
+            'catalog_exports', 'catalog_export_chunks', 'catalog_items', 'catalog_item_bodies'] as $table) {
             $this->assertTrue(Schema::hasColumn($table, 'tenant_id'), "{$table}.tenant_id");
 
             foreach (Schema::getIndexes($table) as $index) {
-                if ($index['primary'] || $index['columns'] === ['user_id'] || ($table === 'activity_log' && $index['columns'] === ['user_id', 'id'])) {
-                    continue; // primary key; "my companies"; one account's timeline across companies (platform screens)
+                if ($index['primary'] || $index['columns'] === ['user_id'] || ($table === 'activity_log' && $index['columns'] === ['user_id', 'id'])
+                    || ($table === 'site_connectors' && $index['columns'] === ['public_id'])) {
+                    continue; // primary key; "my companies"; one account's timeline across companies (platform screens); finding a site's connector
                 }
                 $this->assertSame('tenant_id', $index['columns'][0], "{$table} index {$index['name']}");
             }
