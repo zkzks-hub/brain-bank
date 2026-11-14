@@ -44,7 +44,8 @@ class GuestAccessTest extends TestCase
         $uris = collect(app('router')->getRoutes()->getRoutes())->map->uri();
 
         $this->assertSame(
-            ['/', 'api', 'api/me', 'api/{fallbackPlaceholder}', 'design', 'sign-in', 'sign-out', '{fallbackPlaceholder}'],
+            ['/', 'api', 'api/me', 'api/{fallbackPlaceholder}', 'design', 'review', 'review/restart', 'review/{card}',
+                'review/{card}/undo', 'sign-in', 'sign-out', '{fallbackPlaceholder}'],
             $uris->sort()->values()->all(),
         );
     }

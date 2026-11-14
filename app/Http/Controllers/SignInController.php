@@ -27,7 +27,7 @@ class SignInController extends Controller
     public function show(Request $request)
     {
         return $request->user()
-            ? view('home', ['user' => $request->user()])
+            ? app(DashboardController::class)($request)
             : view('auth.sign-in');
     }
 
