@@ -40,7 +40,7 @@ directory empty (document root).
 
 ```sh
 cd ~/domains/honeydew-louse-397902.hostingersite.com
-mkdir -p brain-bank-private && chmod 700 brain-bank-private
+mkdir -p brain-bank-private && chmod 711 brain-bank-private
 cp public_html/docs/env.example brain-bank-private/.env
 chmod 600 brain-bank-private/.env
 cd public_html && php artisan key:generate --show
@@ -49,17 +49,22 @@ cd public_html && php artisan key:generate --show
 Put the printed key in `APP_KEY`, and the two database users and passwords
 (they are in the old `brain-bank-private/config.php`) in the `DB_CORE_*` and
 `DB_PUBLIC_*` lines. Edit with `nano ../brain-bank-private/.env` or in File
-Manager. The old `config.php` can be deleted after that.
+Manager. Put passwords in single quotes (`DB_CORE_PASSWORD='...'`): a `#` or
+`$` in an unquoted value is read as a comment or a variable.
+
+The folder is 711, not 700: the web server must reach `.htpasswd` inside it,
+and 711 lets it open that file without listing the folder.
 
 **4. Site password.** The password is typed, never put on the command line:
 
 ```sh
 read -rs -p 'Site password: ' P; echo
-P="$P" php -r 'echo "brainbank:".password_hash(getenv("P"), PASSWORD_BCRYPT)."\n";' > ../brain-bank-private/.htpasswd
+printf 'brainbank:%s\n' "$(printf '%s' "$P" | openssl passwd -apr1 -stdin)" > ../brain-bank-private/.htpasswd
 unset P; chmod 644 ../brain-bank-private/.htpasswd
 ```
 
-If `.htpasswd` is missing the site answers 500 to everyone (fails closed).
+Use the apr1 (MD5) format: it works on the hosting (LiteSpeed); a bcrypt line
+together with a 700 folder did not. If `.htpasswd` is missing nobody gets in.
 
 **5. Tables and the Super Admin.**
 
@@ -67,6 +72,10 @@ If `.htpasswd` is missing the site answers 500 to everyone (fails closed).
 php artisan migrate --force
 php artisan brainbank:create-admin
 ```
+
+Databases live under this site in hPanel (`u980201709_thcore`,
+`u980201709_ccpublic`), so they go if the site is deleted, not with another
+site.
 
 The command asks for email, name and password (hidden). Running it again with
 the same email resets that password: this is the recovery path until password
