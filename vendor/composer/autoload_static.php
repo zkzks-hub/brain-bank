@@ -493,6 +493,7 @@ class ComposerStaticInit1788ef79608cf3e37bcc4c17a92de4c9
         'AllowDynamicProperties' => __DIR__ . '/..' . '/symfony/polyfill-php82/Resources/stubs/AllowDynamicProperties.php',
         'App\\Console\\Commands\\Check' => __DIR__ . '/../..' . '/app/Console/Commands/Check.php',
         'App\\Console\\Commands\\CreateAdmin' => __DIR__ . '/../..' . '/app/Console/Commands/CreateAdmin.php',
+        'App\\Foundation\\Application' => __DIR__ . '/../..' . '/app/Foundation/Application.php',
         'App\\Http\\Controllers\\Controller' => __DIR__ . '/../..' . '/app/Http/Controllers/Controller.php',
         'App\\Http\\Controllers\\SignInController' => __DIR__ . '/../..' . '/app/Http/Controllers/SignInController.php',
         'App\\Http\\Middleware\\SecurityHeaders' => __DIR__ . '/../..' . '/app/Http/Middleware/SecurityHeaders.php',

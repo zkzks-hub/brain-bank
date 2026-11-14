@@ -9,6 +9,7 @@ return array(
     'AllowDynamicProperties' => $vendorDir . '/symfony/polyfill-php82/Resources/stubs/AllowDynamicProperties.php',
     'App\\Console\\Commands\\Check' => $baseDir . '/app/Console/Commands/Check.php',
     'App\\Console\\Commands\\CreateAdmin' => $baseDir . '/app/Console/Commands/CreateAdmin.php',
+    'App\\Foundation\\Application' => $baseDir . '/app/Foundation/Application.php',
     'App\\Http\\Controllers\\Controller' => $baseDir . '/app/Http/Controllers/Controller.php',
     'App\\Http\\Controllers\\SignInController' => $baseDir . '/app/Http/Controllers/SignInController.php',
     'App\\Http\\Middleware\\SecurityHeaders' => $baseDir . '/app/Http/Middleware/SecurityHeaders.php',
