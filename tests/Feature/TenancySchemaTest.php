@@ -1,0 +1,38 @@
+<?php
+
+namespace Tests\Feature;
+
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Tests\TestCase;
+
+class TenancySchemaTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_tenant_owned_tables_carry_tenant_id_and_their_indexes_start_with_it(): void
+    {
+        foreach (['subscriptions', 'memberships'] as $table) {
+            $this->assertTrue(Schema::hasColumn($table, 'tenant_id'), "{$table}.tenant_id");
+
+            foreach (Schema::getIndexes($table) as $index) {
+                if ($index['primary'] || $index['columns'] === ['user_id']) {
+                    continue; // primary key; the foreign key index for "my companies"
+                }
+                $this->assertSame('tenant_id', $index['columns'][0], "{$table} index {$index['name']}");
+            }
+        }
+    }
+
+    public function test_ids_are_unsigned_bigint_and_text_is_utf8mb4(): void
+    {
+        foreach (['users', 'tenants', 'subscriptions', 'memberships'] as $table) {
+            $id = collect(Schema::getColumns($table))->firstWhere('name', 'id');
+            $this->assertMatchesRegularExpression('/^bigint(\(20\))? unsigned$/', $id['type'], "{$table}.id");
+        }
+
+        $collation = DB::selectOne("select table_collation as c from information_schema.tables where table_schema = database() and table_name = 'memberships'")->c;
+        $this->assertStringStartsWith('utf8mb4', $collation);
+    }
+}

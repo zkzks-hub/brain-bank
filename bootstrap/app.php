@@ -1,0 +1,57 @@
+<?php
+
+use App\Http\Middleware\SecurityHeaders;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Configuration\Exceptions;
+use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Session\TokenMismatchException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+
+$app = Application::configure(basePath: dirname(__DIR__))
+    ->withRouting(
+        web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
+        commands: __DIR__.'/../routes/console.php',
+    )
+    ->withMiddleware(function (Middleware $middleware): void {
+        // Every response, including errors and redirects.
+        $middleware->append(SecurityHeaders::class);
+
+        // The API is called by the signed-in browser, so it shares the session and CSRF.
+        $middleware->api(prepend: [
+            EncryptCookies::class,
+            AddQueuedCookiesToResponse::class,
+            StartSession::class,
+            ValidateCsrfToken::class,
+        ]);
+
+        $middleware->redirectGuestsTo('/');
+        $middleware->redirectUsersTo('/');
+    })
+    ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->shouldRenderJsonWhen(
+            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
+        );
+
+        // An expired sign-in form goes back to the sign-in screen, not to a 419 page.
+        // (The handler turns TokenMismatchException into a 419 before callbacks run.)
+        $exceptions->render(function (HttpException $e, Request $request) {
+            if ($e->getStatusCode() === 419 && $e->getPrevious() instanceof TokenMismatchException && ! $request->is('api/*')) {
+                return redirect('/')->withErrors(['email' => 'The page expired. Sign in again.']);
+            }
+        });
+
+        $exceptions->dontFlash(['password', 'current_password', 'password_confirmation']);
+    })->create();
+
+// Secrets live outside the web root, in brain-bank-private/ next to the
+// document root. BRAIN_BANK_PRIVATE overrides the folder (tests, other hosts).
+$private = $_ENV['BRAIN_BANK_PRIVATE'] ?? $_SERVER['BRAIN_BANK_PRIVATE'] ?? getenv('BRAIN_BANK_PRIVATE');
+$app->useEnvironmentPath($private ?: dirname(__DIR__, 2).'/brain-bank-private');
+
+return $app;

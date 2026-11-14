@@ -1,0 +1,62 @@
+<?php
+
+namespace App\Console\Commands;
+
+use App\Models\User;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Throwable;
+
+/** Setup checks for the hosting. Prints no secrets. */
+class Check extends Command
+{
+    protected $signature = 'brainbank:check';
+
+    protected $description = 'Check the setup: settings file, databases, folders, scheduler, Super Admin';
+
+    private bool $ok = true;
+
+    public function handle(): int
+    {
+        $env = $this->laravel->environmentFilePath();
+        $this->line('PHP '.PHP_VERSION.', '.config('app.name').', environment '.app()->environment());
+        $this->check('Settings file outside the web root', is_file($env), $env);
+        $this->check('Application key is set', filled(config('app.key')));
+        $debugOk = ! config('app.debug') || ! app()->isProduction();
+        $this->check('Debug is off in production', $debugOk, $debugOk ? '' : 'set APP_DEBUG=false');
+
+        foreach (['core', 'public'] as $name) {
+            try {
+                $db = DB::connection($name);
+                $version = $db->selectOne('select version() as v')->v;
+                $this->check("Database {$name}", true, $db->getDatabaseName().', '.$version);
+            } catch (Throwable $e) {
+                $this->check("Database {$name}", false, class_basename($e).': cannot connect');
+            }
+        }
+
+        foreach ([storage_path('framework/sessions'), storage_path('framework/views'), storage_path('logs'), base_path('bootstrap/cache')] as $dir) {
+            $this->check('Writable '.str_replace(base_path().'/', '', $dir), is_writable($dir));
+        }
+
+        try {
+            $migrated = Schema::hasTable('users');
+            $this->check('Tables created (php artisan migrate --force)', $migrated);
+            $this->check('Super Admin exists (php artisan brainbank:create-admin)', $migrated && User::where('is_super_admin', true)->exists());
+            $last = Cache::get('brainbank:scheduler:last-run');
+            $this->check('Scheduler ran in the last 5 minutes (cron)', $last && now()->diffInMinutes($last, true) <= 5, $last ? "last run {$last}" : 'never');
+        } catch (Throwable $e) {
+            $this->check('Tables', false, class_basename($e));
+        }
+
+        return $this->ok ? self::SUCCESS : self::FAILURE;
+    }
+
+    private function check(string $label, bool $passed, string $detail = ''): void
+    {
+        $this->ok = $this->ok && $passed;
+        $this->line(($passed ? '<info>OK  </info> ' : '<error>FAIL</error> ').$label.($detail !== '' ? "  ({$detail})" : ''));
+    }
+}
