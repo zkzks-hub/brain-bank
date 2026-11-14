@@ -9,8 +9,11 @@ use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\Platform\AccountController;
 use App\Http\Controllers\Platform\ActivityController as PlatformActivityController;
+use App\Http\Controllers\Platform\AiCallController;
+use App\Http\Controllers\Platform\AiConsentController;
 use App\Http\Controllers\Platform\AiModelController;
 use App\Http\Controllers\Platform\AiProviderController;
+use App\Http\Controllers\Platform\AiTaskController;
 use App\Http\Controllers\Platform\CompanyController;
 use App\Http\Controllers\Platform\ContractController;
 use App\Http\Controllers\Platform\InvitationController as PlatformInvitationController;
@@ -124,6 +127,7 @@ Route::middleware(['auth', 'super-admin'])->prefix('platform/companies')->name('
     Route::post('/{company}/invitations', [PlatformInvitationController::class, 'store'])->whereNumber('company')->name('invitations.store');
     Route::post('/{company}/invitations/{invitation}/resend', [PlatformInvitationController::class, 'resend'])->whereNumber(['company', 'invitation'])->name('invitations.resend');
     Route::delete('/{company}/invitations/{invitation}', [PlatformInvitationController::class, 'destroy'])->whereNumber(['company', 'invitation'])->name('invitations.destroy');
+    Route::put('/{company}/ai-consent', [AiConsentController::class, 'update'])->whereNumber('company')->name('companies.ai-consent');
 });
 
 // Platform: AI providers and their models (system plan 8.5). Super Admin only.
@@ -139,6 +143,14 @@ Route::middleware(['auth', 'super-admin'])->prefix('platform/ai')->name('platfor
     Route::post('/{provider}/models', [AiModelController::class, 'store'])->whereNumber('provider')->name('.models.store');
     Route::get('/{provider}/models/{model}/edit', [AiModelController::class, 'edit'])->whereNumber(['provider', 'model'])->name('.models.edit');
     Route::put('/{provider}/models/{model}', [AiModelController::class, 'update'])->whereNumber(['provider', 'model'])->name('.models.update');
+
+    // Task routing and the ledger (plan 8.1, 8.5).
+    $tasks = array_keys(\App\Ai\Tasks::ALL);
+    Route::get('/tasks', [AiTaskController::class, 'index'])->name('.tasks');
+    Route::get('/tasks/{task}', [AiTaskController::class, 'show'])->whereIn('task', $tasks)->name('.tasks.show');
+    Route::put('/tasks/{task}', [AiTaskController::class, 'update'])->whereIn('task', $tasks)->name('.tasks.update');
+    Route::post('/tasks/{task}/try', [AiTaskController::class, 'try'])->whereIn('task', $tasks)->name('.tasks.try');
+    Route::get('/calls', [AiCallController::class, 'index'])->name('.calls');
 });
 
 // Any other address: guests go back to /, signed-in users get "not found".

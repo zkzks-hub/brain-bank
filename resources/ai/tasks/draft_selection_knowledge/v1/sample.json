@@ -1,0 +1,10 @@
+{
+  "product": "Sample on-metal UHF tag MT-100",
+  "facts": [
+    {"id": "f1", "text": "Read range is up to 6 m on metal at 4 W EIRP."},
+    {"id": "f2", "text": "Operating temperature is -40 to 85 °C."},
+    {"id": "f3", "text": "Rated IP68."},
+    {"id": "f4", "text": "Frequency band is 902-928 MHz (North America)."},
+    {"id": "f5", "text": "Mounts with industrial adhesive or two M3 screws."}
+  ]
+}

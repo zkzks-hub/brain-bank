@@ -847,3 +847,15 @@ select.input { appearance: auto; }
 .inline-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); }
 .inline-form .field { flex: 1 1 14rem; min-inline-size: 0; }
 .avatar-lg { inline-size: 3.5rem; block-size: 3.5rem; font-size: var(--text-lg); }
+
+/* AI task routing and the call ledger (S3 part 2) */
+.stack-xs { display: grid; gap: 0.25rem; justify-items: start; }
+.subnav { display: flex; flex-wrap: wrap; gap: var(--space-1); padding: var(--space-1); background: var(--color-surface-sunken); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-pill); inline-size: fit-content; max-inline-size: 100%; }
+.subnav a { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 2.5rem; padding-inline: var(--space-4); border-radius: var(--radius-pill); color: var(--color-text-muted); font-size: var(--text-sm); font-weight: var(--weight-semibold); text-decoration: none; }
+.subnav a .icon { inline-size: 1rem; block-size: 1rem; }
+.subnav a:hover { color: var(--color-text); }
+.subnav a[aria-current="page"] { color: var(--color-on-primary-soft); background: var(--color-primary-soft); }
+.stat-grid { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+.stat-grid .stat-value { font-size: var(--text-2xl); overflow-wrap: anywhere; }
+.disclosure summary { cursor: pointer; font-size: var(--text-sm); font-weight: var(--weight-semibold); min-block-size: 2.5rem; display: flex; align-items: center; }
+.code-block { margin: 0; padding: var(--space-4); max-block-size: 28rem; overflow: auto; font-family: var(--font-mono); font-size: var(--text-sm); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--color-text); background: var(--color-surface-sunken); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-md); }
