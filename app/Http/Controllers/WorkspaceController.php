@@ -40,6 +40,9 @@ class WorkspaceController extends Controller
 
         $request->session()->put(Workspace::SESSION_KEY, $company->id);
 
-        return redirect('/');
+        // An address inside the app to land on, for example a person's page from the platform.
+        $next = (string) $request->input('next');
+
+        return redirect(preg_match('#^/[a-z][a-z0-9/_-]*$#', $next) ? $next : '/');
     }
 }

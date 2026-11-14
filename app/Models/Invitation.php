@@ -30,6 +30,11 @@ class Invitation extends Model
         return $this->belongsTo(Tenant::class);
     }
 
+    public function department(): BelongsTo
+    {
+        return $this->belongsTo(Department::class);
+    }
+
     public function inviter(): BelongsTo
     {
         return $this->belongsTo(User::class, 'invited_by');

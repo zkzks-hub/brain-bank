@@ -83,6 +83,11 @@ class ActivityEntry extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function tenant(): BelongsTo
+    {
+        return $this->belongsTo(Tenant::class);
+    }
+
     private static function subjectType(Model $subject): string
     {
         return match (true) {
@@ -91,6 +96,7 @@ class ActivityEntry extends Model
             $subject instanceof User => 'account',
             $subject instanceof Invitation => 'invitation',
             $subject instanceof Membership => 'membership',
+            $subject instanceof Department => 'department',
             default => strtolower(class_basename($subject)),
         };
     }

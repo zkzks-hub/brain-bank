@@ -18,16 +18,22 @@
     $workspace ??= $current?->tenant?->name ?? ($user->is_super_admin ? 'Platform' : null);
     $switchable = ! $sample && ($user->is_super_admin || ($current && $current->others()->isNotEmpty()));
     // route => null: planned screen, not built yet. phone => shown in the tab bar.
-    $navigation = [
+    // Activity and People work inside a company; on the platform the Super Admin has its own versions below.
+    $company = $sample ? null : $current?->tenant;
+    $navigation = array_values(array_filter([
         ['key' => 'dashboard', 'label' => 'Dashboard', 'icon' => 'home', 'url' => url('/'), 'phone' => true],
         ['key' => 'review', 'label' => 'Review', 'icon' => 'cards', 'url' => $user->is_super_admin ? route('review') : null, 'phone' => true],
         ['key' => 'families', 'label' => 'Families', 'icon' => 'drawers', 'url' => null, 'phone' => true],
         ['key' => 'facts', 'label' => 'Facts', 'icon' => 'facts', 'url' => null, 'phone' => false],
-        ['key' => 'activity', 'label' => 'Activity', 'icon' => 'activity', 'url' => null, 'phone' => true],
-        ['key' => 'people', 'label' => 'People', 'icon' => 'users', 'url' => null, 'phone' => false],
-    ];
+        $company || ! $user->is_super_admin
+            ? ['key' => 'activity', 'label' => 'Activity', 'icon' => 'activity', 'url' => $company ? route('activity') : null, 'phone' => true] : null,
+        $user->managesPeopleIn($company)
+            ? ['key' => 'people', 'label' => 'People', 'icon' => 'users', 'url' => route('people'), 'phone' => true] : null,
+    ]));
     $platformNavigation = $user->is_super_admin ? [
         ['key' => 'companies', 'label' => 'Companies', 'icon' => 'building', 'url' => route('platform.companies')],
+        ['key' => 'accounts', 'label' => 'Accounts', 'icon' => 'users', 'url' => route('platform.accounts')],
+        ['key' => 'platform-activity', 'label' => 'Activity log', 'icon' => 'activity', 'url' => route('platform.activity')],
     ] : [];
 @endphp
 <div class="shell">
@@ -109,9 +115,12 @@
                             <span><span class="chip chip-brass"><x-icon name="award" />Super Admin</span></span>
                         @endif
                     </div>
+                    <a class="menu-item" href="{{ route('profile') }}" @if ($active === 'profile') aria-current="page" @endif><x-icon name="award" />My profile</a>
                     <a class="menu-item" href="{{ route('account.security') }}" @if ($active === 'security') aria-current="page" @endif><x-icon name="shield" />Security</a>
                     @if ($user->is_super_admin)
                         <a class="menu-item" href="{{ route('platform.companies') }}"><x-icon name="building" />Companies</a>
+                        <a class="menu-item" href="{{ route('platform.accounts') }}"><x-icon name="users" />Accounts</a>
+                        <a class="menu-item" href="{{ route('platform.activity') }}"><x-icon name="activity" />Activity log</a>
                         <a class="menu-item" href="{{ route('design') }}"><x-icon name="gear" />Design system</a>
                     @endif
                     <form method="post" action="{{ route('sign-out') }}">

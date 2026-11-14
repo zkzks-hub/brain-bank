@@ -66,9 +66,11 @@ class InvitationController extends Controller
                 $user->forceFill(['status' => 'active'])->save();
             }
 
+            $department = $invitation->level === 'member' ? $invitation->department()->inUse()->first() : null;
             Membership::firstOrCreate(
                 ['tenant_id' => $invitation->tenant_id, 'user_id' => $user->id],
-                ['level' => $invitation->level, 'status' => 'active'],
+                ['level' => $invitation->level, 'department_id' => $department?->id,
+                    'permissions' => Membership::startingPermissions($invitation->level, $department), 'status' => 'active'],
             );
             $invitation->forceFill(['accepted_at' => now(), 'user_id' => $user->id])->save();
 
