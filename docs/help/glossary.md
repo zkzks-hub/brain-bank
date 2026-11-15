@@ -1,0 +1,96 @@
+---
+title: Glossary
+summary: The words Brain Bank uses, in one place.
+audience: [everyone]
+section: reference
+order: 20
+screens: []
+---
+
+# Glossary
+
+**Account**: one person's sign-in (email and password), valid for every
+company they belong to.
+
+**Allowed hosts**: the list of outside websites Brain Bank may fetch sources
+from for a company. Starts empty.
+
+**Boost**: extra AI effort for one person, for a limited time and up to a cost
+limit, outside their own budget.
+
+**Budget**: the monthly amount a person's own AI features may spend.
+
+**Cap (spending cap)**: a monthly limit on AI spending, overall, per
+provider, per task or per company. Requests stop when it is reached.
+
+**CEO**: the level that sees everything in a company and manages its people.
+
+**Connector**: the WordPress plugin that sends a company's catalog to Brain
+Bank. Also the name shown in the activity log for what the site did.
+
+**Contract**: the offline agreement that gives a company access for a period.
+
+**Defect report**: the list of problems found in a family's products by fixed
+rules.
+
+**Department**: a group of people in a company. It decides which review cards
+reach them and their starting permissions and AI defaults.
+
+**Effort**: how hard the AI works on an answer: Light, Standard, Deep or
+Maximum.
+
+**Export**: one send of one family from the site, kept as a fixed record.
+
+**Fallback**: the model a task uses when its main model fails.
+
+**Family**: a group of products as the site organises them, such as a product
+category.
+
+**Fingerprint (sha256)**: a code computed from a file's content. Two files
+with the same fingerprint are identical.
+
+**Internal knowledge**: a company's non-public facts and staff input. Only
+providers the company allowed may receive it.
+
+**Level**: CEO or Member, per company.
+
+**Member**: the level that works with the permissions their CEO sets.
+
+**Membership**: an account's place in one company: level, department,
+permissions and AI settings.
+
+**Model**: one AI model of a provider, with its prices.
+
+**Permission (switch)**: one thing a person may do in a company, such as M2
+"See all activity".
+
+**Platform**: the Super Admin's own space above all companies.
+
+**Platform team**: the department for the platform operator's staff working
+inside a company.
+
+**Provider**: an AI service, such as OpenAI, DeepSeek or Anthropic.
+
+**Recovery code**: a one-time code that replaces the authenticator app code
+when you lose your phone.
+
+**Routing**: which models a task uses, in which order.
+
+**Secret**: the shared value that signs every request between the site and
+Brain Bank.
+
+**Snapshot**: a dated copy of a source document.
+
+**Source**: a document a product's facts are read from: product page,
+datasheet or manufacturer page.
+
+**Super Admin**: the platform's administrator.
+
+**Task**: one kind of AI work with a fixed prompt and answer format.
+
+**Two-step verification**: signing in with a password and a code from an app
+on your phone.
+
+**UTC**: Coordinated Universal Time. All times in Brain Bank are shown in it.
+
+**Workspace**: the company you are working in, shown in the top bar.
