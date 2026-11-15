@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Catalog\Sources;
 use App\Connector\Signature;
 use App\Models\CatalogItem;
 use App\Models\SiteConnector;
@@ -20,6 +21,46 @@ class ConnectorPluginTest extends TestCase
     {
         parent::setUp();
         require_once base_path('connector/wordpress/brain-bank-connector/includes/signature.php');
+        require_once base_path('connector/wordpress/brain-bank-connector/includes/site-files.php');
+    }
+
+    /**
+     * The plugin sends only the files Brain Bank's own rule names for a product
+     * (anything else is refused), so its copy of the rule must give the same list.
+     */
+    public function test_the_plugin_names_the_same_site_files_as_the_server(): void
+    {
+        $cases = [
+            ['publish', 'http://rfid.local/product/x/', [
+                'content' => '<p>See <a href="https://www.impinj.com/m800">chip</a>, <a href="//rfid.local/wp-content/uploads/a.pdf#page=2">a</a>, '
+                    .'<a href="http://www.rfid.local/wp-content/uploads/2024/05/Tag%20Sheet.PDF?v=2&amp;x=1">b</a>, <img src="http://rfid.local/c.png">, '
+                    .'<a href="http://rfid.local/contact/">us</a>, <a href="https://maker.com/d.pdf">d</a>.</p>',
+                'excerpt' => 'Sheet: http://rfid.local/wp-content/uploads/e.pdf.',
+                'meta' => ['spec' => 'http://rfid.local/wp-content/uploads/f.pdf', '_hidden' => 'http://rfid.local/wp-content/uploads/g.pdf', 'list' => ['http://rfid.local/h.pdf'], 'n' => 4],
+                'attachments' => [
+                    ['url' => 'http://rfid.local/wp-content/uploads/a.pdf', 'mime' => 'application/pdf'],
+                    ['url' => 'http://rfid.local/wp-content/uploads/i.jpg', 'mime' => 'image/jpeg'],
+                    ['url' => 'http://rfid.local/wp-content/uploads/j.pdf', 'mime' => 'application/x-pdf'],
+                    ['url' => 'http://rfid.local/product/x/', 'mime' => 'application/pdf'],
+                    'not a file',
+                ],
+                'pdf_links' => ['http://rfid.local/wp-content/uploads/g.pdf', 'https://maker.com/d.pdf', 'ftp://rfid.local/k.pdf', 5],
+            ]],
+            ['draft', 'http://rfid.local/?post_type=product&p=4', ['attachments' => [['url' => 'http://rfid.local/wp-content/uploads/l.pdf', 'mime' => 'application/pdf']]]],
+            ['publish', null, []],
+            ['private', 'http://rfid.local/product/y/', ['content' => 'no links', 'pdf_links' => []]],
+        ];
+        foreach ($cases as $i => [$status, $url, $fields]) {
+            $server = [];
+            foreach (Sources::candidates($status, $url, $fields, 'rfid.local') as $c) {
+                if ($c['origin'] === 'site') {
+                    $server[] = ['kind' => $c['kind'], 'url' => $c['url']];
+                }
+            }
+            $plugin = bbc_site_files(['status' => $status, 'url' => $url, 'fields' => $fields], 'rfid.local');
+            $this->assertSame($server, $plugin, "case $i");
+        }
+        $this->assertCount(8, bbc_site_files(['status' => 'publish', 'url' => $cases[0][1], 'fields' => $cases[0][2]], 'www.rfid.local'));
     }
 
     public function test_the_plugin_signs_exactly_like_the_server(): void
