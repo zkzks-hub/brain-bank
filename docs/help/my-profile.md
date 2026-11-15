@@ -1,6 +1,6 @@
 ---
 title: My profile
-summary: Your details, your AI settings and monthly budget, asking for a boost, what you can do, and your own activity.
+summary: Your details, light or dark theme, your AI settings and monthly budget, asking for a boost, what you can do, and your own activity.
 audience: [member, ceo, super-admin]
 section: account
 order: 60
@@ -18,6 +18,13 @@ the top bar).
 Your company, your level (CEO or Member), your department, when you joined,
 your last sign-in and whether two-step verification is on. Your department and
 level are set by your CEO or the Super Admin.
+
+## Appearance
+
+Choose the **Theme**: **Light**, **Dark**, or **System** to follow the light or
+dark setting of the device you are using. It is kept with your account, on
+every device. The same switch is in your account menu. See
+[Light and dark](getting-started.md#light-and-dark).
 
 ## My work
 

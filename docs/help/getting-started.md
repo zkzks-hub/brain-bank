@@ -1,10 +1,10 @@
 ---
 title: Getting started
-summary: The screen layout, workspaces, the account menu, and what "Soon" means.
+summary: The screen layout, workspaces, the account menu, light and dark, and what "Soon" means.
 audience: [everyone]
 section: start
 order: 10
-screens: [login, review, review.decide, review.restart, review.undo, design, workspace.switch]
+screens: [login, review, review.decide, review.restart, review.undo, design, workspace.switch, theme]
 ---
 
 # Getting started
@@ -120,7 +120,24 @@ Months for budgets and spending caps are calendar months in UTC.
 
 ## Light and dark
 
-Brain Bank follows your device's light or dark setting automatically.
+Brain Bank comes in a light and a dark theme. Under **Theme** you choose:
+
+- **Light** or **Dark**: always that theme.
+- **System** (the start): the light or dark setting of the device you are
+  using. A phone set to change at night changes Brain Bank too.
+
+Where to find it:
+
+- **Signed in:** in your account menu (your initials, top right), and on
+  [My profile](my-profile.md#appearance) under **Appearance**. Your choice is
+  kept with your account, so it follows you to every computer and phone you
+  sign in on.
+- **On the sign-in screens:** under the form, next to **Help**. There it is
+  kept in this browser only, until you sign in and choose for your account.
+
+Press a choice and the page opens again in that theme. The one in use is
+shown filled in. After you sign out, the sign-in screen keeps the theme you
+last used in that browser.
 
 <!-- only: super-admin -->
 ## Preview screens

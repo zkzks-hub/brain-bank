@@ -29,7 +29,7 @@ The person who installs the connector plugin on a company's WordPress site
 
 ## Start here
 
-- [Getting started](getting-started.md): the screen layout, workspaces, and what "Soon" means.
+- [Getting started](getting-started.md): the screen layout, workspaces, light and dark, and what "Soon" means.
 - [Roles and access](roles-and-access.md): who can do what, and when access is paused.
 
 ## Your account (everyone)

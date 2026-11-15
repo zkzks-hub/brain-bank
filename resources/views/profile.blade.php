@@ -44,6 +44,12 @@
             </dl>
         </section>
 
+        <section class="card stack" aria-labelledby="appearance">
+            <h2 id="appearance">Appearance</h2>
+            <x-theme-switch variant="card" />
+            <p class="muted">System follows the light or dark setting of the device you are using. Your choice is kept with your account, on every device.</p>
+        </section>
+
         <section class="card stack" aria-labelledby="numbers">
             <h2 id="numbers">My work</h2>
             <p class="muted">Cards waiting for you, your numbers, the facts that carry your name and points appear here once reviewing starts.</p>
