@@ -83,7 +83,7 @@
     $labels = ['name' => 'Name', 'slug' => 'Short name', 'plan' => 'Plan', 'starts_on' => 'Starts on', 'ends_on' => 'Ends on',
         'status' => 'Status', 'source' => 'Source', 'contract_ref' => 'Reference', 'notes' => 'Notes',
         'email' => 'Email', 'account' => 'Account', 'level' => 'Level', 'method' => 'With', 'sessions' => 'Sessions',
-        'device' => 'Browser', 'days' => 'Days', 'browsers' => 'Trusted browsers', 'trusted_browsers' => 'Can trust browsers',
+        'device' => 'Browser', 'lock' => 'Locked', 'days' => 'Days', 'browsers' => 'Trusted browsers', 'trusted_browsers' => 'Can trust browsers',
         'department' => 'Department', 'permissions' => 'Permissions', 'scope' => 'Showing', 'person' => 'Person', 'area' => 'Area',
         'from' => 'From', 'to' => 'To', 'company' => 'Company',
         'kind' => 'Type', 'base_url' => 'Address', 'api_key' => 'Key', 'options' => 'Request options', 'internal_knowledge' => 'May receive internal knowledge',

@@ -27,13 +27,29 @@ screens: [login, sign-in, two-step.challenge, two-step.verify, sign-out]
 | Message | What it means | What to do |
 |---|---|---|
 | Sign-in failed. Check the email and password and try again. | The email or the password is wrong. For safety Brain Bank does not say which. | Check for typing errors and caps lock. Use **Forgot your password?** if needed. |
-| Too many failed attempts. Sign-in for this account is locked for N more minutes. | 5 failed attempts (wrong passwords or wrong codes) lock that account for 15 minutes. | Wait, then try again, or set a new password from **Forgot your password?** |
-| Too many attempts from this network. Wait N seconds and try again. | More than 20 attempts in a minute came from your network address. | Wait the time shown. |
+| Too many failed attempts. Sign-in for this account is locked on this browser for N more minutes. | 5 wrong passwords on this browser, which you signed in with before. Only this browser waits. | Wait, use another device you signed in with before, or set a new password from **Forgot your password?** |
+| Too many failed attempts. Sign-in for this account is locked on this network for N more minutes. | 5 wrong passwords came from your network on browsers this account was not used on. Only that network waits. | Wait, use a browser you signed in with before, or set a new password from **Forgot your password?** |
+| Too many failed attempts on this account. Sign-in from browsers it was not used on before is locked for N more minutes. … | 10 wrong passwords for this account came from new browsers, from any networks. Someone else may be guessing. | Sign in on a browser you used before; it still works. Or set a new password from **Forgot your password?** on this browser: you can then sign in here at once. |
+| Too many wrong codes. Sign-in for this account is locked for N more minutes. … | 5 wrong two-step or recovery codes in a row, from anywhere. Only someone with the right password gets to the code step. | If it was not you, someone knows your password: set a new one from **Forgot your password?** now. That also opens the lock. |
+| Too many attempts from this network. Wait N seconds and try again. | More than 20 attempts in a minute came from your network address, for any accounts. | Wait the time shown. |
 | That code did not work. Check the app and try again. | The two-step code was wrong or too old. | Use the newest code shown in the app. Check that your phone's time is set automatically. |
 | The sign-in took too long. Sign in again. | More than 5 minutes passed between the password and the code. | Start again from the sign-in page. |
 
-Every failed attempt and every lockout is recorded. If an account is locked
-three times in 24 hours, the Super Admin gets an email.
+### Why a stranger cannot lock you out
+
+Wrong passwords lock sign-in only where they come from: a browser, a network,
+or browsers the account was never used on. A browser you signed in with before
+(Brain Bank remembers it for a year, see below) keeps working however many wrong
+passwords others type for your email. A new password from **Forgot your
+password?** opens the locks and makes that browser one you used before.
+
+To remember those browsers Brain Bank keeps a small cookie, `brain_bank_known`.
+It lets nobody in by itself, holds no email in readable form, and only decides
+where failed attempts are counted. Clearing your cookies forgets it.
+
+Every failed attempt and every lockout is recorded, with what the lock stops.
+If an account is locked three times in 24 hours, or its code step is locked,
+the Super Admin gets an email (at most one a day per account).
 
 ## How long you stay signed in
 

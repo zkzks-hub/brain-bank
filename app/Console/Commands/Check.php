@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Auth\SignIn;
 use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
@@ -48,6 +49,7 @@ class Check extends Command
             $last = Cache::get('brainbank:scheduler:last-run');
             $this->check('Scheduler ran in the last 5 minutes (cron line 1, schedule:run)', $last && now()->diffInMinutes($last, true) <= 5, $last ? "last run {$last}" : 'never');
             $this->worker();
+            $this->addresses();
         } catch (Throwable $e) {
             $this->check('Tables', false, class_basename($e));
         }
@@ -73,6 +75,21 @@ class Check extends Command
             ->where('available_at', '<=', now()->getTimestamp())->min('available_at');
         $waiting = $oldest ? now()->getTimestamp() - (int) $oldest : 0;
         $this->check('No job waiting longer than 10 minutes', $waiting <= 600, $oldest ? 'oldest waiting '.intdiv($waiting, 60).' min' : 'queue empty');
+    }
+
+    /** Whether visitor addresses (used by the sign-in limits) are read the right way (quality review M7). */
+    private function addresses(): void
+    {
+        $proxies = (array) config('trustedproxy.proxies');
+        $seen = Cache::get(SignIn::PROXY_SEEN);
+        if ($proxies) {
+            $this->line('<info>OK  </info> Visitor addresses read through the listed proxies  ('.implode(', ', $proxies).')');
+        } elseif (is_array($seen)) {
+            $this->line('<comment>NOTE</comment> A sign-in on '.($seen['at'] ?? '?').' came from '.($seen['address'] ?? '?')
+                .' with a forwarded address. If that is your host\'s proxy or CDN, set TRUSTED_PROXIES to its addresses; if it is not, ignore this.');
+        } else {
+            $this->line('<info>OK  </info> Visitor addresses: no proxy seen at sign-in (compare an address on your Security page with your own)');
+        }
     }
 
     private function check(string $label, bool $passed, string $detail = ''): void

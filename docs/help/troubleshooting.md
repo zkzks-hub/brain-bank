@@ -14,7 +14,9 @@ screens: []
 | Problem | Fix |
 |---|---|
 | "Sign-in failed" | Check the email and password. Use **Forgot your password?** See [Signing in](signing-in.md). |
-| "Locked for N more minutes" | Wait for the lock to end, or reset your password. |
+| "Locked on this browser / on this network for N more minutes" | Wait for the lock to end, use a browser you signed in with before, or reset your password. |
+| "Sign-in from browsers it was not used on before is locked" | Someone may be guessing your password elsewhere. Sign in on a browser you used before, or reset your password on this one. |
+| "Too many wrong codes" | If you did not type them, someone has your password: reset it now. |
 | The code is always wrong | Set your phone's date and time to automatic. Use the newest code. |
 | Lost phone | Sign in with a recovery code, then see [Two-step verification](two-step-verification.md#lost-your-phone). |
 | No recovery codes left | Ask the Super Admin to reset your two-step verification. |
