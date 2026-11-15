@@ -172,7 +172,7 @@ class QueueController extends Controller
             return $query->where(fn ($q) => Routing::unheld($q, $holders));
         }
 
-        return Routing::reaching($query, $filter['person'], $reviewers[$filter['person']]['topics'], $holders);
+        return Routing::reaching($query, $filter['person'], $reviewers[$filter['person']]['topics'], $holders, Routing::soleHolders($company->id));
     }
 
     /**

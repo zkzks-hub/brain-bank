@@ -11,7 +11,8 @@ screens: [review, review.start, review.session, review.decide, review.undo, revi
 
 A **review card** is one thing about your products that needs a person who
 knows them: two sources that disagree, something only your own product page
-says, or an answer Brain Bank drafted about a product family. You decide each
+says, an answer Brain Bank drafted about a product family, or something a
+colleague added in their own words. You decide each
 card in a few seconds, in short sessions that work well on a phone.
 
 You see **Review** in the menu when your company lets you review cards (the
@@ -30,7 +31,9 @@ phone it is in the tab bar at the bottom.
 **Start with the first cards** takes them in queue order: sources that
 disagree first, then drafted answers, then what only the product page says.
 **Or pick a family** lists up to three product families, the ones with
-disagreeing sources first, each with its own **Start** button.
+disagreeing sources first, each with its own **Start** button; the family's
+name opens its summary (see [Family summaries](family-summary.md)).
+**All families** lists every family.
 
 The dashboard shows the same count, with **Start reviewing**.
 
@@ -50,9 +53,11 @@ for example), Brain Bank tells you and shows the next card.
 
 Each card shows:
 
-- what it is: **Sources disagree**, **Only the product page**, or **Draft**
-  for an answer Brain Bank drafted. A draft stays a draft until a person
-  approves it;
+- what it is: **Sources disagree**, **Only the product page**, **Draft**
+  for an answer Brain Bank drafted (a draft stays a draft until a person
+  approves it), or **Added by** a colleague, with their own words under
+  **What it rests on**. You never get a statement you added yourself (see
+  [Adding what you know](adding-knowledge.md));
 - the product family and the product, and the statement itself;
 - what each source says, with its exact words and where they come from (the
   datasheet, the manufacturer's page or your product page), and **Open** to
@@ -65,7 +70,7 @@ Each card shows:
 | Button | What it means | What happens |
 |---|---|---|
 | **Approve** | It is right. | The card is done and carries your name. On a fact, the fact is approved. |
-| **Correct** | Something is wrong, and you know the right value or words. | For sources that disagree, pick the value that is true, or type another one. For a drafted answer, write it as it should read. Say what was wrong (needed when you type a value yourself). |
+| **Correct** | Something is wrong, and you know the right value or words. | For sources that disagree, pick the value that is true, or type another one. For a drafted answer or a colleague's statement, write it as it should read. Say what was wrong (needed when you type a value yourself). |
 | **More**, **Not true** | It is not true for this product or family. | Say why. The fact or the answer is not used. |
 | **More**, **True, keep internal** | It is true, but only for the staff. | Pick why (prices, a customer, a competitor, or another reason). It is approved and kept from customers and the public advisor. |
 | **More**, **Forward to someone** | Someone else should decide it. | Pick a person who reviews cards, and add a note if you like. The card waits for them only. |
@@ -94,7 +99,8 @@ took. **Another session** starts the next one when more cards wait.
 
 The activity log records the start and end of each session with its length,
 and every decision with what changed: a fact approved, corrected or rejected,
-a drafted answer approved, corrected, not true or kept internal, a card
+a drafted answer or a colleague's statement approved, corrected, not true or
+kept internal, a card
 forwarded, and each undo. Skips are not in the log. A fact's history on the
 knowledge desk shows your decision and your reason.
 

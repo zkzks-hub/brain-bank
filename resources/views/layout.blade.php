@@ -22,6 +22,7 @@
     @foreach (['css/tokens.css', 'css/app.css'] as $sheet)
         <link rel="stylesheet" href="{{ asset($sheet) }}?v={{ filemtime(public_path($sheet)) }}">
     @endforeach
+    @yield('head')
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>

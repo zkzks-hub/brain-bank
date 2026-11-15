@@ -108,7 +108,8 @@ final class Queue
         $note = $to !== null && $note !== '' ? mb_substr($note, 0, self::NOTE_MAX) : null;
 
         return DB::transaction(function () use ($company, $actor, $cards, $to, $note, $reviewers, $context) {
-            $scope = (clone $cards)->where('tenant_id', $company->id)->waiting()->when($to === null, fn ($q) => $q->whereNotNull('assignee_id'));
+            $scope = (clone $cards)->where('tenant_id', $company->id)->waiting()->when($to === null, fn ($q) => $q->whereNotNull('assignee_id'))
+                ->when($to !== null, fn ($q) => $q->where(fn ($q) => Routing::notOwn($q, $to))); // never a person's own added statement
             $ids = (clone $scope)->orderBy('lane')->orderBy('id')->limit(self::ASSIGN_MAX + 1)->lockForUpdate()->pluck('id')->all();
             $more = max(0, count($ids) - self::ASSIGN_MAX);
             $ids = array_slice($ids, 0, self::ASSIGN_MAX);

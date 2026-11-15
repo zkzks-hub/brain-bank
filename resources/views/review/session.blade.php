@@ -4,6 +4,7 @@
     More holds Forward, Keep internal and Not true. Each step opens as a form under the card (no scripts).
     Every decision can be undone from the notice that follows it, or from the end of the session.
     A drafted answer is labelled Draft until a person approves it (system plan 9.2, AI output).
+    A statement a colleague added shows who wrote it and their own words (review app, part 2).
 --}}
 @extends('layout')
 
@@ -12,14 +13,16 @@
 @section('body')
 @php
     $topics = \App\Access\Permissions::GROUPS['topics'][2];
-    $isDraft = $card->kind === 'draft';
-    $gone = ! $isDraft && ! $fact;
+    $isText = $card->isText();
+    $isAdded = $card->kind === 'added';
+    $gone = ! $isText && ! $fact;
     $here = fn (?string $step) => route('review.session', $step ? ['session' => $session, 'step' => $step] : $session);
     $sourceName = fn ($source) => \App\Models\CatalogSource::KINDS[$source?->kind ?? ''] ?? 'Source';
     $productName = fn ($p, $siteId) => $p ? ($p->title ?: '#'.$siteId).($p->sku ? ' · '.$p->sku : '') : 'Product #'.$siteId;
     $ask = match (true) {
         $gone => 'The fact behind this card is gone. Skip it: it leaves the queue when the cards are built again.',
-        $isDraft => \App\Knowledge\Questions::text((string) $card->question),
+        $isText && $card->question => \App\Knowledge\Questions::text((string) $card->question),
+        $isAdded => 'A colleague added this. Is it right?',
         $card->kind === 'conflict' => 'The sources disagree. Is this the right value? If not, correct it.',
         default => 'Only the product page on the site says this. Is it right?',
     };
@@ -59,7 +62,9 @@
 
         <article class="card review-card" aria-labelledby="statement">
             <div class="cluster">
-                @if ($isDraft)
+                @if ($isAdded)
+                    <span class="chip"><x-icon name="pencil" />Added by {{ $added['author'] }}</span>
+                @elseif ($isText)
                     <span class="chip"><x-icon name="draft" />Draft</span>
                 @elseif ($card->kind === 'conflict')
                     <span class="chip chip-warning"><x-icon name="scale" />Sources disagree</span>
@@ -72,8 +77,8 @@
                 @endif
             </div>
             <div class="stack-sm">
-                <p class="eyebrow">{{ $family }}{{ ! $isDraft ? ' · '.$productName($product, $card->site_id) : '' }}</p>
-                @if ($isDraft)
+                <p class="eyebrow">{{ $family }}{{ $card->site_id ? ' · '.$productName($product, $card->site_id) : '' }}</p>
+                @if ($isText)
                     <h1 id="statement" class="statement">{{ $card->statement }}</h1>
                 @elseif ($fact)
                     <h1 id="statement" class="statement">{{ $fact->attribute }}: {{ $fact->current() }}</h1>
@@ -89,13 +94,25 @@
                 @endif
             </div>
 
-            @if ($rows)
+            @if ($isAdded)
                 <section class="stack-sm" aria-labelledby="sources">
-                    <h2 id="sources" class="eyebrow">{{ $isDraft ? 'What the answer rests on' : (count($rows) > 1 ? 'Sources' : 'Source') }}</h2>
+                    <h2 id="sources" class="eyebrow">What it rests on</h2>
+                    <figure class="source">
+                        @if ($added['quote'])
+                            <blockquote>{{ $added['quote'] }}</blockquote>
+                        @endif
+                        <figcaption>
+                            <span>In {{ $added['author'] }}'s own words{{ $added['at'] ? ', '.$added['at']->format('j M Y') : '' }}</span>
+                        </figcaption>
+                    </figure>
+                </section>
+            @elseif ($rows)
+                <section class="stack-sm" aria-labelledby="sources">
+                    <h2 id="sources" class="eyebrow">{{ $isText ? 'What the answer rests on' : (count($rows) > 1 ? 'Sources' : 'Source') }}</h2>
                     @foreach ($rows as $row)
-                        @php($disagrees = ! $isDraft && ! $row['agrees'])
+                        @php($disagrees = ! $isText && ! $row['agrees'])
                         <figure @class(['source', 'source-disagrees' => $disagrees])>
-                            @if ($isDraft)
+                            @if ($isText)
                                 <p><strong>{{ $row['fact']->attribute }}: {{ $row['fact']->current() }}</strong> <span class="muted">({{ $productName($products[$row['fact']->site_id] ?? null, $row['fact']->site_id) }})</span></p>
                             @elseif ($row['statement'])
                                 <p><strong>Says {{ \App\Models\Fact::join($row['statement']->value, $row['statement']->unit) }}</strong></p>
@@ -134,10 +151,10 @@
             <form class="card sheet" id="step" method="post" action="{{ route('review.decide', [$session, $card]) }}" novalidate>
                 @csrf
                 <input type="hidden" name="action" value="correct">
-                @if ($isDraft)
-                    <h2>Correct the answer</h2>
+                @if ($isText)
+                    <h2>{{ $isAdded ? 'Correct the statement' : 'Correct the answer' }}</h2>
                     <div class="field">
-                        <label class="label" for="statement-input">The answer as it should read</label>
+                        <label class="label" for="statement-input">{{ $isAdded ? 'The statement as it should read' : 'The answer as it should read' }}</label>
                         <textarea class="input" id="statement-input" name="statement" rows="5" maxlength="{{ \App\Knowledge\Review::STATEMENT_MAX }}" @error('statement') aria-invalid="true" aria-describedby="statement-error" @enderror>{{ old('statement', $card->statement) }}</textarea>
                         @error('statement')
                             <p class="field-error" id="statement-error"><x-icon name="alert-circle" />{{ $message }}</p>
@@ -174,7 +191,7 @@
                     @enderror
                 @endif
                 <div class="field">
-                    <label class="label" for="why-input">What was wrong <span class="muted">{{ $isDraft ? '(optional)' : ($choices ? '(optional when you pick a source\'s value)' : '') }}</span></label>
+                    <label class="label" for="why-input">What was wrong <span class="muted">{{ $isText ? '(optional)' : ($choices ? '(optional when you pick a source\'s value)' : '') }}</span></label>
                     <textarea class="input" id="why-input" name="why" rows="2" maxlength="{{ \App\Knowledge\Review::REASON_MAX }}" @error('why') aria-invalid="true" aria-describedby="why-error" @enderror>{{ old('why') }}</textarea>
                     @error('why')
                         <p class="field-error" id="why-error"><x-icon name="alert-circle" />{{ $message }}</p>
@@ -191,7 +208,7 @@
                 @csrf
                 <input type="hidden" name="action" value="reject">
                 <h2>Not true</h2>
-                <p class="muted">{{ $isDraft ? 'The answer is not used.' : 'The fact is not used for this product.' }} If only a detail is wrong, correct it instead.</p>
+                <p class="muted">{{ $isText ? ($isAdded ? 'The statement is not used.' : 'The answer is not used.') : 'The fact is not used for this product.' }} If only a detail is wrong, correct it instead.</p>
                 <div class="field">
                     <label class="label" for="why-input">Why it is not true</label>
                     <textarea class="input" id="why-input" name="why" rows="3" maxlength="{{ \App\Knowledge\Review::REASON_MAX }}" @error('why') aria-invalid="true" aria-describedby="why-error" @enderror>{{ old('why') }}</textarea>

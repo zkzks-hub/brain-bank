@@ -86,7 +86,8 @@ class GuestAccessTest extends TestCase
                 'platform/companies/{company}/sources/{source}', 'platform/companies/{company}/sources/{source}/fetch',
                 'platform/companies/{company}/sources/{source}/snapshots/{snapshot}', 'platform/companies/{company}/trusted-browsers',
                 'profile', 'profile/boost', 'reset-password', 'reset-password/{token}',
-                'review', 'review/sessions', 'review/sessions/{session}', 'review/sessions/{session}/cards/{card}', 'review/sessions/{session}/decisions/{review}/undo', 'review/sessions/{session}/end', 'sign-in', 'sign-in/code', 'sign-in/code',
+                'review', 'review/added', 'review/added/{addition}', 'review/added/{addition}/again', 'review/added/{addition}/discard', 'review/added/{addition}/send',
+                'review/families', 'review/families/{family}', 'review/families/{family}/add', 'review/families/{family}/add', 'review/sessions', 'review/sessions/{session}', 'review/sessions/{session}/cards/{card}', 'review/sessions/{session}/decisions/{review}/undo', 'review/sessions/{session}/end', 'sign-in', 'sign-in/code', 'sign-in/code',
                 'sign-out', 'theme', 'workspace', '{fallbackPlaceholder}'],
             $uris->sort()->values()->all(),
         );

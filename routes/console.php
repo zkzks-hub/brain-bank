@@ -88,3 +88,15 @@ Schedule::call(fn () => \App\Knowledge\Cards::behind()->each(fn ($tenant) => \Ap
     ->name('cards-resume')
     ->when($ready)
     ->withoutOverlapping(10);
+
+// Texts people added (the review app's Add) whose reading waits for its next try,
+// or whose job was lost, are picked up every minute: a person waits for them
+// (docs/KNOWLEDGE.md, "Review app, part 2").
+Schedule::call(fn () => \App\Models\Addition::query()->whereIn('status', \App\Models\Addition::BUSY)
+    ->where(fn ($q) => $q->whereNull('next_at')->orWhere('next_at', '<=', now()))
+    ->where('updated_at', '<=', now()->subSeconds(50))
+    ->distinct()->pluck('tenant_id')->each(fn ($tenant) => \App\Jobs\SplitAddedText::dispatch((int) $tenant)))
+    ->everyMinute()
+    ->name('adding-resume')
+    ->when($ready)
+    ->withoutOverlapping(10);
