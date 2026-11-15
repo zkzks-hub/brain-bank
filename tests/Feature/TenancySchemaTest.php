@@ -16,7 +16,8 @@ class TenancySchemaTest extends TestCase
         foreach (['subscriptions', 'memberships', 'departments', 'activity_log', 'site_connectors', 'connector_nonces',
             'catalog_exports', 'catalog_export_chunks', 'catalog_items', 'catalog_item_bodies', 'catalog_families', 'catalog_defects',
             'source_hosts', 'catalog_sources', 'catalog_snapshots', 'source_texts', 'extractions', 'statements',
-            'facts', 'fact_sources', 'fact_checks', 'attribute_synonyms', 'fact_events', 'drafts', 'cards', 'card_facts', 'gaps', 'review_sessions', 'reviews'] as $table) {
+            'facts', 'fact_sources', 'fact_checks', 'attribute_synonyms', 'fact_events', 'drafts', 'cards', 'card_facts', 'gaps', 'review_sessions', 'reviews',
+            'site_products', 'site_batches', 'site_batch_items'] as $table) {
             $this->assertTrue(Schema::hasColumn($table, 'tenant_id'), "{$table}.tenant_id");
 
             foreach (Schema::getIndexes($table) as $index) {

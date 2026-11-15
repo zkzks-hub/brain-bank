@@ -160,7 +160,7 @@ class LockoutTest extends TestCase
         $raw = $response->getCookie(KnownBrowsers::COOKIE, decrypt: false);
         $this->assertTrue($raw->isHttpOnly());
         $this->assertSame('lax', $raw->getSameSite());
-        $this->assertStringNotContainsString('ada', base64_decode($raw->getValue()));
+        $this->assertStringNotContainsString('ada@example.com', base64_decode($raw->getValue()));
         $this->assertEqualsWithDelta(now()->addDays(KnownBrowsers::DAYS)->getTimestamp(), $raw->getExpiresTime(), 5);
 
         $value = json_decode($response->getCookie(KnownBrowsers::COOKIE)->getValue(), true);

@@ -13,10 +13,12 @@ use App\Models\Membership;
 use App\Models\Notice;
 use App\Models\PublishBatch;
 use App\Models\PublishPolicy;
+use App\Models\SiteBatch;
 use App\Models\Task;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Publishing\Batches;
+use App\Publishing\SiteSync;
 use Illuminate\Contracts\Pagination\Paginator;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
@@ -75,6 +77,7 @@ final class Notices
         'discussion' => ['New comments in discussions I wrote in or was mentioned in', 'any', true],
         'signoff' => ['A policy table or publish batch waits for my signature', 'signer', true],
         'publish_news' => ['Publish batches I prepared, signed or rolled back: published, failed or rolled back', 'publisher', true],
+        'site_batch' => ['A change batch waits to be applied on the company\'s site', 'website', true],
     ];
 
     /** Seconds an instant email waits, so events of the same minute travel together. */
@@ -120,11 +123,13 @@ final class Notices
         $mine = $user->memberships()->where('status', 'active')->get(['level', 'permissions', 'status']);
         $signer = $mine->contains(fn ($m) => $m->allows('K5'));
         $publisher = $user->is_super_admin || $mine->contains(fn ($m) => $m->allows('K4') || $m->allows('K5'));
+        $website = $mine->contains(fn ($m) => $m->allows('W2'));
 
         return array_filter(self::TYPES, fn (array $type) => match ($type[1]) {
             'member' => $member,
             'signer' => $signer,
             'publisher' => $publisher,
+            'website' => $website,
             'any' => $member || $user->is_super_admin,
             'ceo' => $ceo || $user->is_super_admin,
             'super' => $user->is_super_admin,
@@ -171,7 +176,7 @@ final class Notices
     private static function write(ActivityEntry $entry): void
     {
         $action = (string) $entry->action;
-        if (! preg_match('/^(task|knowledge|ai|access|discussion|publish)\./', $action)) {
+        if (! preg_match('/^(task|knowledge|ai|access|discussion|publish|sync)\./', $action)) {
             return;
         }
         $company = $entry->tenant_id ? Tenant::query()->find($entry->tenant_id) : null;
@@ -291,6 +296,17 @@ final class Notices
                         $to = array_merge($to, self::superAdmins());
                     }
                     self::notify(array_values($to), 'publish_news', $company, $entry, $key, $title, self::batchBody($batch), route('publish.batch', $batch->id, false));
+                }
+                break;
+
+            case $action === 'sync.batch_ready':
+                // Only when a batch starts waiting: a newer one replacing it is the same news.
+                $batch = $company && $entry->subject_type === 'site_batch' ? SiteBatch::query()->where('tenant_id', $company->id)->find($entry->subject_id) : null;
+                if ($batch && $batch->status === 'ready' && ! isset(((array) $entry->after)['replaces'])) {
+                    $body = number_format($batch->products_set).' products updated, '.number_format($batch->products_cleared).' cleared'
+                        .($batch->facts_removed > 0 ? ' · Facts leave the site or change: apply it soon' : '');
+                    self::notify(SiteSync::appliers($company), 'site_batch', $company, $entry, $key,
+                        "Change batch {$batch->number} waits to be applied on the site", $body, route('site-sync.batch', $batch->id, false));
                 }
                 break;
 

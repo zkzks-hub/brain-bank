@@ -14,6 +14,7 @@ use App\Http\Controllers\Knowledge\FamilyController as DeskFamilyController;
 use App\Http\Controllers\Knowledge\GapController;
 use App\Http\Controllers\Knowledge\QueueController;
 use App\Http\Controllers\Publish\PublishController;
+use App\Http\Controllers\Publish\SiteSyncController;
 use App\Http\Controllers\Knowledge\SourceController as DeskSourceController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\Platform\AccountController;
@@ -293,6 +294,14 @@ Route::middleware('auth')->controller(PublishController::class)->prefix('publish
     Route::post('/batches/{batch}/discard', 'discard')->whereNumber('batch')->name('.discard');
     Route::post('/batches/{batch}/retry', 'retry')->whereNumber('batch')->name('.retry');
     Route::post('/batches/{batch}/roll-back', 'rollBack')->whereNumber('batch')->name('.roll-back');
+});
+
+// Site sync (S9 part 2, docs/SITE-SYNC.md): what the company's site shows, its change batches and their state,
+// for the Super Admin, CEOs and people with W1 or W2; everyone else gets "not found". W1 prepares a full batch.
+Route::middleware('auth')->controller(SiteSyncController::class)->prefix('site-sync')->name('site-sync')->group(function () {
+    Route::get('/', 'index');
+    Route::get('/batches/{batch}', 'show')->whereNumber('batch')->name('.batch');
+    Route::post('/full', 'full')->middleware('throttle:6,1')->name('.full');
 });
 
 // Platform: every account, and the whole activity log. Super Admin only.

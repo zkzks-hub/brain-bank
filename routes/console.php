@@ -148,3 +148,12 @@ Schedule::call(fn () => \App\Publishing\Batches::sweep())
     ->name('publish-sweep')
     ->when($ready)
     ->withoutOverlapping(10);
+
+// Site sync (docs/SITE-SYNC.md): every five minutes, each company with a site connection gets a change
+// batch when its site shows something other than the public copy (in case the one after a change of the
+// public copy was missed). The site pulls it; nothing is sent to the site from here.
+Schedule::call(fn () => \App\Publishing\SiteSync::sweep())
+    ->everyFiveMinutes()
+    ->name('site-sync-sweep')
+    ->when($ready)
+    ->withoutOverlapping(10);

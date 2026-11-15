@@ -259,6 +259,10 @@ final class PublicCopy
             self::entities($tenant, array_values(array_unique(array_map('intval', $sites))));
             self::meta($tenant, $meta);
         });
+        // The company's site shows the public copy: its next change batch (docs/SITE-SYNC.md).
+        if ($rows !== [] || $deletes !== []) {
+            SiteSync::changed($tenant);
+        }
     }
 
     /** The products of these site ids: written while they have a public fact, removed when they have none. */
