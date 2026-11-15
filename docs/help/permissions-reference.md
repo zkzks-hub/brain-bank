@@ -1,0 +1,92 @@
+---
+title: Permissions reference
+summary: Every permission switch, what it is for, and which roles and departments start with it.
+audience: [ceo, super-admin, member]
+section: company
+order: 30
+screens: []
+---
+
+# Permissions reference
+
+Permissions are a fixed list of switches. Each person holds a set of them in
+each company. CEOs and the Super Admin set them on the person's page. The
+Super Admin holds every switch in every company.
+
+Many switches prepare screens that are still being built (the knowledge desk,
+the review app, website changes, chat). Setting them now means people are ready
+when those screens open. Today, the switches that already change what you can
+do are **M1**, **M2** and **M4** (the activity log).
+
+## Review
+
+| Code | Permission |
+|---|---|
+| R1 | Review cards in my topics (approve, correct, skip) |
+| R2 | Add statements |
+| R3 | Test the advisor |
+
+## Card topics
+
+Which review cards reach this person.
+
+| Code | Topic |
+|---|---|
+| T1 | Spec conflicts and specs that must be true |
+| T2 | Applications the product family really serves |
+| T3 | Limits and field notes |
+| T4 | Typical buyer and industries that buy |
+| T5 | Questions customers ask and what they misunderstand |
+| T6 | Competitor claims |
+| T7 | FAQ and compatibility |
+
+## Knowledge desk
+
+| Code | Permission |
+|---|---|
+| K1 | Edit facts and sources |
+| K2 | Bulk-approve manufacturer specs |
+| K3 | Make a fact public, inside the signed policy |
+| K4 | Prepare publish batches |
+| K5 | Sign publish batches |
+
+## Website
+
+| Code | Permission |
+|---|---|
+| W1 | Prepare change batches |
+| W2 | Apply and undo change batches on the site |
+| W3 | Work on content drafts |
+
+## Monitoring
+
+| Code | Permission | Works today |
+|---|---|:-:|
+| M1 | See my department's activity | ✓ |
+| M2 | See all activity | ✓ |
+| M3 | See advisor conversations and leads | |
+| M4 | Export data (today: the activity log as CSV) | ✓ |
+
+## Collaboration
+
+| Code | Permission |
+|---|---|
+| C1 | Use the AI chat |
+| C2 | Public room |
+| C3 | Private messages |
+| C4 | Assign tasks to other people |
+
+## Who starts with what
+
+| Role or department | Starting switches |
+|---|---|
+| CEO | R3, K5, M2, M3, M4, C1, C4 (plus managing people and departments, which comes with the level) |
+| Sales | R1, R2, R3, T4, T5, T6, M3, C1 |
+| Site Engineer | R1, R2, R3, T1, T2, T3, C1 |
+| Tech Support | R1, R2, R3, T3, T5, T7, C1 |
+| Website Admin | W2, W3 |
+| Platform team | K1, K2, K3, K4, W1, M3, C1, C4 |
+| Member with no department | None |
+
+A company can change these starting sets on its [Departments](departments.md)
+screen.

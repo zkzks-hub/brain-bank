@@ -1,0 +1,67 @@
+---
+title: Troubleshooting
+summary: Common problems and their fixes, grouped by where they happen.
+audience: [everyone]
+section: reference
+order: 10
+screens: []
+---
+
+# Troubleshooting
+
+## Signing in
+
+| Problem | Fix |
+|---|---|
+| "Sign-in failed" | Check the email and password. Use **Forgot your password?** See [Signing in](signing-in.md). |
+| "Locked for N more minutes" | Wait for the lock to end, or reset your password. |
+| The code is always wrong | Set your phone's date and time to automatic. Use the newest code. |
+| Lost phone | Sign in with a recovery code, then see [Two-step verification](two-step-verification.md#lost-your-phone). |
+| No recovery codes left | Ask the Super Admin to reset your two-step verification. |
+| "Your session has ended" | Sessions last 12 hours or 14 days. Sign in again. |
+| The browser asks for a user name and password before the sign-in page | This is the site password of the installation. Use the one you were given. |
+| Invitation link "no longer works" | Ask for the invitation to be sent again. See [Joining by invitation](joining-by-invitation.md). |
+
+## Access
+
+| Problem | Fix |
+|---|---|
+| "Access to (company) is paused" | The company's contract is not active today. Ask whoever manages your company's account. |
+| "Your account has no workspace" | You are not in an active company yet. Ask the person who invited you. |
+| A screen says "Soon" | It is planned and not open yet. |
+| I cannot see People or Boosts | They are for CEOs and the Super Admin. |
+| I see only my own activity | Seeing more needs the M1 or M2 permission. Ask your CEO. |
+| A person's page is read-only for me | CEOs cannot change themselves, other CEOs or the Platform team. Ask the Super Admin. |
+| Boosts is missing on my phone | It is not in the phone tab bar. Use a wider screen, or open `/boosts`. |
+
+## AI
+
+| Problem | Fix |
+|---|---|
+| A provider's test failed | Check the key and the address, then test again. See [Providers and models](ai-providers-and-models.md#test-connection). |
+| A model is "Not found" after a test | The model id is wrong or the key cannot use it. Copy the id from the test result. |
+| Calls show **Blocked** | A spending cap or a person's budget is reached, or no allowed provider is routed. Read the reason in Calls. See [Spending caps](ai-caps.md). |
+| An internal task never runs | Its provider needs **May receive internal knowledge** on, and the company must allow it. See [Internal knowledge consent](ai-internal-knowledge.md). |
+| No model to choose for a person | Same rule: allow a provider for internal knowledge and for the company first. |
+| "My AI features are paused" | Your monthly budget is used. Ask for a [boost](boosts.md), or wait for next month. |
+| A red banner on the AI screens | A spending cap is reached. Raise it on Caps, or wait for next month. |
+
+## Website and catalog
+
+| Problem | Fix |
+|---|---|
+| Test connection fails on the site | Read the message; most are explained in [WordPress connector](wordpress-connector.md#error-messages). |
+| "The secret does not match" | Paste the current secret again. If it was lost, the Super Admin makes a new one. |
+| "This computer's clock is more than 5 minutes off" | Correct the date and time on the site's server or computer. |
+| A send stopped | Press **Resume**. If the message says to start again, press **Start again**. |
+| An export shows **Failed** | Send the family again from the site. |
+| No defect report yet | It is made within a minute or two of an export finishing. If it says **Check failed**, press **Check again**. |
+| Site files stay "Waiting for the site" | The connector version must be 0.2.0 or newer, and the family must be sent again. Look at **Files not sent** on the site. |
+| Outside sources are "Not allowed" | Allow the manufacturer's host on [Sources](sources.md#allowed-sources). |
+| A source "Failed" | Open it to see why, then **Fetch again** once the cause is fixed. |
+| A product page gets a new copy on every send | The page changes on every visit (for example a date or a security token in it). Tell support. |
+
+## Still stuck?
+
+Note what you did, the exact message, and the time (UTC), and send them to
+your Brain Bank administrator. The activity log usually shows what happened.
