@@ -51,7 +51,7 @@ class GuestAccessTest extends TestCase
                 'api/connector/exports/{key}/files', 'api/connector/exports/{key}/files/check',
                 'api/connector/exports/{key}/finish', 'api/connector/ping', 'api/me', 'api/{fallbackPlaceholder}', 'boosts', 'boosts', 'boosts/{boost}/decline', 'boosts/{boost}/grant', 'boosts/{boost}/revoke', 'departments', 'departments', 'departments/new', 'departments/{department}',
                 'departments/{department}/edit', 'departments/{department}/restore', 'departments/{department}/retire',
-                'design', 'forgot-password', 'forgot-password',
+                'design', 'forgot-password', 'forgot-password', 'help', 'help/{page}',
                 'invitation/{token}', 'invitation/{token}',
                 'people', 'people/{membership}', 'people/{membership}/department', 'people/{membership}/disable',
                 'people/{membership}/enable', 'people/{membership}/level', 'people/{membership}/permissions',

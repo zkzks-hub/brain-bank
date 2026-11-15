@@ -50,6 +50,7 @@ Brain Bank works without installing anything and does not need JavaScript.
 | Activity | Everyone inside a company | The activity log, limited to what you may see. See [Activity log](activity-log.md). |
 | People | CEOs and the Super Admin | The company's people. See [People](people.md). |
 | Boosts | CEOs and the Super Admin | Extra AI effort for a person. See [Boosts](boosts.md). |
+| Help | Everyone | This help. See "Help" below. |
 
 The **Platform** group (Super Admin only) holds Companies, Accounts, Activity
 log and AI.
@@ -59,6 +60,22 @@ log and AI.
 An item marked **Soon** is a screen that is planned but not open yet. It is
 shown so you know where it will be. It cannot be clicked.
 
+## Help
+
+Every screen has a **Help** link in the top bar. It opens the help page for
+that screen; on a screen without its own page it opens the help home. Help is
+also in the rail and in your account menu, and the sign-in screens have a
+**Help** link under the form.
+
+The help home lists the pages for your role, by section, and has **Search
+Help**: type a few words, such as the label of a button, and press
+**Search**. Every word must appear on a page. You see only the pages for your
+role, so a member does not see the pages for CEOs or the Super Admin.
+
+On a help page, the list of all your pages is at the side (on a phone, under
+**All help pages**). Long pages start with **On this page**, and every page
+ends with **Previous** and **Next**, so you can read Help in order.
+
 ## Your account menu
 
 Open it with your initials at the top right. It shows your name and email,
@@ -66,6 +83,7 @@ and a **Super Admin** badge if you are one. It contains:
 
 - **My profile**: your details, your AI settings and your own activity. See [My profile](my-profile.md).
 - **Security**: two-step verification, your password and where you are signed in. See [Security page](security-page.md).
+- **Help**: the help home.
 - **Sign out**.
 
 The Super Admin also finds shortcuts to Companies, Accounts, Activity log, AI

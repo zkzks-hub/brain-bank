@@ -11,6 +11,15 @@
     @case('check-circle')
         <circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.5 2.5L16 9.5"/>
         @break
+    @case('help')
+        <circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.85.85c0 1.7-2.45 2.2-2.45 3.85M12 16.9v.01"/>
+        @break
+    @case('search')
+        <circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/>
+        @break
+    @case('book')
+        <path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3M9 7.5h6"/>
+        @break
     @case('info')
         <circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8v.01"/>
         @break
