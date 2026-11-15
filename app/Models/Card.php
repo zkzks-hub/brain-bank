@@ -46,7 +46,7 @@ class Card extends Model
 
     protected function casts(): array
     {
-        return ['opened_at' => 'datetime', 'reviewed_at' => 'datetime', 'lane' => 'integer'];
+        return ['opened_at' => 'datetime', 'reviewed_at' => 'datetime', 'assigned_at' => 'datetime', 'lane' => 'integer'];
     }
 
     public function fact(): BelongsTo

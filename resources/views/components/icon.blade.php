@@ -48,6 +48,12 @@
     @case('facts')
         <path d="M5 19.5V4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5 1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="m9 10.5 2 2 4-4"/>
         @break
+    @case('queue')
+        <path d="M4 6h11M4 12h11M4 18h7"/><path d="m17 15 3 3-3 3"/>
+        @break
+    @case('gap')
+        <circle cx="12" cy="12" r="8.5" stroke-dasharray="3.2 2.6"/><path d="M12 8.5v4M12 15.75v.01"/>
+        @break
     @case('activity')
         <path d="M3 12h4l3-8 4 16 3-8h4"/>
         @break

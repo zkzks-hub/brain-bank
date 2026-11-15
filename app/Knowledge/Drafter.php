@@ -231,6 +231,7 @@ final class Drafter
                 'status' => $last ? 'done' : 'running', 'finished_at' => $last ? $now : null,
             ])->save();
         });
+        Gaps::family($family); // a question the facts cannot answer is a gap (part 3)
 
         return $last ? 'done' : 'question';
     }

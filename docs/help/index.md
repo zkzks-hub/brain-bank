@@ -55,6 +55,8 @@ The person who installs the connector plugin on a company's WordPress site
 - [Facts on the knowledge desk](knowledge-facts.md): approve, correct, reject, make public, bulk-approve manufacturer specs, and each fact's history
 - [Product families on the knowledge desk](knowledge-families.md): the pipeline of each family, its products and defect report, statements and review cards
 - [Sources on the knowledge desk](knowledge-sources.md): stored copies, fetching again, and the allowed source list
+- [The review queue](knowledge-queue.md): every waiting card by person, family and topic, and giving cards to one person
+- [Gaps in the knowledge](knowledge-gaps.md): what the knowledge does not cover yet, where it came from, and marking one as not a gap
 
 ## Platform (Super Admin)
 
