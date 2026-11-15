@@ -109,6 +109,8 @@ class ActivityEntry extends Model
             $subject instanceof SiteConnector => 'site_connector',
             $subject instanceof CatalogExport => 'catalog_export',
             $subject instanceof ReviewSession => 'review_session',
+            $subject instanceof PublishBatch => 'publish_batch',
+            $subject instanceof PublishPolicy => 'publish_policy',
             default => strtolower(class_basename($subject)),
         };
     }

@@ -9,6 +9,7 @@ use App\Models\CatalogSource;
 use App\Models\Fact;
 use App\Models\FactCheck;
 use App\Models\FactEvent;
+use App\Publishing\PublicCopy;
 use App\Models\FactSource;
 use App\Models\Statement;
 use Illuminate\Support\Facades\Cache;
@@ -301,6 +302,7 @@ final class CrossCheck
     {
         return DB::transaction(function () use ($tenant, $siteId, $built) {
             $existing = Fact::query()->where('tenant_id', $tenant)->where('site_id', $siteId)->lockForUpdate()->get()->keyBy('fact_key');
+            $wasPublic = $existing->where('visibility', 'public')->pluck('id')->map(fn ($id) => (int) $id)->all();
             $now = now();
             $replace = [];
             $sourceRows = [];
@@ -364,6 +366,11 @@ final class CrossCheck
             }
             foreach (array_chunk($events, 500) as $chunk) {
                 FactEvent::query()->insert($chunk);
+            }
+            // Public facts the sources moved leave the public copy until a person looks again (docs/PUBLISHING.md).
+            $public = array_values(array_intersect($wasPublic, array_map('intval', array_merge($replace, $orphaned->pluck('id')->all()))));
+            if ($public !== []) {
+                PublicCopy::recheck($tenant, $public);
             }
 
             return $written + count($drafts) + $orphaned->count();

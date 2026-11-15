@@ -139,3 +139,12 @@ Schedule::call(fn () => \App\Jobs\PlanDigests::dispatch())
     ->name('notice-digests')
     ->when($ready)
     ->withoutOverlapping(10);
+
+// Publishing (docs/PUBLISHING.md): every five minutes, facts that may no longer be shown leave the
+// public copy (in case the check right after a decision was missed), batches the job stopped
+// working on are reported, and signed batches whose job was lost are sent again.
+Schedule::call(fn () => \App\Publishing\Batches::sweep())
+    ->everyFiveMinutes()
+    ->name('publish-sweep')
+    ->when($ready)
+    ->withoutOverlapping(10);

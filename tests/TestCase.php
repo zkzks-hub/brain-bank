@@ -12,6 +12,23 @@ use Illuminate\Support\Str;
 
 abstract class TestCase extends BaseTestCase
 {
+    /** Tests that refresh the database roll back both databases: the public copy too (docs/PUBLISHING.md). */
+    protected array $connectionsToTransact = ['core', 'public'];
+
+    /**
+     * migrate:fresh empties the core database only; the public database is
+     * emptied with it, so its migration can create its tables again.
+     */
+    protected function setUpTraits()
+    {
+        if (isset(class_uses_recursive(static::class)[\Illuminate\Foundation\Testing\RefreshDatabase::class])
+            && ! \Illuminate\Foundation\Testing\RefreshDatabaseState::$migrated) {
+            $this->app->make(\Illuminate\Contracts\Console\Kernel::class)->call('db:wipe', ['--database' => 'public', '--force' => true]);
+        }
+
+        return parent::setUpTraits();
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -56,6 +73,16 @@ abstract class TestCase extends BaseTestCase
     protected function ceo(Tenant $company, array $attributes = []): User
     {
         return $this->member($company, $attributes + ['two_factor_secret' => \App\Auth\Totp::newSecret(), 'two_factor_confirmed_at' => now()], 'ceo');
+    }
+
+    /** A signed policy table for $company (docs/PUBLISHING.md): the starting rules, or $rules over them. */
+    protected function signedPolicy(Tenant $company, array $rules = []): \App\Models\PublishPolicy
+    {
+        \App\Models\PublishPolicy::query()->where('tenant_id', $company->id)->where('status', 'signed')->update(['status' => 'replaced']);
+
+        return \App\Models\PublishPolicy::query()->forceCreate(['tenant_id' => $company->id,
+            'version' => (int) \App\Models\PublishPolicy::query()->where('tenant_id', $company->id)->max('version') + 1,
+            'status' => 'signed', 'rules' => $rules + \App\Publishing\Policy::DEFAULTS, 'signed_at' => now()]);
     }
 
     protected function membershipOf(User $user, Tenant $company): Membership

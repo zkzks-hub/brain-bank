@@ -11,9 +11,12 @@ use App\Models\Card;
 use App\Models\Comment;
 use App\Models\Membership;
 use App\Models\Notice;
+use App\Models\PublishBatch;
+use App\Models\PublishPolicy;
 use App\Models\Task;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Publishing\Batches;
 use Illuminate\Contracts\Pagination\Paginator;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
@@ -53,7 +56,8 @@ final class Notices
 
     /**
      * The kinds of notification: [what the person switches, who gets it, emailed].
-     * who: member (anyone in a company), any (anyone in a company, and the Super Admin), ceo (CEOs; the Super Admin for some), super (the Super Admin).
+     * who: member (anyone in a company), any (anyone in a company, and the Super Admin), ceo (CEOs; the Super Admin for some), super (the Super Admin),
+     * signer (people with K5), publisher (people with K4 or K5, and the Super Admin).
      * Not emailed: kinds that already have their own alert email.
      */
     public const TYPES = [
@@ -69,6 +73,8 @@ final class Notices
         'job_failure' => ['Background work that failed or stopped', 'super', false],
         'mention' => ['Someone mentions me in a discussion', 'member', true],
         'discussion' => ['New comments in discussions I wrote in or was mentioned in', 'any', true],
+        'signoff' => ['A policy table or publish batch waits for my signature', 'signer', true],
+        'publish_news' => ['Publish batches I prepared, signed or rolled back: published, failed or rolled back', 'publisher', true],
     ];
 
     /** Seconds an instant email waits, so events of the same minute travel together. */
@@ -111,8 +117,14 @@ final class Notices
         $ceo = $user->memberships()->where('status', 'active')->where('level', 'ceo')->exists();
         $member = $user->memberships()->where('status', 'active')->exists();
 
+        $mine = $user->memberships()->where('status', 'active')->get(['level', 'permissions', 'status']);
+        $signer = $mine->contains(fn ($m) => $m->allows('K5'));
+        $publisher = $user->is_super_admin || $mine->contains(fn ($m) => $m->allows('K4') || $m->allows('K5'));
+
         return array_filter(self::TYPES, fn (array $type) => match ($type[1]) {
             'member' => $member,
+            'signer' => $signer,
+            'publisher' => $publisher,
             'any' => $member || $user->is_super_admin,
             'ceo' => $ceo || $user->is_super_admin,
             'super' => $user->is_super_admin,
@@ -159,7 +171,7 @@ final class Notices
     private static function write(ActivityEntry $entry): void
     {
         $action = (string) $entry->action;
-        if (! preg_match('/^(task|knowledge|ai|access|discussion)\./', $action)) {
+        if (! preg_match('/^(task|knowledge|ai|access|discussion|publish)\./', $action)) {
             return;
         }
         $company = $entry->tenant_id ? Tenant::query()->find($entry->tenant_id) : null;
@@ -246,6 +258,39 @@ final class Notices
                     $link = route('discussions.show', [$comment->subject_type, $comment->subject_id], false).'#comment-'.$comment->id;
                     self::notify($mentioned, 'mention', $company, $entry, $key, "{$who} mentioned you in a discussion", $body, $link);
                     self::notify($others, 'discussion', $company, $entry, $key, "{$who} wrote in a discussion you take part in", $body, $link);
+                }
+                break;
+
+            case $action === 'publish.policy_proposed':
+                $policy = $company && $entry->subject_type === 'publish_policy' ? PublishPolicy::query()->where('tenant_id', $company->id)->find($entry->subject_id) : null;
+                if ($policy && $policy->status === 'draft') {
+                    self::notify(Batches::signers($company), 'signoff', $company, $entry, $key,
+                        "Version {$policy->version} of the policy table waits for your signature", null, route('publish.policy', absolute: false));
+                }
+                break;
+
+            case $action === 'publish.batch_prepared':
+                $batch = self::batch($entry, $company);
+                if ($batch) {
+                    self::notify(Batches::signers($company), 'signoff', $company, $entry, $key,
+                        "Publish batch {$batch->number} waits for your signature", self::batchBody($batch), route('publish.batch', $batch->id, false));
+                }
+                break;
+
+            case in_array($action, ['publish.batch_published', 'publish.batch_failed', 'publish.batch_rolled_back', 'publish.rollback_failed'], true):
+                $batch = self::batch($entry, $company);
+                if ($batch) {
+                    $title = match ($action) {
+                        'publish.batch_published' => "Publish batch {$batch->number} is published",
+                        'publish.batch_failed' => "Publish batch {$batch->number} could not be published",
+                        'publish.batch_rolled_back' => "Publish batch {$batch->number} is rolled back",
+                        default => "Publish batch {$batch->number} could not be rolled back",
+                    };
+                    $to = array_filter([(int) $batch->prepared_by, (int) $batch->signed_by, (int) $batch->rolled_back_by]);
+                    if (in_array($action, ['publish.batch_failed', 'publish.rollback_failed'], true)) {
+                        $to = array_merge($to, self::superAdmins());
+                    }
+                    self::notify(array_values($to), 'publish_news', $company, $entry, $key, $title, self::batchBody($batch), route('publish.batch', $batch->id, false));
                 }
                 break;
 
@@ -436,6 +481,17 @@ final class Notices
         return $entry->subject_type === 'task' && $entry->tenant_id
             ? Task::query()->where('tenant_id', $entry->tenant_id)->whereKey($entry->subject_id)->with(['family:id,name', 'holder:id,name', 'department:id,name'])->first()
             : null;
+    }
+
+    private static function batch(ActivityEntry $entry, ?Tenant $company): ?PublishBatch
+    {
+        return $company && $entry->subject_type === 'publish_batch'
+            ? PublishBatch::query()->where('tenant_id', $company->id)->find($entry->subject_id) : null;
+    }
+
+    private static function batchBody(PublishBatch $batch): string
+    {
+        return number_format($batch->added).' added, '.number_format($batch->changed).' changed, '.number_format($batch->removed).' removed';
     }
 
     private static function boost(ActivityEntry $entry): ?AiBoost

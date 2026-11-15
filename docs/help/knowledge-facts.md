@@ -88,13 +88,14 @@ sources agreeing with the same value does not undo a decision.
 
 Every fact starts **internal**: it is used inside the company only. With K3,
 you can make an approved or corrected fact **public**, with the reason
-customers may see it. Nothing leaves Brain Bank at that moment: the publish
-step checks every public fact against the policy your CEO signed before it is
-published.
+customers may see it, when the signed policy table lets facts of its kind be
+public. Nothing leaves Brain Bank at that moment: the fact goes into the public
+copy only with a signed publish batch (see [Publishing](publishing.md)). A
+public fact's page says which batch put it in the public copy.
 
 Anyone who can see a fact can make it internal again, in one click. Rejecting a
 fact, sending it back for review, or a change in its sources makes it internal
-too.
+too. A fact that turns internal leaves the public copy at once.
 
 ## Approve manufacturer specs in one go
 

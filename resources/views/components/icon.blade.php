@@ -5,6 +5,9 @@
     @case('alert-circle')
         <circle cx="12" cy="12" r="9"/><path d="M12 7.5V13M12 16.5v.01"/>
         @break
+    @case('globe')
+        <circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a13.5 13.5 0 0 1 0 18M12 3a13.5 13.5 0 0 0 0 18"/>
+        @break
     @case('bell')
         <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>
         @break

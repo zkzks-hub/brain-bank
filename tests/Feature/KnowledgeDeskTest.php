@@ -282,6 +282,11 @@ class KnowledgeDeskTest extends TestCase
         $go($publisher, ['visibility' => 'public', 'reason' => 'On the datasheet.'])->assertSessionHasErrors(['reason' => 'Only an approved or corrected fact can be made public.']);
         FactDesk::decide($ip, $editor, $company, 'approve');
         $go($publisher, ['visibility' => 'public'])->assertSessionHasErrors(['reason' => 'Say why this may be shown to customers.']);
+        // Only inside the signed policy (docs/PUBLISHING.md).
+        $go($publisher, ['visibility' => 'public', 'reason' => 'On the datasheet.'])->assertSessionHasErrors(['reason' => 'The policy table is not signed yet, so no fact can be made public.']);
+        $this->signedPolicy($company, ['spec' => 'internal']);
+        $go($publisher, ['visibility' => 'public', 'reason' => 'On the datasheet.'])->assertSessionHasErrors(['reason' => 'The signed policy keeps specification facts internal.']);
+        $this->signedPolicy($company);
         $go($publisher, ['visibility' => 'public', 'reason' => 'On the datasheet.'])->assertSessionHasNoErrors();
         $this->assertSame('public', $ip->refresh()->visibility);
         $go($publisher, ['visibility' => 'public', 'reason' => 'again'])->assertSessionHasErrors(['reason' => 'This fact is public already.']);
@@ -441,6 +446,7 @@ class KnowledgeDeskTest extends TestCase
         $this->catalog($company);
         $range = $this->fact($company, 10, 'read range');
         $editor = $this->deskMember($company, ['K1', 'K2', 'K3']);
+        $this->signedPolicy($company);
         FactDesk::decide($range, $editor, $company, 'correct', ['value' => '7', 'unit' => 'm', 'reason' => 'Measured on <b>steel</b>.']);
 
         $this->actingAs($editor)->get(route('knowledge.facts.show', $range->id))->assertOk()

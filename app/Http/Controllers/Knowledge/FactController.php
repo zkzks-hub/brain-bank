@@ -16,6 +16,8 @@ use App\Models\FactSource;
 use App\Models\Statement;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Publishing\Policy;
+use App\Publishing\PublicCopy;
 use App\Work\Discussions;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -101,6 +103,10 @@ class FactController extends Controller
             'holder' => $fact->held_internal_by ? (User::query()->whereKey($fact->held_internal_by)->value('name') ?? 'A reviewer') : null,
             'canDecide' => $user->holds('K1', $company),
             'canPublish' => $user->holds('K3', $company),
+            'kindAllowed' => in_array($fact->kind, Policy::publicKinds($company), true),
+            'policySigned' => Policy::current($company) !== null,
+            // The public database may be out of reach: the fact page still opens, without this line.
+            'inPublic' => $fact->visibility === 'public' ? rescue(fn () => PublicCopy::rows($company->id, [$fact->id])[$fact->id] ?? null, null) : null,
             'canBulk' => $user->holds('K2', $company),
             'discussion' => Discussions::linkFor($user, $company, $fact),
         ]);
