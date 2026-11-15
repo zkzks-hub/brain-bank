@@ -75,6 +75,7 @@ did not expect this.
 Each account keeps up to 10 trusted browsers. Trusting an eleventh forgets the
 one trusted longest ago.
 
+<!-- only: super-admin -->
 ## For the Super Admin: how many days
 
 On **Accounts** (Platform), the **Trusted browsers** box sets **Days a browser
@@ -96,3 +97,4 @@ and press **Save** to record the company's choice: the trusted browsers of its
 people are forgotten at once and the box is no longer offered to them. Someone
 who belongs to several companies can trust a browser only if every one of them
 allows it. The change goes to the company's activity log.
+<!-- /only -->

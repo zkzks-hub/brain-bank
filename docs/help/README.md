@@ -34,6 +34,24 @@ screens: [people, people.show]
 | `order` | Number | Order inside its section. |
 | `screens` | Route names | Which app screens this page explains: the "Help for this screen" link. |
 
+### Parts for some readers only
+
+A page for everyone can hold a part only some readers see, such as how the
+Super Admin sets something up. Put it between two marker lines (GitHub hides
+them):
+
+```
+<!-- only: super-admin -->
+## For the Super Admin: how many days
+...
+<!-- /only -->
+```
+
+The audience list takes the same values as `audience`. Members and CEOs never
+see such a part, not even in search; the Super Admin sees it in a box marked
+"Only the Super Admin sees this part". Text outside the part must read well
+without it, and must not link into it.
+
 ## Rules for writing
 
 - **Product voice.** Speak to the reader ("you"), in plain English, short
@@ -95,6 +113,9 @@ Help is server-rendered, with no scripts, under the strict CSP.
   has the current route and that the reader can open; else the help home. The
   sign-in screens have one under the form. So `screens` decides where each
   screen's Help link goes.
+- **Two guides for the Super Admin.** Pages no company member can open form
+  the **Super Admin guide**, listed first; the rest form **Your users' guide**,
+  the pages members and CEOs read. Members and CEOs see one list.
 - **Navigation.** **Help** in the rail and in the account menu. On a page: the
   reader's pages in a side list (a menu on phones), "On this page" for pages
   with three or more sections, and Previous and Next to read Help in order.

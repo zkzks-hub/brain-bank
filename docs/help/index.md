@@ -53,6 +53,7 @@ The person who installs the connector plugin on a company's WordPress site
 ## Platform (Super Admin)
 
 - [Super Admin checklist](super-admin-checklist.md)
+- [Running the server](running-the-server.md): updates, cron, alert emails, the server check, roll back
 - [Companies and contracts](companies-and-contracts.md)
 - [Inviting people](inviting-people.md)
 - [Accounts](platform-accounts.md)

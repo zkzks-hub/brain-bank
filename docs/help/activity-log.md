@@ -57,6 +57,7 @@ shown only to people who can see more than their own actions.
 
 Times are in UTC.
 
+<!-- only: super-admin -->
 ## The platform activity log
 
 The Super Admin's **Activity log** (Platform group of the rail) shows
@@ -64,6 +65,7 @@ everything on the platform and in every company. It has one more filter,
 **Company**: All, **Platform only** (sign-ins, security, AI settings and other
 platform actions) or one company. A person's account page links to their whole
 platform history.
+<!-- /only -->
 
 ## Who is "System" or "Connector"?
 
