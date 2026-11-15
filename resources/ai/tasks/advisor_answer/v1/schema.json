@@ -1,0 +1,37 @@
+{
+  "type": "object",
+  "properties": {
+    "answered": {"type": "boolean"},
+    "sentences": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "properties": {
+          "text": {"type": "string", "minLength": 1, "maxLength": 600},
+          "facts": {"type": "array", "maxItems": 8, "items": {"type": "string"}}
+        },
+        "required": ["text", "facts"],
+        "additionalProperties": false
+      }
+    },
+    "products": {"type": "array", "maxItems": 12, "items": {"type": "string"}},
+    "clarify": {"type": ["string", "null"], "maxLength": 300},
+    "missing": {"type": ["string", "null"], "maxLength": 300},
+    "handoff": {"type": "string", "enum": ["none", "price", "quote", "stock", "design", "integration", "settings", "compliance", "person"]},
+    "need": {
+      "type": "object",
+      "properties": {
+        "industry": {"type": ["string", "null"], "maxLength": 120},
+        "application": {"type": ["string", "null"], "maxLength": 120},
+        "surface": {"type": ["string", "null"], "maxLength": 120},
+        "environment": {"type": ["string", "null"], "maxLength": 120},
+        "range": {"type": ["string", "null"], "maxLength": 120}
+      },
+      "required": ["industry", "application", "surface", "environment", "range"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["answered", "sentences", "products", "clarify", "missing", "handoff", "need"],
+  "additionalProperties": false
+}

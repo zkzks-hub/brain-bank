@@ -22,7 +22,7 @@ final class Cleanup
 
     private const MAX_BATCHES = 20;
 
-    /** @return array{cache: int, locks: int, addresses: int, notices: int} */
+    /** @return array{cache: int, locks: int, addresses: int, notices: int, advisor: int} */
     public static function run(): array
     {
         $store = config('cache.stores.database');
@@ -33,7 +33,9 @@ final class Cleanup
         Artisan::call('queue:prune-failed', ['--hours' => self::FAILED_JOB_HOURS]);
 
         return ['cache' => $cache, 'locks' => $locks, 'addresses' => Retention::run(),
-            'notices' => \App\Work\Notices::prune()];
+            'notices' => \App\Work\Notices::prune(),
+            // Advisor conversations past their retention (docs/ADVISOR.md); the public database may be out of reach.
+            'advisor' => rescue(fn () => \App\Advisor\Records::prune(), 0)];
     }
 
     private static function expired($table, int $now): int

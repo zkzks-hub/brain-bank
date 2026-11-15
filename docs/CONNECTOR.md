@@ -216,6 +216,39 @@ stores nothing. 409 `wrong_state` when the batch is not in the step asked for.
 2,000); Brain Bank sends them again only when their facts change. 422
 `not_finished` while a page was never fetched. Finishing twice is harmless.
 
+### The website advisor
+
+The site relays its visitors' questions (docs/ADVISOR.md). Under
+`/api/connector/advisor`, signed the same way, with its own rate limit (600 a
+minute per address; the visitor, conversation and company have their own
+limits). Refusals are `{"error": code}`, with `Retry-After` on 429.
+
+| Request | Body | Answer |
+|---|---|---|
+| `GET /status` | `{}` | `{"enabled", "available", "topics"}` |
+| `POST /conversations` | `visitor`, `consent: true`, `page` | 201 `{"conversation", "turns_left", "note", "topics"}` |
+| `POST /conversations/{handle}/messages` | `visitor`, `question`, `page` | one turn (below) |
+| `POST /conversations/{handle}/feedback` | `visitor`, `turn`, `rating` (`up`, `down` or null) | `{"ok": true}` |
+
+`visitor`: 16 to 64 of `A-Z a-z 0-9 _ -`, made by the site (a first-party
+cookie), the same for every request of the conversation; Brain Bank keeps a
+keyed hash of it only. `page`: the visitor's page; Brain Bank keeps it without
+query and fragment.
+
+A turn: `{"conversation", "turn", "status", "answer": [{"text", "sources": [n]}],
+"sources": [{"n", "product", "attribute", "value"}], "products": [{"title",
+"code", "url"}], "clarify", "say", "handoff": {"offered", "reason", "say"},
+"note", "turns_left"}`. Statuses: `answered`, `partial`, `not_answered`,
+`handoff`, `failed`, `limited` (`limit`: `conversation`, `day_turns`,
+`day_spend`; nothing stored). It takes up to about 20 seconds; the site waits
+25 and then shows its contact form.
+
+Codes: `advisor_off` 403, `limited` 429 (no new conversation today),
+`not_found` 404 (unknown handle, another visitor or company), `ended` 410
+(idle for 2 hours: start a new one), `question` 422 (2 to 500 characters),
+`too_fast` 429 (first question within 2 seconds), `rate_limited` 429, `busy`
+409 (a question of this conversation is being answered), `invalid` 422.
+
 ## Where the data goes
 
 | Table | Holds |

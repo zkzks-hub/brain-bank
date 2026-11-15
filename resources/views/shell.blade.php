@@ -42,6 +42,9 @@
         // Publishing (docs/PUBLISHING.md): the policy table and publish batches, for the Super Admin, CEOs and K3 to K5.
         ! $sample && \App\Publishing\Batches::canSee($user, $company)
             ? ['key' => 'publish', 'label' => 'Publish', 'icon' => 'globe', 'url' => route('publish'), 'phone' => 'spare'] : null,
+        // The website advisor (docs/ADVISOR.md): its conversations and settings, for the Super Admin, CEOs and M3.
+        ! $sample && \App\Advisor\Records::canSee($user, $company)
+            ? ['key' => 'advisor', 'label' => 'Advisor', 'icon' => 'compass', 'url' => route('advisor'), 'phone' => 'spare'] : null,
         // Site sync (docs/SITE-SYNC.md): the change batches of the company's site, for the Super Admin, CEOs, W1 and W2.
         ! $sample && \App\Publishing\SiteSync::canSee($user, $company)
             ? ['key' => 'site-sync', 'label' => 'Site sync', 'icon' => 'sync', 'url' => route('site-sync'), 'phone' => 'spare'] : null,

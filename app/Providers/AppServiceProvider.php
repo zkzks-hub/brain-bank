@@ -49,5 +49,9 @@ class AppServiceProvider extends ServiceProvider
         // The answer says when to try again (Retry-After), so the plugin waits just long enough.
         RateLimiter::for('connector', fn (Request $request) => Limit::perMinute(120)->by($request->ip())
             ->response(fn (Request $request, array $headers) => response()->json(['error' => 'rate_limited'], 429, $headers)));
+        // The advisor (docs/ADVISOR.md): every visitor of a site arrives from that site's server, so the limit per address is wider;
+        // the visitor, the conversation and the company's day have their own limits (App\Advisor\Advisor).
+        RateLimiter::for('advisor', fn (Request $request) => Limit::perMinute(600)->by('advisor|'.$request->ip())
+            ->response(fn (Request $request, array $headers) => response()->json(['error' => 'rate_limited'], 429, $headers)));
     }
 }

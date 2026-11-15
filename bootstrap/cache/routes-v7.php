@@ -13,7 +13,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::uKcZU0nToXyn8JA9',
+            '_route' => 'generated::nkb5jEs8rOKES1DF',
           ),
           1 => NULL,
           2 => 
@@ -33,7 +33,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::IbGgijNGTMe3CDUt',
+            '_route' => 'generated::FubxbMShahE6XLj2',
           ),
           1 => NULL,
           2 => 
@@ -1382,6 +1382,82 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
+      '/advisor' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'advisor',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/advisor/questions' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'advisor.questions',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/advisor/settings' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'advisor.settings',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+        1 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'advisor.save',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'PUT' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
       '/platform/accounts' => 
       array (
         0 => 
@@ -1728,13 +1804,52 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
+      '/api/connector/advisor/status' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'generated::8knEM3oW70kbvV7l',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/api/connector/advisor/conversations' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'generated::U9H52QWQ9r1VUjPZ',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
       '/api/connector/ping' => 
       array (
         0 => 
         array (
           0 => 
           array (
-            '_route' => 'generated::3SGPv3kWXVgETfOm',
+            '_route' => 'generated::Sf5fFs51F5oKZEdg',
           ),
           1 => NULL,
           2 => 
@@ -1753,7 +1868,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::rhxLcWoNKkYfVuSe',
+            '_route' => 'generated::T4LnvQJy2oIqxae8',
           ),
           1 => NULL,
           2 => 
@@ -1772,7 +1887,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::FFOCbVXcfXjQr4HK',
+            '_route' => 'generated::BOkdBoNwPRqb69ey',
           ),
           1 => NULL,
           2 => 
@@ -1789,7 +1904,7 @@ app('router')->setCompiledRoutes(
     ),
     2 => 
     array (
-      0 => '{^(?|/re(?|set\\-password/([^/]++)(*:35)|view/(?|sessions/(?|([0-9]+)(*:70)|([0-9]+)/cards/([0-9]+)(*:100)|([0-9]+)/decisions/([0-9]+)/undo(*:140)|([0-9]+)/end(*:160))|families/(?|([0-9]+)(*:189)|([0-9]+)/add(?|(*:212))|([0-9]+)/test(?|(*:237)))|a(?|dded/(?|([0-9]+)(*:267)|([0-9]+)/send(*:288)|([0-9]+)/discard(*:312)|([0-9]+)/again(*:334))|nswers/(?|([0-9]+)/rate(*:366)|([0-9]+)/retry(*:388)))|tests/(?|([0-9]+)(*:415)|([0-9]+)/again(*:437)|([0-9]+)/remove(*:460))))|/invitation/([^/]++)(?|(*:494))|/si(?|gn\\-in/link/([^/]++)(?|(*:532))|te\\-sync/batches/([0-9]+)(*:566))|/weekly\\-email/stop/([0-9]+)(?|(*:606))|/notifications/(?|email/stop/([0-9]+)(?|(*:655))|([0-9]+)/open(*:677))|/a(?|ccount/trusted\\-browsers/([0-9]+)(*:724)|sk/(?|([0-9]+)(?|(*:749))|([0-9]+)/delete(*:773)|a(?|nswers/(?|([0-9]+)/general(*:811)|([0-9]+)/board(*:833)|([0-9]+)/retry(*:855))|sked/([0-9]+)/withdraw(*:886)))|pi/(?|connector/(?|exports/(?|([A-Za-z0-9-]{8,36})(*:946)|([A-Za-z0-9-]{8,36})/chunks/([0-9]+)(*:990)|([A-Za-z0-9-]{8,36})/finish(*:1025)|([A-Za-z0-9-]{8,36})/files/check(*:1066)|([A-Za-z0-9-]{8,36})/files(*:1101))|site\\-batches/(?|([0-9]+)(*:1136)|([0-9]+)/start(*:1159)|([0-9]+)/items(*:1182)|([0-9]+)/finish(*:1206)))|(.*)(*:1221)))|/help/([a-z0-9]+(?:-[a-z0-9]+)*)(*:1264)|/p(?|eople/(?|([0-9]+)(*:1295)|([0-9]+)/department(*:1323)|([0-9]+)/permissions(*:1352)|([0-9]+)/level(*:1375)|([0-9]+)/disable(*:1400)|([0-9]+)/enable(*:1424))|oints/([0-9]+)/take\\-back(*:1459)|ublish/(?|policy/(?|([0-9]+)/sign(*:1501)|([0-9]+)/discard(*:1526))|batches/(?|([0-9]+)(*:1555)|([0-9]+)/sign(*:1577)|([0-9]+)/discard(*:1602)|([0-9]+)/retry(*:1625)|([0-9]+)/roll\\-back(*:1653)))|latform/(?|a(?|ccounts/(?|([0-9]+)(*:1698)|([0-9]+)/disable(*:1723)|([0-9]+)/enable(*:1747)|([0-9]+)/reset\\-two\\-step(*:1781))|i/(?|([0-9]+)(*:1804)|([0-9]+)/edit(*:1826)|([0-9]+)(*:1843)|([0-9]+)/test(*:1865)|([0-9]+)/models/new(*:1893)|([0-9]+)/models(*:1917)|([0-9]+)/models/([0-9]+)/edit(*:1955)|([0-9]+)/models/([0-9]+)(*:1988)|tasks/(?|(extract_statements|draft_selection_knowledge|restate_correction|split_added_text|answer|test_answer|chat_answer|chat_general)(?|(*:2135))|(extract_statements|draft_selection_knowledge|restate_correction|split_added_text|answer|test_answer|chat_answer|chat_general)/try(*:2275))|accounts/(?|([0-9]+)(?|(*:2308))|([0-9]+)/try(*:2330))|departments/([0-9]+)(?|(*:2363))))|companies/(?|([0-9]+)(*:2396)|([0-9]+)/edit(*:2418)|([0-9]+)(*:2435)|([0-9]+)/contracts/new(*:2466)|([0-9]+)/contracts(*:2493)|([0-9]+)/contracts/([0-9]+)/edit(*:2534)|([0-9]+)/contracts/([0-9]+)(*:2570)|([0-9]+)/invitations/new(*:2603)|([0-9]+)/invitations(*:2632)|([0-9]+)/invitations/([0-9]+)/resend(*:2677)|([0-9]+)/invitations/([0-9]+)(*:2715)|([0-9]+)/ai\\-consent(*:2744)|([0-9]+)/trusted\\-browsers(*:2779)|([0-9]+)/site(?|(*:2804))|([0-9]+)/site/secret(*:2834)|([0-9]+)/site/exports/([0-9]+)(*:2873)|([0-9]+)/families(*:2899)|([0-9]+)/families/([0-9]+)(*:2934)|([0-9]+)/families/([0-9]+)/check(*:2975)|([0-9]+)/families/([0-9]+)/defects\\.csv(*:3023)|([0-9]+)/families/([0-9]+)/sources(*:3066)|([0-9]+)/families/([0-9]+)/extract(*:3109)|([0-9]+)/families/([0-9]+)/statements(*:3155)|([0-9]+)/families/([0-9]+)/facts(*:3196)|([0-9]+)/families/([0-9]+)/facts/check(*:3243)|([0-9]+)/attribute\\-names(*:3277)|([0-9]+)/attribute\\-names/([0-9]+)(*:3320)|([0-9]+)/families/([0-9]+)/cards(*:3361)|([0-9]+)/families/([0-9]+)/cards/draft(*:3408)|([0-9]+)/families/([0-9]+)/cards/build(*:3455)|([0-9]+)/sources(*:3480)|([0-9]+)/sources/hosts(*:3511)|([0-9]+)/sources/hosts/([0-9]+)(*:3551)|([0-9]+)/sources/([0-9]+)(*:3585)|([0-9]+)/sources/([0-9]+)/fetch(*:3625)|([0-9]+)/sources/([0-9]+)/snapshots/([0-9]+)(*:3678))))|/d(?|epartments/(?|([0-9]+)/edit(*:3722)|([0-9]+)(*:3739)|([0-9]+)/retire(*:3763)|([0-9]+)/restore(*:3788))|iscussions/(?|(card|fact|gap)/([0-9]+)(?|(*:3839))|comments/([0-9]+)/remove(*:3873)))|/boosts/(?|([0-9]+)/grant(*:3909)|([0-9]+)/decline(*:3934)|([0-9]+)/revoke(*:3958))|/knowledge/(?|fa(?|cts/(?|bulk/([^/]++)/undo(*:4012)|([0-9]+)(*:4029)|([0-9]+)/decision(*:4055)|([0-9]+)/visibility(*:4083))|milies/(?|([0-9]+)(*:4111)|([0-9]+)/check(*:4134)|([0-9]+)/defects\\.csv(*:4164)|([0-9]+)/sources(*:4189)|([0-9]+)/extract(*:4214)|([0-9]+)/statements(*:4242)|([0-9]+)/cards(*:4265)|([0-9]+)/cards/draft(*:4294)|([0-9]+)/cards/build(*:4323)))|sources/(?|hosts/([0-9]+)(*:4359)|([0-9]+)(*:4376)|([0-9]+)/fetch(*:4399)|([0-9]+)/snapshots/([0-9]+)(*:4435))|gaps/(?|([0-9]+)/dismiss(*:4469)|([0-9]+)/reopen(*:4493)))|/tasks/(?|([0-9]+)(*:4522)|([0-9]+)/claim(*:4545)|([0-9]+)/give\\-back(*:4573)|([0-9]+)/forward(*:4598)|([0-9]+)/assign(*:4622))|/((?!api(?:/|$)).*)(*:4651))/?$}sDu',
+      0 => '{^(?|/re(?|set\\-password/([^/]++)(*:35)|view/(?|sessions/(?|([0-9]+)(*:70)|([0-9]+)/cards/([0-9]+)(*:100)|([0-9]+)/decisions/([0-9]+)/undo(*:140)|([0-9]+)/end(*:160))|families/(?|([0-9]+)(*:189)|([0-9]+)/add(?|(*:212))|([0-9]+)/test(?|(*:237)))|a(?|dded/(?|([0-9]+)(*:267)|([0-9]+)/send(*:288)|([0-9]+)/discard(*:312)|([0-9]+)/again(*:334))|nswers/(?|([0-9]+)/rate(*:366)|([0-9]+)/retry(*:388)))|tests/(?|([0-9]+)(*:415)|([0-9]+)/again(*:437)|([0-9]+)/remove(*:460))))|/invitation/([^/]++)(?|(*:494))|/si(?|gn\\-in/link/([^/]++)(?|(*:532))|te\\-sync/batches/([0-9]+)(*:566))|/weekly\\-email/stop/([0-9]+)(?|(*:606))|/notifications/(?|email/stop/([0-9]+)(?|(*:655))|([0-9]+)/open(*:677))|/a(?|ccount/trusted\\-browsers/([0-9]+)(*:724)|sk/(?|([0-9]+)(?|(*:749))|([0-9]+)/delete(*:773)|a(?|nswers/(?|([0-9]+)/general(*:811)|([0-9]+)/board(*:833)|([0-9]+)/retry(*:855))|sked/([0-9]+)/withdraw(*:886)))|dvisor/conversations/([0-9]+)(*:925)|pi/(?|connector/(?|advisor/conversations/([A-Za-z0-9]{32})/(?|messages(*:1003)|feedback(*:1020))|exports/(?|([A-Za-z0-9-]{8,36})(*:1061)|([A-Za-z0-9-]{8,36})/chunks/([0-9]+)(*:1106)|([A-Za-z0-9-]{8,36})/finish(*:1142)|([A-Za-z0-9-]{8,36})/files/check(*:1183)|([A-Za-z0-9-]{8,36})/files(*:1218))|site\\-batches/(?|([0-9]+)(*:1253)|([0-9]+)/start(*:1276)|([0-9]+)/items(*:1299)|([0-9]+)/finish(*:1323)))|(.*)(*:1338)))|/help/([a-z0-9]+(?:-[a-z0-9]+)*)(*:1381)|/p(?|eople/(?|([0-9]+)(*:1412)|([0-9]+)/department(*:1440)|([0-9]+)/permissions(*:1469)|([0-9]+)/level(*:1492)|([0-9]+)/disable(*:1517)|([0-9]+)/enable(*:1541))|oints/([0-9]+)/take\\-back(*:1576)|ublish/(?|policy/(?|([0-9]+)/sign(*:1618)|([0-9]+)/discard(*:1643))|batches/(?|([0-9]+)(*:1672)|([0-9]+)/sign(*:1694)|([0-9]+)/discard(*:1719)|([0-9]+)/retry(*:1742)|([0-9]+)/roll\\-back(*:1770)))|latform/(?|a(?|ccounts/(?|([0-9]+)(*:1815)|([0-9]+)/disable(*:1840)|([0-9]+)/enable(*:1864)|([0-9]+)/reset\\-two\\-step(*:1898))|i/(?|([0-9]+)(*:1921)|([0-9]+)/edit(*:1943)|([0-9]+)(*:1960)|([0-9]+)/test(*:1982)|([0-9]+)/models/new(*:2010)|([0-9]+)/models(*:2034)|([0-9]+)/models/([0-9]+)/edit(*:2072)|([0-9]+)/models/([0-9]+)(*:2105)|tasks/(?|(extract_statements|draft_selection_knowledge|restate_correction|split_added_text|answer|test_answer|chat_answer|chat_general|advisor_answer)(?|(*:2267))|(extract_statements|draft_selection_knowledge|restate_correction|split_added_text|answer|test_answer|chat_answer|chat_general|advisor_answer)/try(*:2422))|accounts/(?|([0-9]+)(?|(*:2455))|([0-9]+)/try(*:2477))|departments/([0-9]+)(?|(*:2510))))|companies/(?|([0-9]+)(*:2543)|([0-9]+)/edit(*:2565)|([0-9]+)(*:2582)|([0-9]+)/contracts/new(*:2613)|([0-9]+)/contracts(*:2640)|([0-9]+)/contracts/([0-9]+)/edit(*:2681)|([0-9]+)/contracts/([0-9]+)(*:2717)|([0-9]+)/invitations/new(*:2750)|([0-9]+)/invitations(*:2779)|([0-9]+)/invitations/([0-9]+)/resend(*:2824)|([0-9]+)/invitations/([0-9]+)(*:2862)|([0-9]+)/ai\\-consent(*:2891)|([0-9]+)/trusted\\-browsers(*:2926)|([0-9]+)/site(?|(*:2951))|([0-9]+)/site/secret(*:2981)|([0-9]+)/site/exports/([0-9]+)(*:3020)|([0-9]+)/families(*:3046)|([0-9]+)/families/([0-9]+)(*:3081)|([0-9]+)/families/([0-9]+)/check(*:3122)|([0-9]+)/families/([0-9]+)/defects\\.csv(*:3170)|([0-9]+)/families/([0-9]+)/sources(*:3213)|([0-9]+)/families/([0-9]+)/extract(*:3256)|([0-9]+)/families/([0-9]+)/statements(*:3302)|([0-9]+)/families/([0-9]+)/facts(*:3343)|([0-9]+)/families/([0-9]+)/facts/check(*:3390)|([0-9]+)/attribute\\-names(*:3424)|([0-9]+)/attribute\\-names/([0-9]+)(*:3467)|([0-9]+)/families/([0-9]+)/cards(*:3508)|([0-9]+)/families/([0-9]+)/cards/draft(*:3555)|([0-9]+)/families/([0-9]+)/cards/build(*:3602)|([0-9]+)/sources(*:3627)|([0-9]+)/sources/hosts(*:3658)|([0-9]+)/sources/hosts/([0-9]+)(*:3698)|([0-9]+)/sources/([0-9]+)(*:3732)|([0-9]+)/sources/([0-9]+)/fetch(*:3772)|([0-9]+)/sources/([0-9]+)/snapshots/([0-9]+)(*:3825))))|/d(?|epartments/(?|([0-9]+)/edit(*:3869)|([0-9]+)(*:3886)|([0-9]+)/retire(*:3910)|([0-9]+)/restore(*:3935))|iscussions/(?|(card|fact|gap)/([0-9]+)(?|(*:3986))|comments/([0-9]+)/remove(*:4020)))|/boosts/(?|([0-9]+)/grant(*:4056)|([0-9]+)/decline(*:4081)|([0-9]+)/revoke(*:4105))|/knowledge/(?|fa(?|cts/(?|bulk/([^/]++)/undo(*:4159)|([0-9]+)(*:4176)|([0-9]+)/decision(*:4202)|([0-9]+)/visibility(*:4230))|milies/(?|([0-9]+)(*:4258)|([0-9]+)/check(*:4281)|([0-9]+)/defects\\.csv(*:4311)|([0-9]+)/sources(*:4336)|([0-9]+)/extract(*:4361)|([0-9]+)/statements(*:4389)|([0-9]+)/cards(*:4412)|([0-9]+)/cards/draft(*:4441)|([0-9]+)/cards/build(*:4470)))|sources/(?|hosts/([0-9]+)(*:4506)|([0-9]+)(*:4523)|([0-9]+)/fetch(*:4546)|([0-9]+)/snapshots/([0-9]+)(*:4582))|gaps/(?|([0-9]+)/dismiss(*:4616)|([0-9]+)/reopen(*:4640)))|/tasks/(?|([0-9]+)(*:4669)|([0-9]+)/claim(*:4692)|([0-9]+)/give\\-back(*:4720)|([0-9]+)/forward(*:4745)|([0-9]+)/assign(*:4769))|/((?!api(?:/|$)).*)(*:4798))/?$}sDu',
     ),
     3 => 
     array (
@@ -2602,13 +2717,80 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      946 => 
+      925 => 
       array (
         0 => 
         array (
           0 => 
           array (
-            '_route' => 'generated::oXCQCZ3A7tM3dEaF',
+            '_route' => 'advisor.show',
+          ),
+          1 => 
+          array (
+            0 => 'conversation',
+          ),
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => true,
+          6 => NULL,
+        ),
+      ),
+      1003 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'generated::iGst7XWovu5ngCx3',
+          ),
+          1 => 
+          array (
+            0 => 'handle',
+          ),
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      1020 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'generated::HsiFsP5LPHZobZKT',
+          ),
+          1 => 
+          array (
+            0 => 'handle',
+          ),
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      1061 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'generated::2Py6TqYav8VNKPiy',
           ),
           1 => 
           array (
@@ -2625,13 +2807,13 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      990 => 
+      1106 => 
       array (
         0 => 
         array (
           0 => 
           array (
-            '_route' => 'generated::vJlyXw2iYm0Vbxrk',
+            '_route' => 'generated::oKcoZY5iJhYtJZAO',
           ),
           1 => 
           array (
@@ -2648,13 +2830,13 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1025 => 
+      1142 => 
       array (
         0 => 
         array (
           0 => 
           array (
-            '_route' => 'generated::ty7uiFnQUoArgbdR',
+            '_route' => 'generated::bXyW1Ot9R58tdmr8',
           ),
           1 => 
           array (
@@ -2670,13 +2852,13 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1066 => 
+      1183 => 
       array (
         0 => 
         array (
           0 => 
           array (
-            '_route' => 'generated::9rPzQ1wJ9BwuG2VQ',
+            '_route' => 'generated::jq8L3414aeVZ1bNM',
           ),
           1 => 
           array (
@@ -2692,13 +2874,13 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1101 => 
+      1218 => 
       array (
         0 => 
         array (
           0 => 
           array (
-            '_route' => 'generated::olrCNdBrE1dfx3Hc',
+            '_route' => 'generated::21IdWyXQSgKiUvJF',
           ),
           1 => 
           array (
@@ -2714,13 +2896,13 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1136 => 
+      1253 => 
       array (
         0 => 
         array (
           0 => 
           array (
-            '_route' => 'generated::5gTNnHDELoNPKX0h',
+            '_route' => 'generated::0Eg7oUU4qHv2k3p0',
           ),
           1 => 
           array (
@@ -2737,13 +2919,13 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1159 => 
+      1276 => 
       array (
         0 => 
         array (
           0 => 
           array (
-            '_route' => 'generated::v7ownCjIFBcmQrhl',
+            '_route' => 'generated::TFWedy4oMcy7txDj',
           ),
           1 => 
           array (
@@ -2759,13 +2941,13 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1182 => 
+      1299 => 
       array (
         0 => 
         array (
           0 => 
           array (
-            '_route' => 'generated::TjQC1d1fi6V3kbi3',
+            '_route' => 'generated::29tuopsVlX1SibV4',
           ),
           1 => 
           array (
@@ -2781,13 +2963,13 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1206 => 
+      1323 => 
       array (
         0 => 
         array (
           0 => 
           array (
-            '_route' => 'generated::vgJV4mrtk4RmGtA5',
+            '_route' => 'generated::zcVl9eqJ2e17Uy0d',
           ),
           1 => 
           array (
@@ -2803,13 +2985,13 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1221 => 
+      1338 => 
       array (
         0 => 
         array (
           0 => 
           array (
-            '_route' => 'generated::sIP93HdOxrv7GVPu',
+            '_route' => 'generated::xBEhKY666J0GZbcf',
           ),
           1 => 
           array (
@@ -2826,7 +3008,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1264 => 
+      1381 => 
       array (
         0 => 
         array (
@@ -2849,7 +3031,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1295 => 
+      1412 => 
       array (
         0 => 
         array (
@@ -2872,7 +3054,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1323 => 
+      1440 => 
       array (
         0 => 
         array (
@@ -2894,7 +3076,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1352 => 
+      1469 => 
       array (
         0 => 
         array (
@@ -2916,7 +3098,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1375 => 
+      1492 => 
       array (
         0 => 
         array (
@@ -2938,7 +3120,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1400 => 
+      1517 => 
       array (
         0 => 
         array (
@@ -2960,7 +3142,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1424 => 
+      1541 => 
       array (
         0 => 
         array (
@@ -2982,7 +3164,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1459 => 
+      1576 => 
       array (
         0 => 
         array (
@@ -3004,7 +3186,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1501 => 
+      1618 => 
       array (
         0 => 
         array (
@@ -3026,7 +3208,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1526 => 
+      1643 => 
       array (
         0 => 
         array (
@@ -3048,7 +3230,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1555 => 
+      1672 => 
       array (
         0 => 
         array (
@@ -3071,7 +3253,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1577 => 
+      1694 => 
       array (
         0 => 
         array (
@@ -3093,7 +3275,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1602 => 
+      1719 => 
       array (
         0 => 
         array (
@@ -3115,7 +3297,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1625 => 
+      1742 => 
       array (
         0 => 
         array (
@@ -3137,7 +3319,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1653 => 
+      1770 => 
       array (
         0 => 
         array (
@@ -3159,7 +3341,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1698 => 
+      1815 => 
       array (
         0 => 
         array (
@@ -3182,7 +3364,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1723 => 
+      1840 => 
       array (
         0 => 
         array (
@@ -3204,7 +3386,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1747 => 
+      1864 => 
       array (
         0 => 
         array (
@@ -3226,7 +3408,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1781 => 
+      1898 => 
       array (
         0 => 
         array (
@@ -3248,7 +3430,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1804 => 
+      1921 => 
       array (
         0 => 
         array (
@@ -3271,7 +3453,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1826 => 
+      1943 => 
       array (
         0 => 
         array (
@@ -3294,7 +3476,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1843 => 
+      1960 => 
       array (
         0 => 
         array (
@@ -3316,7 +3498,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1865 => 
+      1982 => 
       array (
         0 => 
         array (
@@ -3338,7 +3520,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1893 => 
+      2010 => 
       array (
         0 => 
         array (
@@ -3361,7 +3543,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1917 => 
+      2034 => 
       array (
         0 => 
         array (
@@ -3383,7 +3565,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1955 => 
+      2072 => 
       array (
         0 => 
         array (
@@ -3407,7 +3589,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      1988 => 
+      2105 => 
       array (
         0 => 
         array (
@@ -3430,7 +3612,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      2135 => 
+      2267 => 
       array (
         0 => 
         array (
@@ -3472,7 +3654,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      2275 => 
+      2422 => 
       array (
         0 => 
         array (
@@ -3494,7 +3676,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      2308 => 
+      2455 => 
       array (
         0 => 
         array (
@@ -3536,7 +3718,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      2330 => 
+      2477 => 
       array (
         0 => 
         array (
@@ -3558,7 +3740,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      2363 => 
+      2510 => 
       array (
         0 => 
         array (
@@ -3600,7 +3782,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      2396 => 
+      2543 => 
       array (
         0 => 
         array (
@@ -3623,7 +3805,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      2418 => 
+      2565 => 
       array (
         0 => 
         array (
@@ -3646,7 +3828,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      2435 => 
+      2582 => 
       array (
         0 => 
         array (
@@ -3668,7 +3850,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      2466 => 
+      2613 => 
       array (
         0 => 
         array (
@@ -3691,7 +3873,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      2493 => 
+      2640 => 
       array (
         0 => 
         array (
@@ -3713,7 +3895,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      2534 => 
+      2681 => 
       array (
         0 => 
         array (
@@ -3737,7 +3919,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      2570 => 
+      2717 => 
       array (
         0 => 
         array (
@@ -3760,7 +3942,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      2603 => 
+      2750 => 
       array (
         0 => 
         array (
@@ -3783,7 +3965,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      2632 => 
+      2779 => 
       array (
         0 => 
         array (
@@ -3805,7 +3987,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      2677 => 
+      2824 => 
       array (
         0 => 
         array (
@@ -3828,7 +4010,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      2715 => 
+      2862 => 
       array (
         0 => 
         array (
@@ -3851,7 +4033,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      2744 => 
+      2891 => 
       array (
         0 => 
         array (
@@ -3873,7 +4055,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      2779 => 
+      2926 => 
       array (
         0 => 
         array (
@@ -3895,7 +4077,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      2804 => 
+      2951 => 
       array (
         0 => 
         array (
@@ -3937,7 +4119,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      2834 => 
+      2981 => 
       array (
         0 => 
         array (
@@ -3959,7 +4141,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      2873 => 
+      3020 => 
       array (
         0 => 
         array (
@@ -3983,7 +4165,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      2899 => 
+      3046 => 
       array (
         0 => 
         array (
@@ -4006,7 +4188,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      2934 => 
+      3081 => 
       array (
         0 => 
         array (
@@ -4030,7 +4212,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      2975 => 
+      3122 => 
       array (
         0 => 
         array (
@@ -4053,7 +4235,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      3023 => 
+      3170 => 
       array (
         0 => 
         array (
@@ -4077,7 +4259,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      3066 => 
+      3213 => 
       array (
         0 => 
         array (
@@ -4100,7 +4282,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      3109 => 
+      3256 => 
       array (
         0 => 
         array (
@@ -4123,7 +4305,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      3155 => 
+      3302 => 
       array (
         0 => 
         array (
@@ -4147,7 +4329,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      3196 => 
+      3343 => 
       array (
         0 => 
         array (
@@ -4171,7 +4353,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      3243 => 
+      3390 => 
       array (
         0 => 
         array (
@@ -4194,7 +4376,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      3277 => 
+      3424 => 
       array (
         0 => 
         array (
@@ -4216,7 +4398,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      3320 => 
+      3467 => 
       array (
         0 => 
         array (
@@ -4239,7 +4421,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      3361 => 
+      3508 => 
       array (
         0 => 
         array (
@@ -4263,7 +4445,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      3408 => 
+      3555 => 
       array (
         0 => 
         array (
@@ -4286,7 +4468,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      3455 => 
+      3602 => 
       array (
         0 => 
         array (
@@ -4309,7 +4491,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      3480 => 
+      3627 => 
       array (
         0 => 
         array (
@@ -4332,7 +4514,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      3511 => 
+      3658 => 
       array (
         0 => 
         array (
@@ -4354,7 +4536,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      3551 => 
+      3698 => 
       array (
         0 => 
         array (
@@ -4377,7 +4559,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      3585 => 
+      3732 => 
       array (
         0 => 
         array (
@@ -4401,7 +4583,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      3625 => 
+      3772 => 
       array (
         0 => 
         array (
@@ -4424,7 +4606,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      3678 => 
+      3825 => 
       array (
         0 => 
         array (
@@ -4449,7 +4631,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      3722 => 
+      3869 => 
       array (
         0 => 
         array (
@@ -4472,7 +4654,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      3739 => 
+      3886 => 
       array (
         0 => 
         array (
@@ -4494,7 +4676,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      3763 => 
+      3910 => 
       array (
         0 => 
         array (
@@ -4516,7 +4698,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      3788 => 
+      3935 => 
       array (
         0 => 
         array (
@@ -4538,7 +4720,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      3839 => 
+      3986 => 
       array (
         0 => 
         array (
@@ -4582,7 +4764,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      3873 => 
+      4020 => 
       array (
         0 => 
         array (
@@ -4604,7 +4786,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      3909 => 
+      4056 => 
       array (
         0 => 
         array (
@@ -4626,7 +4808,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      3934 => 
+      4081 => 
       array (
         0 => 
         array (
@@ -4648,7 +4830,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      3958 => 
+      4105 => 
       array (
         0 => 
         array (
@@ -4670,7 +4852,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4012 => 
+      4159 => 
       array (
         0 => 
         array (
@@ -4692,7 +4874,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4029 => 
+      4176 => 
       array (
         0 => 
         array (
@@ -4715,7 +4897,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4055 => 
+      4202 => 
       array (
         0 => 
         array (
@@ -4737,7 +4919,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4083 => 
+      4230 => 
       array (
         0 => 
         array (
@@ -4759,7 +4941,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4111 => 
+      4258 => 
       array (
         0 => 
         array (
@@ -4782,7 +4964,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4134 => 
+      4281 => 
       array (
         0 => 
         array (
@@ -4804,7 +4986,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4164 => 
+      4311 => 
       array (
         0 => 
         array (
@@ -4827,7 +5009,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4189 => 
+      4336 => 
       array (
         0 => 
         array (
@@ -4849,7 +5031,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4214 => 
+      4361 => 
       array (
         0 => 
         array (
@@ -4871,7 +5053,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4242 => 
+      4389 => 
       array (
         0 => 
         array (
@@ -4894,7 +5076,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4265 => 
+      4412 => 
       array (
         0 => 
         array (
@@ -4917,7 +5099,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4294 => 
+      4441 => 
       array (
         0 => 
         array (
@@ -4939,7 +5121,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4323 => 
+      4470 => 
       array (
         0 => 
         array (
@@ -4961,7 +5143,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4359 => 
+      4506 => 
       array (
         0 => 
         array (
@@ -4983,7 +5165,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4376 => 
+      4523 => 
       array (
         0 => 
         array (
@@ -5006,7 +5188,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4399 => 
+      4546 => 
       array (
         0 => 
         array (
@@ -5028,7 +5210,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4435 => 
+      4582 => 
       array (
         0 => 
         array (
@@ -5052,7 +5234,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4469 => 
+      4616 => 
       array (
         0 => 
         array (
@@ -5074,7 +5256,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4493 => 
+      4640 => 
       array (
         0 => 
         array (
@@ -5096,7 +5278,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4522 => 
+      4669 => 
       array (
         0 => 
         array (
@@ -5119,7 +5301,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4545 => 
+      4692 => 
       array (
         0 => 
         array (
@@ -5141,7 +5323,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4573 => 
+      4720 => 
       array (
         0 => 
         array (
@@ -5163,7 +5345,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4598 => 
+      4745 => 
       array (
         0 => 
         array (
@@ -5185,7 +5367,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4622 => 
+      4769 => 
       array (
         0 => 
         array (
@@ -5207,13 +5389,13 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4651 => 
+      4798 => 
       array (
         0 => 
         array (
           0 => 
           array (
-            '_route' => 'generated::1QQhn75VcBBfJCiF',
+            '_route' => 'generated::DRbJ6bPtaDYoEL8i',
           ),
           1 => 
           array (
@@ -5245,7 +5427,7 @@ app('router')->setCompiledRoutes(
   ),
   'attributes' => 
   array (
-    'generated::uKcZU0nToXyn8JA9' => 
+    'generated::nkb5jEs8rOKES1DF' => 
     array (
       'methods' => 
       array (
@@ -5263,13 +5445,13 @@ app('router')->setCompiledRoutes(
         'uses' => 'O:55:"Laravel\\SerializableClosure\\UnsignedSerializableClosure":1:{s:12:"serializable";O:46:"Laravel\\SerializableClosure\\Serializers\\Native":5:{s:3:"use";a:0:{}s:8:"function";s:129:"fn (\\Illuminate\\Http\\Request $request) => [
         \'id\' => $request->user()->id,
         \'name\' => $request->user()->name,
-    ]";s:5:"scope";s:37:"Illuminate\\Routing\\RouteFileRegistrar";s:4:"this";N;s:4:"self";s:32:"000000000000043f0000000000000000";}}',
+    ]";s:5:"scope";s:37:"Illuminate\\Routing\\RouteFileRegistrar";s:4:"this";N;s:4:"self";s:32:"000000000000044a0000000000000000";}}',
         'namespace' => NULL,
         'prefix' => 'api',
         'where' => 
         array (
         ),
-        'as' => 'generated::uKcZU0nToXyn8JA9',
+        'as' => 'generated::nkb5jEs8rOKES1DF',
       ),
       'fallback' => false,
       'defaults' => 
@@ -5285,7 +5467,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::IbGgijNGTMe3CDUt' => 
+    'generated::FubxbMShahE6XLj2' => 
     array (
       'methods' => 
       array (
@@ -5305,13 +5487,13 @@ app('router')->setCompiledRoutes(
         array (
           0 => 'api',
         ),
-        'uses' => 'O:55:"Laravel\\SerializableClosure\\UnsignedSerializableClosure":1:{s:12:"serializable";O:46:"Laravel\\SerializableClosure\\Serializers\\Native":5:{s:3:"use";a:0:{}s:8:"function";s:45:"fn () => \\abort(\\auth()->check() ? 404 : 401)";s:5:"scope";s:37:"Illuminate\\Routing\\RouteFileRegistrar";s:4:"this";N;s:4:"self";s:32:"00000000000004410000000000000000";}}',
+        'uses' => 'O:55:"Laravel\\SerializableClosure\\UnsignedSerializableClosure":1:{s:12:"serializable";O:46:"Laravel\\SerializableClosure\\Serializers\\Native":5:{s:3:"use";a:0:{}s:8:"function";s:45:"fn () => \\abort(\\auth()->check() ? 404 : 401)";s:5:"scope";s:37:"Illuminate\\Routing\\RouteFileRegistrar";s:4:"this";N;s:4:"self";s:32:"000000000000044c0000000000000000";}}',
         'namespace' => NULL,
         'prefix' => 'api',
         'where' => 
         array (
         ),
-        'as' => 'generated::IbGgijNGTMe3CDUt',
+        'as' => 'generated::FubxbMShahE6XLj2',
       ),
       'fallback' => false,
       'defaults' => 
@@ -5327,7 +5509,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::sIP93HdOxrv7GVPu' => 
+    'generated::xBEhKY666J0GZbcf' => 
     array (
       'methods' => 
       array (
@@ -5341,13 +5523,13 @@ app('router')->setCompiledRoutes(
         array (
           0 => 'api',
         ),
-        'uses' => 'O:55:"Laravel\\SerializableClosure\\UnsignedSerializableClosure":1:{s:12:"serializable";O:46:"Laravel\\SerializableClosure\\Serializers\\Native":5:{s:3:"use";a:0:{}s:8:"function";s:45:"fn () => \\abort(\\auth()->check() ? 404 : 401)";s:5:"scope";s:37:"Illuminate\\Routing\\RouteFileRegistrar";s:4:"this";N;s:4:"self";s:32:"00000000000004440000000000000000";}}',
+        'uses' => 'O:55:"Laravel\\SerializableClosure\\UnsignedSerializableClosure":1:{s:12:"serializable";O:46:"Laravel\\SerializableClosure\\Serializers\\Native":5:{s:3:"use";a:0:{}s:8:"function";s:45:"fn () => \\abort(\\auth()->check() ? 404 : 401)";s:5:"scope";s:37:"Illuminate\\Routing\\RouteFileRegistrar";s:4:"this";N;s:4:"self";s:32:"000000000000044f0000000000000000";}}',
         'namespace' => NULL,
         'prefix' => 'api',
         'where' => 
         array (
         ),
-        'as' => 'generated::sIP93HdOxrv7GVPu',
+        'as' => 'generated::xBEhKY666J0GZbcf',
       ),
       'fallback' => true,
       'defaults' => 
@@ -6660,7 +6842,7 @@ app('router')->setCompiledRoutes(
           0 => 'web',
           1 => 'auth',
         ),
-        'uses' => 'O:55:"Laravel\\SerializableClosure\\UnsignedSerializableClosure":1:{s:12:"serializable";O:46:"Laravel\\SerializableClosure\\Serializers\\Native":5:{s:3:"use";a:0:{}s:8:"function";s:106:"fn (\\Illuminate\\Http\\Request $request) => $request->user()->is_super_admin ? \\view(\'design\') : \\abort(404)";s:5:"scope";s:37:"Illuminate\\Routing\\RouteFileRegistrar";s:4:"this";N;s:4:"self";s:32:"000000000000044b0000000000000000";}}',
+        'uses' => 'O:55:"Laravel\\SerializableClosure\\UnsignedSerializableClosure":1:{s:12:"serializable";O:46:"Laravel\\SerializableClosure\\Serializers\\Native":5:{s:3:"use";a:0:{}s:8:"function";s:106:"fn (\\Illuminate\\Http\\Request $request) => $request->user()->is_super_admin ? \\view(\'design\') : \\abort(404)";s:5:"scope";s:37:"Illuminate\\Routing\\RouteFileRegistrar";s:4:"this";N;s:4:"self";s:32:"00000000000004560000000000000000";}}',
         'namespace' => NULL,
         'prefix' => '',
         'where' => 
@@ -11291,6 +11473,197 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
+    'advisor' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'advisor',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\AdvisorController@index',
+        'controller' => 'App\\Http\\Controllers\\AdvisorController@index',
+        'as' => 'advisor',
+        'namespace' => NULL,
+        'prefix' => '/advisor',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'advisor.questions' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'advisor/questions',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\AdvisorController@questions',
+        'controller' => 'App\\Http\\Controllers\\AdvisorController@questions',
+        'as' => 'advisor.questions',
+        'namespace' => NULL,
+        'prefix' => '/advisor',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'advisor.show' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'advisor/conversations/{conversation}',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\AdvisorController@show',
+        'controller' => 'App\\Http\\Controllers\\AdvisorController@show',
+        'as' => 'advisor.show',
+        'namespace' => NULL,
+        'prefix' => '/advisor',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'conversation' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'advisor.settings' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'advisor/settings',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\AdvisorController@settings',
+        'controller' => 'App\\Http\\Controllers\\AdvisorController@settings',
+        'as' => 'advisor.settings',
+        'namespace' => NULL,
+        'prefix' => '/advisor',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'advisor.save' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'PUT',
+      ),
+      'uri' => 'advisor/settings',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'throttle:20,1',
+        ),
+        'uses' => 'App\\Http\\Controllers\\AdvisorController@save',
+        'controller' => 'App\\Http\\Controllers\\AdvisorController@save',
+        'as' => 'advisor.save',
+        'namespace' => NULL,
+        'prefix' => '/advisor',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
     'platform.accounts' => 
     array (
       'methods' => 
@@ -13743,7 +14116,7 @@ app('router')->setCompiledRoutes(
       ),
       'wheres' => 
       array (
-        'task' => 'extract_statements|draft_selection_knowledge|restate_correction|split_added_text|answer|test_answer|chat_answer|chat_general',
+        'task' => 'extract_statements|draft_selection_knowledge|restate_correction|split_added_text|answer|test_answer|chat_answer|chat_general|advisor_answer',
       ),
       'bindingFields' => 
       array (
@@ -13782,7 +14155,7 @@ app('router')->setCompiledRoutes(
       ),
       'wheres' => 
       array (
-        'task' => 'extract_statements|draft_selection_knowledge|restate_correction|split_added_text|answer|test_answer|chat_answer|chat_general',
+        'task' => 'extract_statements|draft_selection_knowledge|restate_correction|split_added_text|answer|test_answer|chat_answer|chat_general|advisor_answer',
       ),
       'bindingFields' => 
       array (
@@ -13821,7 +14194,7 @@ app('router')->setCompiledRoutes(
       ),
       'wheres' => 
       array (
-        'task' => 'extract_statements|draft_selection_knowledge|restate_correction|split_added_text|answer|test_answer|chat_answer|chat_general',
+        'task' => 'extract_statements|draft_selection_knowledge|restate_correction|split_added_text|answer|test_answer|chat_answer|chat_general|advisor_answer',
       ),
       'bindingFields' => 
       array (
@@ -14259,7 +14632,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::1QQhn75VcBBfJCiF' => 
+    'generated::DRbJ6bPtaDYoEL8i' => 
     array (
       'methods' => 
       array (
@@ -14273,13 +14646,13 @@ app('router')->setCompiledRoutes(
         array (
           0 => 'web',
         ),
-        'uses' => 'O:55:"Laravel\\SerializableClosure\\UnsignedSerializableClosure":1:{s:12:"serializable";O:46:"Laravel\\SerializableClosure\\Serializers\\Native":5:{s:3:"use";a:0:{}s:8:"function";s:56:"fn () => \\auth()->check() ? \\abort(404) : \\redirect(\'/\')";s:5:"scope";s:37:"Illuminate\\Routing\\RouteFileRegistrar";s:4:"this";N;s:4:"self";s:32:"00000000000004730000000000000000";}}',
+        'uses' => 'O:55:"Laravel\\SerializableClosure\\UnsignedSerializableClosure":1:{s:12:"serializable";O:46:"Laravel\\SerializableClosure\\Serializers\\Native":5:{s:3:"use";a:0:{}s:8:"function";s:56:"fn () => \\auth()->check() ? \\abort(404) : \\redirect(\'/\')";s:5:"scope";s:37:"Illuminate\\Routing\\RouteFileRegistrar";s:4:"this";N;s:4:"self";s:32:"000000000000047e0000000000000000";}}',
         'namespace' => NULL,
         'prefix' => '',
         'where' => 
         array (
         ),
-        'as' => 'generated::1QQhn75VcBBfJCiF',
+        'as' => 'generated::DRbJ6bPtaDYoEL8i',
       ),
       'fallback' => true,
       'defaults' => 
@@ -14296,7 +14669,154 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::3SGPv3kWXVgETfOm' => 
+    'generated::8knEM3oW70kbvV7l' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'api/connector/advisor/status',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'advisor',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Connector\\AdvisorController@status',
+        'controller' => 'App\\Http\\Controllers\\Connector\\AdvisorController@status',
+        'namespace' => NULL,
+        'prefix' => 'api/connector/advisor',
+        'where' => 
+        array (
+        ),
+        'as' => 'generated::8knEM3oW70kbvV7l',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'generated::U9H52QWQ9r1VUjPZ' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'api/connector/advisor/conversations',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'advisor',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Connector\\AdvisorController@start',
+        'controller' => 'App\\Http\\Controllers\\Connector\\AdvisorController@start',
+        'namespace' => NULL,
+        'prefix' => 'api/connector/advisor',
+        'where' => 
+        array (
+        ),
+        'as' => 'generated::U9H52QWQ9r1VUjPZ',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'generated::iGst7XWovu5ngCx3' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'api/connector/advisor/conversations/{handle}/messages',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'advisor',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Connector\\AdvisorController@message',
+        'controller' => 'App\\Http\\Controllers\\Connector\\AdvisorController@message',
+        'namespace' => NULL,
+        'prefix' => 'api/connector/advisor',
+        'where' => 
+        array (
+        ),
+        'as' => 'generated::iGst7XWovu5ngCx3',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'handle' => '[A-Za-z0-9]{32}',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'generated::HsiFsP5LPHZobZKT' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'api/connector/advisor/conversations/{handle}/feedback',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'advisor',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Connector\\AdvisorController@feedback',
+        'controller' => 'App\\Http\\Controllers\\Connector\\AdvisorController@feedback',
+        'namespace' => NULL,
+        'prefix' => 'api/connector/advisor',
+        'where' => 
+        array (
+        ),
+        'as' => 'generated::HsiFsP5LPHZobZKT',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'handle' => '[A-Za-z0-9]{32}',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'generated::Sf5fFs51F5oKZEdg' => 
     array (
       'methods' => 
       array (
@@ -14316,7 +14836,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::3SGPv3kWXVgETfOm',
+        'as' => 'generated::Sf5fFs51F5oKZEdg',
       ),
       'fallback' => false,
       'defaults' => 
@@ -14332,7 +14852,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::rhxLcWoNKkYfVuSe' => 
+    'generated::T4LnvQJy2oIqxae8' => 
     array (
       'methods' => 
       array (
@@ -14352,7 +14872,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::rhxLcWoNKkYfVuSe',
+        'as' => 'generated::T4LnvQJy2oIqxae8',
       ),
       'fallback' => false,
       'defaults' => 
@@ -14368,7 +14888,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::oXCQCZ3A7tM3dEaF' => 
+    'generated::2Py6TqYav8VNKPiy' => 
     array (
       'methods' => 
       array (
@@ -14389,7 +14909,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::oXCQCZ3A7tM3dEaF',
+        'as' => 'generated::2Py6TqYav8VNKPiy',
       ),
       'fallback' => false,
       'defaults' => 
@@ -14406,7 +14926,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::vJlyXw2iYm0Vbxrk' => 
+    'generated::oKcoZY5iJhYtJZAO' => 
     array (
       'methods' => 
       array (
@@ -14426,7 +14946,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::vJlyXw2iYm0Vbxrk',
+        'as' => 'generated::oKcoZY5iJhYtJZAO',
       ),
       'fallback' => false,
       'defaults' => 
@@ -14444,7 +14964,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::ty7uiFnQUoArgbdR' => 
+    'generated::bXyW1Ot9R58tdmr8' => 
     array (
       'methods' => 
       array (
@@ -14464,7 +14984,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::ty7uiFnQUoArgbdR',
+        'as' => 'generated::bXyW1Ot9R58tdmr8',
       ),
       'fallback' => false,
       'defaults' => 
@@ -14481,7 +15001,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::9rPzQ1wJ9BwuG2VQ' => 
+    'generated::jq8L3414aeVZ1bNM' => 
     array (
       'methods' => 
       array (
@@ -14501,7 +15021,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::9rPzQ1wJ9BwuG2VQ',
+        'as' => 'generated::jq8L3414aeVZ1bNM',
       ),
       'fallback' => false,
       'defaults' => 
@@ -14518,7 +15038,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::olrCNdBrE1dfx3Hc' => 
+    'generated::21IdWyXQSgKiUvJF' => 
     array (
       'methods' => 
       array (
@@ -14538,7 +15058,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::olrCNdBrE1dfx3Hc',
+        'as' => 'generated::21IdWyXQSgKiUvJF',
       ),
       'fallback' => false,
       'defaults' => 
@@ -14555,7 +15075,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::FFOCbVXcfXjQr4HK' => 
+    'generated::BOkdBoNwPRqb69ey' => 
     array (
       'methods' => 
       array (
@@ -14576,7 +15096,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::FFOCbVXcfXjQr4HK',
+        'as' => 'generated::BOkdBoNwPRqb69ey',
       ),
       'fallback' => false,
       'defaults' => 
@@ -14592,7 +15112,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::5gTNnHDELoNPKX0h' => 
+    'generated::0Eg7oUU4qHv2k3p0' => 
     array (
       'methods' => 
       array (
@@ -14613,7 +15133,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::5gTNnHDELoNPKX0h',
+        'as' => 'generated::0Eg7oUU4qHv2k3p0',
       ),
       'fallback' => false,
       'defaults' => 
@@ -14630,7 +15150,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::v7ownCjIFBcmQrhl' => 
+    'generated::TFWedy4oMcy7txDj' => 
     array (
       'methods' => 
       array (
@@ -14650,7 +15170,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::v7ownCjIFBcmQrhl',
+        'as' => 'generated::TFWedy4oMcy7txDj',
       ),
       'fallback' => false,
       'defaults' => 
@@ -14667,7 +15187,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::TjQC1d1fi6V3kbi3' => 
+    'generated::29tuopsVlX1SibV4' => 
     array (
       'methods' => 
       array (
@@ -14687,7 +15207,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::TjQC1d1fi6V3kbi3',
+        'as' => 'generated::29tuopsVlX1SibV4',
       ),
       'fallback' => false,
       'defaults' => 
@@ -14704,7 +15224,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::vgJV4mrtk4RmGtA5' => 
+    'generated::zcVl9eqJ2e17Uy0d' => 
     array (
       'methods' => 
       array (
@@ -14724,7 +15244,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::vgJV4mrtk4RmGtA5',
+        'as' => 'generated::zcVl9eqJ2e17Uy0d',
       ),
       'fallback' => false,
       'defaults' => 

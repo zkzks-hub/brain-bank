@@ -1,0 +1,1 @@
+<p class="alert alert-warning" role="status"><x-icon name="alert-triangle" /><span>The public database cannot be reached right now, so the advisor's records cannot be shown. Nothing is lost: try again in a moment. While it is down the advisor does not answer and the site shows its contact form.</span></p>

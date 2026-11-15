@@ -64,6 +64,14 @@ service your company's setup chose. Your name, email and network address are
 not sent. A company decides which AI services may receive its internal
 knowledge.
 
+## Visitors of your company's website
+
+The [website advisor](website-advisor.md) keeps a visitor's questions, its
+answers, the page address without its query, and a coded form of the browser
+id the site sends, never the visitor's name, email or network address.
+Conversations are deleted after the days your company sets (90 by default),
+counted from the last question; those that became an enquiry after two years.
+
 ## Emails
 
 Brain Bank emails you only about your account: invitations, password links,

@@ -1,0 +1,16 @@
+{
+  "company": "Acme Sensors",
+  "families": ["Mount-On-Metal Tags"],
+  "conversation": [],
+  "question": "I need to tag steel containers that sit outside in a Canadian winter. Which tag works, and how far can it be read?",
+  "products": [
+    {"id": "p1", "title": "MT-100 Mount-on-metal tag", "code": "MT-100"},
+    {"id": "p2", "title": "MT-200 Mount-on-metal tag", "code": "MT-200"}
+  ],
+  "facts": [
+    {"id": "f1", "product": "p1", "text": "MT-100 Mount-on-metal tag: Read range: 6 m"},
+    {"id": "f2", "product": "p1", "text": "MT-100 Mount-on-metal tag: Operating temperature: -40 to 85 °C"},
+    {"id": "f3", "product": "p1", "text": "MT-100 Mount-on-metal tag: Mounting surface: Metal"},
+    {"id": "f4", "product": "p2", "text": "MT-200 Mount-on-metal tag: Operating temperature: -20 to 70 °C"}
+  ]
+}
