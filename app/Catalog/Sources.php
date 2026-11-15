@@ -229,10 +229,20 @@ class Sources
     }
 
     /**
-     * Fetch outside sources that are due, for about $seconds. Returns true when more are due,
-     * so the job queues itself again.
+     * Seconds in which FetchSources starts fetches. The last one may then take
+     * Fetcher::DEADLINE + Fetcher::LOOKUP_ALLOWANCE more, plus storing it, and
+     * all of it stays under the job's limit (tests/Feature/QueueWorkerTest.php).
      */
-    public static function fetchDue(int $tenant, int $seconds = 35): bool
+    public const FETCH_WINDOW = 15;
+
+    /** Seconds allowed for storing one fetched copy (file and rows). */
+    public const STORE_ALLOWANCE = 5;
+
+    /**
+     * Fetch outside sources that are due, starting fetches for $seconds. Returns true when more
+     * are due, so the job queues itself again.
+     */
+    public static function fetchDue(int $tenant, int $seconds = self::FETCH_WINDOW): bool
     {
         $until = microtime(true) + $seconds;
         $allowed = SourceHost::listFor($tenant);

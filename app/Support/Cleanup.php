@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Support;
+
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Hourly (routes/console.php): expired rows of the database cache (sign-in and
+ * connector rate limits, old locks), which Laravel only deletes when the same
+ * key is read again, and failed jobs older than FAILED_JOB_HOURS (quality
+ * review M3). Deletes in batches so no single statement holds a table long.
+ */
+final class Cleanup
+{
+    public const FAILED_JOB_HOURS = 720;
+
+    private const BATCH = 5000;
+
+    private const MAX_BATCHES = 20;
+
+    /** @return array{cache: int, locks: int} */
+    public static function run(): array
+    {
+        $store = config('cache.stores.database');
+        $now = now()->getTimestamp();
+        $cache = self::expired(DB::connection($store['connection'] ?? null)->table($store['table'] ?? 'cache'), $now);
+        $locks = self::expired(DB::connection($store['lock_connection'] ?? $store['connection'] ?? null)->table($store['lock_table'] ?? 'cache_locks'), $now);
+
+        Artisan::call('queue:prune-failed', ['--hours' => self::FAILED_JOB_HOURS]);
+
+        return ['cache' => $cache, 'locks' => $locks];
+    }
+
+    private static function expired($table, int $now): int
+    {
+        $deleted = 0;
+        for ($i = 0; $i < self::MAX_BATCHES; $i++) {
+            $n = (clone $table)->where('expiration', '<=', $now)->limit(self::BATCH)->delete();
+            $deleted += $n;
+            if ($n < self::BATCH) {
+                break;
+            }
+        }
+
+        return $deleted;
+    }
+}

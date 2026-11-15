@@ -13,7 +13,8 @@ use Throwable;
  * Fetches one outside source (docs/CATALOG.md). Only http(s), only hosts on
  * the company's allowed list (every redirect too), only public addresses (the
  * address checked is the one connected to), at most MAX_BYTES, and only page,
- * PDF and plain-text answers.
+ * PDF and plain-text answers. One fetch, every redirect included, gets
+ * DEADLINE seconds (quality review H1: the job must end before its limit).
  */
 class Fetcher
 {
@@ -22,6 +23,18 @@ class Fetcher
     public const AGENT = 'BrainBankSnapshot/1.0 (source snapshots for an allowed-source list)';
 
     private const REDIRECTS = 3;
+
+    /** Seconds for one source, all redirects included. */
+    public const DEADLINE = 15;
+
+    /**
+     * Seconds one address lookup may run past the deadline: PHP cannot cut a
+     * lookup short (system resolver: 5 s timeout, 2 attempts).
+     */
+    public const LOOKUP_ALLOWANCE = 10;
+
+    /** Below this many seconds left, no new request is started. */
+    private const MIN_REQUEST_SECONDS = 1.0;
 
     private const KEPT = ['text/html', 'application/xhtml+xml', 'application/pdf', 'text/plain'];
 
@@ -32,8 +45,9 @@ class Fetcher
     public static ?Closure $resolver = null;
 
     /** @return array{status:int, body:string, mime:string, url:string} */
-    public static function get(string $url, array $allowed): array
+    public static function get(string $url, array $allowed, float $seconds = self::DEADLINE): array
     {
+        $until = microtime(true) + $seconds;
         $hop = $url;
         for ($i = 0; $i <= self::REDIRECTS; $i++) {
             $parts = parse_url($hop);
@@ -47,6 +61,10 @@ class Fetcher
             }
             $ip = self::publicAddress($host);
             $port = (int) ($parts['port'] ?? ($scheme === 'https' ? 443 : 80));
+            $left = $until - microtime(true);
+            if ($left < self::MIN_REQUEST_SECONDS) {
+                throw new FetchFailed(self::tooSlow($host, $seconds));
+            }
 
             try {
                 $response = Http::withOptions([
@@ -63,10 +81,14 @@ class Fetcher
                         }
                     },
                 ])->withHeaders(['User-Agent' => self::AGENT, 'Accept' => 'text/html,application/pdf;q=0.9,text/plain;q=0.8'])
-                    ->connectTimeout(5)->timeout(20)->get($hop);
+                    ->connectTimeout(min(5.0, $left))->timeout($left)->get($hop);
             } catch (Throwable $e) {
                 $tooLarge = str_contains($e->getMessage(), 'too_large') || str_contains((string) $e->getPrevious()?->getMessage(), 'too_large');
-                throw new FetchFailed($tooLarge ? 'Larger than 8 MB.' : 'No answer from '.$host.'.');
+                throw new FetchFailed(match (true) {
+                    $tooLarge => 'Larger than 8 MB.',
+                    microtime(true) >= $until - 0.05 => self::tooSlow($host, $seconds),
+                    default => 'No answer from '.$host.'.',
+                });
             }
 
             $status = $response->status();
@@ -97,6 +119,11 @@ class Fetcher
         }
 
         throw new FetchFailed('More than '.self::REDIRECTS.' redirects.');
+    }
+
+    private static function tooSlow(string $host, float $seconds): string
+    {
+        return 'No full answer from '.$host.' within '.round($seconds, 1).' seconds.';
     }
 
     /** A redirect target, made absolute against the address that sent it. */

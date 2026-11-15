@@ -188,7 +188,7 @@ class PeopleTest extends TestCase
             'name' => 'Grace Hopper', 'email' => 'grace@example.com', 'level' => 'member', 'department_id' => $this->departmentId($company, 'Tech Support'),
         ])->assertRedirect();
         $link = '';
-        Mail::assertSent(InvitationLink::class, function ($mail) use (&$link) {
+        Mail::assertQueued(InvitationLink::class, function ($mail) use (&$link) {
             $link = $mail->link;
 
             return true;

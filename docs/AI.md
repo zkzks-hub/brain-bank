@@ -97,7 +97,8 @@ JSON; `reasoning_effort` none/low/high/max). Plan 8.2's assumption holds.
   with task, company and outcome filters, and totals for the filter). The
   company page has "AI and internal knowledge". Log entries:
   `ai.route_updated` (platform), `ai.consent_updated` (company log).
-- **Time.** The queue worker runs with `--timeout=45`. A queued AI job must
+- **Time.** The queue worker (`brainbank:work`, its own cron line) gives a job
+  45 s unless the job names its own limit (at most 50 s). A queued AI job must
   call `run(..., budget: 40)` so the run ends inside it; each request's time
   limit is cut to what is left of the budget. "Try" uses 100 s.
 

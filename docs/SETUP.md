@@ -96,15 +96,30 @@ php artisan brainbank:reset-two-step someone@example.com  # turns two-step off, 
 The Super Admin must turn on two-step verification at the first sign-in after
 S2 part 2 is deployed; the app asks for it before anything else.
 
-**6. Cron.** hPanel, Advanced, Cron Jobs, Custom, every minute:
+**6. Cron.** hPanel, Advanced, Cron Jobs, Custom. Two jobs, each every
+minute (`* * * * *`):
 
 ```
 /usr/bin/php /home/u980201709/domains/honeydew-louse-397902.hostingersite.com/public_html/artisan schedule:run
+/usr/bin/php /home/u980201709/domains/honeydew-louse-397902.hostingersite.com/public_html/artisan brainbank:work
 ```
 
-It writes a heartbeat and works the database queue for up to 50 seconds a
-minute (one worker, overlap lock). Tasks run inside that process, so they do
-not need `proc_open`.
+Line 1, the scheduler, writes a heartbeat and runs the short hourly tasks
+(clean-up, connector housekeeping, the source retry). Tasks run inside that
+process, so they do not need `proc_open`.
+
+Line 2, the worker (`app/Console/Commands/Work.php`), works the database
+queue for up to 50 seconds and stops when it is empty: emails, defect checks,
+source listing and fetching. It must be its own line. When a job passes its
+time limit, Laravel ends the process that runs it; on its own line that is
+only the worker, and the next minute's run carries on. Limits: 45 s for a
+job that names none (mail), at most 50 s for any job, `retry_after` 90 s, so
+at most two workers run at once and a job is never handed out twice.
+
+The worker can enforce time limits only when the cron PHP has the `pcntl`
+and `posix` extensions. `brainbank:check` shows whether it has them (from the
+worker's last run). Without them a hung job holds the queue until it ends;
+choose a PHP build that has them (hPanel, Advanced, PHP Configuration).
 
 **7. Check.**
 
@@ -112,7 +127,9 @@ not need `proc_open`.
 php artisan brainbank:check
 ```
 
-Every line should say OK. Then open the site: the browser asks for the site
+Every line should say OK, including the two cron lines (scheduler and queue
+worker in the last 5 minutes), the job time limits, and no job waiting longer
+than 10 minutes. Then open the site: the browser asks for the site
 password, then the sign-in screen appears. Any other address sends you back
 to it.
 

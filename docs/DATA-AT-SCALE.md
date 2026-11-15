@@ -23,8 +23,9 @@ now are applied; no new infrastructure.
    search engine or vector store replaces it by binding another class; no
    caller changes.
 7. **Heavy work is queued.** Imports, extraction, embeddings and publishing
-   run as queued jobs on the database queue, worked by the scheduler, never
-   inside a web request.
+   run as queued jobs on the database queue, worked by `brainbank:work` on its
+   own cron line (never inside the scheduler), never inside a web request.
+   Every job names a time limit of at most 50 s and ends inside it.
 8. **Lists are paginated** with keyset (cursor) pagination on large tables,
    not offset.
 

@@ -89,7 +89,7 @@ class CatalogFamilyController extends Controller
             return redirect()->route('platform.companies.families.show', [$company, $family->id])
                 ->with('status', 'No complete export of this family yet. Send it from the site first.');
         }
-        if (in_array($family->check_status, ['queued', 'running'], true) && $family->updated_at->gt(now()->subMinutes(10))) {
+        if ($family->checkIsBusy()) {
             return redirect()->route('platform.companies.families.show', [$company, $family->id])->with('status', 'The check is already waiting or running.');
         }
         $family->forceFill(['check_status' => 'queued', 'check_error' => null])->save();
