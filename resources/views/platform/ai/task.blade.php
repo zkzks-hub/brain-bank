@@ -82,7 +82,7 @@
 
     <section class="card stack" aria-labelledby="try">
         <h2 id="try">Try it</h2>
-        <p class="muted">Sends the task's sample input to one model through the whole check: schema, one repair request, retries. It spends tokens and is recorded in the calls. No company data is sent.</p>
+        <p class="muted">Sends the task's sample input to one model through the whole check: schema, one repair request, retries. It spends tokens and is recorded in the calls. It stops after {{ \App\Ai\TryGuard::seconds() }} seconds, so pick a fast model or a low effort for a long task. No company data is sent.</p>
         <form class="stack" method="post" action="{{ route('platform.ai.tasks.try', $task['name']) }}">
             @csrf
             <div class="field">

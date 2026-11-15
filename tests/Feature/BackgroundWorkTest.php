@@ -22,7 +22,7 @@ class BackgroundWorkTest extends TestCase
 
     protected function tearDown(): void
     {
-        Fetcher::$resolver = null;
+        \App\Support\PublicHost::$resolver = null;
         Fetcher::$pause = 300000;
         parent::tearDown();
     }
@@ -72,7 +72,7 @@ class BackgroundWorkTest extends TestCase
 
     public function test_one_fetch_has_one_deadline_for_all_its_redirects(): void
     {
-        Fetcher::$resolver = fn () => ['93.184.216.34'];
+        \App\Support\PublicHost::$resolver = fn () => ['93.184.216.34'];
         Http::fake([
             'https://maker.com/a' => function () {
                 usleep(700000);

@@ -9,13 +9,17 @@ use App\Models\ActivityEntry;
 use App\Models\AiProvider;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use App\Support\PublicHost;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
  * AI providers (system plan 8.5): add, edit, switch off, test the connection.
  * Super Admin only (route middleware). Keys are write-only: a page never
- * holds one, and the log records that a key changed, never the key.
+ * holds one, and the log records that a key changed, never the key. A saved
+ * key stays with its host: moving the address to another host needs the key
+ * typed again, and only public addresses are accepted (quality review M4).
  */
 class AiProviderController extends Controller
 {
@@ -130,6 +134,17 @@ class AiProviderController extends Controller
             'api_key.regex' => 'The key cannot contain spaces.',
             'base_url.url' => 'Enter the full https:// address.',
         ]);
+        $baseUrl = rtrim($data['base_url'], '/');
+        $host = self::host($baseUrl);
+        if (($refused = PublicHost::check(parse_url($baseUrl, PHP_URL_HOST) ?: '')['refused'] ?? null) !== null) {
+            throw ValidationException::withMessages(['base_url' => $refused === 'none'
+                ? "No address found for {$host}. Check the spelling."
+                : "{$host} points to a private or local address. Only public provider addresses are allowed."]);
+        }
+        $newKey = isset($data['api_key']) && $data['api_key'] !== '';
+        if ($provider && ! $newKey && $host !== self::host((string) $provider->base_url)) {
+            throw ValidationException::withMessages(['api_key' => 'The address moved to another host. Enter the key again: a saved key is only sent to the host it was saved for.']);
+        }
 
         $options = ['timeout' => (int) $data['timeout']];
         if ($openAi) {
@@ -144,13 +159,22 @@ class AiProviderController extends Controller
             'fields' => [
                 'name' => $data['name'],
                 'kind' => $data['kind'],
-                'base_url' => rtrim($data['base_url'], '/'),
+                'base_url' => $baseUrl,
                 'options' => $options,
                 'internal_knowledge' => $request->boolean('internal_knowledge'),
                 'active' => $provider ? $request->boolean('active') : true,
             ],
-            'api_key' => isset($data['api_key']) && $data['api_key'] !== '' ? $data['api_key'] : null,
+            'api_key' => $newKey ? $data['api_key'] : null,
         ];
+    }
+
+    /** Host and port of an address, the unit a saved key belongs to. */
+    private static function host(string $url): string
+    {
+        $parts = parse_url($url);
+        $host = strtolower((string) ($parts['host'] ?? ''));
+
+        return isset($parts['port']) && (int) $parts['port'] !== 443 ? $host.':'.$parts['port'] : $host;
     }
 
     private function fromPreset(string $key): AiProvider

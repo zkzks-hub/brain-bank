@@ -3,16 +3,17 @@
 namespace App\Catalog;
 
 use App\Models\SourceHost;
-use Closure;
+use App\Support\PublicHost;
 use Illuminate\Support\Facades\Http;
 use Psr\Http\Message\ResponseInterface;
 use RuntimeException;
 use Throwable;
 
 /**
- * Fetches one outside source (docs/CATALOG.md). Only http(s), only hosts on
- * the company's allowed list (every redirect too), only public addresses (the
- * address checked is the one connected to), at most MAX_BYTES, and only page,
+ * Fetches one outside source (docs/CATALOG.md). Only http(s) on ports 80 and
+ * 443, only hosts on the company's allowed list (every redirect too), only
+ * public addresses (App\Support\PublicHost: the address checked is the one
+ * connected to), at most MAX_BYTES, and only page,
  * PDF and plain-text answers. One fetch, every redirect included, gets
  * DEADLINE seconds (quality review H1: the job must end before its limit).
  */
@@ -41,8 +42,8 @@ class Fetcher
     /** Microseconds between two fetches (tests set 0). */
     public static int $pause = 300000;
 
-    /** Replaces the DNS lookup in tests: fn (string $host): array of IPv4 addresses. */
-    public static ?Closure $resolver = null;
+    /** The only ports a source may use (quality review L3). */
+    public const PORTS = [80, 443];
 
     /** @return array{status:int, body:string, mime:string, url:string} */
     public static function get(string $url, array $allowed, float $seconds = self::DEADLINE): array
@@ -59,8 +60,11 @@ class Fetcher
             if (! SourceHost::allows($allowed, $host)) {
                 throw new FetchFailed($i ? "Redirected to {$host}, which is not on the allowed list." : "{$host} is not on the allowed list.");
             }
-            $ip = self::publicAddress($host);
             $port = (int) ($parts['port'] ?? ($scheme === 'https' ? 443 : 80));
+            if (! in_array($port, self::PORTS, true)) {
+                throw new FetchFailed($i ? "Redirected to port {$port}; only ports 80 and 443 are used." : "Port {$port} is not used; only 80 and 443.");
+            }
+            $ip = self::publicAddress($host);
             $left = $until - microtime(true);
             if ($left < self::MIN_REQUEST_SECONDS) {
                 throw new FetchFailed(self::tooSlow($host, $seconds));
@@ -69,7 +73,7 @@ class Fetcher
             try {
                 $response = Http::withOptions([
                     'allow_redirects' => false,
-                    'curl' => [CURLOPT_RESOLVE => ["{$host}:{$port}:{$ip}"]],
+                    'curl' => [CURLOPT_RESOLVE => [PublicHost::pin($host, $port, $ip)]],
                     'on_headers' => function (ResponseInterface $r) {
                         if ((int) $r->getHeaderLine('Content-Length') > self::MAX_BYTES) {
                             throw new RuntimeException('too_large');
@@ -147,16 +151,8 @@ class Fetcher
     /** The host's address, refused when any address it has is private, reserved or local. */
     private static function publicAddress(string $host): string
     {
-        $ips = self::$resolver ? (self::$resolver)($host) : (filter_var($host, FILTER_VALIDATE_IP) ? [$host] : (gethostbynamel($host) ?: []));
-        if (! $ips) {
-            throw new FetchFailed("{$host} has no address.");
-        }
-        foreach ($ips as $ip) {
-            if (! filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4 | FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
-                throw new FetchFailed("{$host} points to a private address.");
-            }
-        }
+        $checked = PublicHost::check($host);
 
-        return $ips[0];
+        return $checked['ip'] ?? throw new FetchFailed($checked['refused'] === 'none' ? "{$host} has no address." : "{$host} points to a private address.");
     }
 }

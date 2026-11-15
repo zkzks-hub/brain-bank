@@ -18,12 +18,18 @@ use Symfony\Component\HttpFoundation\Response;
  * contract must cover today, as for its people.
  *
  * Refusals answer with a short reason code and no detail. The last refusal is
- * kept on the connector (when the id is known) for the connection screen.
+ * kept on the connector (when the id is known) for the connection screen, at
+ * most once a minute for the same reason, so a flood of bad requests does not
+ * become a flood of writes. A body announced as too large is refused before it
+ * is read (quality review L4).
  */
 class VerifyConnectorSignature
 {
     /** Request bodies above this are refused before any work. */
     public const MAX_BODY_BYTES = 8 * 1024 * 1024;
+
+    /** The same refusal is written to the connector at most this often. */
+    public const REFUSAL_WRITE_SECONDS = 60;
 
     public function handle(Request $request, Closure $next): Response
     {
@@ -52,6 +58,14 @@ class VerifyConnectorSignature
             return $this->refuse($connector, 'clock', 401);
         }
 
+        // The size the client announces first, so a body that is too large is never read.
+        $announced = $request->headers->get('Content-Length');
+        if ($announced !== null && ! ctype_digit($announced)) {
+            return $this->refuse($connector, 'bad_headers', 401);
+        }
+        if ((int) $announced > self::MAX_BODY_BYTES) {
+            return $this->refuse($connector, 'too_large', 413);
+        }
         $body = $request->getContent();
         if (strlen($body) > self::MAX_BODY_BYTES) {
             return $this->refuse($connector, 'too_large', 413);
@@ -79,7 +93,11 @@ class VerifyConnectorSignature
 
     private function refuse(?SiteConnector $connector, string $reason, int $status): JsonResponse
     {
-        $connector?->forceFill(['last_refused_at' => now(), 'last_refused_reason' => $reason])->save();
+        $last = $connector?->last_refused_at;
+        $recent = $last && $connector->last_refused_reason === $reason && $last->diffInSeconds(now(), true) < self::REFUSAL_WRITE_SECONDS;
+        if ($connector && ! $recent) {
+            $connector->forceFill(['last_refused_at' => now(), 'last_refused_reason' => $reason])->save();
+        }
 
         return response()->json(['error' => $reason], $status);
     }

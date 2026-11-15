@@ -30,7 +30,7 @@
             @unless ($editing) required @endunless @error('api_key') aria-invalid="true" @enderror aria-describedby="f-api-key-hint{{ $errors->has('api_key') ? ' f-api-key-error' : '' }}">
         <p class="hint" id="f-api-key-hint">
             @if ($editing && $provider->hasKey())
-                A key ending in {{ $provider->key_hint }} is saved. Leave this empty to keep it.
+                A key ending in {{ $provider->key_hint }} is saved. Leave this empty to keep it. A new host in the address needs the key again.
             @else
                 Stored encrypted. It is never shown again, here or anywhere else.
             @endif

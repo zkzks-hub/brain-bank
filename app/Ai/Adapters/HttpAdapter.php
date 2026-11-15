@@ -3,6 +3,7 @@
 namespace App\Ai\Adapters;
 
 use App\Ai\ProviderError;
+use App\Support\PublicHost;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
@@ -10,7 +11,10 @@ use Illuminate\Support\Facades\Http;
 
 /**
  * The HTTP plumbing both adapters share: time limits, errors in one shape,
- * and a key that never reaches an error message.
+ * and a key that never reaches an error message. The key goes only to the
+ * saved address: public addresses only, pinned to the address checked, and
+ * redirects are never followed (quality review M4: a redirect would carry the
+ * key header to another host).
  */
 abstract class HttpAdapter implements Adapter
 {
@@ -23,11 +27,25 @@ abstract class HttpAdapter implements Adapter
     /** Headers that carry the key, plus any the provider requires. */
     abstract protected function headers(): array;
 
+    /** @throws ProviderError when the address is not a public https host */
     protected function client(): PendingRequest
     {
         $timeout = (int) ($this->options['timeout'] ?? \App\Ai\Providers::DEFAULT_TIMEOUT);
+        $parts = parse_url($this->baseUrl);
+        $host = strtolower((string) ($parts['host'] ?? ''));
+        if (strtolower((string) ($parts['scheme'] ?? '')) !== 'https' || $host === '' || isset($parts['user'])) {
+            throw new ProviderError('The provider address must be a plain https:// address.');
+        }
+        $checked = PublicHost::check($host);
+        if (isset($checked['refused'])) {
+            throw $checked['refused'] === 'none'
+                ? new ProviderError("No address found for {$host}.", retryable: true)
+                : new ProviderError("{$host} points to a private or local address. Keys are only sent to public addresses.");
+        }
 
         return Http::baseUrl(rtrim($this->baseUrl, '/'))
+            ->withOptions(['curl' => [CURLOPT_RESOLVE => [PublicHost::pin($host, (int) ($parts['port'] ?? 443), $checked['ip'])]]])
+            ->withoutRedirecting()
             ->withHeaders($this->headers())
             ->acceptJson()
             ->asJson()
@@ -44,6 +62,9 @@ abstract class HttpAdapter implements Adapter
             throw new ProviderError('No answer from the provider: '.$this->clean($e->getMessage()), retryable: true);
         }
 
+        if ($response->redirect()) {
+            throw new ProviderError('The provider answered with a redirect (HTTP '.$response->status().'). Redirects are not followed, so the key stays with the saved address. Check the address.', $response->status());
+        }
         if ($response->failed()) {
             throw ProviderError::fromStatus($response->status(), $this->clean($this->errorText($response)));
         }

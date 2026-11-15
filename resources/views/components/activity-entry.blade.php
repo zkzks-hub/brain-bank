@@ -62,6 +62,7 @@
         'ai.department_updated' => "changed a department's AI defaults",
         'ai.budget_mode_updated' => 'changed what happens when an AI budget is used',
         'ai.budget_reached' => "noted that a person's monthly AI budget is used",
+        'ai.account_tried' => "tried a person's AI settings on the sample question",
         'ai.boost_requested' => 'asked for an AI effort boost',
         'ai.boost_granted' => 'granted an AI effort boost',
         'ai.boost_declined' => 'declined a request for an AI effort boost',

@@ -94,7 +94,8 @@ final class Caps
             return;
         }
         $month = $call->created_at?->format('Y-m') ?? self::month();
-        $account = $call->personal && ! $call->ai_boost_id && $call->tenant_id && $call->user_id
+        // A Super Admin's try on a person counts toward the caps, not the person's budget.
+        $account = $call->personal && ! $call->ai_boost_id && ! $call->tried_by && $call->tenant_id && $call->user_id
             ? AccountAi::ref($call->tenant_id, $call->user_id) : null;
         $keys = self::keys($call->tenant_id, $call->ai_provider_id, $call->task, $account);
         foreach ($keys as [$scope, $ref]) {

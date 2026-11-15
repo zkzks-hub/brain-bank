@@ -76,8 +76,11 @@ company page. If no model is listed, a note says so. See
 ## Try as a person
 
 **Try** sends the "Answer a question" sample with this person's model, effort,
-budget and boosts. It costs what a real request costs and counts toward their
-budget and the company's cap. The sample holds no company data. The result
+budget and boosts. It costs what a real request costs and counts toward the
+company's cap, but **not** toward their monthly budget or a boost: Calls marks
+it "Try by (you) as (person)", and the company log records that you tried.
+It stops after 45 seconds, and only one try per person runs at a time. The
+sample holds no company data. The result
 shows whether it returned valid data, the model and effort used, the cost and
 number of requests, and what the person would see (for example a budget
 notice).

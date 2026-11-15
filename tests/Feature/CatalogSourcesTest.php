@@ -34,12 +34,12 @@ class CatalogSourcesTest extends TestCase
         Storage::fake('tenant_files');
         Http::preventStrayRequests();
         Fetcher::$pause = 0;
-        Fetcher::$resolver = fn (string $host) => $host === 'intranet.example.com' ? ['10.0.0.5'] : ['93.184.216.34'];
+        \App\Support\PublicHost::$resolver = fn (string $host) => $host === 'intranet.example.com' ? ['10.0.0.5'] : ['93.184.216.34'];
     }
 
     protected function tearDown(): void
     {
-        Fetcher::$resolver = null;
+        \App\Support\PublicHost::$resolver = null;
         parent::tearDown();
     }
 

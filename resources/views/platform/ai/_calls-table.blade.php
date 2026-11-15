@@ -30,7 +30,12 @@
                             <span class="muted">None</span>
                         @endif
                     </td>
-                    <td>{{ ['main' => 'Main', 'fallback' => 'Fallback', 'chosen' => 'Try'][$call->route] ?? $call->route }} · {{ ['first' => 'request', 'retry' => 'retry', 'repair' => 'repair'][$call->step] ?? $call->step }}</td>
+                    <td>
+                        {{ ['main' => 'Main', 'fallback' => 'Fallback', 'chosen' => 'Try'][$call->route] ?? $call->route }} · {{ ['first' => 'request', 'retry' => 'retry', 'repair' => 'repair'][$call->step] ?? $call->step }}
+                        @if ($call->tried_by && $call->personal)
+                            <span class="row-meta">Try by {{ $call->triedBy?->name ?? 'a removed account' }} as {{ $call->user?->name ?? 'a removed account' }}</span>
+                        @endif
+                    </td>
                     <td class="num">{{ number_format($call->input_tokens) }} · {{ number_format($call->output_tokens) }}</td>
                     <td class="num">{{ number_format((float) $call->cost, 4) }}</td>
                     <td class="num">{{ number_format($call->milliseconds / 1000, 1) }}</td>
