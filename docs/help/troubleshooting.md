@@ -81,6 +81,8 @@ screens: []
 | No defect report yet | It is made within a minute or two of an export finishing. If it says **Check failed** or **Check seems stuck**, press **Check again**. |
 | Nothing happens in the background (no reports, no snapshots, invitation emails do not arrive) | The server runs two scheduled tasks every minute: the scheduler and the queue worker. Ask the person who looks after the server to run `php artisan brainbank:check`; it says which one has not run. |
 | Site files stay "Waiting for the site" | The connector version must be 0.2.0 or newer, and the family must be sent again. Look at **Files not sent** on the site. |
+| Drafts or private products are missing from a family | Connector 0.3.0 sends them only when **Also send products visitors cannot see** is ticked on the site (Tools, Brain Bank). Tick it, Save, and send the family again. |
+| The site's row says "Brain Bank is being updated" | Normal for under a minute after a deploy; the send goes on by itself. Longer: see [Running the server](running-the-server.md#when-an-update-does-not-finish). |
 | Outside sources are "Not allowed" | Allow the manufacturer's host on [Sources](sources.md#allowed-sources). |
 | A source "Failed" | Open it to see why, then **Fetch again** once the cause is fixed. |
 | A product page gets a new copy on every send | The page changes on every visit (for example a date or a security token in it). Tell support. |

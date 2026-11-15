@@ -45,31 +45,75 @@ function bbc_families() {
 	return is_wp_error( $terms ) ? array() : $terms;
 }
 
-/** Product ids of a family (child terms included), lowest id first. */
-function bbc_family_product_ids( $term ) {
-	return array_map(
-		'intval',
-		get_posts(
+/** The query for a family's products (child terms included), lowest id first. */
+function bbc_family_query_args( $term ) {
+	return array(
+		'post_type'        => 'product',
+		'post_status'      => bbc_item_statuses(),
+		'fields'           => 'ids',
+		'posts_per_page'   => -1,
+		'orderby'          => 'ID',
+		'order'            => 'ASC',
+		'no_found_rows'    => true,
+		'suppress_filters' => true,
+		'tax_query'        => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
 			array(
-				'post_type'        => 'product',
-				'post_status'      => bbc_item_statuses(),
-				'fields'           => 'ids',
-				'posts_per_page'   => -1,
-				'orderby'          => 'ID',
-				'order'            => 'ASC',
-				'no_found_rows'    => true,
-				'suppress_filters' => true,
-				'tax_query'        => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
-					array(
-						'taxonomy'         => $term->taxonomy,
-						'field'            => 'term_id',
-						'terms'            => array( (int) $term->term_id ),
-						'include_children' => true,
-					),
-				),
-			)
-		)
+				'taxonomy'         => $term->taxonomy,
+				'field'            => 'term_id',
+				'terms'            => array( (int) $term->term_id ),
+				'include_children' => true,
+			),
+		),
 	);
+}
+
+/** Product ids of a family, lowest id first. */
+function bbc_family_product_ids( $term ) {
+	return array_map( 'intval', get_posts( bbc_family_query_args( $term ) ) );
+}
+
+/** The first product of a family (for the preview), or 0. */
+function bbc_family_first_product( $term ) {
+	$args                   = bbc_family_query_args( $term );
+	$args['posts_per_page'] = 1;
+	$ids                    = get_posts( $args );
+
+	return $ids ? (int) $ids[0] : 0;
+}
+
+/** Seconds the product counts on the screen are kept (quality review L8). */
+const BBC_COUNTS_SECONDS = 300;
+
+/**
+ * Products per family for the screen, counted at most every 5 minutes: one
+ * COUNT query per family instead of loading every id on every page load.
+ *
+ * @param WP_Term[] $families
+ * @param bool      $fresh    Count again now.
+ * @return array{at:int, counts:array<int,int>}
+ */
+function bbc_family_counts( array $families, $fresh = false ) {
+	$key    = md5( bbc_family_taxonomy() . '|' . implode( ',', bbc_item_statuses() ) );
+	$cached = $fresh ? false : get_transient( 'bbc_family_counts' );
+	if ( is_array( $cached ) && isset( $cached['key'], $cached['counts'] ) && $key === $cached['key'] ) {
+		$missing = array_diff( wp_list_pluck( $families, 'term_id' ), array_keys( $cached['counts'] ) );
+		if ( ! $missing ) {
+			return $cached;
+		}
+	}
+
+	$counts = array();
+	foreach ( $families as $term ) {
+		$args                   = bbc_family_query_args( $term );
+		$args['posts_per_page'] = 1;
+		$args['no_found_rows']  = false;
+		$query                  = new WP_Query( $args );
+		$counts[ (int) $term->term_id ] = (int) $query->found_posts;
+	}
+	$value = array( 'key' => $key, 'at' => time(), 'counts' => $counts );
+	set_transient( 'bbc_family_counts', $value, BBC_COUNTS_SECONDS );
+
+	return $value;
 }
 
 /**
@@ -218,9 +262,13 @@ function bbc_job_announce( array $job ) {
 
 	if ( 200 !== $result['code'] && 201 !== $result['code'] ) {
 		$message = bbc_error_text( $result['error'], $result['detail'] );
-		if ( 0 === $result['code'] || 'rate_limited' === $result['error'] ) {
-			// Nothing decided yet: keep the job so Resume can try again.
-			return new WP_Error( 'bbc_retry', $message );
+		if ( bbc_is_retryable( $result ) ) {
+			// Nothing decided yet (out of reach, busy, or updating after a
+			// deploy): keep the job so the step, or Resume, tries again.
+			return bbc_retry_error( $result, $message );
+		}
+		if ( bbc_is_connection_error( $result ) ) {
+			return bbc_stopped_error( $result );
 		}
 
 		return bbc_job_fail( $job, $message );
@@ -236,7 +284,8 @@ function bbc_job_resume( array $job ) {
 		return bbc_job_announce( $job );
 	}
 	if ( 200 !== $result['code'] ) {
-		return new WP_Error( 'bbc_retry', bbc_error_text( $result['error'], $result['detail'] ) );
+		// The send stays as it is: busy or updating tries again, anything else stops until Resume.
+		return bbc_is_retryable( $result ) ? bbc_retry_error( $result ) : bbc_stopped_error( $result );
 	}
 
 	return bbc_job_after_state( $job, $result['data'] );
@@ -299,8 +348,11 @@ function bbc_job_send_chunk( $term_id, $number ) {
 
 		return bbc_job_view( bbc_put_job( $job ) );
 	}
-	if ( 0 === $result['code'] || 'rate_limited' === $result['error'] || 'replayed' === $result['error'] || $result['code'] >= 500 ) {
-		return new WP_Error( 'bbc_retry', bbc_error_text( $result['error'], 'network' === $result['error'] ? $result['detail'] : '' ) );
+	if ( bbc_is_retryable( $result ) ) {
+		return bbc_retry_error( $result );
+	}
+	if ( bbc_is_connection_error( $result ) ) {
+		return bbc_stopped_error( $result );
 	}
 
 	return bbc_job_fail( $job, bbc_error_text( $result['error'], bbc_invalid_detail( $result ) ) );
@@ -341,8 +393,11 @@ function bbc_job_finish( $term_id ) {
 
 		return bbc_job_view( bbc_put_job( $job ), bbc_error_text( 'missing_chunks' ) );
 	}
-	if ( 0 === $result['code'] || 'rate_limited' === $result['error'] || $result['code'] >= 500 ) {
-		return new WP_Error( 'bbc_retry', bbc_error_text( $result['error'] ) );
+	if ( bbc_is_retryable( $result ) ) {
+		return bbc_retry_error( $result );
+	}
+	if ( bbc_is_connection_error( $result ) ) {
+		return bbc_stopped_error( $result );
 	}
 
 	return bbc_job_fail( $job, bbc_error_text( $result['error'], $result['detail'] ) );

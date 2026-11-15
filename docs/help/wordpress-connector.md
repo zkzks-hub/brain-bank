@@ -1,6 +1,6 @@
 ---
 title: WordPress connector
-summary: Install or update the Brain Bank Connector plugin, enter the connection, test it, send families, and fix send errors.
+summary: Install or update the Brain Bank Connector plugin, enter the connection, test it, see what is sent, send families, and fix send errors.
 audience: [site-admin, super-admin]
 section: catalog
 order: 20
@@ -41,8 +41,14 @@ installed: choose **Replace current with uploaded**.
 > **Do not delete the old version first.** Deleting the plugin removes its
 > saved connection, and you would need a new secret from Brain Bank.
 
-After updating from 0.1.0 to 0.2.0, press **Send** again on each family so its
-pages and PDFs are sent too.
+After updating, press **Send** again on each family:
+
+- from 0.1.0: so its pages and PDFs are sent too;
+- to 0.3.0: so Brain Bank keeps the new, smaller copy (0.3.0 no longer sends
+  other plugins' settings, see [What is sent](wordpress-connector.md#what-is-sent)). Let a send that
+  is under way finish before you update, or press **Start again** after.
+
+The saved connection is kept by every update.
 
 ## Connect
 
@@ -60,6 +66,10 @@ company, Site connection, **Make the secret**).
      sign-in page). Leave empty to keep the saved one. **Remove** clears it.
    - **Families are**: the product taxonomy whose terms are your families
      (for example product categories).
+   - **Products sent**: tick **Also send products visitors cannot see** only
+     if Brain Bank should also check drafts, products pending review and
+     private products. Off by default: only published and scheduled products
+     are sent.
 3. Press **Save**, then **Test connection**.
 
 A good test says **Connected to Brain Bank as (company)**. If the site's clock
@@ -78,7 +88,8 @@ again.
 ## Send a family
 
 The **Families** table lists every family with the number of **Products to
-send** and the **Last send**.
+send** and the **Last send**. The numbers are counted again every 5 minutes; a
+send always takes the products as they are when it starts.
 
 1. Press **Send** on a family. Start with a small one.
 2. Keep the page open. The row shows each step: "Sending part N of M",
@@ -86,16 +97,28 @@ send** and the **Last send**.
 3. It ends with "Received: N products" and "Files: N sent, N already in Brain
    Bank, N not sent".
 
-What is sent:
+## What is sent
 
-- every product of the family, including its sub-families, in all states
-  (published, scheduled, draft, pending, private), in parts of up to 100
-  products;
-- each product's content, short description, all its fields (custom fields
-  too), its terms, its WooCommerce details, attachments and PDF links;
-- then, for published products, the product page as a visitor sees it, and
+- Every published and scheduled product of the family, including its
+  sub-families, in parts of up to 100 products. Drafts, products pending
+  review and private products only when **Also send products visitors cannot
+  see** is ticked.
+- Each product's content, short description, terms, WooCommerce details
+  (SKU, prices, stock, sizes, attributes, variations), attachments and PDF
+  links, and the product's own fields (custom fields and ACF fields, and the
+  SEO title and description).
+- Then, for published products, the product page as a visitor sees it, and
   every PDF on the site's own address that the product names. PDFs on other
   websites are fetched by Brain Bank itself from its allowed list.
+
+What is **never** sent: the settings other plugins keep on products (fields
+whose name starts with `_`, other than the WooCommerce and SEO ones above),
+and any field whose name looks like a password, token, secret, key, nonce or
+session, whatever plugin made it.
+
+To check before the first send, press **See what is sent** on a family. The
+screen shows exactly what Brain Bank receives for the first product of that
+family, and the names of the fields left out. Nothing is sent when you look.
 
 A file Brain Bank already has is not sent again.
 
@@ -104,6 +127,12 @@ A file Brain Bank already has is not sent again.
 - If Brain Bank is busy or cannot be reached, the screen waits and tries again
   (5 times). Then it says "Stopped. Press Resume to go on from where it
   stopped." Press **Resume**: it goes on from the same part or product.
+- Right after Brain Bank is updated, it answers "updating" for under a
+  minute. The row shows "Brain Bank is being updated; trying again in N
+  seconds" and goes on by itself. Nothing is lost.
+- If the connection is refused (wrong secret, switched off, no running
+  contract, clock), the send stops and keeps its place. Fix the connection,
+  then press **Resume**.
 - **Start again** drops the send under way and starts the family from the
   beginning.
 - If products change during a send, the send stops with "Products changed
@@ -138,7 +167,8 @@ Brain Bank shows these files as "Waiting for the site" until they arrive.
 | The connection is switched off in Brain Bank (Accept requests from the site). | Ask the Super Admin to switch it on. |
 | Brain Bank has no readable secret for this connector. | Ask the Super Admin to make a new secret. |
 | The company has no running contract in Brain Bank. | Ask the Super Admin. |
-| Too many requests a minute. Wait a minute and resume. | Wait, then **Resume**. |
+| Brain Bank got too many requests this minute. | Nothing: the send waits and goes on. If the row says Stopped, wait a minute and press **Resume**. |
+| Brain Bank is being updated, which usually takes under a minute. | Nothing: the send waits and goes on. If the row says Stopped, press **Resume**. If it lasts more than a few minutes, tell the Super Admin. |
 | Brain Bank marked this export failed (a newer send of the family, or no chunk for 24 hours). Start the family again. | Press **Start again**. |
 | Products changed while the family was being sent. Start the family again. | Press **Start again** when nobody is editing products. |
 | This family has more products than Brain Bank accepts in one export. | A family can hold up to 20,000 products. Split it into smaller families. |
@@ -147,11 +177,12 @@ Brain Bank shows these files as "Waiting for the site" until they arrive.
 
 ## Industry auto-assignment
 
-This section of the screen is for sites that use the **RFID Knowledge Review**
+This section shows only on sites that have the **RFID Knowledge Review**
 plugin, which stops the site from assigning every industry to every product.
-"Switched off by the RFID Knowledge Review plugin, as it should be" is the
-good state. If it says the switch is not running, keep that plugin active.
-Sites that never used that plugin can ignore this section.
+Other sites never see it. "Switched off by the RFID Knowledge Review plugin,
+as it should be" is the good state. If it says the plugin is installed but not
+active, activate it in **Plugins**; if it says the switch is not running, keep
+that plugin active and up to date.
 
 ## Remove the plugin
 

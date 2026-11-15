@@ -35,23 +35,28 @@
 			} );
 	}
 
-	function wait( seconds, show ) {
+	function wait( seconds, text, show ) {
 		return new Promise( function ( resolve ) {
 			var left = seconds;
-			show( format( cfg.text.waiting, [ left ] ) );
+			show( format( text, [ left ] ) );
 			var timer = setInterval( function () {
 				left -= 1;
 				if ( left <= 0 ) {
 					clearInterval( timer );
 					resolve();
 				} else {
-					show( format( cfg.text.waiting, [ left ] ) );
+					show( format( text, [ left ] ) );
 				}
 			}, 1000 );
 		} );
 	}
 
-	/* Runs one step, waiting and trying again up to 5 times when Brain Bank is busy or out of reach. */
+	/*
+	 * Runs one step, waiting and trying again up to 5 times when Brain Bank is
+	 * busy, out of reach, or being updated after a deploy (it then says how long
+	 * to wait: Retry-After, usually 30 seconds). Waits 5, 10, 20, 40, 60 seconds,
+	 * or longer when Brain Bank asks for longer.
+	 */
 	function withRetry( data, show ) {
 		var tries = 0;
 		function attempt() {
@@ -60,7 +65,9 @@
 					return result;
 				}
 				tries += 1;
-				return wait( Math.min( 60, 5 * Math.pow( 2, tries - 1 ) ), show ).then( attempt );
+				var asked = parseInt( result.data.wait, 10 ) || 0;
+				var seconds = Math.min( 120, Math.max( Math.min( 60, 5 * Math.pow( 2, tries - 1 ) ), asked ) );
+				return wait( seconds, result.data.updating ? cfg.text.updating : cfg.text.waiting, show ).then( attempt );
 			} );
 		}
 		return attempt();

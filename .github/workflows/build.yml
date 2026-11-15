@@ -1,8 +1,8 @@
 name: Build
 
 # Every push: run the tests on MariaDB, twice (as developed, and with the
-# route cache the server gets), and check the dependencies for known
-# security advisories.
+# route cache the server gets), check the dependencies for known security
+# advisories, and run the WordPress connector plugin end to end.
 # Push to main (a merge): after the tests pass, publish main plus vendor/ and
 # the route cache to the deploy branch. The hosting auto-deploys the deploy
 # branch, so the server never runs Composer and gets exactly the files that
@@ -84,9 +84,57 @@ jobs:
           vendor/bin/phpunit
           php artisan route:clear
 
+  # The WordPress connector plugin, end to end (quality review M8): a scratch
+  # WordPress + WooCommerce runs the plugin from this commit against this
+  # commit's Brain Bank (connector/wordpress/tests/ci.sh). Not run for a roll
+  # back, which only republishes an already tested commit.
+  plugin:
+    name: Connector plugin
+    if: inputs.redeploy == ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    services:
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: root
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+
+      # The plugin promises PHP 7.4 (its header): every file must parse there.
+      - name: Plugin parses on PHP 7.4
+        run: |
+          docker run --rm -v "$PWD/connector/wordpress:/src:ro" php:7.4-cli \
+            sh -c 'find /src/brain-bank-connector -name "*.php" -print0 | xargs -0 -n1 php -l'
+
+      - name: PHP extensions
+        run: php -v | head -1 && php -m | grep -qi mysqli && php -m | grep -qi sodium
+
+      - name: Dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: WordPress + WooCommerce + plugin + Brain Bank
+        env:
+          DB_ROOT_PASSWORD: root
+          WORK: ${{ runner.temp }}/connector-e2e
+        run: |
+          mkdir -p "$WORK"
+          connector/wordpress/tests/ci.sh
+
+      - name: Server logs on failure
+        if: failure()
+        run: |
+          tail -n 80 "$RUNNER_TEMP/connector-e2e/brain-bank-server.log" || true
+          tail -n 80 "$RUNNER_TEMP/connector-e2e/wordpress-server.log" || true
+          cat "$RUNNER_TEMP"/connector-e2e/wordpress/wp-content/debug.log 2>/dev/null | tail -n 80 || true
+
   deploy:
-    needs: test
-    if: github.ref == 'refs/heads/main'
+    needs: [test, plugin]
+    if: github.ref == 'refs/heads/main' && !cancelled() && needs.test.result == 'success' && (needs.plugin.result == 'success' || needs.plugin.result == 'skipped')
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4

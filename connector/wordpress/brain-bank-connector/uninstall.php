@@ -9,4 +9,5 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 
 global $wpdb;
 delete_option( 'bbc_settings' );
+delete_transient( 'bbc_family_counts' );
 $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE 'bbc\\_job\\_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery

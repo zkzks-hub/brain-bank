@@ -64,7 +64,15 @@ Refusals answer JSON `{"error": "<code>"}`:
 | 403 | `no_secret` | no secret, or it cannot be read after an `APP_KEY` change |
 | 403 | `paused` | no contract covers today |
 | 413 | `too_large` | body over 8 MB (refused on `Content-Length` before the body is read) |
-| 429 | `rate_limited` | over 120 requests a minute |
+| 429 | `rate_limited` | over 120 requests a minute; `Retry-After` says how many seconds until the next minute starts |
+| 503 | `updating` | a deploy is waiting for its migrations (under a minute); `Retry-After: 30` |
+
+How plugin 0.3.0 answers them: `rate_limited`, `replayed`, `updating`, any
+5xx and no answer at all are passing, so the step waits (at least
+`Retry-After`) and runs again, 5 times, then offers Resume with the send's
+place kept. The connection refusals (401 and 403 above) stop the send with its
+place kept; Resume goes on once the connection is fixed. Anything else
+(invalid data, products changed, export failed) fails the send.
 
 The last refusal and its time show on the connection screen. The same refusal
 again within a minute is not written again, so a flood of bad requests costs

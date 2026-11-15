@@ -55,6 +55,8 @@ function bbc_admin_assets() {
 				'files'     => __( 'Sending pages and PDFs: %1$s of %2$s products…', 'brain-bank-connector' ),
 				/* translators: %s: seconds */
 				'waiting'   => __( 'Brain Bank is busy; trying again in %s seconds…', 'brain-bank-connector' ),
+				/* translators: %s: seconds */
+				'updating'  => __( 'Brain Bank is being updated; trying again in %s seconds…', 'brain-bank-connector' ),
 				'stopped'   => __( 'Stopped. Press Resume to go on from where it stopped.', 'brain-bank-connector' ),
 				'restart'   => __( 'Start this family again from the beginning? The send under way is dropped.', 'brain-bank-connector' ),
 			),
@@ -116,6 +118,7 @@ function bbc_handle_save() {
 			$values['site_password_enc'] = bbc_encrypt( (string) $post['site_password'] );
 		}
 	}
+	$values['send_hidden'] = ! empty( $post['send_hidden'] );
 	if ( isset( $post['family_taxonomy'] ) ) {
 		$tax = sanitize_key( $post['family_taxonomy'] );
 		if ( '' === $tax || ( taxonomy_exists( $tax ) && is_object_in_taxonomy( 'product', $tax ) ) ) {
@@ -128,6 +131,7 @@ function bbc_handle_save() {
 		bbc_flash( 'error', implode( ' ', $errors ) );
 	} else {
 		bbc_save_settings( $values );
+		delete_transient( 'bbc_family_counts' );
 		bbc_flash( 'success', __( 'Saved. Press Test connection.', 'brain-bank-connector' ) );
 	}
 	wp_safe_redirect( bbc_page_url() );
@@ -170,10 +174,14 @@ function bbc_ajax_step() {
 	}
 
 	if ( is_wp_error( $result ) ) {
+		$data = $result->get_error_data();
 		wp_send_json_error(
 			array(
-				'retry'   => 'bbc_retry' === $result->get_error_code(),
-				'message' => $result->get_error_message(),
+				'retry'    => 'bbc_retry' === $result->get_error_code(),
+				// Seconds Brain Bank asked to wait (Retry-After), 0 when it did not say.
+				'wait'     => is_array( $data ) && isset( $data['retry_after'] ) ? (int) $data['retry_after'] : 0,
+				'updating' => is_array( $data ) && isset( $data['error'] ) && 'updating' === $data['error'],
+				'message'  => $result->get_error_message(),
 			)
 		);
 	}
@@ -183,6 +191,55 @@ function bbc_ajax_step() {
 /** Whether the industry auto-assignment kill switch is running on this site. */
 function bbc_kill_switch_status() {
 	return function_exists( 'rfid_kb_disable_auto_industry_assignment' );
+}
+
+/**
+ * The "RFID Knowledge Review" plugin, when it is installed on this site:
+ * array( file, active ), else null. Only the RFID Canada site has it.
+ */
+function bbc_knowledge_review_plugin() {
+	if ( ! function_exists( 'get_plugins' ) ) {
+		require_once ABSPATH . 'wp-admin/includes/plugin.php';
+	}
+	foreach ( get_plugins() as $file => $data ) {
+		if ( isset( $data['Name'] ) && false !== stripos( $data['Name'], 'RFID Knowledge Review' ) ) {
+			return array(
+				'file'   => $file,
+				'active' => is_plugin_active( $file ),
+			);
+		}
+	}
+
+	return null;
+}
+
+/**
+ * Whether the screen shows the industry auto-assignment section: only on a
+ * site that has the RFID Knowledge Review plugin or its switch (quality review
+ * M10). Filter bbc_show_industry_switch to force it either way.
+ */
+function bbc_show_industry_switch() {
+	$show = bbc_kill_switch_status() || null !== bbc_knowledge_review_plugin();
+
+	return (bool) apply_filters( 'bbc_show_industry_switch', $show );
+}
+
+/** The industry section, or nothing on sites without that plugin. */
+function bbc_render_industry_switch() {
+	if ( ! bbc_show_industry_switch() ) {
+		return;
+	}
+	$plugin = bbc_knowledge_review_plugin();
+	?>
+	<h2><?php esc_html_e( 'Industry auto-assignment', 'brain-bank-connector' ); ?></h2>
+	<?php if ( bbc_kill_switch_status() ) : ?>
+		<p class="bbc-ok"><?php esc_html_e( 'Switched off by the RFID Knowledge Review plugin, as it should be.', 'brain-bank-connector' ); ?></p>
+	<?php elseif ( $plugin && ! $plugin['active'] ) : ?>
+		<p class="bbc-bad"><?php esc_html_e( 'The RFID Knowledge Review plugin is installed but not active, so the site may assign every industry to products again. Activate it in Plugins.', 'brain-bank-connector' ); ?></p>
+	<?php else : ?>
+		<p class="bbc-bad"><?php esc_html_e( 'The switch from the RFID Knowledge Review plugin is not running on this site, so the site may assign every industry to products again. Keep that plugin active and up to date.', 'brain-bank-connector' ); ?></p>
+	<?php endif; ?>
+	<?php
 }
 
 function bbc_render_page() {
@@ -263,6 +320,16 @@ function bbc_render_page() {
 						</select>
 					</td>
 				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Products sent', 'brain-bank-connector' ); ?></th>
+					<td>
+						<fieldset>
+							<legend class="screen-reader-text"><?php esc_html_e( 'Products sent', 'brain-bank-connector' ); ?></legend>
+							<label for="bbc-send-hidden"><input type="checkbox" id="bbc-send-hidden" name="send_hidden" value="1" <?php checked( ! empty( $raw['send_hidden'] ) ); ?>> <?php esc_html_e( 'Also send products visitors cannot see (draft, pending review, private)', 'brain-bank-connector' ); ?></label>
+							<p class="description"><?php esc_html_e( 'Off: only published and scheduled products are sent. Settings of other plugins, and anything that looks like a password, token or key, are never sent. Use "See what is sent" on a family to check one product.', 'brain-bank-connector' ); ?></p>
+						</fieldset>
+					</td>
+				</tr>
 			</table>
 			<?php submit_button( __( 'Save', 'brain-bank-connector' ), 'primary', 'submit', false ); ?>
 		</form>
@@ -287,14 +354,10 @@ function bbc_render_page() {
 			<?php endif; ?>
 		</form>
 
-		<h2><?php esc_html_e( 'Industry auto-assignment', 'brain-bank-connector' ); ?></h2>
-		<?php if ( bbc_kill_switch_status() ) : ?>
-			<p class="bbc-ok"><?php esc_html_e( 'Switched off by the RFID Knowledge Review plugin, as it should be.', 'brain-bank-connector' ); ?></p>
-		<?php else : ?>
-			<p class="bbc-bad"><?php esc_html_e( 'The switch from the RFID Knowledge Review plugin is not running on this site, so the site may assign every industry to products again. Keep that plugin active.', 'brain-bank-connector' ); ?></p>
-		<?php endif; ?>
+		<?php bbc_render_industry_switch(); ?>
 
-		<h2><?php esc_html_e( 'Families', 'brain-bank-connector' ); ?></h2>
+		<h2 id="bbc-families"><?php esc_html_e( 'Families', 'brain-bank-connector' ); ?></h2>
+		<?php bbc_render_preview(); ?>
 		<?php bbc_render_families( $family_tax ); ?>
 	</div>
 	<?php
@@ -326,7 +389,8 @@ function bbc_render_families( $family_tax ) {
 
 		return;
 	}
-	$ready = bbc_is_configured();
+	$ready  = bbc_is_configured();
+	$counts = bbc_family_counts( $families );
 	?>
 	<table class="widefat striped bbc-families">
 		<thead>
@@ -345,7 +409,7 @@ function bbc_render_families( $family_tax ) {
 			?>
 			<tr data-term="<?php echo esc_attr( $term->term_id ); ?>">
 				<td><strong><?php echo esc_html( $term->name ); ?></strong> <code><?php echo esc_html( $term->slug ); ?></code></td>
-				<td class="num"><?php echo esc_html( number_format_i18n( count( bbc_family_product_ids( $term ) ) ) ); ?></td>
+				<td class="num"><?php echo esc_html( number_format_i18n( isset( $counts['counts'][ $term->term_id ] ) ? $counts['counts'][ $term->term_id ] : 0 ) ); ?></td>
 				<td>
 					<span class="bbc-state" aria-live="polite"><?php echo esc_html( bbc_job_summary( $job ) ); ?></span>
 					<?php if ( ! empty( $job['files']['notes'] ) ) : ?>
@@ -366,11 +430,104 @@ function bbc_render_families( $family_tax ) {
 					<?php if ( $sending ) : ?>
 						<button type="button" class="button-link bbc-restart" <?php disabled( ! $ready ); ?>><?php esc_html_e( 'Start again', 'brain-bank-connector' ); ?></button>
 					<?php endif; ?>
+					<a class="bbc-preview-link" href="<?php echo esc_url( bbc_preview_url( $term->term_id ) ); ?>">
+						<?php esc_html_e( 'See what is sent', 'brain-bank-connector' ); ?><span class="screen-reader-text"> <?php echo esc_html( sprintf( /* translators: %s: family name */ __( 'for %s', 'brain-bank-connector' ), $term->name ) ); ?></span>
+					</a>
 				</td>
 			</tr>
 		<?php endforeach; ?>
 		</tbody>
 	</table>
+	<p class="description">
+		<?php
+		echo esc_html(
+			sprintf(
+				/* translators: %s: time ago */
+				__( 'Product counts are refreshed every 5 minutes (last %s ago). A send always takes the products as they are when it starts.', 'brain-bank-connector' ),
+				human_time_diff( (int) $counts['at'] )
+			)
+		);
+		?>
+	</p>
+	<?php
+}
+
+function bbc_preview_url( $term_id ) {
+	return wp_nonce_url( bbc_page_url( array( 'bbc_preview' => (int) $term_id ) ), 'bbc_preview_' . (int) $term_id ) . '#bbc-preview';
+}
+
+/**
+ * "See what is sent": the exact item Brain Bank would receive for the first
+ * product of a family, and the meta keys left out (names only). Nothing is
+ * sent (quality review M5).
+ */
+function bbc_render_preview() {
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- checked below.
+	if ( empty( $_GET['bbc_preview'] ) ) {
+		return;
+	}
+	$term_id = absint( $_GET['bbc_preview'] );
+	$nonce   = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '';
+	// phpcs:enable
+	if ( ! wp_verify_nonce( $nonce, 'bbc_preview_' . $term_id ) ) {
+		echo '<div class="notice notice-error"><p>' . esc_html__( 'This link has expired. Press "See what is sent" again.', 'brain-bank-connector' ) . '</p></div>';
+
+		return;
+	}
+	$term = get_term( $term_id, bbc_family_taxonomy() );
+	if ( ! $term || is_wp_error( $term ) ) {
+		return;
+	}
+	$id    = bbc_family_first_product( $term );
+	$items = $id ? bbc_build_items( array( $id ) ) : array();
+	?>
+	<section id="bbc-preview" class="bbc-preview" aria-labelledby="bbc-preview-title" tabindex="-1">
+		<h3 id="bbc-preview-title">
+			<?php
+			/* translators: %s: family name */
+			echo esc_html( sprintf( __( 'What is sent for one product of %s', 'brain-bank-connector' ), $term->name ) );
+			?>
+		</h3>
+		<?php if ( ! $items ) : ?>
+			<p><?php esc_html_e( 'This family has no product that would be sent.', 'brain-bank-connector' ); ?></p>
+		<?php else : ?>
+			<?php
+			$all     = array_keys( bbc_post_meta( $id ) );
+			$left    = array_values( array_filter( $all, function ( $key ) {
+				return ! bbc_meta_key_sent( $key );
+			} ) );
+			$encoded = wp_json_encode( $items[0], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
+			?>
+			<p>
+				<?php
+				echo esc_html(
+					sprintf(
+						/* translators: 1: product title, 2: product id, 3: size */
+						__( '%1$s (#%2$d), %3$s. This is exactly what Brain Bank receives for it; nothing was sent now.', 'brain-bank-connector' ),
+						$items[0]['title'],
+						$id,
+						size_format( strlen( (string) bbc_json( $items[0] ) ), 1 )
+					)
+				);
+				?>
+			</p>
+			<?php if ( $left ) : ?>
+				<p>
+					<?php
+					echo esc_html(
+						sprintf(
+							/* translators: %s: list of meta keys */
+							__( 'Left out (names only): %s', 'brain-bank-connector' ),
+							implode( ', ', $left )
+						)
+					);
+					?>
+				</p>
+			<?php endif; ?>
+			<pre class="bbc-preview-json" tabindex="0" role="region" aria-label="<?php esc_attr_e( 'Data sent for this product', 'brain-bank-connector' ); ?>"><?php echo esc_html( (string) $encoded ); ?></pre>
+		<?php endif; ?>
+		<p><a href="<?php echo esc_url( bbc_page_url() . '#bbc-families' ); ?>"><?php esc_html_e( 'Close', 'brain-bank-connector' ); ?></a></p>
+	</section>
 	<?php
 }
 
@@ -382,7 +539,7 @@ function bbc_job_summary( $job ) {
 	$when = sprintf( /* translators: %s: time ago */ __( '%s ago', 'brain-bank-connector' ), human_time_diff( (int) $job['updated_at'] ) );
 	if ( 'complete' === $job['status'] ) {
 		/* translators: 1: number of products, 2: time ago */
-		$text = sprintf( __( 'Received: %1$s products, %2$s.', 'brain-bank-connector' ), number_format_i18n( $job['items'] ), $when );
+		$text = sprintf( _n( 'Received: %1$s product, %2$s.', 'Received: %1$s products, %2$s.', (int) $job['items'], 'brain-bank-connector' ), number_format_i18n( $job['items'] ), $when );
 		$more = isset( $job['files'] ) ? bbc_files_text( $job['files'] ) : '';
 		if ( bbc_files_pending( $job ) ) {
 			$more .= ' ' . __( 'Press Resume to send the rest.', 'brain-bank-connector' );

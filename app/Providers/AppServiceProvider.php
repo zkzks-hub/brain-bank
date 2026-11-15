@@ -46,7 +46,8 @@ class AppServiceProvider extends ServiceProvider
         });
 
         // Client site connectors (docs/CONNECTOR.md): enough for a family push, little for guessing.
+        // The answer says when to try again (Retry-After), so the plugin waits just long enough.
         RateLimiter::for('connector', fn (Request $request) => Limit::perMinute(120)->by($request->ip())
-            ->response(fn () => response()->json(['error' => 'rate_limited'], 429)));
+            ->response(fn (Request $request, array $headers) => response()->json(['error' => 'rate_limited'], 429, $headers)));
     }
 }

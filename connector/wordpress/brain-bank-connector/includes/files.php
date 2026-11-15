@@ -13,6 +13,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+add_action( 'init', 'bbc_own_fetch_setup' );
+
+/**
+ * When the plugin reads one of the site's own pages (bbc_fetch_own), the page
+ * should be the same every time it has not changed. WooCommerce shuffles the
+ * related products on every view; for the connector's own request it keeps
+ * their order instead. Nothing else changes, and nothing changes for visitors.
+ */
+function bbc_own_fetch_setup() {
+	$agent = isset( $_SERVER['HTTP_USER_AGENT'] ) ? (string) $_SERVER['HTTP_USER_AGENT'] : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only compared.
+	if ( 0 === strpos( $agent, 'BrainBankConnector/' ) ) {
+		add_filter( 'woocommerce_product_related_posts_shuffle', '__return_false' );
+	}
+}
+
 /** Brain Bank takes files up to 6 MB (base64 keeps the signed body under 8 MB). */
 const BBC_FILE_BYTES = 6291456;
 
@@ -174,7 +189,7 @@ function bbc_job_send_files( $term_id ) {
 }
 
 function bbc_files_retryable( array $result ) {
-	return 0 === $result['code'] || 'rate_limited' === $result['error'] || 'replayed' === $result['error'] || $result['code'] >= 500;
+	return bbc_is_retryable( $result );
 }
 
 /**
@@ -184,7 +199,10 @@ function bbc_files_retryable( array $result ) {
 function bbc_files_stop( array $job, array $files, array $result ) {
 	$message = bbc_error_text( $result['error'], 'network' === $result['error'] ? $result['detail'] : '' );
 	if ( bbc_files_retryable( $result ) ) {
-		return new WP_Error( 'bbc_retry', $message );
+		return bbc_retry_error( $result, $message );
+	}
+	if ( bbc_is_connection_error( $result ) ) {
+		return bbc_stopped_error( $result ); // Counts of this step are dropped; Resume runs it again.
 	}
 	$job['files']            = $files;
 	$job['files']['status']  = 'failed';
@@ -228,8 +246,31 @@ function bbc_read_site_file( array $file ) {
 	if ( 'page' === $file['kind'] && ! preg_match( '/<(?:!doctype\s+html|html)[\s>]/i', substr( $body, 0, 4096 ) ) ) {
 		return new WP_Error( 'bbc_file', __( 'the address does not give a web page.', 'brain-bank-connector' ) );
 	}
+	if ( 'page' === $file['kind'] ) {
+		$body = bbc_stable_page( $body, $file['url'] );
+	}
 
 	return array( 'kind' => $file['kind'], 'url' => $file['url'], 'sha256' => hash( 'sha256', $body ), 'path' => null, 'body' => $body );
+}
+
+/**
+ * The page without the parts that change on every request, so an unchanged
+ * page has the same sha256 each send and Brain Bank answers "have" instead of
+ * storing a new copy. Only markup a visitor never reads is touched:
+ * - per-request element ids made with uniqid() (WooCommerce's quantity field:
+ *   id="quantity_6af98aa647041"), in id, for and aria-* attributes;
+ * - WordPress nonces and their times: hidden fields named *nonce*, and
+ *   *nonce* keys with a 10-character hex or 10-digit value in inline scripts.
+ * Filter bbc_stable_page for a theme's own tokens.
+ */
+function bbc_stable_page( $body, $url = '' ) {
+	$body = (string) preg_replace( '/(\b(?:id|for|aria-[a-z]+)=(["\'])[A-Za-z][\w-]*?[_-])[0-9a-f]{13}(?=\2)/', '${1}0', $body );
+	$body = (string) preg_replace( '/(<input\b[^>]*\bname=(["\'])[^"\']*nonce[^"\']*\2[^>]*\bvalue=(["\']))[0-9a-f]{10}(?=\3)/i', '${1}0', $body );
+	$body = (string) preg_replace( '/(<input\b[^>]*\bvalue=(["\']))[0-9a-f]{10}(\2[^>]*\bname=(["\'])[^"\']*nonce[^"\']*\4)/i', '${1}0${3}', $body );
+	// Inline scripts: "restNonce": "abc…", wcStoreApiNonce: 'abc…', wcStoreApiNonceTimestamp: '1794739613'.
+	$body = (string) preg_replace( '/(\b[A-Za-z_]*nonce[A-Za-z_]*["\']?\s*[:=]\s*(["\']))(?:[0-9a-f]{10}|[0-9]{10})(?=\2)/i', '${1}0', $body );
+
+	return (string) apply_filters( 'bbc_stable_page', $body, $url );
 }
 
 function bbc_too_large( $bytes ) {
