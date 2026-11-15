@@ -15,3 +15,5 @@ Route::get('/status', [AdvisorController::class, 'status']);
 Route::post('/conversations', [AdvisorController::class, 'start']);
 Route::post('/conversations/{handle}/messages', [AdvisorController::class, 'message'])->where('handle', $handle);
 Route::post('/conversations/{handle}/feedback', [AdvisorController::class, 'feedback'])->where('handle', $handle);
+Route::post('/conversations/{handle}/brief', [AdvisorController::class, 'brief'])->where('handle', $handle);
+Route::post('/conversations/{handle}/lead', [AdvisorController::class, 'lead'])->where('handle', $handle);

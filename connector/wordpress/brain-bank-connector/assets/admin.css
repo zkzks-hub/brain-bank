@@ -33,3 +33,4 @@
 	.bbc-families .bbc-actions { white-space: normal; width: auto; }
 	.bbc-families .bbc-preview-link { display: inline-block; margin: 8px 0 0 12px; }
 }
+.bbc-measure { max-width: 72ch; }

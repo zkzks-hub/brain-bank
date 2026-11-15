@@ -1,6 +1,6 @@
 ---
 title: WordPress connector
-summary: Install or update the Brain Bank Connector plugin, enter the connection, test it, see what is sent, send families, apply and undo change batches, and fix errors.
+summary: Install or update the Brain Bank Connector plugin, enter the connection, test it, see what is sent, send families, apply and undo change batches, set up the website chat box, and fix errors.
 audience: [site-admin, super-admin]
 section: catalog
 order: 20
@@ -14,6 +14,8 @@ sends the product catalog to Brain Bank, one family at a time, and then each
 product's page and the site's own PDFs; sending only reads products. From
 version 0.4.0 it also shows your public facts on the product pages, when
 someone applies a change batch (see [Change batches](wordpress-connector.md#change-batches)).
+From 0.5.0 it adds a chat box where visitors ask about your products (see
+[Website chat box](wordpress-connector.md#website-chat-box)).
 
 ## Requirements
 
@@ -209,6 +211,50 @@ prices and pictures stay as they are.
 
 If a page cache plugin keeps showing old facts, clear its cache after
 applying a batch.
+
+## Website chat box
+
+From version 0.5.0. A chat box on your pages where visitors ask about your
+products; answers come from your published public facts (see
+[The website advisor](website-advisor.md)). It is **off** until you switch it
+on, and shows only while the advisor is also on in Brain Bank.
+
+On **Tools, Brain Bank, Website chat box**:
+
+1. **Show the chat box on this site.**
+2. **Enquiry form page**: the page with your contact or quote form
+   (Elementor, Contact Form 7, WPForms or Gravity Forms). Required: visitors go
+   there when your team should answer and whenever the chat is not available.
+3. **Form and message field** (optional): CSS selectors, only when that page
+   has more than one form. Empty: the first form on the page and its message
+   box.
+4. **Button and title**, **Colour** (or the theme's main colour) and the
+   corner.
+5. **Consent line**: empty for the standard text, which names the retention
+   days set in Brain Bank. Your privacy policy page (Settings, Privacy) is
+   linked under it.
+6. **Save**. The screen then says whether visitors see the box; **Check now**
+   asks Brain Bank again.
+
+**How it works.** Visitors' questions go to your own site, which passes them
+to Brain Bank over the signed connection. Whether the box shows is checked
+every five minutes in the background, so your pages never wait for Brain
+Bank. When the visitor presses **Send my questions to our team**, they go to
+your enquiry page, where their questions are put in the message box; they
+send the form as usual. When it was sent, the plugin tells Brain Bank that the
+conversation became an enquiry (if Brain Bank cannot be reached, it tries
+again for an hour).
+
+**Analytics.** The box sends events to Google Tag Manager's data layer:
+`advisor_open`, `advisor_start`, `advisor_message`, `advisor_handoff_offered`,
+`advisor_product_click`, `advisor_handoff_click`, `advisor_enquiry_sent` and
+`advisor_fallback`. Each carries `advisor_ref`, the conversation's reference;
+none carries the visitor's words. Add triggers for them in your GTM
+container to see them in Google Analytics.
+
+**Page caches.** Pages with the box stay cacheable (no per-visitor data in
+them). After switching the box on or off, purge the page cache (Cloudflare,
+WP Engine) so every page shows the change.
 
 ## Industry auto-assignment
 

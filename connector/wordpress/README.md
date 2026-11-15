@@ -6,6 +6,9 @@ Sending only reads products. From 0.4.0 it also pulls **change batches**
 (docs/SITE-SYNC.md): the public facts Brain Bank prepares for the products,
 written in the plugin's own product meta when a person presses Apply, shown in
 a "Technical details" product tab, and the latest batch can be undone.
+From 0.5.0 it adds the **website chat box** (docs/ADVISOR.md): visitors ask
+about the products, the site relays each question to Brain Bank, and hands
+visitors to the site's own enquiry form.
 
 ```
 brain-bank-connector/
@@ -21,7 +24,11 @@ brain-bank-connector/
   includes/display.php       the Technical details tab and the [brain_bank_details] shortcode
   includes/admin.php         Tools > Brain Bank
   includes/sync-admin.php    Tools > Brain Bank, Change batches: the waiting batch, its list, Apply, Undo, Resume
+  includes/advisor.php       website chat box: REST relay, status (WP-Cron), form hooks, the script and style on pages
+  includes/advisor-admin.php Tools > Brain Bank, Website chat box: settings, state, Check now
   assets/admin.js            drives a send one part per request, and a change batch one page per request
+  assets/advisor.js          the chat box (plain JavaScript): panel, consent, questions, handoff, form fill, GTM events
+  assets/advisor.css         the chat box's look, scoped to .bbc-advisor
   uninstall.php              removes the plugin's options and the facts it wrote on products
 tests/
   ci.sh                      the whole plugin test: scratch WordPress + WooCommerce + local Brain Bank (CI job "plugin")
@@ -29,8 +36,9 @@ tests/
   checks.php                 checks inside WordPress with Brain Bank's answers faked (updating, refusals, screen)
   send-family.php            the Send button from the command line
   sync.php                   the Apply and Undo buttons from the command line, then the product pages as a visitor
-  brain-bank.php             Brain Bank side of ci.sh (test company, "updating" on and off, what arrived, public facts, the record)
-  mu-scratch-site.php        scratch sites only: the family taxonomy the RFID site has
+  advisor.php                the chat box over HTTP as a browser: consent, cookie, questions, brief, sent form, switched off
+  brain-bank.php             Brain Bank side of ci.sh (test company, "updating" on and off, what arrived, public facts, the record, the advisor)
+  mu-scratch-site.php        scratch sites only: the family taxonomy the RFID site has, and a plain enquiry form
 ```
 
 ## Install on the local site (rfid.local)
@@ -133,6 +141,13 @@ also after an upgrade). **See what is sent** on a family row shows the exact
 item for its first product, and the meta keys left out (names only), without
 sending anything. Product counts on the screen are refreshed every 5 minutes.
 
+## Upgrade to 0.5.0
+
+Plugins, Add New, Upload Plugin, the 0.5.0 zip, then **Replace current with
+uploaded** (never delete the old version first: that removes the saved
+connection). Nothing changes on the site until someone switches the chat box
+on.
+
 ## Upgrade from 0.1.0 or 0.2.0
 
 Plugins, Add New, Upload Plugin, the 0.3.0 zip, then **Replace current with
@@ -223,3 +238,33 @@ source of Brain Bank's own facts.
 
 **Who.** The same capability as the rest of the screen (`BBC_CAPABILITY`,
 `manage_options` unless wp-config.php sets it).
+
+## Website chat box (0.5.0)
+
+Off until a site administrator switches it on (Tools, Brain Bank, Website
+chat box) **and** the advisor is on in Brain Bank. Needs an **enquiry form
+page**. Developer notes: docs/ADVISOR.md, "The chat box on the site".
+
+- **Relay**: `POST /wp-json/brain-bank/v1/advisor/{start|message|feedback|brief}`
+  (or `?rest_route=` with plain permalinks), public, JSON only, same origin
+  only, per-address limits (filter `bbc_advisor_limits`; `bbc_advisor_client_ip`
+  when a proxy hides the visitor's address in `REMOTE_ADDR`). The visitor id
+  is the cookie `bbc_advisor_visitor` (HttpOnly, SameSite=Lax, one day), set at
+  consent. Brain Bank's answer is passed on field by field; product links
+  only to this site's host.
+- **Status**: option `bbc_advisor_status` (autoloaded, small), refreshed by
+  the WP-Cron event `bbc_advisor_cron` every five minutes while the box is on.
+  Pages read it only. On a host where WP-Cron runs from visits only, a full
+  page cache can slow those runs; WP Engine runs WP-Cron on its own.
+- **Enquiry**: the script fills the form's message box (selectors in the
+  settings, else the first Elementor, Contact Form 7, WPForms, Gravity Forms
+  or `form[data-bbc-enquiry]` form, its `textarea[name*=message]`, else its
+  first textarea) and adds the hidden field `bbc_advisor_conversation`. After
+  a sent form (`elementor_pro/forms/new_record`, `wpcf7_mail_sent`,
+  `wpforms_process_complete`, `gform_after_submission`, or
+  `do_action( 'bbc_advisor_enquiry_sent' )` from any other form code) the
+  plugin calls Brain Bank's `/lead`; a failure waits in option
+  `bbc_advisor_leads` and is retried for an hour.
+- **Pages left out**: cart, checkout, account; filter `bbc_advisor_show`.
+  Texts: filter `bbc_advisor_texts`.
+- **Analytics**: `window.dataLayer` events, listed in docs/ADVISOR.md.

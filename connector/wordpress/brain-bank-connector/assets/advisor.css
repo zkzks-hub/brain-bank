@@ -1,0 +1,269 @@
+/*
+ * The website chat box (Brain Bank Connector). Follows the site: its font,
+ * and the colour set on Tools > Brain Bank (or the theme's main colour).
+ * Everything is scoped to .bbc-advisor, and buttons and fields are reset,
+ * so the theme's own button and form styles cannot leak in.
+ */
+.bbc-advisor {
+	--bbc-a-text: #1f2328;
+	--bbc-a-muted: #525a63;
+	--bbc-a-line: #d0d5db;
+	--bbc-a-soft: #f3f5f7;
+	--bbc-a-bg: #ffffff;
+	--bbc-a-radius: 14px;
+	--bbc-a-shadow: 0 12px 40px rgba(15, 23, 42, .22), 0 2px 8px rgba(15, 23, 42, .12);
+	position: fixed;
+	bottom: max(16px, env(safe-area-inset-bottom));
+	z-index: 99990;
+	font-family: inherit;
+	font-size: 16px;
+	line-height: 1.5;
+	color: var(--bbc-a-text);
+	color-scheme: light;
+	-webkit-text-size-adjust: 100%;
+}
+.bbc-advisor.bbc-a-right { right: max(16px, env(safe-area-inset-right)); }
+.bbc-advisor.bbc-a-left { left: max(16px, env(safe-area-inset-left)); }
+.bbc-advisor *, .bbc-advisor *::before, .bbc-advisor *::after { box-sizing: border-box; }
+.bbc-advisor [hidden] { display: none !important; }
+
+/* Reset what themes do to buttons, links, headings and fields. */
+.bbc-advisor button, .bbc-advisor textarea {
+	all: unset;
+	box-sizing: border-box;
+	font: inherit;
+	color: inherit;
+}
+.bbc-advisor h2, .bbc-advisor p, .bbc-advisor ul, .bbc-advisor ol, .bbc-advisor details, .bbc-advisor summary {
+	margin: 0;
+	padding: 0;
+	font: inherit;
+	color: inherit;
+	letter-spacing: normal;
+	text-transform: none;
+	background: none;
+	border: 0;
+}
+.bbc-advisor h2::before, .bbc-advisor h2::after, .bbc-advisor p::before, .bbc-advisor p::after, .bbc-advisor li::before { content: none !important; display: none !important; }
+.bbc-advisor sup { position: static; top: auto; bottom: auto; }
+.bbc-advisor a { color: var(--bbc-a-link); text-decoration: underline; text-underline-offset: 2px; }
+.bbc-advisor a:hover { text-decoration-thickness: 2px; }
+.bbc-advisor :focus-visible, .bbc-advisor button:focus-visible, .bbc-advisor a:focus-visible, .bbc-advisor summary:focus-visible {
+	outline: 3px solid var(--bbc-a-accent);
+	outline-offset: 2px;
+	box-shadow: 0 0 0 5px #ffffff;
+	border-radius: 6px;
+}
+.bbc-a-icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.bbc-a-sr { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+/* The button that opens the panel. */
+.bbc-advisor .bbc-a-launcher {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 48px;
+	padding: 12px 18px;
+	border-radius: 999px;
+	background: var(--bbc-a-accent);
+	color: var(--bbc-a-on-accent);
+	font-weight: 600;
+	box-shadow: var(--bbc-a-shadow);
+	cursor: pointer;
+	transition: transform .15s ease;
+}
+.bbc-advisor .bbc-a-launcher:hover { transform: translateY(-1px); }
+.bbc-advisor.is-open .bbc-a-launcher { display: none; }
+
+/* The panel. */
+.bbc-a-panel {
+	display: flex;
+	flex-direction: column;
+	width: min(400px, calc(100vw - 32px));
+	height: min(640px, calc(100vh - 32px));
+	height: min(640px, calc(100dvh - 32px));
+	background: var(--bbc-a-bg);
+	border: 1px solid var(--bbc-a-line);
+	border-radius: var(--bbc-a-radius);
+	box-shadow: var(--bbc-a-shadow);
+	overflow: hidden;
+}
+.bbc-a-head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 14px 12px 12px 18px;
+	border-bottom: 1px solid var(--bbc-a-line);
+}
+.bbc-advisor .bbc-a-title { font-size: 17px; font-weight: 700; line-height: 1.3; }
+.bbc-advisor .bbc-a-sub { font-size: 13px; color: var(--bbc-a-muted); }
+.bbc-advisor .bbc-a-close {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	border-radius: 10px;
+	cursor: pointer;
+	color: var(--bbc-a-muted);
+}
+.bbc-advisor .bbc-a-close:hover { background: var(--bbc-a-soft); color: var(--bbc-a-text); }
+
+.bbc-a-log {
+	flex: 1 1 auto;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding: 16px;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	background: var(--bbc-a-soft);
+}
+.bbc-a-log:focus-visible { outline-offset: -3px; }
+.bbc-advisor .bbc-a-consent, .bbc-advisor .bbc-a-msg {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	max-width: 100%;
+	padding: 12px 14px;
+	border-radius: 12px;
+	overflow-wrap: anywhere;
+}
+.bbc-advisor .bbc-a-consent { background: var(--bbc-a-bg); border: 1px solid var(--bbc-a-line); font-size: 15px; }
+.bbc-advisor .bbc-a-theirs { background: var(--bbc-a-bg); border: 1px solid var(--bbc-a-line); align-self: flex-start; }
+.bbc-advisor .bbc-a-mine {
+	display: block;
+	align-self: flex-end;
+	max-width: 85%;
+	background: var(--bbc-a-accent);
+	color: var(--bbc-a-on-accent);
+	white-space: pre-wrap;
+}
+.bbc-advisor .bbc-a-info { font-size: 14px; color: var(--bbc-a-muted); }
+.bbc-advisor .bbc-a-fallback { border-left: 4px solid var(--bbc-a-accent); }
+.bbc-advisor .bbc-a-cite { font-size: 12px; line-height: 1; color: var(--bbc-a-muted); vertical-align: .4em; white-space: nowrap; }
+.bbc-advisor .bbc-a-clarify { font-style: italic; }
+.bbc-advisor .bbc-a-label { font-size: 13px; font-weight: 600; color: var(--bbc-a-muted); }
+.bbc-advisor .bbc-a-products { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.bbc-advisor .bbc-a-products a { display: inline-block; padding: 4px 0; }
+.bbc-advisor .bbc-a-sources { font-size: 14px; }
+.bbc-advisor .bbc-a-sources summary { cursor: pointer; color: var(--bbc-a-muted); padding: 4px 0; list-style: revert; display: list-item; }
+.bbc-advisor .bbc-a-sources ol { margin: 6px 0 0 22px; list-style: decimal; display: flex; flex-direction: column; gap: 4px; }
+.bbc-advisor .bbc-a-note { font-size: 13px; color: var(--bbc-a-muted); }
+.bbc-advisor .bbc-a-left { font-size: 13px; color: var(--bbc-a-muted); }
+.bbc-advisor .bbc-a-handoff { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px solid var(--bbc-a-line); }
+.bbc-advisor .bbc-a-sr + .bbc-a-handoff { padding-top: 0; border-top: 0; }
+
+.bbc-a-rate { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--bbc-a-muted); flex-wrap: wrap; }
+.bbc-advisor .bbc-a-thumb {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	border-radius: 10px;
+	cursor: pointer;
+	color: var(--bbc-a-muted);
+}
+.bbc-advisor .bbc-a-thumb:hover { background: var(--bbc-a-soft); }
+.bbc-advisor .bbc-a-thumb[aria-pressed="true"] { background: var(--bbc-a-accent); color: var(--bbc-a-on-accent); }
+
+.bbc-advisor .bbc-a-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.bbc-advisor .bbc-a-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 44px;
+	padding: 10px 16px;
+	border-radius: 10px;
+	background: var(--bbc-a-accent);
+	color: var(--bbc-a-on-accent);
+	font-weight: 600;
+	text-decoration: none;
+	cursor: pointer;
+}
+.bbc-advisor .bbc-a-btn:disabled { opacity: .7; cursor: progress; }
+.bbc-advisor a.bbc-a-btn.bbc-a-secondary { background: var(--bbc-a-bg); color: var(--bbc-a-text); border: 1px solid var(--bbc-a-text); }
+.bbc-advisor .bbc-a-link { display: inline-block; padding: 10px 0; }
+
+.bbc-a-waiting { flex-direction: row !important; align-items: center; color: var(--bbc-a-muted); }
+.bbc-a-dots { display: inline-flex; gap: 4px; }
+.bbc-a-dots i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: bbc-a-dot 1.2s infinite ease-in-out; }
+.bbc-a-dots i:nth-child(2) { animation-delay: .15s; }
+.bbc-a-dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes bbc-a-dot { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+
+/* Writing a question. */
+.bbc-a-form { padding: 12px 12px 8px; border-top: 1px solid var(--bbc-a-line); background: var(--bbc-a-bg); }
+.bbc-a-row { display: flex; align-items: flex-end; gap: 8px; }
+.bbc-advisor .bbc-a-input {
+	flex: 1 1 auto;
+	min-height: 48px;
+	max-height: 140px;
+	padding: 11px 12px;
+	border: 1px solid #8a939d;
+	border-radius: 10px;
+	background: #ffffff;
+	font-size: 16px; /* 16 px: phones do not zoom in */
+	line-height: 1.4;
+	white-space: pre-wrap;
+	overflow-y: auto;
+	resize: none;
+	field-sizing: content;
+}
+.bbc-advisor .bbc-a-input::placeholder { color: #69717a; opacity: 1; }
+.bbc-advisor .bbc-a-input:disabled { background: var(--bbc-a-soft); cursor: not-allowed; }
+.bbc-advisor .bbc-a-send {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 48px;
+	height: 48px;
+	border-radius: 10px;
+	background: var(--bbc-a-accent);
+	color: var(--bbc-a-on-accent);
+	cursor: pointer;
+}
+.bbc-advisor .bbc-a-send:disabled { opacity: .55; cursor: not-allowed; }
+.bbc-advisor .bbc-a-meta { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; font-size: 12px; color: var(--bbc-a-muted); }
+.bbc-advisor .bbc-a-count.is-near { color: #8a3b00; font-weight: 600; }
+
+/* The note above the site's enquiry form. */
+.bbc-a-notice {
+	margin: 0 0 16px;
+	padding: 12px 14px;
+	border-left: 4px solid var(--bbc-a-accent, #1f2937);
+	background: #f3f5f7;
+	color: #1f2328;
+	font-size: 15px;
+	line-height: 1.5;
+}
+
+/* Phones: the panel covers the screen. */
+@media (max-width: 600px) {
+	.bbc-advisor.is-open { inset: 0; }
+	.bbc-advisor.is-open .bbc-a-panel {
+		width: 100vw;
+		height: 100vh;
+		height: 100dvh;
+		border: 0;
+		border-radius: 0;
+		padding-bottom: env(safe-area-inset-bottom);
+	}
+	html.bbc-a-open, html.bbc-a-open body { overflow: hidden; }
+	.bbc-advisor .bbc-a-keys { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.bbc-advisor .bbc-a-launcher, .bbc-a-dots i { transition: none; animation: none; }
+	.bbc-a-dots i { opacity: .6; }
+}
+
+@media (forced-colors: active) {
+	.bbc-advisor .bbc-a-launcher, .bbc-advisor .bbc-a-btn, .bbc-advisor .bbc-a-send, .bbc-advisor .bbc-a-mine { border: 2px solid ButtonText; }
+}
+
+@media print {
+	.bbc-advisor { display: none !important; }
+}

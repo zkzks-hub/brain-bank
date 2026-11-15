@@ -80,6 +80,12 @@ final class Advisor
     /** Conversations that became an enquiry are kept this long (the others: the company's retention days). */
     public const LEAD_DAYS = 730;
 
+    /** Briefs a visitor may ask for an hour (each one reads the conversation). */
+    public const BRIEFS_HOUR = 10;
+
+    /** Characters of an enquiry brief at most (it goes into the site's own form). */
+    public const BRIEF_MAX = 4000;
+
     /** Shown under every answer. */
     public const NOTE = 'Check the details with our team before you order.';
 
@@ -131,7 +137,10 @@ final class Advisor
     /**
      * Whether the advisor answers now on the company's site, and what about.
      *
-     * @return array{enabled: bool, available: bool, topics: list<string>}
+     * retention_days and lead_days are for the consent line the site shows:
+     * how long a conversation is kept, and how long one that became an enquiry.
+     *
+     * @return array{enabled: bool, available: bool, topics: list<string>, retention_days: int, lead_days: int}
      */
     public static function status(Tenant $company): array
     {
@@ -142,6 +151,8 @@ final class Advisor
             'enabled' => $settings['enabled'],
             'available' => $settings['enabled'] && self::dayLimit($settings, $day) === null,
             'topics' => $settings['enabled'] ? array_slice(Retrieval::allFamilies($company->id), 0, 8) : [],
+            'retention_days' => (int) $settings['retention_days'],
+            'lead_days' => self::LEAD_DAYS,
         ];
     }
 
@@ -180,6 +191,7 @@ final class Advisor
 
         return [
             'conversation' => $conversation->public_id,
+            'ref' => self::ref($conversation),
             'turns_left' => $settings['conversation_turns'],
             'note' => self::NOTE,
             'topics' => array_slice(Retrieval::allFamilies($company->id), 0, 8),
@@ -196,6 +208,103 @@ final class Advisor
         }
 
         return $conversation;
+    }
+
+    /**
+     * The reference a colleague quotes: in the enquiry brief, in the site's
+     * analytics events, and on the conversation screen ("Find a reference").
+     * It names the conversation only; the handle stays the site's secret.
+     */
+    public static function ref(AdvisorConversation $conversation): string
+    {
+        return 'W-'.$conversation->id;
+    }
+
+    /** The conversation id in a reference, or null when it is not one. */
+    public static function fromRef(string $ref): ?int
+    {
+        return preg_match('/^\s*W-?(\d{1,12})\s*$/i', $ref, $m) ? (int) $m[1] : null;
+    }
+
+    /**
+     * The enquiry brief (architecture doc section 9, "Handoff"): what the
+     * visitor needs, the products they were shown, their questions and the
+     * page, as plain text the site puts into its own enquiry form, where the
+     * visitor reads it, may change it and sends it with their contact
+     * details. Brain Bank never sees those details.
+     *
+     * @return array{conversation: string, ref: string, brief: string}
+     *
+     * @throws Refused when the visitor asked for too many
+     */
+    public static function brief(AdvisorConversation $conversation): array
+    {
+        self::hit('advisor:b:'.$conversation->tenant_id.':'.$conversation->visitor, self::BRIEFS_HOUR, 3600);
+        $ref = self::ref($conversation);
+        $lines = ['Website chat '.$ref];
+        if ($conversation->page) {
+            $lines[] = 'Asked on: '.$conversation->page;
+        }
+
+        $need = (array) $conversation->need;
+        $told = [];
+        foreach (self::NEED_FIELDS as $field => $label) {
+            if (! empty($need[$field]) && is_string($need[$field])) {
+                $told[] = $label.': '.$need[$field];
+            }
+        }
+        if ($told !== []) {
+            array_push($lines, '', 'What they need', ...$told);
+        }
+
+        $shown = [];
+        $questions = [];
+        foreach (AdvisorMessage::query()->where('tenant_id', $conversation->tenant_id)->where('conversation_id', $conversation->id)
+            ->orderBy('turn')->get(['turn', 'question', 'products', 'handoff_reason']) as $message) {
+            foreach ((array) $message->products as $product) {
+                $key = (string) ($product['site_id'] ?? $product['title'] ?? '');
+                if ($key !== '' && ! isset($shown[$key]) && count($shown) < self::MAX_PRODUCTS * 2) {
+                    $url = Retrieval::url($product['url'] ?? null);
+                    $shown[$key] = trim((string) ($product['title'] ?? '').(! empty($product['code']) ? ' ('.$product['code'].')' : '')).($url ? ': '.$url : '');
+                }
+            }
+            $questions[] = $message->question;
+        }
+        if ($shown !== []) {
+            array_push($lines, '', 'Products they were shown', ...array_values($shown));
+        }
+        if ($questions !== []) {
+            $lines[] = '';
+            $lines[] = 'Their questions';
+            foreach ($questions as $i => $question) {
+                $lines[] = ($i + 1).'. '.$question;
+            }
+        }
+        if ($conversation->handoff_reason) {
+            array_push($lines, '', 'Passed to the team for: '.(self::HANDOFF_LABELS[$conversation->handoff_reason] ?? $conversation->handoff_reason));
+        }
+
+        $brief = implode("\n", $lines);
+        if (mb_strlen($brief) > self::BRIEF_MAX) {
+            $brief = rtrim(mb_substr($brief, 0, self::BRIEF_MAX - 1)).'…';
+        }
+
+        return ['conversation' => $conversation->public_id, 'ref' => $ref, 'brief' => $brief];
+    }
+
+    /**
+     * The visitor sent the site's enquiry form with this conversation: it is
+     * an enquiry now (kept LEAD_DAYS, counted on the Advisor screen). Saying
+     * so again changes nothing.
+     *
+     * @return bool true the first time
+     */
+    public static function lead(AdvisorConversation $conversation): bool
+    {
+        $changed = AdvisorConversation::query()->whereKey($conversation->id)->whereNull('lead_at')->update(['lead_at' => now()]);
+        $conversation->refresh();
+
+        return $changed === 1;
     }
 
     /**

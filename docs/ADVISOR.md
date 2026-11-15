@@ -6,11 +6,12 @@ Acceptance for S11: the four gates pass and an outage falls back to the form.
 
 S11 is built in three parts:
 
-1. **This part:** the advisor engine, its API through the connector, limits,
+1. **Part 1:** the advisor engine, its API through the connector, limits,
    retention, and the back office screen (A14).
-2. The widget on the client site (connector plugin 0.5.0): chat panel in the
-   site's look, consent line, relay, enquiry brief through the site's own form
-   flow (handoff), GTM events, fallback to the contact form.
+2. **Part 2:** the chat box on the client site (connector plugin 0.5.0): chat
+   panel in the site's look, consent line, relay, enquiry brief through the
+   site's own form flow (handoff, `lead_at`), GTM events, fallback to the
+   enquiry form. See "The chat box on the site" below.
 3. Test sets and gates (A15) and the switch gate (8.6): the test questions of
    Review > Test and hostile prompts run against the advisor, the four gates,
    and switching on or changing the model only when they pass.
@@ -77,12 +78,62 @@ database is touched for the site's signature and contract, the AI routing,
 caps and ledger, the cache and the log; `AdvisorTest::test_a_turn_reads_no_internal_knowledge`
 checks every core table a turn reads against that list.
 
+## The chat box on the site (part 2, plugin 0.5.0)
+
+Code: `connector/wordpress/brain-bank-connector/includes/advisor.php` (relay,
+status, form hooks, assets), `advisor-admin.php` (settings), `assets/advisor.js`
+and `advisor.css`. Plugin README: "Website chat box (0.5.0)".
+
+```
+visitor's browser --JSON--> site /wp-json/brain-bank/v1/advisor/{start|message|feedback|brief}
+                               | guards: box on, same origin, JSON, per-address limits
+                               | cookie bbc_advisor_visitor (HttpOnly, set at consent)
+                               v
+                            Brain Bank /api/connector/advisor/* (signed)
+site's enquiry form --sent--> elementor_pro/forms/new_record | wpcf7_mail_sent | wpforms_process_complete
+  (hidden bbc_advisor_conversation)   | gform_after_submission | bbc_advisor_enquiry_sent
+                               v
+                            Brain Bank .../lead  (failure: queue, retried by WP-Cron for an hour)
+```
+
+- **Pages never call Brain Bank.** WP-Cron asks `/status` every five minutes
+  (option `bbc_advisor_status`); a relay answer `advisor_off` or `limited`
+  updates it at once. The box hides when Brain Bank has not answered for
+  30 minutes. Pages carry no nonce and no per-visitor data, so full-page
+  caches keep working.
+- **Relay guards** (before Brain Bank): the box is on; `Origin` and
+  `Sec-Fetch-Site`, when the browser sends them, are this site; the body is
+  JSON (a cross-site form cannot send it without a preflight); per address
+  (hashed with the site's salt, in transients): 10 starts an hour, 10
+  questions a minute and 80 an hour, 30 ratings a minute, 10 briefs an hour
+  (filter `bbc_advisor_limits`). Questions 2 to 500 characters.
+- **What reaches the browser**: only the fields the box shows, text cleaned,
+  product links only to the site's own host. Connection refusals (secret,
+  switch, contract, updating, down) become `unavailable`.
+- **Fallback**: off, limited, a refusal, out of reach, or no answer within
+  25 s in the browser (the relay waits 22 s): the box offers the enquiry page.
+- **Handoff**: "Send my questions to our team" fetches the brief, keeps it in
+  sessionStorage for an hour and opens the enquiry page, where the script puts
+  it at the top of the message box and adds the hidden handle field. The form
+  plugin sends it the usual way (Odoo, emails, UTM capture unchanged); the
+  plugin's hook then calls `/lead`.
+- **Analytics** (`window.dataLayer`): `advisor_open`, `advisor_start`,
+  `advisor_message` (`advisor_status`), `advisor_handoff_offered`
+  (`advisor_reason`), `advisor_product_click` (`advisor_product`),
+  `advisor_handoff_click`, `advisor_enquiry_sent`, `advisor_fallback`
+  (`advisor_reason`: off, limited, slow, down, declined); all with
+  `advisor_ref`, never the visitor's words.
+- **Accessibility**: a labelled non-modal dialog (focus kept inside on
+  phones, where it covers the screen), Escape closes and returns focus, the
+  log is `role="log"` with polite announcements, 44 px targets, visible
+  focus, reduced motion and forced colours respected.
+
 ## Tables (public database, migration `2026_11_15_002100_create_advisor_tables`)
 
 | Table | Holds |
 |---|---|
 | `advisor_settings` | per company: `enabled` (off by default), `conversation_turns`, `daily_turns`, `daily_spend`, `retention_days`, who changed them |
-| `advisor_conversations` | `public_id` (the only handle the site sees), `visitor` (HMAC of the site's id with APP_KEY), `page` (no query), turns, unanswered streak, families, need, products, handoff reason and time, `lead_at` (set by part 2), cost |
+| `advisor_conversations` | `public_id` (the only handle the site sees), `visitor` (HMAC of the site's id with APP_KEY), `page` (no query), turns, unanswered streak, families, need, products, handoff reason and time, `lead_at` (the site's enquiry form was sent: `/lead`), cost |
 | `advisor_messages` | one turn: question, status, answer, cited facts, products, removed, question back, missing, handoff reason, error, rating, cost, time, AI run |
 | `advisor_days` | per company and day: conversations, turns, spend, `capped` (the limit logged that day) |
 
@@ -105,7 +156,8 @@ after the company's retention days, enquiries after `Advisor::LEAD_DAYS`
 
 `AdvisorController`, views `resources/views/advisor/*`. Who: the Super Admin,
 CEOs, M3 (`Records::canSee`). Today against the limits, the last 30 days,
-conversations (all, handed to a colleague, rated not helpful; keyset 20), a
+conversations (all, handed to a colleague, sent an enquiry, rated not
+helpful; keyset 20), "Find a reference" (`?ref=W-…`), a
 conversation (facts link to the fact page for people who open the knowledge
 desk; costs for CEOs and the Super Admin), not answered (keyset 20), settings.
 Each page says so when the public database is out of reach.
@@ -117,4 +169,5 @@ is `failed` / `unavailable`. Any provider may take it (public data).
 
 ## Tests
 
-`tests/Feature/AdvisorTest.php`.
+`tests/Feature/AdvisorTest.php`. The chat box: `connector/wordpress/tests/checks.php`
+("Website chat box") and the end-to-end run in `ci.sh` (`advisor.php`).
