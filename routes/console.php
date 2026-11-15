@@ -100,3 +100,15 @@ Schedule::call(fn () => \App\Models\Addition::query()->whereIn('status', \App\Mo
     ->name('adding-resume')
     ->when($ready)
     ->withoutOverlapping(10);
+
+// Test questions (the review app's Test) whose answer waits for its next try,
+// or whose job was lost, are picked up every minute: a person waits for them
+// (docs/KNOWLEDGE.md, "Review app, part 3").
+Schedule::call(fn () => \App\Models\TestRun::query()->whereIn('status', \App\Models\TestRun::BUSY)
+    ->where(fn ($q) => $q->whereNull('next_at')->orWhere('next_at', '<=', now()))
+    ->where('updated_at', '<=', now()->subSeconds(50))
+    ->distinct()->pluck('tenant_id')->each(fn ($tenant) => \App\Jobs\AnswerTestQuestion::dispatch((int) $tenant)))
+    ->everyMinute()
+    ->name('testing-resume')
+    ->when($ready)
+    ->withoutOverlapping(10);

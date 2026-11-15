@@ -44,7 +44,7 @@ Brain Bank works without installing anything and does not need JavaScript.
 | Item | Who sees it | What it opens |
 |---|---|---|
 | Dashboard | Everyone | Your home screen. It fills up with cards and figures once your company's knowledge is set up. |
-| Review | People who review cards or add knowledge, and the Super Admin inside a company | What waits for you, short review sessions, family summaries and Add. See [Reviewing cards](reviewing-cards.md) and [Adding what you know](adding-knowledge.md). |
+| Review | People who review cards, add knowledge or test the advisor, and the Super Admin inside a company | What waits for you, short review sessions, family summaries, Add and Test. See [Reviewing cards](reviewing-cards.md), [Adding what you know](adding-knowledge.md) and [Testing the advisor](testing-the-advisor.md). |
 | Families | Everyone (Super Admin only, for now) | The product families of the current company. See [Product families](product-families.md). |
 | Facts | Everyone | Coming soon. |
 | Activity | Everyone inside a company | The activity log, limited to what you may see. See [Activity log](activity-log.md). |

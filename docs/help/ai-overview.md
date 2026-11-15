@@ -38,7 +38,7 @@ Calls (one line per request, with tokens and cost)
   model turns a step into its provider's own setting. More effort means more
   careful answers, slower and more costly.
 - **Task**: one kind of AI work with a fixed prompt and a fixed answer format.
-  There are five today:
+  There are six today:
 
   | Task | What it does | Knowledge |
   |---|---|---|
@@ -47,6 +47,7 @@ Calls (one line per request, with tokens and cost)
   | Restate a correction | Rewrites a statement with the correction a reviewer typed, in the same style, without adding anything. | Internal |
   | Split added text | Splits what a person of the company wrote about a product family into separate statements, each with the exact words it comes from, its topic and its product. | Internal |
   | Answer a question | Answers a question from the facts it is given only, naming the facts it used, or says what is missing. | Public |
+  | Answer a test question | Answers a customer question a person of the company asks to test what the advisor would say, from the family's checked specifications and answers only, each sentence naming its sources. | Internal |
 
 - **Routing**: for each task, a **main model**, a **fallback** model, an effort
   and an output limit. See [Task routing](ai-task-routing.md).

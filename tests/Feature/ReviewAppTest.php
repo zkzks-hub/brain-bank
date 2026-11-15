@@ -103,12 +103,15 @@ class ReviewAppTest extends TestCase
         $this->get(route('review'))->assertRedirect('/');
         $this->post(route('review.start'))->assertRedirect('/');
 
-        // No R1: a website admin, a CEO without R1, a member without a department.
-        foreach ([$this->member($company, department: 'Website Admin'), $this->ceo($company), $this->member($company)] as $user) {
+        // No R1: a website admin, a member without a department.
+        foreach ([$this->member($company, department: 'Website Admin'), $this->member($company)] as $user) {
             $this->actingAs($user)->get(route('review'))->assertNotFound();
             $this->actingAs($user)->post(route('review.start'))->assertNotFound();
             $this->get(route('profile'))->assertOk()->assertDontSee(route('review'), false);
         }
+        // A CEO without R1 opens the home to test the advisor (R3, part 3), but starts no session.
+        $this->actingAs($this->ceo($company))->get(route('review'))->assertOk()->assertSee('Test the advisor')->assertDontSee('This week');
+        $this->post(route('review.start'))->assertNotFound();
 
         // A reviewer: the home, and Review in the side rail and the tab bar.
         $page = $this->actingAs($engineer)->get(route('review'))->assertOk()->assertSee('Waiting for you: 4 cards')->getContent(); // T1, T2, and T4 that nobody holds here

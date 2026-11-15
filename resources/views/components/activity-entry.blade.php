@@ -115,6 +115,9 @@
         'knowledge.card_decision_undone' => 'undid a review decision',
         'review.session_started' => 'started a review session',
         'review.session_ended' => 'ended a review session',
+        'review.test_asked' => 'asked a test question',
+        'review.test_rated' => 'rated a test answer',
+        'review.test_removed' => 'took a question out of the test set',
     ][$entry->action] ?? $entry->action;
     $labels = ['name' => 'Name', 'slug' => 'Short name', 'plan' => 'Plan', 'starts_on' => 'Starts on', 'ends_on' => 'Ends on',
         'status' => 'Status', 'source' => 'Source', 'contract_ref' => 'Reference', 'notes' => 'Notes',
@@ -134,7 +137,8 @@
         'questions' => 'Questions', 'changed' => $entry->action === 'knowledge.gaps_checked' ? 'Gaps changed' : 'Cards changed',
         'assignee' => 'Given to', 'with_note' => 'With a note', 'cards' => 'Cards', 'gap' => 'Gap', 'families' => 'Families',
         'card' => 'Card', 'session' => 'Session', 'on_behalf' => 'On the company\'s behalf', 'minutes' => 'Minutes', 'ended' => 'Ended',
-        'decision' => 'Decision', 'with_reason' => 'With a reason', 'outcome' => 'Outcome'];
+        'decision' => 'Decision', 'with_reason' => 'With a reason', 'outcome' => 'Outcome',
+        'rating' => 'Rating', 'wrong_or_missing' => 'What is wrong or missing', 'answer' => 'Answer'];
     $levels = \App\Models\Membership::LEVELS;
     $show = fn ($value, $field = null) => match (true) {
         $value === null || $value === '' || $value === [] => 'empty',

@@ -1,7 +1,8 @@
 {{--
     Family summary (B3), phone first: what the company knows about one product family, by heading,
     the eight family questions with their known answers, waiting cards and gaps, and the family's
-    open gaps. Review starts a session on this family; Add opens the form (R2), also per question.
+    open gaps. Review starts a session on this family; Add opens the form (R2), also per question;
+    Test asks a customer question (R3), with the family's test questions and their verdicts.
     Worked out live (App\Knowledge\FamilySummary).
 --}}
 @extends('shell')
@@ -51,7 +52,15 @@
         @if ($canAdd)
             <a @class(['btn', 'btn-secondary' => $canReview && $s['mine'] > 0]) href="{{ route('review.add', $family) }}"><x-icon name="plus" />Add what you know</a>
         @endif
+        @if ($canTest)
+            <a @class(['btn', 'btn-secondary' => ($canReview && $s['mine'] > 0) || $canAdd]) href="{{ route('review.test', $family) }}"><x-icon name="chat" />Test<span class="visually-hidden"> the advisor on {{ $family->name }}</span></a>
+        @endif
     </div>
+    @if ($tests !== null && $tests['total'] > 0)
+        <p class="hint"><a href="{{ route('review.test', $family) }}">{{ $tests['total'] === 1 ? '1 test question' : number_format($tests['total']).' test questions' }}</a>: {{ $tests['right'] }} right, {{ $tests['incomplete'] }} incomplete, {{ $tests['wrong'] }} wrong{{ $tests['unrated'] ? ', '.$tests['unrated'].' not rated yet' : '' }}.</p>
+    @elseif ($tests !== null && ! $canTest)
+        <p class="hint"><a href="{{ route('review.test', $family) }}">Test questions</a>: none yet.</p>
+    @endif
     @if ($open && $open->catalog_family_id !== $family->id && $canReview && $s['mine'] > 0 && ! $onBehalf)
         <p class="hint">Starting here ends the session you have open.</p>
     @endif

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Knowledge\Adding;
 use App\Knowledge\FamilySummary;
 use App\Knowledge\Review;
+use App\Knowledge\Testing;
 use App\Models\CatalogFamily;
 use App\Models\Tenant;
 use App\Models\User;
@@ -16,10 +17,10 @@ use Illuminate\View\View;
 /**
  * The review app's families (S7 part 2, system plan B3; docs/KNOWLEDGE.md
  * "Review app, part 2"), phone first: every family of the company, and one
- * family's summary: what we know, coverage, gaps, with Review and Add.
+ * family's summary: what we know, coverage, gaps, with Review, Add and Test.
  *
  * Who: the Super Admin inside a company, and the company's active people with
- * R1 (review) or R2 (add). Everyone else gets "not found".
+ * R1 (review), R2 (add) or R3 (test). Everyone else gets "not found".
  */
 class FamilyController extends Controller
 {
@@ -53,6 +54,8 @@ class FamilyController extends Controller
             'summary' => FamilySummary::for($family, $user, $company),
             'canReview' => Review::canReview($user, $company),
             'canAdd' => Adding::canAdd($user, $company),
+            'canTest' => Testing::canTest($user, $company),
+            'tests' => Testing::canSee($user, $company) ? Testing::counts($company->id, $family->id) : null,
             'onBehalf' => Review::onBehalf($user, $company),
             'open' => Review::open($user, $company),
         ]);

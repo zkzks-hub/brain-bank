@@ -86,12 +86,13 @@ final class Review
     }
 
     /**
-     * Who opens the review app at all: reviewers, and people who add what they
-     * know (R2) without reviewing cards (docs/KNOWLEDGE.md "Review app, part 2").
+     * Who opens the review app at all: reviewers, people who add what they
+     * know (R2) and people who test the advisor (R3), without reviewing cards
+     * (docs/KNOWLEDGE.md "Review app, parts 2 and 3").
      */
     public static function canOpen(User $user, ?Tenant $company): bool
     {
-        return self::canReview($user, $company) || Adding::canAdd($user, $company);
+        return self::canReview($user, $company) || Adding::canAdd($user, $company) || Testing::canTest($user, $company);
     }
 
     /** Reviews for the company rather than as one of its people (plan 5.6): the Super Admin and the platform team. */
