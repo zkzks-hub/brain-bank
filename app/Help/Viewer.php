@@ -22,7 +22,7 @@ final class Viewer
     public const SUPER_ADMIN = 'super-admin';
 
     /** Pages a guest can read: what they need before they can sign in. */
-    public const GUEST_PAGES = ['signing-in', 'forgotten-password', 'two-step-verification', 'joining-by-invitation'];
+    public const GUEST_PAGES = ['signing-in', 'forgotten-password', 'two-step-verification', 'joining-by-invitation', 'privacy'];
 
     private function __construct(public readonly string $kind) {}
 

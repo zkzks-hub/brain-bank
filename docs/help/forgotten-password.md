@@ -38,5 +38,6 @@ to. If mail is not set up on your Brain Bank server yet, the Super Admin can
 make a password link for you from the server.
 
 Resetting your password does not turn off two-step verification. If you also
-lost your phone, use a recovery code, or ask the Super Admin. See
+lost your phone, sign in with a recovery code and use **Move to a new phone**
+on Security, or ask the Super Admin. See
 [Two-step verification](two-step-verification.md#lost-your-phone).

@@ -26,8 +26,9 @@ more effort**. You can have one request waiting at a time.
 
 ## For CEOs and the Super Admin: the Boosts screen
 
-Open **Boosts** from the rail. Boosts is not in the phone tab bar; on a phone,
-use a wider screen or go to the `/boosts` address of your Brain Bank. It has:
+Open **Boosts** from the rail, or from the account menu (your initials, top
+right). On a phone it is in the tab bar when there is room, and always in the
+account menu. It has:
 
 - **Waiting for an answer**: requests, with what they are for.
 - **Running now**: live boosts, with time left and spend against the limit.

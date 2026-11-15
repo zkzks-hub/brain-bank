@@ -45,7 +45,8 @@ A browser stops being trusted, and is signed out, when:
 - you press **Sign out everywhere else** on another browser;
 - you change your password, or set a new one from an emailed link (every
   browser is forgotten);
-- two-step verification is turned off or reset for your account;
+- two-step verification is turned off, moved to a new phone, or reset for your
+  account;
 - your account is disabled, or your access to your last company is disabled;
 - the Super Admin turns trusting off, shortens the days, or a company you
   belong to turns it off.

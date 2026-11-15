@@ -2,6 +2,7 @@
     Application shell for signed-in pages.
     Wide screens: green side rail with the brand and navigation, top bar with the workspace and the account menu.
     Phones: top bar with the mark, the workspace and the account menu, and a tab bar at the bottom, in thumb reach.
+    The tab bar has at most five working screens; the rest (Boosts) are in the account menu too.
     No scripts: the account menu is a <details> element.
     Pages pass $active (the navigation key), and may pass $workspace and $sample.
     $healthAlerts (view composer, Super Admin only): background work that stopped (App\Support\Health).
@@ -19,7 +20,8 @@
     $current = \App\Tenancy\Workspace::current();
     $workspace ??= $current?->tenant?->name ?? ($user->is_super_admin ? 'Platform' : null);
     $switchable = ! $sample && ($user->is_super_admin || ($current && $current->others()->isNotEmpty()));
-    // route => null: planned screen, not built yet. phone => shown in the tab bar.
+    // route => null: planned screen, not built yet ("Soon" in the side rail, never in the tab bar).
+    // phone: true => in the tab bar; 'spare' => in the tab bar only while it has a free place.
     // Activity and People work inside a company; on the platform the Super Admin has its own versions below.
     $company = $sample ? null : $current?->tenant;
     $navigation = array_values(array_filter([
@@ -32,13 +34,23 @@
         $user->managesPeopleIn($company)
             ? ['key' => 'people', 'label' => 'People', 'icon' => 'users', 'url' => route('people'), 'phone' => true] : null,
         $user->managesPeopleIn($company)
-            ? ['key' => 'boosts', 'label' => 'Boosts', 'icon' => 'bolt', 'url' => route('boosts'), 'phone' => false] : null,
+            ? ['key' => 'boosts', 'label' => 'Boosts', 'icon' => 'bolt', 'url' => route('boosts'), 'phone' => 'spare'] : null,
         // On phones Help is in the top bar, so the tab bar keeps its five places.
         ['key' => 'help', 'label' => 'Help', 'icon' => 'book', 'url' => route('help'), 'phone' => false],
     ]));
     // "Help for this screen" ($helpPage from the view composer): the page for this route, else the help home.
     // Not while two-step setup is required: every other address leads back to the setup.
     // The theme switch too: it saves to the account, which waits for the setup.
+    // The tab bar: five places at most, only screens that work (quality review L7).
+    // What does not fit is in the account menu ($menuNavigation), so phones reach every screen.
+    $tabs = array_values(array_filter($navigation, fn ($item) => $item['url'] && $item['phone'] === true));
+    $menuNavigation = [];
+    foreach (array_filter($navigation, fn ($item) => $item['url'] && $item['phone'] === 'spare') as $item) {
+        if (count($tabs) < 5) {
+            $tabs[] = $item;
+        }
+        $menuNavigation[] = $item;
+    }
     $helpPage ??= null;
     $showHelp = $user->hasTwoStep() || ! $user->requiresTwoStep();
     $platformNavigation = $user->is_super_admin ? [
@@ -134,6 +146,9 @@
                     </div>
                     <a class="menu-item" href="{{ route('profile') }}" @if ($active === 'profile') aria-current="page" @endif><x-icon name="award" />My profile</a>
                     <a class="menu-item" href="{{ route('account.security') }}" @if ($active === 'security') aria-current="page" @endif><x-icon name="shield" />Security</a>
+                    @foreach ($menuNavigation as $item)
+                        <a class="menu-item" href="{{ $item['url'] }}" @if ($active === $item['key']) aria-current="page" @endif><x-icon :name="$item['icon']" />{{ $item['label'] }}</a>
+                    @endforeach
                     @if ($showHelp)
                         <a class="menu-item" href="{{ route('help') }}" @if ($active === 'help') aria-current="page" @endif><x-icon name="book" />Help</a>
                     @endif
@@ -180,14 +195,8 @@
 
     <nav class="tabbar" aria-label="Main">
         <ul>
-            @foreach (array_filter($navigation, fn ($item) => $item['phone']) as $item)
-                <li>
-                    @if ($item['url'])
-                        <a class="tab" href="{{ $item['url'] }}" @if ($active === $item['key']) aria-current="page" @endif><span class="tab-icon"><x-icon :name="$item['icon']" /></span>{{ $item['label'] }}</a>
-                    @else
-                        <span class="tab" aria-disabled="true"><span class="tab-icon"><x-icon :name="$item['icon']" /></span>{{ $item['label'] }}</span>
-                    @endif
-                </li>
+            @foreach ($tabs as $item)
+                <li><a class="tab" href="{{ $item['url'] }}" @if ($active === $item['key']) aria-current="page" @endif><span class="tab-icon"><x-icon :name="$item['icon']" /></span>{{ $item['label'] }}</a></li>
             @endforeach
         </ul>
     </nav>

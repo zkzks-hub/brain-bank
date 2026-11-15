@@ -16,7 +16,7 @@ from the **Security** button on My profile. It has four parts.
 
 Shows **On** or **Off**, since when it has been on, and how many of your 8
 recovery codes are left. From here you can set it up, make new recovery codes,
-or turn it off if your account allows it. See
+**Move to a new phone**, or turn it off if your account allows it. See
 [Two-step verification](two-step-verification.md).
 
 ## Change password

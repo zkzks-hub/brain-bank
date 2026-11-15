@@ -32,10 +32,10 @@ sign in as usual.
 - The page itself in the middle.
 
 **On a phone** the rail is replaced by a **tab bar at the bottom of the
-screen**, within reach of your thumb. It holds the most used screens:
-Dashboard, Review, Families, Activity and People (the last only for CEOs and
-the Super Admin). Boosts and the platform screens are reached from the account
-menu or from links on other pages.
+screen**, within reach of your thumb. It holds up to five screens you can
+open, such as Dashboard, Activity and, for CEOs, People and Boosts. Screens marked
+**Soon** are left out on a phone. Whatever does not fit, such as Boosts for
+the Super Admin, is in the account menu.
 
 Brain Bank works without installing anything and does not need JavaScript.
 
