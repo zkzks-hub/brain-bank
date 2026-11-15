@@ -51,4 +51,6 @@ client company.
   days" during the last 30 days) and add the renewal in time.
 - Watch the spending banner on the AI screens and **Usage and cost**.
 - Answer boost requests (AI, Per account shows how many are waiting).
-- Check the platform **Activity log** for repeated lockouts.
+- Check the platform **Activity log** for repeated lockouts. "Locked: the code
+  step" means someone typed the right password and then wrong codes: ask the
+  person to set a new password.

@@ -24,6 +24,7 @@ return array(
     'App\\Ai\\TaskRun' => $baseDir . '/app/Ai/TaskRun.php',
     'App\\Ai\\TaskRunner' => $baseDir . '/app/Ai/TaskRunner.php',
     'App\\Ai\\Tasks' => $baseDir . '/app/Ai/Tasks.php',
+    'App\\Auth\\KnownBrowsers' => $baseDir . '/app/Auth/KnownBrowsers.php',
     'App\\Auth\\RecoveryCodes' => $baseDir . '/app/Auth/RecoveryCodes.php',
     'App\\Auth\\SignIn' => $baseDir . '/app/Auth/SignIn.php',
     'App\\Auth\\Totp' => $baseDir . '/app/Auth/Totp.php',

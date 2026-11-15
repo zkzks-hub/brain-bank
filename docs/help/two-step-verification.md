@@ -44,7 +44,12 @@ Microsoft Authenticator or 1Password.
 
 After your password, enter the 6-digit code the app shows for Brain Bank and
 press **Continue**. Codes change every 30 seconds; use the newest one. Each
-code works only once.
+code works only once, even if two windows send it at the same moment.
+
+Five wrong codes in a row lock the code step of your account for 15 minutes,
+on every device. Only someone who typed your right password gets to this step,
+so if the wrong codes were not yours, set a new password from **Forgot your
+password?** at once; that also opens the lock. The Super Admin is told by email.
 
 On your own computer or phone, tick **Trust this browser** before
 **Continue** and that browser stops asking for the password and code for a

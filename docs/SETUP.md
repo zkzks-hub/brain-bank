@@ -156,6 +156,16 @@ their phones only if this is long enough: set `SESSION_LIFETIME=20160`
 (14 days). With 120 everyone is signed out after 2 idle hours, which is safe
 but stricter.
 
+**10. Visitor addresses (before the site password comes off).** Sign-in
+limits count attempts per visitor address, so the app must see real
+addresses. Sign in, open **My profile > Security** and compare the address of
+"This device" with your own (search "what is my IP"). If they match, leave
+`TRUSTED_PROXIES` empty. If the page shows another address for everyone (a
+proxy or CDN in front of the site), set `TRUSTED_PROXIES` in `.env` to that
+proxy's addresses or ranges, comma separated, never `*` (it is ignored: it
+would let any visitor pick their own address). `php artisan brainbank:check`
+also says when a sign-in arrived with a forwarded address.
+
 ## After each deploy
 
 When a merge adds migrations, run `php artisan migrate --force` over SSH.
@@ -170,7 +180,8 @@ to `.env` and survives deploys.
 | Site password, fails closed | root `.htaccess` + `brain-bank-private/.htpasswd` |
 | HTTPS only, no indexing (`X-Robots-Tag`, `robots.txt`) | root `.htaccess`, `SecurityHeaders` |
 | CSP without inline code, frame and referrer rules, HSTS, `no-store` | `app/Http/Middleware/SecurityHeaders.php` |
-| Sign-in only, generic error, CSRF, rate limit per account and per address, constant time for failures | `SignInController`, `config/auth.php` |
+| Sign-in only, generic error, CSRF, constant time for failures; locks per known browser, per network and for new browsers, never for the owner's own browsers; code-step lock | `SignInController`, `App\Auth\SignIn`, `App\Auth\KnownBrowsers`, `config/auth.php` |
+| Visitor address from the connection unless the proxy is listed (`TRUSTED_PROXIES`) | `config/trustedproxy.php` |
 | Cookies Secure, HttpOnly, SameSite=Lax | `config/session.php` |
 | Guests: `/` only, other addresses redirect to `/`, API answers 401 | `routes/web.php`, `routes/api.php` |
 | AI provider keys encrypted with `APP_KEY`, never rendered, kept out of errors and the log | `App\Models\AiProvider`, `App\Ai\Adapters\HttpAdapter` |

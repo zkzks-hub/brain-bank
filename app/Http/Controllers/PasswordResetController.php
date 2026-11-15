@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Auth\KnownBrowsers;
 use App\Auth\SignIn;
 use App\Models\ActivityEntry;
 use App\Models\User;
@@ -17,7 +18,9 @@ use Illuminate\View\View;
  * "Forgot your password?": an emailed link (Laravel's password broker: token
  * hashed, single use, 60 minutes). The reply is the same, and takes the same
  * time, for any email. Setting the new password ends every session of the
- * account and opens a sign-in lock on it.
+ * account, opens its sign-in locks for new browsers and for the code step,
+ * and makes this a known browser of the account (App\Auth\KnownBrowsers), so
+ * the owner can sign in from here even while strangers keep failing.
  */
 class PasswordResetController extends Controller
 {
@@ -34,7 +37,7 @@ class PasswordResetController extends Controller
         $request->merge(['email' => $email]);
         $request->validate(['email' => ['required', 'string', 'email', 'max:254']]);
 
-        $key = 'password-link:'.$request->ip();
+        $key = 'password-link:'.SignIn::network($request);
         if (RateLimiter::tooManyAttempts($key, 5)) {
             return back()->withInput()->withErrors(['email' => 'Too many requests. Wait '.RateLimiter::availableIn($key).' seconds and try again.']);
         }
@@ -68,10 +71,11 @@ class PasswordResetController extends Controller
         $status = Password::reset(
             ['email' => $data['email'], 'status' => 'active', 'token' => $data['token'],
                 'password' => $data['password'], 'password_confirmation' => $request->input('password_confirmation')],
-            function (User $user, string $password) {
+            function (User $user, string $password) use ($request) {
                 $user->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save();
                 SignIn::endSessions($user);
-                SignIn::unlock($user->email);
+                SignIn::unlock($user->email, $user);
+                KnownBrowsers::remember($request, $user->email);
                 ActivityEntry::record('access.password_reset', subject: $user, actor: $user);
             },
         );

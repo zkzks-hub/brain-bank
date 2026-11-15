@@ -518,6 +518,7 @@ class ComposerStaticInit7346e0942b1a7eef50157782880234d1
         'App\\Ai\\TaskRun' => __DIR__ . '/../..' . '/app/Ai/TaskRun.php',
         'App\\Ai\\TaskRunner' => __DIR__ . '/../..' . '/app/Ai/TaskRunner.php',
         'App\\Ai\\Tasks' => __DIR__ . '/../..' . '/app/Ai/Tasks.php',
+        'App\\Auth\\KnownBrowsers' => __DIR__ . '/../..' . '/app/Auth/KnownBrowsers.php',
         'App\\Auth\\RecoveryCodes' => __DIR__ . '/../..' . '/app/Auth/RecoveryCodes.php',
         'App\\Auth\\SignIn' => __DIR__ . '/../..' . '/app/Auth/SignIn.php',
         'App\\Auth\\Totp' => __DIR__ . '/../..' . '/app/Auth/Totp.php',

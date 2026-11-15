@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Auth\KnownBrowsers;
 use App\Auth\SignIn;
 use App\Http\Controllers\PasswordResetController;
 use App\Mail\PasswordResetLink;
@@ -87,20 +88,36 @@ class PasswordResetTest extends TestCase
         $this->assertTrue(Hash::check('password', $user->fresh()->password));
     }
 
-    public function test_a_reset_opens_a_locked_account(): void
+    public function test_a_reset_opens_the_locks_and_lets_the_owner_in_from_that_browser_while_strangers_go_on(): void
     {
         Mail::fake();
-        User::factory()->create(['email' => 'ada@example.com']);
-        for ($i = 0; $i < SignIn::MAX_FAILURES; $i++) {
-            $this->post('/sign-in', ['email' => 'ada@example.com', 'password' => 'wrong']);
+        $user = User::factory()->withTwoStep('JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP')->create(['email' => 'ada@example.com']);
+        $attack = function () {
+            for ($i = 0; $i < SignIn::MAX_NEW_BROWSER_FAILURES; $i++) {
+                $this->withServerVariables(['REMOTE_ADDR' => "198.51.100.{$i}"])->post('/sign-in', ['email' => 'ada@example.com', 'password' => 'wrong']);
+            }
+        };
+        $attack();
+        foreach (range(1, SignIn::MAX_CODE_FAILURES) as $i) {
+            SignIn::codeFailed($user);
         }
-        $this->assertGreaterThan(0, SignIn::lockedFor('ada@example.com'));
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.7'])->post('/sign-in', ['email' => 'ada@example.com', 'password' => 'password'])
+            ->assertSessionHasErrors('email');
+        $this->assertNotNull(SignIn::codeLockMessage($user));
 
+        // The owner sets a new password on their new laptop: its locks open and it is now a known browser.
         $token = basename(parse_url($this->linkFor('ada@example.com'), PHP_URL_PATH));
-        $this->post(route('password.update'), ['token' => $token, 'email' => 'ada@example.com',
+        $response = $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.7'])->post(route('password.update'), ['token' => $token, 'email' => 'ada@example.com',
             'password' => 'brand new passphrase', 'password_confirmation' => 'brand new passphrase']);
+        $known = $response->getCookie(KnownBrowsers::COOKIE)->getValue();
+        $this->assertNull(SignIn::codeLockMessage($user));
 
-        $this->assertSame(0, SignIn::lockedFor('ada@example.com'));
+        // Strangers start again; the laptop still gets in.
+        $this->defaultCookies = [];
+        $attack();
+        $this->flushSession();
+        $this->withCookie(KnownBrowsers::COOKIE, $known)->withServerVariables(['REMOTE_ADDR' => '203.0.113.7'])
+            ->post('/sign-in', ['email' => 'ada@example.com', 'password' => 'brand new passphrase'])->assertRedirect(route('two-step.challenge'));
     }
 
     public function test_disabling_an_account_ends_its_sessions_and_links(): void
