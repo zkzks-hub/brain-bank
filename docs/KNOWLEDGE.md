@@ -10,7 +10,7 @@ to the right department.
 |---|---|---|---|
 | 1 | Source text, parts, extract statements, quote check | Extract only | Built |
 | 2 | Cross-check: units and names normalised, facts with agree / conflict / single source | No | Built |
-| 3 | Tier B drafts, cards by topic (T1 to T7) routed to departments, queue order | Drafts only | Next |
+| 3 | Tier B drafts, cards by topic (T1 to T7) routed to departments, queue order | Drafts only | Built |
 
 ## Part 1: statements
 
@@ -204,3 +204,108 @@ only, dropped statements ignored, unchanged builds write nothing, drafts
 deleted and reviewed facts kept), the version guard, the flow from a reading
 to facts, the jobs, the screens, names (chains, limits, errors), tenant
 isolation and access.
+
+## Part 3: drafts and review cards
+
+Help page: `docs/help/review-cards.md`.
+
+### Tables (migration `2026_11_15_000500_create_card_tables`)
+
+- `drafts`: the drafting of one family's questions (one row per family,
+  unique tenant + family): `plan` (question keys), `questions_done`, `facts`
+  (facts sent with each question), `found` / `kept` / `dropped`, `notes` (per
+  question: what the model said is missing, up to four dropped answers with
+  the reason), `cost`, `last_run`, `prompt_version`, `attempts`, `next_at`,
+  `error`. Status queued, running, done, failed, waiting (as `extractions`).
+- `cards`: one thing a person reviews. `card_key` (sha256: `fact:<id>` for
+  fact cards, `draft:<family>:<question>:<plain text>` for answers), `kind`
+  (conflict, claim, draft), `topic` (T1..T7), `lane` (queue order), `site_id`
+  and `fact_id` (fact cards), `question` and `statement` (drafts), `status`
+  open / changed / done / retired (`Card::WAITING` = open, changed), `note`
+  (why it changed), `signature`, `opened_at`, `reviewed_at` (S7 fills it).
+- `card_facts`: card -> fact (the evidence). `catalog_families.cards_at`: the
+  family's cards were last built.
+
+### Code (`app/Knowledge`)
+
+- `Questions::ALL`: the eight family questions, each with its topic (T2 x2,
+  T3, T4, T5 x2, T6, T7) and a hint sent with it. Keys are stored on cards.
+  The original RFID Knowledge Review plugin's eight questions were not
+  available when this was built: replace the wording here if they differ
+  (keep the keys).
+- `Routing::map($tenant)`: per topic, the active members with R1 and the
+  topic, their departments, `outside` (nobody holds it: every reviewer gets
+  it), `nobody` (no reviewer at all). `topicsFor($membership)`: own topics
+  plus orphan topics, none without R1. `queue($membership)`: waiting cards in
+  queue order (the review app, S7). Worked out live, never stored.
+- `Cards::family($family)` (no AI): facts of the current export with
+  `agreement = conflict` -> conflict cards (T1; lane 1 when `basis = tie`,
+  else 2); `agreement` single/agree with `top_rank = 1` (only the product
+  page) -> claim cards (lane 4, topic by kind `Card::CLAIM_TOPICS`). New ones
+  inserted; changed ones updated (a reviewed one goes back as `changed`);
+  ones no longer wanted deleted (reviewed ones kept; a re-opened reviewed one
+  is `retired`). A fact of a product in two families has one card, in the
+  family that made it while that family still holds the product. Then the
+  draft cards are checked: a cited fact whose `changed_at` is after the card's
+  `opened_at`, or a cited fact gone -> `changed` with a note (once); no cited
+  fact left -> deleted, unless reviewed. Unchanged builds write nothing.
+  `Cards::tenant()` builds every family under a cache lock per company;
+  `rebuild()` is the button (same lock); `behind()` lists companies whose
+  facts were checked after their cards were built.
+- `Drafter`: `queue()` (no export / no facts / busy; a failed or waiting
+  drafting of the same export goes on from its question; otherwise starts
+  over), `work()` (lock per company, `WINDOW` 5 s), `step()` (one question =
+  one `draft_selection_knowledge` run, `AI_BUDGET` 38 s), `check()` (the
+  deterministic gate below), `facts()` (what is sent).
+- Facts sent (`Drafter::facts`): agreement single or agree, with a fact
+  source that agrees, words first (application, limitation, compatibility,
+  other), then agreed specs, then by rank; at most `MAX_FACTS` (120); each as
+  `F<id> | code | kind | attribute: value | "quote"` with the best verified
+  quote (highest rank, `QUOTE_CHARS` 240). Conflicts and facts with no source
+  are never sent.
+- The gate (`Drafter::check`): reasons `empty`, `no_fact`, `unknown_fact`
+  (an id not sent), `number_missing` (`QuoteCheck::numbers` of the answer must
+  all be numbers of its facts' text: value, attribute, quote, code, title),
+  `repeat`, `extra` (past `Draft::MAX_ANSWERS` = 4). Kept answers replace the
+  question's unreviewed draft cards in one transaction; a same answer already
+  reviewed is not made again.
+
+### Prompt
+
+`resources/ai/tasks/draft_selection_knowledge/v2` (v1 stays for the
+ledger): inputs `family`, `products` (code and title, at most 60),
+`question` (text and hint), `facts`. Answer `{answers: [{statement,
+fact_ids}], missing}`. The schema allows up to six answers and empty
+`fact_ids` so that one weak answer does not fail the request; the gate drops
+them. The task is internal (plan 8.4): the routed provider must be allowed
+internal knowledge and the company must have consented, else drafting waits.
+
+### Jobs and schedule
+
+- `DraftAnswers` (unique per company, 50 s) after **Draft the answers**;
+  schedule `draft-resume` every ten minutes for questions due a retry.
+- `BuildCards` (unique per company): `CrossCheckFacts` queues it when no
+  product is due any more; schedule `cards-resume` every ten minutes
+  (`Cards::behind()`).
+
+### Screens (Super Admin)
+
+- Family page, step 6 (`resources/views/platform/families/_cards.blade.php`).
+- `/platform/companies/{id}/families/{family}/cards`: totals by lane, the
+  family questions (state, cost, per-question notes and dropped answers,
+  **Draft the answers** POST `.../cards/draft`), "Where cards go" (topic ->
+  departments / outside department / nobody, waiting count), the cards in
+  queue order (tabs in the queue / changed / reviewed / all, filters topic and
+  kind, keyset 25, evidence with quotes in six queries per page),
+  **Build the cards again** (POST `.../cards/build`).
+- Log actions: `knowledge.drafting_requested`, `knowledge.cards_built`.
+
+### Tests
+
+`tests/Feature/CardsTest.php`: routing to departments and the outside
+department fallback, disabled people and personal topics, fact cards and the
+queue order, settled conflicts and re-opened reviewed cards, a product in two
+families, the drafting gate (each drop reason, conflicts never sent, quotes
+sent), drafting again keeps reviewed answers, draft cards marked changed and
+removed without evidence, waiting for AI / consent, retries and going on,
+jobs and the schedule query, screens, tenant isolation and access.

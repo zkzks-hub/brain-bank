@@ -80,6 +80,7 @@ The person who installs the connector plugin on a company's WordPress site
 - [Sources and allowed hosts](sources.md)
 - [Statements and the quote check](statements.md)
 - [Facts and the cross-check](facts.md)
+- [Review cards and the family questions](review-cards.md)
 
 ## Reference
 

@@ -72,6 +72,8 @@ class CatalogFamilyController extends Controller
             'sources' => $export ? Sources::summary($company->id, $export->id) : [],
             'reading' => $export ? \App\Knowledge\Extractor::summary($company->id, $export->id) : null,
             'facts' => $export ? \App\Knowledge\CrossCheck::summary($company->id, $export->id) : null,
+            'cards' => $export ? \App\Knowledge\Cards::summary($company->id, $family->id) : null,
+            'draftState' => \App\Models\Draft::query()->where('tenant_id', $company->id)->where('catalog_family_id', $family->id)->first(),
             'kind' => $kind,
             'only' => $only,
         ]);

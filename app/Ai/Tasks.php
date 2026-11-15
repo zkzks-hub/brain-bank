@@ -28,8 +28,8 @@ final class Tasks
         ],
         'draft_selection_knowledge' => [
             'label' => 'Draft selection knowledge',
-            'about' => 'Turns approved facts into short guidance on when the product is the right choice and when it is not.',
-            'data' => 'internal', 'version' => 'v1', 'inputs' => ['product', 'facts'], 'max_output_tokens' => 4000, 'effort' => 'deep',
+            'about' => 'Drafts two to four short answers to one family question (applications, limits, buyers, what customers ask) from the family\'s facts, each naming the facts it rests on.',
+            'data' => 'internal', 'version' => 'v2', 'inputs' => ['family', 'products', 'question', 'facts'], 'max_output_tokens' => 2000, 'effort' => 'standard',
         ],
         'restate_correction' => [
             'label' => 'Restate a correction',

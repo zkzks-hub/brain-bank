@@ -20,6 +20,7 @@ use App\Http\Controllers\Platform\AiModelController;
 use App\Http\Controllers\Platform\AiProviderController;
 use App\Http\Controllers\Platform\AiTaskController;
 use App\Http\Controllers\Platform\AiUsageController;
+use App\Http\Controllers\Platform\CardController;
 use App\Http\Controllers\Platform\CatalogFamilyController;
 use App\Http\Controllers\Platform\CatalogSourceController;
 use App\Http\Controllers\Platform\CompanyController;
@@ -190,6 +191,11 @@ Route::middleware(['auth', 'super-admin'])->prefix('platform/companies')->name('
     Route::post('/{company}/families/{family}/facts/check', [FactController::class, 'check'])->whereNumber(['company', 'family'])->name('companies.families.facts.check');
     Route::post('/{company}/attribute-names', [FactController::class, 'addName'])->whereNumber('company')->name('companies.attribute-names.store');
     Route::delete('/{company}/attribute-names/{name}', [FactController::class, 'removeName'])->whereNumber(['company', 'name'])->name('companies.attribute-names.destroy');
+
+    // Review cards: drafted answers to the family questions, conflicts and claims, by topic (docs/KNOWLEDGE.md, part 3).
+    Route::get('/{company}/families/{family}/cards', [CardController::class, 'index'])->whereNumber(['company', 'family'])->name('companies.families.cards');
+    Route::post('/{company}/families/{family}/cards/draft', [CardController::class, 'draft'])->whereNumber(['company', 'family'])->name('companies.families.cards.draft');
+    Route::post('/{company}/families/{family}/cards/build', [CardController::class, 'build'])->whereNumber(['company', 'family'])->name('companies.families.cards.build');
 
     // Sources, their snapshots and the allowed source list (docs/CATALOG.md "Sources and snapshots").
     Route::get('/{company}/sources', [CatalogSourceController::class, 'index'])->whereNumber('company')->name('companies.sources');
