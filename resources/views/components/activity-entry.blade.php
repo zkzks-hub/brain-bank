@@ -115,6 +115,18 @@
         'knowledge.added_rejected' => 'marked a statement a colleague added as not true',
         'knowledge.added_internal' => 'kept a statement a colleague added internal',
         'knowledge.card_decision_undone' => 'undid a review decision',
+        'task.opened' => 'put an open question on the open board',
+        'task.forwarded' => 'forwarded a task',
+        'task.sent_to_board' => 'sent a task to the open board',
+        'task.escalated' => 'forwarded a task a second time without an answer, so it went to the open board',
+        'task.assigned' => 'gave a task to someone',
+        'task.due_changed' => 'changed the due date of a task',
+        'task.claimed' => 'claimed a task',
+        'task.returned' => 'gave a task back to the open board',
+        'task.expired' => 'sent a claimed task back to the open board after '.\App\Work\Tasks::CLAIM_DAYS.' days without an answer',
+        'task.flagged' => 'flagged a task that waited too long',
+        'task.done' => 'finished a task',
+        'task.cancelled' => 'ended a task that is no longer needed',
         'review.session_started' => 'started a review session',
         'review.session_ended' => 'ended a review session',
         'review.test_asked' => 'asked a test question',
@@ -141,6 +153,8 @@
         'card' => 'Card', 'session' => 'Session', 'on_behalf' => 'On the company\'s behalf', 'minutes' => 'Minutes', 'ended' => 'Ended',
         'decision' => 'Decision', 'with_reason' => 'With a reason', 'outcome' => 'Outcome',
         'rating' => 'Rating', 'wrong_or_missing' => 'What is wrong or missing', 'answer' => 'Answer',
+        'owner' => 'With', 'why' => 'Why', 'by' => 'By', 'forwards' => 'Forwards', 'asked_for' => 'Asked for', 'due_on' => 'Due',
+        'state' => 'State',
         'weekly_email' => 'Weekly email', 'day' => 'Day', 'hour' => 'From', 'timezone' => 'Time zone', 'link' => 'Link'];
     $levels = \App\Models\Membership::LEVELS;
     $show = fn ($value, $field = null) => match (true) {

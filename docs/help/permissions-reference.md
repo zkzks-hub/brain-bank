@@ -79,7 +79,7 @@ Which review cards reach this person.
 | C3 | Private messages |
 | C4 | Assign tasks to other people |
 
-Today C4 gives review cards to one person on the [review queue](knowledge-queue.md).
+C4 gives review cards to one person on the [review queue](knowledge-queue.md), and opens [Tasks](tasks.md) to give any task to a person or a department with a due date.
 The CEO can do that too, without the switch.
 
 ## Who starts with what

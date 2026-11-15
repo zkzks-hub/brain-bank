@@ -16,6 +16,7 @@ use App\Models\ReviewSession;
 use App\Models\Statement;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Work\Tasks as WorkTasks;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -35,7 +36,9 @@ use Illuminate\Validation\ValidationException;
  * - The card on someone's screen is not shown to a second reviewer for
  *   HOLD_SECONDS, so two people of one topic do not decide the same card.
  * - Decisions: approve, correct, reject ("not true"), internal (true, staff
- *   only), forward (to a person who may review cards), skip (stays waiting).
+ *   only), forward (to a person who may review cards, a department or the
+ *   open board: App\Work\Tasks, docs/WORK.md), skip (stays waiting). A card
+ *   that is a task ends it when decided, with the credit to the decider.
  *   On a fact card the fact is decided through FactDesk, so its history and
  *   the activity log read the same as on the desk.
  * - Every decision can be undone while nothing changed since.
@@ -163,7 +166,7 @@ final class Review
      *
      * @throws ValidationException
      */
-    public static function start(User $user, Tenant $company, ?CatalogFamily $family, ?string $reason): ReviewSession
+    public static function start(User $user, Tenant $company, ?CatalogFamily $family, ?string $reason, ?int $firstCard = null): ReviewSession
     {
         $behalf = self::onBehalf($user, $company);
         $reason = trim((string) $reason);
@@ -174,7 +177,7 @@ final class Review
             self::fail('reason', 'The reason can have at most '.self::BEHALF_MAX.' characters.');
         }
 
-        return DB::transaction(function () use ($user, $company, $family, $behalf, $reason) {
+        return DB::transaction(function () use ($user, $company, $family, $behalf, $reason, $firstCard) {
             ReviewSession::query()->where('tenant_id', $company->id)->where('user_id', $user->id)->where('status', 'open')
                 ->lockForUpdate()->get()->each(fn (ReviewSession $s) => self::end($s, $company, 'stopped'));
             $now = now();
@@ -182,6 +185,11 @@ final class Review
                 'tenant_id' => $company->id, 'user_id' => $user->id, 'catalog_family_id' => $family?->id,
                 'on_behalf' => $behalf, 'on_behalf_reason' => $behalf ? $reason : null, 'started_at' => $now, 'last_at' => $now,
             ]);
+            // A task's card (the open board, a task page): shown first while it still waits for the person.
+            if ($firstCard !== null && self::waiting($user, $company)->whereKey($firstCard)
+                ->when($family, fn ($q) => $q->where('catalog_family_id', $family->id))->exists()) {
+                $session->forceFill(['card_id' => $firstCard, 'shown_at' => $now])->save();
+            }
             ActivityEntry::record('review.session_started', $company, $session, after: ['family' => $family?->name ?? 'Everything waiting']
                 + ($behalf ? ['on_behalf' => true] : []));
 
@@ -287,6 +295,8 @@ final class Review
             $seconds = (int) min(self::CARD_SECONDS_CAP, $session->shown_at ? abs($now->getTimestamp() - $session->shown_at->getTimestamp()) : 0);
             $cardBefore = self::cardState($card);
             $factBefore = $fact ? FactDesk::snapshot($fact) : null;
+            $task = WorkTasks::forCard($card, true);
+            $taskBefore = WorkTasks::snapshot($task);
             $behalf = $session->on_behalf ? 'On the company\'s behalf: '.$session->on_behalf_reason : null;
             $context = ['card' => $card->id, 'session' => $session->id] + ($session->on_behalf ? ['on_behalf' => true] : []);
             $factDecided = false;
@@ -379,25 +389,14 @@ final class Review
                     break;
 
                 case 'forward':
-                    $reviewers = Queue::reviewers($company->id);
-                    $to = ctype_digit((string) ($input['to'] ?? '')) ? (int) $input['to'] : 0;
-                    if ($to === $user->id || ! $reviewers->has($to)) {
-                        self::fail('to', 'Choose someone of '.$company->name.' who may review cards.');
+                    [$to, $toId] = WorkTasks::parseTarget($input['to'] ?? null);
+                    if ($to === 'person' && $toId === $user->id) {
+                        self::fail('to', 'Choose someone else: the card is with you already.');
                     }
-                    if ($card->added_by && (int) $card->added_by === $to) {
-                        self::fail('to', $reviewers[$to]['name'].' added this statement. Choose someone else to check it.');
-                    }
-                    $note = trim((string) ($input['note'] ?? ''));
-                    if (mb_strlen($note) > Queue::NOTE_MAX) {
-                        self::fail('note', 'The note can have at most '.Queue::NOTE_MAX.' characters.');
-                    }
-                    $before = $card->assignee_id ? ($reviewers[$card->assignee_id]['name'] ?? User::query()->whereKey($card->assignee_id)->value('name')) : null;
-                    $card->forceFill(['assignee_id' => $to, 'assigned_by' => $user->id, 'assigned_at' => $now, 'assign_note' => $note === '' ? null : $note])->save();
-                    $forwardTo = $to;
-                    $reason = $note === '' ? null : $note;
-                    ActivityEntry::record('knowledge.card_forwarded', $company, $card, before: ['assignee' => $before ?? 'The topic\'s people'],
-                        after: ['assignee' => $reviewers[$to]['name']] + ($reason !== null ? ['with_note' => true] : []) + $context);
-                    $message = 'Forwarded to '.$reviewers[$to]['name'].'. It waits for them now.';
+                    $forwarded = WorkTasks::forwardCard($company, $user, $card, $to, $toId, $input['note'] ?? null, $context);
+                    $forwardTo = $forwarded['person'];
+                    $reason = $forwarded['task']->note;
+                    $message = $forwarded['message'];
                     break;
 
                 default: // skip
@@ -414,15 +413,19 @@ final class Review
                     ActivityEntry::record(($card->kind === 'added' ? 'knowledge.added_' : 'knowledge.card_').$outcome, $company, $card, before: ['status' => $cardBefore['status']],
                         after: ['status' => 'done', 'with_reason' => $reason !== null] + $context);
                 }
+                $task = WorkTasks::cardDecided($card, $user, $company, $context) ?? $task;
+            } elseif ($action === 'forward') {
+                $task = $forwarded['task'];
             }
+            $taskAfter = $task ? WorkTasks::snapshot($task->refresh()) : null;
 
             $fact?->refresh();
             $review = Decision::query()->create([
                 'tenant_id' => $company->id, 'review_session_id' => $session->id, 'card_id' => $card->id, 'user_id' => $user->id,
                 'action' => $action, 'fact_id' => $fact?->id, 'fact_event_id' => $factDecided ? FactDesk::lastEvent($fact) : null,
                 'forwarded_to' => $forwardTo,
-                'before' => ['card' => $cardBefore, 'fact' => $factBefore],
-                'after' => ['card' => self::cardState($card->refresh()), 'fact' => $fact ? FactDesk::snapshot($fact) : null],
+                'before' => ['card' => $cardBefore, 'fact' => $factBefore] + ($taskAfter ? ['task' => $taskBefore] : []),
+                'after' => ['card' => self::cardState($card->refresh()), 'fact' => $fact ? FactDesk::snapshot($fact) : null] + ($taskAfter ? ['task' => $taskAfter] : []),
                 'statement' => $statement, 'reason' => $reason, 'reach' => self::reach($card, $user, $company, $session->on_behalf),
                 'seconds' => $seconds, 'fast' => $action === 'approve' && $seconds < self::FAST_SECONDS, 'created_at' => $now,
             ]);
@@ -458,11 +461,18 @@ final class Review
                 if (! $card || self::cardState($card) != $review->after['card']) {
                     return 'This card changed since, so the decision stays. It can be changed on the knowledge desk.';
                 }
+                $taskAfter = $review->after['task'] ?? null;
+                if ($taskAfter !== null && ! WorkTasks::unchanged($company, $taskAfter)) {
+                    return 'The task of this card changed since, so the decision stays.';
+                }
                 if ($review->fact_event_id) {
                     $fact = Fact::query()->where('tenant_id', $company->id)->whereKey($review->fact_id)->first();
                     if (! $fact || FactDesk::restore($fact, $user, $company, $review->before['fact'], (int) $review->fact_event_id) === null) {
                         return 'The fact changed since, so the decision stays. It can be changed on the knowledge desk.';
                     }
+                }
+                if ($taskAfter !== null) {
+                    WorkTasks::undo($company, $review->before['task'] ?? null, $taskAfter);
                 }
                 $card->forceFill(self::fromState($review->before['card']))->save();
                 ActivityEntry::record('knowledge.card_decision_undone', $company, $card, before: ['decision' => $review->label()],

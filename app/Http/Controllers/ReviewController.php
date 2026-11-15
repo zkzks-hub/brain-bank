@@ -48,6 +48,10 @@ class ReviewController extends Controller
             'week' => ['sessions' => (int) $week->sessions, 'minutes' => (int) round($week->seconds / 60), 'decided' => $decided],
             'canReview' => $canReview,
             'canAdd' => \App\Knowledge\Adding::canAdd($user, $company),
+            'work' => \App\Work\Tasks::canBoard($user, $company) ? [
+                'mine' => \App\Work\Tasks::mine($user, $company)->count(),
+                'open' => \App\Work\Tasks::board($user->membershipIn($company))->count(),
+            ] : null,
             'texts' => \App\Knowledge\FamilySummary::texts($company->id, $user, null, 3),
             'canTest' => $canTest = \App\Knowledge\Testing::canTest($user, $company),
             'seesTests' => \App\Knowledge\Testing::canSee($user, $company),
@@ -61,11 +65,12 @@ class ReviewController extends Controller
         $data = $request->validate([
             'family' => ['nullable', 'integer'],
             'reason' => ['nullable', 'string', 'max:'.Review::BEHALF_MAX],
+            'card' => ['nullable', 'integer', 'min:1'],
         ]);
         $family = isset($data['family'])
             ? CatalogFamily::query()->where('tenant_id', $company->id)->find($data['family']) ?? abort(404)
             : null;
-        $session = Review::start($user, $company, $family, $data['reason'] ?? null);
+        $session = Review::start($user, $company, $family, $data['reason'] ?? null, isset($data['card']) ? (int) $data['card'] : null);
 
         return redirect()->route('review.session', $session);
     }
@@ -99,7 +104,8 @@ class ReviewController extends Controller
             'minutesLeft' => min(Review::minutes($left), max(1, (int) ceil((Review::MAX_SECONDS - $session->seconds) / 60))),
             'step' => $step,
             'last' => $last,
-            'reviewers' => $step === 'forward' ? Queue::reviewers($company->id)->except($user->id) : collect(),
+            'task' => $task = \App\Work\Tasks::forCard($card),
+            'targets' => $step === 'forward' ? \App\Work\Tasks::targets($task ?? \App\Work\Tasks::newFor($card, $user)->setRelation('card', $card), $user) : null,
             'internalReasons' => Review::INTERNAL_REASONS,
             'given' => (int) $card->assignee_id === $user->id,
             'giver' => (int) $card->assignee_id === $user->id && $card->assigned_by ? User::query()->whereKey($card->assigned_by)->value('name') : null,
