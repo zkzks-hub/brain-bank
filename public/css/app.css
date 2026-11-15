@@ -1116,3 +1116,24 @@ select.input { appearance: auto; }
 .prose .table-wrap { box-shadow: none; }
 .prose .table td, .prose .table th { vertical-align: top; }
 .prose input[type="checkbox"] { margin-inline-end: var(--space-2); }
+
+/* Review app, part 2: family summary and Add (S7) */
+.stat-of { font-size: var(--text-md); font-weight: var(--weight-semibold); color: var(--color-text-muted); }
+.question-list > li { display: grid; gap: var(--space-2); }
+.question-list .row-with-action { align-items: flex-start; }
+.question-list .row-title { overflow-wrap: anywhere; }
+.answer-list { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.answer-list > li { padding: var(--space-2) var(--space-3); background: var(--color-surface-sunken); border-inline-start: 3px solid var(--color-accent); border-radius: 0 var(--radius-md) var(--radius-md) 0; overflow-wrap: anywhere; }
+.added-text { margin: 0; padding: var(--space-3) var(--space-4); white-space: pre-line; overflow-wrap: anywhere; background: var(--color-surface-sunken); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-md); }
+.split-list { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.split-item { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-md); }
+.split-item .pick { margin-block-start: 0.125rem; }
+.split-body { display: grid; gap: var(--space-2); min-inline-size: 0; flex: 1; }
+.split-body label { font-weight: var(--weight-semibold); overflow-wrap: anywhere; cursor: pointer; }
+.split-quote { margin: 0; font-size: var(--text-sm); color: var(--color-text-muted); overflow-wrap: anywhere; }
+.split-quote::before { content: "\201C"; }
+.split-quote::after { content: "\201D"; }
+.split-dropped { background: var(--color-surface-sunken); }
+.char-count { font-variant-numeric: tabular-nums; }
+.split-fieldset { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.split-body > .chip { justify-self: start; }

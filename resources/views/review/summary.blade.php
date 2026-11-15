@@ -15,7 +15,7 @@
         if (! $card) {
             return 'A card that is gone';
         }
-        if ($card->kind === 'draft') {
+        if ($card->isText()) {
             return $card->final_statement ?: $card->statement;
         }
 

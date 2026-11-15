@@ -602,3 +602,115 @@ reviewers on one topic and a card decided on the desk meanwhile, the 20 card,
 10 minute and idle limits, undo refused after a change, the Super Admin on the
 company's behalf, tenant isolation, and the card screen's query count.
 `tests/Support/BuildsKnowledge.php` holds the catalog helpers.
+
+## Review app, part 2: family summary and Add (S7)
+
+System plan screens B3 (family summary) and B5 (Add, switch R2), phone first,
+inside the current company. Help pages: `docs/help/family-summary.md`,
+`docs/help/adding-knowledge.md`.
+
+### Tables (migration `2026_11_15_000900_create_addition_tables`)
+
+- `additions`: one text a person wrote about a family (optionally one product,
+  `site_id`, and one family question, `question`): `text` (at most
+  `Adding::TEXT_MAX` 4,000 characters), `status` (`Addition::STATUSES`: queued,
+  running, ready, sent, discarded, failed, waiting), `found` / `kept` /
+  `dropped` / `sent`, `cost`, `last_run`, `prompt_version`, `attempts`,
+  `next_at`, `error`, `ready_at`, `sent_at`.
+- `addition_statements`: what the split returned after the check, never
+  edited except `keep` (the author's tick) and `card_id`: `statement`,
+  `quote` (the author's own words), `topic`, `question`, `site_id`, `result`
+  kept / dropped, `reason` (`Adding::REASONS`).
+- `cards` gains `addition_id` and `added_by`. Kind `added`, lane 3, card key
+  `added:<addition>:<position>`. The cards build (`Cards::family`) touches
+  only conflict, claim and draft cards, so added cards stay. Rollback deletes
+  added cards and their decisions.
+
+### Add (`App\Knowledge\Adding`)
+
+- Who: `canAdd()` = an active member with R2. Not the Super Admin: what is
+  added must come from the company's own people (it is the source).
+- `create()`: validates (20 to 4,000 characters, question key, product of the
+  family), at most `OPEN_MAX` (5) texts not sent or discarded and `DAY_MAX`
+  (30) a day per person, under a lock on the person's row; logs
+  `knowledge.text_added`; dispatches `SplitAddedText`.
+- `work()` / `next()` / `step()` (as `Drafter`, lock `adding:<tenant>`,
+  `WINDOW` 5 s): one text per step, `TaskRunner::personal($membership,
+  'split_added_text', ...)` with `AI_BUDGET` 38 s, so the person's model,
+  effort and budget apply (plan 8.7). Not routed, no consent, a cap, or a
+  paused budget: `waiting` (the person presses **Try again**). Other failures:
+  tried again after `Addition::RETRY_MINUTES` (1), `ATTEMPTS` (3) in all, then
+  `failed`. A person who lost R2, a family without products, or a product no
+  longer in it: `failed` with the reason.
+- `check()` (no AI), the S5 rule for staff text: the person's text is the
+  source, so a statement is kept only when its `quote` is in the text
+  (`QuoteCheck::find`, the same normalising as sources), every number of the
+  statement is in its quote or its product's code and title, at least
+  `WORD_SHARE` (half) of its 4+ letter words are in them, and `class` is
+  `fact` (pricing, settings and designs are not collected, architecture doc
+  section 8). Then `repeat`, then `extra` past `MAX_STATEMENTS` (12). Topic:
+  the question's topic when one was chosen, else the model's (T5 when not
+  T1 to T7). Product: the one chosen on the form, else the model's code when
+  it is a product of the family, else none.
+- `send()`: the ticked kept statements become cards (`open`, lane 3), the
+  text `sent`; logs `knowledge.text_sent`. `discard()` (ready, failed,
+  waiting; `knowledge.text_discarded`), `again()` (failed, waiting).
+- Job `SplitAddedText` (unique per company for 60 s, 50 s limit). Schedule
+  `adding-resume` every minute: busy texts due and untouched for 50 s.
+
+### Prompt
+
+`resources/ai/tasks/split_added_text/v2` (v1 stays for the ledger): inputs
+`family`, `about` (product or "The whole family"), `question`, `products`
+(code and title, at most 60), `topics`, `text`. Answer `{statements:
+[{statement, quote, product, topic, class}], skipped}`. Internal task.
+
+### Routing of added cards
+
+- `Routing::reaching()` never returns a card whose `added_by` is the person
+  (`Routing::notOwn`), even when it is given to them. `Queue::assign` skips
+  such cards for their author; forwarding one to its author is refused.
+- When the author is the only reviewer holding the topic
+  (`Routing::soleHolders`), the card reaches every other reviewer, as if
+  nobody held it.
+- Decisions as for drafted answers; log actions `knowledge.added_approved`,
+  `_corrected`, `_rejected`, `_internal`. `Review::evidence()` adds `added`
+  (the quote, author, date; two queries).
+- Gaps: a question gap closes when an added answer to it is done with
+  outcome approved, corrected or internal (`Gaps::wanted`); a decision or an
+  undo on such a card runs `Gaps::family`.
+
+### Family summary (`App\Knowledge\FamilySummary`)
+
+`for()`: products, facts of the family (specs and others, checked, open
+conflicts; one aggregate query), cards by kind / question / status / outcome
+(one grouped query), the newest `ANSWERS_SHOWN` (3) known answers per
+question (window function), the drafting notes, open gaps (count by kind and
+`GAPS_SHOWN` 8), what waits for the person, their `TEXTS_SHOWN` (5) texts.
+A fixed number of queries whatever the family's size. `families()`: the list
+with waiting and gap counts (three queries).
+
+### Screens
+
+- `/review/families` (list, `find`), `/review/families/{family}` (B3): who
+  `Review::canOpen()` (R1 or R2, or the Super Admin inside the company).
+  Review starts a session on the family (the Super Admin goes to the home for
+  the reason); Add and Answer per question for R2.
+- `/review/families/{family}/add` (B5 form), `/review/added` (your texts),
+  `/review/added/{id}` (state; while busy a meta refresh every 5 s for the
+  first 3 minutes, `?wait=off` stops it; ready: tick and send, Not taken with
+  reasons), POST `.../send`, `.../discard`, `.../again`: R2, own texts only.
+- `/review` opens for R2-only people (Add, families, their texts); the nav
+  item uses `canOpen`. The card session shows **Added by** and the author's
+  words.
+
+### Tests
+
+`tests/Feature/ReviewAddTest.php` (8): who opens what (R2 only, R1 only,
+CEO, Super Admin, other companies), the summary's counts and query count, the
+split and every drop reason with the prompt and ledger, send and its
+refusals, never to the author (queue, forward, sole holder, nobody else),
+the question gap closing and opening again with undo, waiting for AI,
+retries and failure, limits, losing R2, tenant isolation, the resume
+schedule. `GuestAccessTest` lists the new routes. Screens:
+`/mnt/project-files/design/s7-part2-screens/`.

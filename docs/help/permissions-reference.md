@@ -16,7 +16,8 @@ Super Admin holds every switch in every company.
 Some switches prepare screens that are still being built (website changes,
 chat). Setting them now means people are ready when those screens open. Today,
 the switches that already change what you can do are **R1** and the topics
-(see [Reviewing cards](reviewing-cards.md)), the knowledge desk switches **K1**
+(see [Reviewing cards](reviewing-cards.md)), **R2** (see
+[Adding what you know](adding-knowledge.md)), the knowledge desk switches **K1**
 to **K3**, **C4**, and **M1**, **M2** and **M4** (the activity log).
 
 ## Review

@@ -39,8 +39,8 @@ final class Tasks
         ],
         'split_added_text' => [
             'label' => 'Split added text',
-            'about' => 'Splits text a reviewer added into separate statements, one fact each.',
-            'data' => 'internal', 'version' => 'v1', 'inputs' => ['product', 'text'], 'max_output_tokens' => 3000, 'effort' => 'light',
+            'about' => 'Splits what a person of the company wrote about a product family into separate statements, each with the exact words it comes from, its topic and its product.',
+            'data' => 'internal', 'version' => 'v2', 'inputs' => ['family', 'about', 'question', 'products', 'topics', 'text'], 'max_output_tokens' => 4000, 'effort' => 'light',
             'personal' => true,
         ],
         'answer' => [

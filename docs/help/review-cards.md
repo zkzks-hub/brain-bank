@@ -103,7 +103,8 @@ Cards are listed in the order people get them:
 1. Facts where sources **of the same rank** disagree (two datasheets, for
    example): no source outranks the other, so only a person can decide.
 2. Other facts where sources disagree.
-3. Drafted answers to the family questions.
+3. Drafted answers to the family questions, and statements colleagues added
+   (see [Adding what you know](adding-knowledge.md)).
 4. Claims only the product page makes.
 
 ## Where cards go
@@ -126,6 +127,10 @@ and how many people get its cards.
 has nobody in Sales yet), its cards go to **every reviewer** of the company
 and are marked "outside department". A small team never blocks the queue.
 When nobody at all has R1, the page says so and the cards wait.
+
+**Added by a colleague**: a statement someone added never reaches its author.
+When the author is the only one who holds its topic, every other reviewer gets
+it.
 
 **Given to one person**: on the [review queue](knowledge-queue.md) the CEO, or
 anyone with C4, can give a card to one reviewer. It then reaches only them,

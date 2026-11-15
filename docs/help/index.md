@@ -50,9 +50,11 @@ The person who installs the connector plugin on a company's WordPress site
 - [Activity log](activity-log.md)
 - [Boosts](boosts.md)
 
-## Reviewing cards (people who review cards)
+## Reviewing cards and adding knowledge (people who review or add)
 
 - [Reviewing cards](reviewing-cards.md): what waits for you, short sessions on your phone, each decision, and undo
+- [Family summaries](family-summary.md): what is known about each family, its questions, what waits and the gaps
+- [Adding what you know](adding-knowledge.md): write it in your own words, check the statements, send them to a colleague
 
 ## Knowledge desk (people with a knowledge switch, CEO and Super Admin)
 

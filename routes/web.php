@@ -37,6 +37,8 @@ use App\Http\Controllers\Platform\StatementController;
 use App\Http\Controllers\Platform\TrustedBrowserPolicyController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\Review\AddController as ReviewAddController;
+use App\Http\Controllers\Review\FamilyController as ReviewFamilyController;
 use App\Http\Controllers\SignInController;
 use App\Http\Controllers\ThemeController;
 use App\Http\Controllers\TwoStepChallengeController;
@@ -102,6 +104,20 @@ Route::middleware('auth')->controller(ReviewController::class)->prefix('review')
     Route::post('/sessions/{session}/cards/{card}', 'decide')->whereNumber(['session', 'card'])->name('.decide');
     Route::post('/sessions/{session}/decisions/{review}/undo', 'undo')->whereNumber(['session', 'review'])->name('.undo');
     Route::post('/sessions/{session}/end', 'end')->whereNumber('session')->name('.end');
+});
+
+// The review app, part 2 (S7, B3 and B5): a family's summary for reviewers (R1) and people who add
+// knowledge (R2); Add, and the person's own texts, for R2 only. Anything else gets "not found".
+Route::middleware('auth')->prefix('review')->name('review.')->group(function () {
+    Route::get('/families', [ReviewFamilyController::class, 'index'])->name('families');
+    Route::get('/families/{family}', [ReviewFamilyController::class, 'show'])->whereNumber('family')->name('families.show');
+    Route::get('/families/{family}/add', [ReviewAddController::class, 'create'])->whereNumber('family')->name('add');
+    Route::post('/families/{family}/add', [ReviewAddController::class, 'store'])->whereNumber('family')->name('add.store');
+    Route::get('/added', [ReviewAddController::class, 'index'])->name('added');
+    Route::get('/added/{addition}', [ReviewAddController::class, 'show'])->whereNumber('addition')->name('added.show');
+    Route::post('/added/{addition}/send', [ReviewAddController::class, 'send'])->whereNumber('addition')->name('added.send');
+    Route::post('/added/{addition}/discard', [ReviewAddController::class, 'discard'])->whereNumber('addition')->name('added.discard');
+    Route::post('/added/{addition}/again', [ReviewAddController::class, 'again'])->whereNumber('addition')->name('added.again');
 });
 
 // Switch the company you work in (members), or open one (Super Admin).

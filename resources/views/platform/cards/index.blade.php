@@ -194,8 +194,8 @@
                     <li class="card stack-sm">
                         <div class="card-head">
                             <div class="stack-sm">
-                                @if ($card->kind === 'draft')
-                                    <span class="row-meta">{{ \App\Knowledge\Questions::text((string) $card->question) }}</span>
+                                @if ($card->isText())
+                                    <span class="row-meta">{{ $card->question ? \App\Knowledge\Questions::text((string) $card->question) : 'About the family' }}</span>
                                     <span class="row-title">{{ $card->statement }}</span>
                                 @else
                                     <span class="row-title">{{ $main ? $main->attribute.': '.$main->shown() : 'This fact is gone; the card leaves on the next build.' }}</span>

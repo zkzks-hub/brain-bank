@@ -22,7 +22,7 @@ use Illuminate\Validation\ValidationException;
  *
  * - question: a family question the facts cannot answer. The drafting says
  *   what is missing (drafts.notes[question].missing), or no drafted answer
- *   passed the checks;
+ *   passed the checks; an added answer someone found true fills it;
  * - no_source: a fact that no source backs any more (and nobody rejected);
  * - no_datasheet: a product with no stored datasheet. One that waits to be
  *   fetched is not a gap yet; one that failed or is not on the allowed list is.
@@ -121,9 +121,16 @@ final class Gaps
         if ($notes !== []) {
             $answered = Card::query()->where('tenant_id', $tenant)->where('catalog_family_id', $family->id)->where('kind', 'draft')
                 ->where('status', '!=', 'retired')->selectRaw('question, count(*) as n')->groupBy('question')->pluck('n', 'question');
+            // A colleague added an answer and someone else found it true: the question is answered (review app, part 2).
+            $filled = Card::query()->where('tenant_id', $tenant)->where('catalog_family_id', $family->id)->where('kind', 'added')
+                ->whereNotNull('question')->where('status', 'done')->whereIn('outcome', ['approved', 'corrected', 'internal'])
+                ->distinct()->pluck('question')->flip();
             foreach (Questions::ALL as $question => $_) {
                 if (! array_key_exists($question, $notes)) {
                     continue; // not drafted yet
+                }
+                if (isset($filled[$question])) {
+                    continue;
                 }
                 $missing = trim((string) ($notes[$question]['missing'] ?? ''));
                 if ($missing === '' && (int) ($answered[$question] ?? 0) > 0) {
