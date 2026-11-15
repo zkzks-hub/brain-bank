@@ -103,7 +103,9 @@ the Sources screen groups those by host with an **Allow** button.
    for about 35 seconds, then queues itself again while more are due. The same
    address fetched for another product within the hour is copied, not fetched
    again. An hourly schedule picks up anything left waiting.
-4. The site sends its page and PDFs (connector, part 5).
+4. The site sends its page and PDFs (connector 0.2.0, `connector/wordpress/README.md`
+   "Pages and PDFs"): after the last part, a few products per request, only
+   the files `files/check` says are missing.
 
 ### Fetch rules (`App\Catalog\Fetcher`)
 

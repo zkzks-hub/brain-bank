@@ -133,6 +133,12 @@ function bbc_job_view( array $job, $message = '' ) {
 		'sent'    => count( $job['chunks'] ) - count( $pending ),
 		'pending' => $pending,
 		'message' => '' !== $message ? $message : ( isset( $job['message'] ) ? $job['message'] : '' ),
+		'files'   => isset( $job['files'] ) ? array(
+			'status'   => $job['files']['status'],
+			'done'     => (int) $job['files']['next'],
+			'products' => (int) $job['files']['products'],
+			'text'     => bbc_files_text( $job['files'] ),
+		) : null,
 	);
 }
 
@@ -160,6 +166,9 @@ function bbc_job_start( $term_id, $restart = false ) {
 	$job = bbc_get_job( $term->term_id );
 	if ( $job && 'sending' === $job['status'] && ! $restart ) {
 		return bbc_job_resume( $job );
+	}
+	if ( bbc_files_pending( $job ) && ! $restart ) {
+		return bbc_job_view( $job ); // The browser goes on with the files.
 	}
 
 	$ping = bbc_settings_raw()['last_ping'];
@@ -254,6 +263,7 @@ function bbc_job_complete( array $job ) {
 	foreach ( array_keys( $job['chunks'] ) as $index ) {
 		$job['acked'][ $index + 1 ] = true;
 	}
+	$job['files'] = bbc_files_state_new( $job );
 
 	return bbc_job_view( bbc_put_job( $job ) );
 }

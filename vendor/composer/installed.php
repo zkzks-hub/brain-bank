@@ -3,7 +3,7 @@
         'name' => 'brain-bank/app',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => '5bff8766387268f4918151520c608a5f57ff2eb7',
+        'reference' => 'cb14919242fc3ba0ccd6b2ffa07fe955e1c0cece',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -22,7 +22,7 @@
         'brain-bank/app' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => '5bff8766387268f4918151520c608a5f57ff2eb7',
+            'reference' => 'cb14919242fc3ba0ccd6b2ffa07fe955e1c0cece',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

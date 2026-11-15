@@ -8,6 +8,8 @@
 .bbc-families .bbc-restart { margin-left: 8px; }
 .bbc-families tr.is-done .bbc-state { color: #00702b; }
 .bbc-families tr.is-failed .bbc-state { color: #b32d2e; }
+.bbc-notes { margin-top: 6px; }
+.bbc-notes ul { margin: 4px 0 0 18px; list-style: disc; font-size: 12px; }
 @media (max-width: 782px) {
 	.bbc-families .num { width: auto; }
 	.bbc-families td, .bbc-families td.num, .bbc-families th { display: block; width: auto; text-align: left; }
