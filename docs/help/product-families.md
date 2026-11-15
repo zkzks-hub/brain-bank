@@ -48,6 +48,10 @@ Three steps, each with its state:
    statements passed the quote check, and the AI cost so far. **Read the
    sources** reads the ones not read yet; **Open the statements** lists them.
    See [Statements and the quote check](statements.md).
+5. **Facts: sources compared**: how many facts the kept statements make, and
+   how many of them have sources that disagree, agree, or only one source.
+   **Open the facts** lists them, where sources disagree first. See
+   [Facts and the cross-check](facts.md).
 
 If a newer export is arriving, a note says so; the page switches to it when it
 is complete. If the latest export failed, the report stays on the last

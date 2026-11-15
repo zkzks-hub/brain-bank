@@ -71,6 +71,7 @@ class CatalogFamilyController extends Controller
             'statuses' => $statuses,
             'sources' => $export ? Sources::summary($company->id, $export->id) : [],
             'reading' => $export ? \App\Knowledge\Extractor::summary($company->id, $export->id) : null,
+            'facts' => $export ? \App\Knowledge\CrossCheck::summary($company->id, $export->id) : null,
             'kind' => $kind,
             'only' => $only,
         ]);

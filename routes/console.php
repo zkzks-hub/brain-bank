@@ -60,3 +60,13 @@ Schedule::call(fn () => \App\Models\Extraction::query()->whereIn('status', ['que
     ->name('extract-resume')
     ->when($ready)
     ->withoutOverlapping(10);
+
+// Products whose facts must be built again (a reading ended, the company's
+// attribute names changed) are picked up every ten minutes if their job was
+// lost (docs/KNOWLEDGE.md, part 2).
+Schedule::call(fn () => \App\Models\FactCheck::query()->where('status', 'due')
+    ->distinct()->pluck('tenant_id')->each(fn ($tenant) => \App\Jobs\CrossCheckFacts::dispatch((int) $tenant)))
+    ->everyTenMinutes()
+    ->name('crosscheck-resume')
+    ->when($ready)
+    ->withoutOverlapping(10);

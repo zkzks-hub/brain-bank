@@ -24,6 +24,7 @@ use App\Http\Controllers\Platform\CatalogFamilyController;
 use App\Http\Controllers\Platform\CatalogSourceController;
 use App\Http\Controllers\Platform\CompanyController;
 use App\Http\Controllers\Platform\ContractController;
+use App\Http\Controllers\Platform\FactController;
 use App\Http\Controllers\Platform\InvitationController as PlatformInvitationController;
 use App\Http\Controllers\Platform\SiteConnectorController;
 use App\Http\Controllers\Platform\StatementController;
@@ -183,6 +184,12 @@ Route::middleware(['auth', 'super-admin'])->prefix('platform/companies')->name('
     // Statements read from the family's sources, and the quote check (docs/KNOWLEDGE.md).
     Route::post('/{company}/families/{family}/extract', [StatementController::class, 'extract'])->whereNumber(['company', 'family'])->name('companies.families.extract');
     Route::get('/{company}/families/{family}/statements', [StatementController::class, 'index'])->whereNumber(['company', 'family'])->name('companies.families.statements');
+
+    // Facts: the cross-check of the statements, and the company's attribute names (docs/KNOWLEDGE.md, part 2).
+    Route::get('/{company}/families/{family}/facts', [FactController::class, 'index'])->whereNumber(['company', 'family'])->name('companies.families.facts');
+    Route::post('/{company}/families/{family}/facts/check', [FactController::class, 'check'])->whereNumber(['company', 'family'])->name('companies.families.facts.check');
+    Route::post('/{company}/attribute-names', [FactController::class, 'addName'])->whereNumber('company')->name('companies.attribute-names.store');
+    Route::delete('/{company}/attribute-names/{name}', [FactController::class, 'removeName'])->whereNumber(['company', 'name'])->name('companies.attribute-names.destroy');
 
     // Sources, their snapshots and the allowed source list (docs/CATALOG.md "Sources and snapshots").
     Route::get('/{company}/sources', [CatalogSourceController::class, 'index'])->whereNumber('company')->name('companies.sources');
