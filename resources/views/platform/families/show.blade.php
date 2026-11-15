@@ -114,6 +114,7 @@
             @endif
         </li>
         @include('platform.families._reading', ['reading' => $reading])
+        @include('platform.families._facts', ['facts' => $facts])
     </ol>
 </section>
 

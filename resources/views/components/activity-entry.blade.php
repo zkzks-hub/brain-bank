@@ -81,6 +81,10 @@
         'catalog.snapshot_downloaded' => 'downloaded a source snapshot',
         'catalog.source_host_added' => 'added a host to the allowed source list',
         'catalog.source_host_removed' => 'removed a host from the allowed source list',
+        'knowledge.extraction_requested' => 'asked to read the sources of a product family',
+        'knowledge.crosscheck_requested' => 'asked to cross-check the facts of a product family again',
+        'knowledge.attribute_name_added' => 'added an attribute name to the company\'s list',
+        'knowledge.attribute_name_removed' => 'removed an attribute name from the company\'s list',
     ][$entry->action] ?? $entry->action;
     $labels = ['name' => 'Name', 'slug' => 'Short name', 'plan' => 'Plan', 'starts_on' => 'Starts on', 'ends_on' => 'Ends on',
         'status' => 'Status', 'source' => 'Source', 'contract_ref' => 'Reference', 'notes' => 'Notes',
@@ -94,7 +98,8 @@
         'task' => 'Task', 'main' => 'Main model', 'fallback' => 'Fallback', 'internal_providers' => 'Providers allowed internal knowledge',
         'cap' => 'Cap', 'month' => 'Month', 'spent' => 'Spent', 'limit' => $entry->action === 'ai.cap_reached' || $entry->action === 'ai.cap_alert' ? 'Cap' : 'Limit',
         'ceiling' => 'Effort ceiling', 'budget' => 'Monthly budget', 'when_used' => 'When a budget is used', 'until' => 'Until', 'reason' => 'Reason',
-        'site_url' => 'Site address', 'secret' => 'Secret', 'family' => 'Family', 'items' => 'Products', 'site_user' => 'Sent by', 'products' => 'Products', 'defects' => 'Defects'];
+        'site_url' => 'Site address', 'secret' => 'Secret', 'family' => 'Family', 'items' => 'Products', 'site_user' => 'Sent by', 'products' => 'Products', 'defects' => 'Defects',
+        'queued' => 'Queued', 'busy' => 'Already in the queue', 'read' => 'Already read', 'sources' => 'Sources', 'same_as' => 'Same as'];
     $levels = \App\Models\Membership::LEVELS;
     $show = fn ($value, $field = null) => match (true) {
         $value === null || $value === '' || $value === [] => 'empty',

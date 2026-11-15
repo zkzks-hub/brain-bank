@@ -9,8 +9,8 @@ to the right department.
 | Part | Step | AI | State |
 |---|---|---|---|
 | 1 | Source text, parts, extract statements, quote check | Extract only | Built |
-| 2 | Cross-check: units and names normalised, facts with agree / conflict / single source | No | Next |
-| 3 | Tier B drafts, cards by topic (T1 to T7) routed to departments, queue order | Drafts only | Later |
+| 2 | Cross-check: units and names normalised, facts with agree / conflict / single source | No | Built |
+| 3 | Tier B drafts, cards by topic (T1 to T7) routed to departments, queue order | Drafts only | Next |
 
 ## Part 1: statements
 
@@ -115,3 +115,92 @@ quote check does not rely on the model following any of it.
 text with pages (a real PDF built in the test), parts and choosing, the whole
 flow with a faked model, resume after a stopped worker, retries and waiting
 for AI, tenant isolation, access, and the job's time limit.
+
+## Part 2: facts and the cross-check
+
+No AI. Help page: `docs/help/facts.md`.
+
+### Tables (migration `2026_11_15_000400_create_fact_tables`)
+
+- `facts`: one attribute of one product (`site_id`), unique per
+  tenant + site + `fact_key` (sha256 of kind, attribute key and, for kinds
+  other than spec, the value key). `attribute` / `value` / `unit` as the
+  chosen source wrote them; `compared` (JSON) how each chosen value was
+  compared; `agreement` single / agree / conflict / none; `basis` only / all /
+  rank / tie / none; `sources` (distinct sources), `top_rank`; `status` draft
+  (S6 adds review); `signature` (sha256 of what the build produced: an
+  unchanged build writes nothing); `changed_at` (value, unit or agreement
+  changed; part 3 and S9 use it to flag cards and pages).
+- `fact_sources`: fact -> verified statement, with the source's kind, rank and
+  `agrees` (the statement gives the fact's value).
+- `fact_checks`: one row per product: `status` due / done / failed, `version`
+  (grows with every request), counts of the last build, `error`.
+- `attribute_synonyms`: the company's names: `alias_key` -> `target_key`
+  (both `Attributes::base()`), as typed, `added_by`. At most
+  `AttributeSynonym::LIMIT` (500). A target is never another alias: adding
+  B -> C re-points A -> B to A -> C, and a name that already means the target
+  is refused, so there are no chains or loops.
+
+### Code (`app/Knowledge`)
+
+- `Attributes::key($name, $company)`: `base()` (QuoteCheck::normalize, a unit
+  in brackets or after the last comma out, trailing ° C / ° F / %, `&` as
+  "and", punctuation as spaces, final "s" of words over 3 letters out, leading
+  "the" out), then the company map, then the short built-in `SAME` list (only
+  unambiguous RFID names; "temperature range" is not mapped because it may be
+  storage). Words that change the meaning stay ("read range on metal").
+- `Values::read($value, $unit)`: `flag` (yes / no words), `number` (numbers
+  in the base unit of one measure, sorted; `BASE` and `UNITS`; °F by offset;
+  alternates in brackets or after " / " ignored; ranges "860-960", "-40~85",
+  "-40 to +85"; "50x20x3"; decimal comma; letters glued to a number that are
+  no unit make it a code such as "4QT"; leftover words other than qualifiers
+  make it words), or `words` (hyphens inside words out, "IP 68" as "ip68",
+  stop words out). `Values::same()`: numbers equal exactly in one system,
+  within `CONVERSION_TOLERANCE` (2%) or `TEMPERATURE_TOLERANCE` (1 °C)
+  across metric and imperial, same count; different measures never equal;
+  words: the shorter set inside the longer, never when only one has a
+  negation; anything else falls back to words.
+- `CrossCheck::product($tenant, $site, $synonyms)`: verified statements of
+  the latest snapshot of each source (at most `MAX_STATEMENTS`), grouped: spec
+  by attribute key, other kinds by attribute key and value key (they can
+  agree, never conflict). In a group, statements in rank order
+  (`CatalogSource::RANKS`: datasheet 3, manufacturer 2, page 1), then id; each
+  joins the first value it is the same as. Each source's set of values is
+  compared: one set for all = agree (2+ sources) or single; otherwise
+  conflict, chosen = the set of the top-ranked sources (basis `rank`), or,
+  when top-ranked sources differ, the set most of them give, else the first
+  (basis `tie`). `save()` in one transaction: insert new, update changed
+  (sources replaced), delete drafts no longer built, keep reviewed ones as
+  `none`.
+- `CrossCheck::markDue()` (upsert, `version + 1`), `markFamily()`,
+  `markCompany()`, `work($tenant)` (cache lock per company, due rows in id
+  order for `WINDOW` (20) seconds), `run()` (a build marks the row done only
+  if its version did not change meanwhile; an exception marks it failed with
+  the reason and is reported), `summary()`.
+- `Extractor` marks the product due when a reading ends (done, skipped or
+  failed). `ExtractStatements` dispatches `CrossCheckFacts` (unique per
+  company, 50 s) when anything is due; schedule `crosscheck-resume` every ten
+  minutes. A new snapshot alone does not rebuild: facts change when its
+  reading ends, so they never drop a source that is about to be read again.
+
+### Screens (Super Admin)
+
+- Family page, step 5 (`resources/views/platform/families/_facts.blade.php`).
+- `/platform/companies/{id}/families/{family}/facts`: totals, products being
+  checked or not checked, tabs by agreement (opens on conflicts when there are
+  any), filters by kind, product and attribute key, keyset pagination (50),
+  each fact with its sources (three queries per page, whatever its size).
+  **Check again** (POST `.../facts/check`). Names read as the same: POST
+  `/platform/companies/{id}/attribute-names`, DELETE
+  `.../attribute-names/{name}`, back to the family's facts.
+- Log actions: `knowledge.crosscheck_requested`,
+  `knowledge.attribute_name_added`, `knowledge.attribute_name_removed`.
+
+### Tests
+
+`tests/Feature/FactsTest.php`: values and units, names, the build (agree,
+conflict with the datasheet winning, ties, sets, other kinds, latest snapshot
+only, dropped statements ignored, unchanged builds write nothing, drafts
+deleted and reviewed facts kept), the version guard, the flow from a reading
+to facts, the jobs, the screens, names (chains, limits, errors), tenant
+isolation and access.

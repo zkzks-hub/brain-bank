@@ -55,7 +55,9 @@ Product families screen and Sources screen
    [Sources and allowed hosts](sources.md).
 5. Read the sources, and see what each one says about each product:
    [Statements and the quote check](statements.md).
-6. Fix the defects on the site and send the family again. The report is made
+6. See where the sources agree and disagree, and teach Brain Bank the
+   company's own attribute names: [Facts and the cross-check](facts.md).
+7. Fix the defects on the site and send the family again. The report is made
    again from the new export.
 
 Background work (checks, listing and fetching sources) runs every minute on

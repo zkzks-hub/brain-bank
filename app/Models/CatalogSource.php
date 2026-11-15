@@ -15,6 +15,13 @@ class CatalogSource extends Model
 {
     public const KINDS = ['page' => 'Product page', 'datasheet' => 'Datasheet', 'manufacturer' => 'Manufacturer page'];
 
+    /**
+     * How much the cross-check trusts each kind for a product's specs
+     * (architecture doc, risks: "the datasheet outranks the site"): the
+     * manufacturer's datasheet, then the manufacturer's page, then our own page.
+     */
+    public const RANKS = ['datasheet' => 3, 'manufacturer' => 2, 'page' => 1];
+
     public const STATUSES = [
         'waiting' => 'Waiting',
         'stored' => 'Stored',

@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Knowledge\CrossCheck;
 use App\Knowledge\Extractor;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUniqueUntilProcessing;
@@ -14,6 +15,7 @@ use Illuminate\Queue\InteractsWithQueue;
  * Extractor::WINDOW seconds), then queue itself again while more are due.
  * One waiting job per company at a time; a schedule every ten minutes picks
  * up parts that wait for their next try (docs/KNOWLEDGE.md).
+ * Products whose readings ended are cross-checked by CrossCheckFacts.
  */
 class ExtractStatements implements ShouldBeUniqueUntilProcessing, ShouldQueue
 {
@@ -34,7 +36,11 @@ class ExtractStatements implements ShouldBeUniqueUntilProcessing, ShouldQueue
 
     public function handle(): void
     {
-        if (Extractor::work($this->tenantId)) {
+        $more = Extractor::work($this->tenantId);
+        if (CrossCheck::due($this->tenantId)) {
+            CrossCheckFacts::dispatch($this->tenantId);
+        }
+        if ($more) {
             self::dispatch($this->tenantId);
         }
     }
