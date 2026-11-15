@@ -140,7 +140,11 @@
     <section class="card stack" aria-labelledby="visibility">
         <h2 id="visibility">Visibility</h2>
         @if ($fact->visibility === 'public')
-            <p class="muted">Public: it may be published once a publish batch with it is signed. Anyone who can see it can keep it internal.</p>
+            @if ($inPublic)
+                <p class="muted">Public, and in the public copy since batch {{ $inPublic['batch_number'] }}. Anyone who can see it can keep it internal: it then leaves the public copy at once.</p>
+            @else
+                <p class="muted">Public: it goes into the public copy with the next signed publish batch. Anyone who can see it can keep it internal.</p>
+            @endif
             <form method="post" action="{{ route('knowledge.facts.visibility', $fact->id) }}" class="stack-sm">
                 @csrf
                 @method('PUT')
@@ -157,7 +161,16 @@
             @if ($holder)
                 <p class="alert alert-warning"><x-icon name="lock" /><span><strong>{{ $holder }} asked to keep this internal</strong> on {{ $fact->held_internal_at->format('j M Y') }}. The reason is in the history below. Making it public lifts the request; talk to them first.</span></p>
             @endif
-            @if ($canPublish && $settled)
+            @if ($canPublish && $settled && ! $kindAllowed)
+                <p class="muted">
+                    @if ($policySigned)
+                        The signed policy keeps {{ mb_strtolower(\App\Models\Statement::KINDS[$fact->kind] ?? $fact->kind) }} facts internal, so this one cannot be made public.
+                    @else
+                        The policy table is not signed yet, so no fact can be made public.
+                    @endif
+                    <a href="{{ route('publish.policy') }}">See the policy table</a>
+                </p>
+            @elseif ($canPublish && $settled)
                 <form method="post" action="{{ route('knowledge.facts.visibility', $fact->id) }}" class="stack-sm">
                     @csrf
                     @method('PUT')
@@ -166,7 +179,7 @@
                     <div class="field">
                         <label class="label" for="public-reason">Why customers may see it</label>
                         <input class="input" id="public-reason" name="reason" required maxlength="{{ \App\Knowledge\FactDesk::REASON_MAX }}" value="{{ $form === 'public' ? old('reason') : '' }}" autocomplete="off" @if ($form === 'public' && $errors->has('reason')) aria-invalid="true" aria-describedby="desk-errors" @endif>
-                        <p class="hint">The publish step checks it against the company's signed policy again before anything leaves.</p>
+                        <p class="hint">It goes into the public copy only with a signed publish batch, which checks it again.</p>
                     </div>
                     <p><button type="submit" class="btn btn-secondary"><x-icon name="users" />Make public</button></p>
                 </form>

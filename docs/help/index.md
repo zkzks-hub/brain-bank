@@ -70,6 +70,7 @@ The person who installs the connector plugin on a company's WordPress site
 - [Sources on the knowledge desk](knowledge-sources.md): stored copies, fetching again, and the allowed source list
 - [The review queue](knowledge-queue.md): every waiting card by person, family and topic, and giving cards to one person
 - [Gaps in the knowledge](knowledge-gaps.md): what the knowledge does not cover yet, where it came from, and marking one as not a gap
+- [Publishing](publishing.md): the policy table your company signs, preparing, signing and rolling back publish batches, and facts that leave the public copy at once
 
 ## Platform (Super Admin)
 

@@ -13,6 +13,7 @@ use App\Http\Controllers\Knowledge\FactController as DeskFactController;
 use App\Http\Controllers\Knowledge\FamilyController as DeskFamilyController;
 use App\Http\Controllers\Knowledge\GapController;
 use App\Http\Controllers\Knowledge\QueueController;
+use App\Http\Controllers\Publish\PublishController;
 use App\Http\Controllers\Knowledge\SourceController as DeskSourceController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\Platform\AccountController;
@@ -275,6 +276,23 @@ Route::middleware('auth')->controller(DiscussionController::class)->prefix('disc
     Route::get('/{type}/{id}', 'show')->where('type', 'card|fact|gap')->whereNumber('id')->name('show');
     Route::post('/{type}/{id}', 'store')->where('type', 'card|fact|gap')->whereNumber('id')->middleware('throttle:20,1')->name('store');
     Route::post('/comments/{comment}/remove', 'remove')->whereNumber('comment')->name('remove');
+});
+
+// Publishing (S9 part 1, docs/PUBLISHING.md): the policy table, publish batches and the public copy,
+// for the Super Admin, CEOs and people with K3, K4 or K5; everyone else gets "not found". Signing
+// asks for the password, at most 6 tries a minute.
+Route::middleware('auth')->controller(PublishController::class)->prefix('publish')->name('publish')->group(function () {
+    Route::get('/', 'index');
+    Route::get('/policy', 'policy')->name('.policy');
+    Route::post('/policy', 'propose')->name('.policy.propose');
+    Route::post('/policy/{policy}/sign', 'signPolicy')->whereNumber('policy')->middleware('throttle:6,1')->name('.policy.sign');
+    Route::post('/policy/{policy}/discard', 'discardPolicy')->whereNumber('policy')->name('.policy.discard');
+    Route::post('/batches', 'prepare')->name('.prepare');
+    Route::get('/batches/{batch}', 'show')->whereNumber('batch')->name('.batch');
+    Route::post('/batches/{batch}/sign', 'sign')->whereNumber('batch')->middleware('throttle:6,1')->name('.sign');
+    Route::post('/batches/{batch}/discard', 'discard')->whereNumber('batch')->name('.discard');
+    Route::post('/batches/{batch}/retry', 'retry')->whereNumber('batch')->name('.retry');
+    Route::post('/batches/{batch}/roll-back', 'rollBack')->whereNumber('batch')->name('.roll-back');
 });
 
 // Platform: every account, and the whole activity log. Super Admin only.
