@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Account\SecurityController;
 use App\Http\Controllers\AdvisorController;
+use App\Http\Controllers\AdvisorTestController;
 use App\Http\Controllers\AskController;
 use App\Http\Controllers\Account\TwoStepController;
 use App\Http\Controllers\Account\TwoStepMoveController;
@@ -348,6 +349,21 @@ Route::middleware('auth')->controller(AdvisorController::class)->prefix('advisor
     Route::get('/conversations/{conversation}', 'show')->whereNumber('conversation')->name('.show');
     Route::get('/settings', 'settings')->name('.settings');
     Route::put('/settings', 'save')->middleware('throttle:20,1')->name('.save');
+});
+// The advisor's test set and its runs (S11 part 3, plan A15 and 8.6, docs/ADVISOR.md "Test set and gates"):
+// read by the same people; questions changed by CEOs, the Super Admin and people with R3; runs by CEOs and the Super Admin.
+Route::middleware('auth')->controller(AdvisorTestController::class)->prefix('advisor/tests')->name('advisor.tests')->group(function () {
+    Route::get('/', 'index');
+    Route::post('/runs', 'start')->middleware('throttle:30,1')->name('.start'); // TestRuns: one at a time, DAY_MAX a day
+    Route::get('/runs/{run}', 'run')->whereNumber('run')->name('.run');
+    Route::post('/runs/{run}/stop', 'stop')->whereNumber('run')->middleware('throttle:30,1')->name('.stop');
+    Route::get('/questions', 'questions')->name('.questions');
+    Route::post('/questions', 'store')->middleware('throttle:60,1')->name('.store');
+    Route::post('/questions/from-review', 'fromReview')->middleware('throttle:30,1')->name('.from-review');
+    Route::post('/questions/standard', 'standard')->middleware('throttle:30,1')->name('.standard');
+    Route::get('/questions/{case}/edit', 'edit')->whereNumber('case')->name('.edit');
+    Route::put('/questions/{case}', 'update')->whereNumber('case')->middleware('throttle:60,1')->name('.update');
+    Route::delete('/questions/{case}', 'destroy')->whereNumber('case')->middleware('throttle:60,1')->name('.destroy');
 });
 
 // Platform: every account, and the whole activity log. Super Admin only.

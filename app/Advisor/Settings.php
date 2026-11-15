@@ -52,8 +52,9 @@ final class Settings
      * Save the settings; logs what changed. Returns false when nothing changed.
      *
      * @param  array{enabled: bool, conversation_turns: int, daily_turns: int, daily_spend: float, retention_days: int}  $new
+     * @param  array<string, string>  $note  added to the log entry (the test runs, or the Super Admin's override)
      */
-    public static function save(Tenant $company, User $user, array $new): bool
+    public static function save(Tenant $company, User $user, array $new, array $note = []): bool
     {
         $old = self::for($company->id);
         $values = ['enabled' => (bool) $new['enabled']];
@@ -78,7 +79,7 @@ final class Settings
         PublicCopy::db()->table('advisor_settings')->upsert(
             [['tenant_id' => $company->id] + $values + ['updated_by' => $user->id, 'created_at' => $now, 'updated_at' => $now]],
             ['tenant_id'], array_merge(array_keys($values), ['updated_by', 'updated_at']));
-        ActivityEntry::record('advisor.settings_changed', $company, $company, before: $before, after: $after, actor: $user);
+        ActivityEntry::record('advisor.settings_changed', $company, $company, before: $before, after: $after + $note, actor: $user);
 
         return true;
     }

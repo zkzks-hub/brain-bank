@@ -81,6 +81,15 @@ Schedule::call(fn () => \App\Models\Draft::query()->whereIn('status', ['queued',
     ->when($ready)
     ->withoutOverlapping(10);
 
+// Advisor test runs whose job was lost (the worker stopped) go on every ten
+// minutes (docs/ADVISOR.md "Test set and gates").
+Schedule::call(fn () => \App\Models\AdvisorTestRun::query()->whereIn('status', \App\Models\AdvisorTestRun::BUSY)
+    ->distinct()->pluck('tenant_id')->each(fn ($tenant) => \App\Jobs\RunAdvisorTests::dispatch((int) $tenant)))
+    ->everyTenMinutes()
+    ->name('advisor-tests-resume')
+    ->when($ready)
+    ->withoutOverlapping(10);
+
 // Review cards of families whose facts were checked after their cards were
 // last built (the job after a cross-check round was lost) (docs/KNOWLEDGE.md, part 3).
 Schedule::call(fn () => \App\Knowledge\Cards::behind()->each(fn ($tenant) => \App\Jobs\BuildCards::dispatch((int) $tenant)))

@@ -33,6 +33,12 @@ Press **Save routing**. The change is recorded in the platform log.
 Only models that are in use are offered. For an **internal** task, only models
 of providers that may receive internal knowledge can be chosen.
 
+**Answer on the website** has a switch gate: a new main model, fallback or
+effort is saved only when every company whose website advisor is on has a
+passing test run on it, unless you write a reason. Its page shows the latest
+test runs of every company side by side. See
+[The advisor test set and its gates](advisor-test-set.md).
+
 ## Try it on the sample
 
 **Try on the sample** sends the task's built-in sample input to one model you

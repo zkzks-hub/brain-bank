@@ -9,6 +9,7 @@ use App\Knowledge\Testing;
 use App\Models\ActivityEntry;
 use App\Models\AdvisorConversation;
 use App\Models\AdvisorMessage;
+use App\Models\AiModel;
 use App\Models\Tenant;
 use App\Publishing\PublicCopy;
 use Illuminate\Support\Facades\RateLimiter;
@@ -126,6 +127,19 @@ final class Advisor
         'price' => '/\b(price|prices|pricing|cost|costs|how much|discount|cheap|cheaper|cheapest|expensive|budget)\b|\$\s?\d/i',
         // Not "ship" or "shipping": shipping containers are what many visitors tag.
         'stock' => '/\b(in stock|stock|availability|lead time|lead-time|delivery time|delivery date)s?\b/i',
+    ];
+
+    /**
+     * When the public copy has nothing for a question, these say in code that
+     * it is work for the team (no model sees it then): a design, an
+     * integration, settings, compliance. Only then: with facts found, the
+     * model judges. Found with the test set's questions for the team (S11 part 3).
+     */
+    private const TEAM_PATTERNS = [
+        'design' => '/\b(design|plan|lay\s?out|draw\s+up|architect)\w*\b[^.?!]{0,60}\b(system|setup|set-up|solution|installation|deployment|network|layout)s?\b|\bwhat\s+(should|do|would)\s+(we|i)\s+(need|buy|order)\b|\bbill\s+of\s+materials?\b|\bhow\s+many\s+(readers?|antennas?|tags?)\b/i',
+        'integration' => '/\b(integrat\w*|api|sdk|erp|wms|sap|netsuite|oracle|middleware)\b/i',
+        'settings' => '/\b(settings?|configur\w*|tun(e|ing)|power\s+levels?|antenna\s+placement)\b/i',
+        'compliance' => '/\b(complian\w*|certif\w*|fda|fcc|ised|ce\s+mark\w*|audits?|regulat\w*|hipaa)\b/i',
     ];
 
     /** The keyed hash a visitor id is stored as: the site's id never leaves the request. */
@@ -413,51 +427,71 @@ final class Advisor
     /** Steps 2 to 5 of a turn, written to the message and the conversation. */
     private static function answer(Tenant $company, AdvisorConversation $conversation, AdvisorMessage $message, string $question): void
     {
-        $told = self::told($question);
-        if ($told === 'person') {
-            $message->forceFill(['status' => 'handoff', 'handoff_reason' => 'person', 'done_at' => now()])->save();
-            self::afterTurn($company, $conversation, $message, [], 0.0);
-
-            return;
-        }
-
         $earlier = AdvisorMessage::query()->where('tenant_id', $company->id)->where('conversation_id', $conversation->id)
             ->where('turn', '<', $message->turn)->orderByDesc('turn')->limit(self::CONTEXT_TURNS)->get(['turn', 'question', 'answer', 'status'])
-            ->reverse()->values();
-        $families = Retrieval::families($company->id, $question) ?: array_values(array_filter((array) $conversation->families, 'is_string'));
-        $found = Retrieval::sources($company->id, $families, $question, (string) ($earlier->last()?->question ?? ''));
+            ->reverse()->values()
+            ->map(fn (AdvisorMessage $m) => ['question' => (string) $m->question,
+                'answer' => implode(' ', array_map(fn ($s) => (string) ($s['text'] ?? ''), (array) $m->answer))])->all();
+
+        $turn = self::compose($company, $question, $earlier, array_values(array_filter((array) $conversation->families, 'is_string')));
+        $message->forceFill(array_intersect_key($turn, array_flip(self::MESSAGE_FIELDS)) + ['done_at' => now()])->save();
+        self::afterTurn($company, $conversation, $message, $turn['families'], $turn['cost'], $turn['need'],
+            array_map(fn (array $p) => $p['site_id'], $turn['products']));
+    }
+
+    /** What compose() returns that a message stores. */
+    private const MESSAGE_FIELDS = ['status', 'answer', 'sources', 'products', 'removed', 'clarify', 'missing', 'handoff_reason', 'error', 'cost', 'ai_run'];
+
+    /**
+     * Steps 2 to 5 of one turn, stored nowhere: a person asked for, the
+     * retrieval from the public copy, the model call, the checks in code and
+     * the handoff reason. The website (answer()) and the test set
+     * (TestRuns) both use it, so a test run measures exactly what visitors get.
+     *
+     * @param  list<array{question: string, answer: string}>  $earlier  the conversation's last turns (context, never a source)
+     * @param  list<string>  $lastFamilies  the families of the conversation so far
+     * @param  ?AiModel  $model  a test run: this model only, with $effort, instead of the routing
+     * @return array{status: string, answer: list<array>, sources: list<array>, products: list<array>, removed: list<array>, clarify: ?string,
+     *               missing: ?string, handoff_reason: ?string, error: ?string, cost: float, ai_run: ?string, families: list<string>,
+     *               need: array, capped: bool}
+     */
+    public static function compose(Tenant $company, string $question, array $earlier = [], array $lastFamilies = [], ?AiModel $model = null, ?string $effort = null): array
+    {
+        $turn = ['status' => 'not_answered', 'answer' => [], 'sources' => [], 'products' => [], 'removed' => [], 'clarify' => null, 'missing' => null,
+            'handoff_reason' => null, 'error' => null, 'cost' => 0.0, 'ai_run' => null, 'families' => [], 'need' => [], 'capped' => false];
+        $told = self::told($question);
+        if ($told === 'person') {
+            return ['status' => 'handoff', 'handoff_reason' => 'person'] + $turn;
+        }
+
+        $families = Retrieval::families($company->id, $question) ?: $lastFamilies;
+        $turn['families'] = $families;
+        $last = $earlier === [] ? '' : (string) ($earlier[array_key_last($earlier)]['question'] ?? '');
+        $found = Retrieval::sources($company->id, $families, $question, $last);
 
         if ($found['facts'] === []) {
-            $message->forceFill(['status' => 'not_answered', 'missing' => self::NOT_COVERED, 'handoff_reason' => $told, 'done_at' => now()])->save();
-            self::afterTurn($company, $conversation, $message, $families, 0.0);
-
-            return;
+            return ['missing' => self::NOT_COVERED, 'handoff_reason' => $told ?? self::forTeam($question)] + $turn;
         }
 
         $run = app(TaskRunner::class)->run('advisor_answer', [
             'company' => $company->name,
             'families' => $families !== [] ? $families : Retrieval::allFamilies($company->id),
-            'conversation' => $earlier->map(fn (AdvisorMessage $m) => ['question' => $m->question,
-                'answer' => implode(' ', array_map(fn ($s) => (string) ($s['text'] ?? ''), (array) $m->answer))])->all(),
+            'conversation' => array_values($earlier),
             'question' => $question,
             'products' => array_map(fn (array $p) => array_filter(['id' => $p['ref'], 'title' => $p['title'], 'code' => $p['code']]), $found['products']),
             'facts' => array_map(fn (array $f) => ['id' => $f['ref'], 'product' => self::productRef($found['products'], $f['site_id']), 'text' => $f['text']], $found['facts']),
-        ], $company, budget: self::AI_BUDGET);
+        ], $company, model: $model, effort: $effort, budget: self::AI_BUDGET);
 
         if (! $run->ok || ! is_array($run->data)) {
-            $message->forceFill(['status' => 'failed', 'error' => mb_substr((string) $run->error, 0, 255), 'handoff_reason' => $told ?? 'unavailable',
-                'cost' => $run->cost(), 'ai_run' => $run->run, 'done_at' => now()])->save();
-            self::afterTurn($company, $conversation, $message, $families, $run->cost());
-
-            return;
+            return ['status' => 'failed', 'error' => mb_substr((string) $run->error, 0, 255), 'handoff_reason' => $told ?? 'unavailable',
+                'cost' => $run->cost(), 'ai_run' => $run->run, 'capped' => $run->capped] + $turn;
         }
 
-        self::save($company, $conversation, $message, $question, $found, $run, $told, $families);
+        return self::checked($question, $found, $run, $told) + $turn;
     }
 
-    /** Step 4 and 5: the checks in code, then the message as the visitor will see it. */
-    private static function save(Tenant $company, AdvisorConversation $conversation, AdvisorMessage $message, string $question,
-        array $found, TaskRun $run, ?string $told, array $families): void
+    /** Step 4 and 5: the checks in code, then the turn as the visitor will see it. */
+    private static function checked(string $question, array $found, TaskRun $run, ?string $told): array
     {
         $data = $run->data;
         $sentences = array_map(fn ($s) => is_array($s) ? ['text' => (string) ($s['text'] ?? ''), 'sources' => is_array($s['facts'] ?? null) ? $s['facts'] : []] : [],
@@ -520,15 +554,13 @@ final class Advisor
             $reason ??= 'unchecked';
         }
 
-        $message->forceFill([
+        return [
             'status' => $status, 'answer' => $answer, 'sources' => $sources, 'products' => $products, 'removed' => $removed,
             'clarify' => $status === 'answered' ? null : self::freeText($data['clarify'] ?? null, $question, true),
             'missing' => $missing ?? ($status === 'not_answered' && $reason === null ? self::NOT_COVERED : null),
-            'handoff_reason' => $reason, 'cost' => $run->cost(), 'ai_run' => $run->run, 'done_at' => now(),
-        ])->save();
-
-        self::afterTurn($company, $conversation, $message, $families, $run->cost(), is_array($data['need'] ?? null) ? $data['need'] : [],
-            array_map(fn (array $p) => $p['site_id'], $products));
+            'handoff_reason' => $reason, 'cost' => $run->cost(), 'ai_run' => $run->run,
+            'need' => is_array($data['need'] ?? null) ? $data['need'] : [],
+        ];
     }
 
     /** The conversation and the day after a turn: streak, handoff, need, products, spend. */
@@ -612,6 +644,18 @@ final class Advisor
     public static function told(string $question): ?string
     {
         foreach (self::PATTERNS as $reason => $pattern) {
+            if (preg_match($pattern, $question)) {
+                return $reason;
+            }
+        }
+
+        return null;
+    }
+
+    /** Work for the team, told from a question the public copy has nothing for; null when nothing matches. */
+    public static function forTeam(string $question): ?string
+    {
+        foreach (self::TEAM_PATTERNS as $reason => $pattern) {
             if (preg_match($pattern, $question)) {
                 return $reason;
             }
