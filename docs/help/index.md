@@ -65,6 +65,7 @@ The person who installs the connector plugin on a company's WordPress site
 - [Family summaries](family-summary.md): what is known about each family, its questions, what waits and the gaps
 - [Adding what you know](adding-knowledge.md): write it in your own words, check the statements, send them to a colleague
 - [Testing the advisor](testing-the-advisor.md): ask a real customer question, see the answer with its sources, and rate it
+- [Ask](ask.md): ask about the products, get an answer from checked knowledge with its sources, and send a question it cannot answer to the open board
 
 ## Knowledge desk (people with a knowledge switch, CEO and Super Admin)
 

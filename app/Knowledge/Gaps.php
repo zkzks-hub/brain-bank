@@ -3,6 +3,7 @@
 namespace App\Knowledge;
 
 use App\Models\ActivityEntry;
+use App\Models\AskedQuestion;
 use App\Models\Card;
 use App\Models\CatalogFamily;
 use App\Models\CatalogItem;
@@ -29,7 +30,10 @@ use Illuminate\Validation\ValidationException;
  * - no_datasheet: a product with no stored datasheet. One that waits to be
  *   fetched is not a gap yet; one that failed or is not on the allowed list is;
  * - test: a test question (review app, part 3) whose latest rated answer was
- *   wrong or incomplete, until a later answer to it is rated right.
+ *   wrong or incomplete, until a later answer to it is rated right;
+ * - asked: a question a colleague sent from Ask to the open board
+ *   (docs/ASK.md), until they withdraw it or a statement added to answer it
+ *   is found true.
  *
  * Kept in step after each build of the family's cards, each drafted
  * question and each test rating: new gaps open, gaps that went away close,
@@ -38,6 +42,9 @@ use Illuminate\Validation\ValidationException;
  */
 final class Gaps
 {
+    /** Outcomes of an added statement that answer the question it was added for. */
+    public const ANSWERED = ['approved', 'corrected', 'internal'];
+
     public const JOB_TIMEOUT = 50;
 
     /**
@@ -115,7 +122,7 @@ final class Gaps
     /**
      * The gaps the family has now, by key.
      *
-     * @return array<string, array{kind: string, question: ?string, site_id: ?int, fact_id: ?int, test_case_id: ?int, detail: string}>
+     * @return array<string, array{kind: string, question: ?string, site_id: ?int, fact_id: ?int, test_case_id: ?int, asked_question_id: ?int, detail: string}>
      */
     private static function wanted(CatalogFamily $family): array
     {
@@ -145,7 +152,7 @@ final class Gaps
                     continue;
                 }
                 $wanted[self::key('question', $family->id, $question)] = [
-                    'kind' => 'question', 'question' => $question, 'site_id' => null, 'fact_id' => null, 'test_case_id' => null,
+                    'kind' => 'question', 'question' => $question, 'site_id' => null, 'fact_id' => null, 'test_case_id' => null, 'asked_question_id' => null,
                     'detail' => $missing !== '' ? mb_substr($missing, 0, 300) : 'No drafted answer passed the checks: the facts do not answer it yet.',
                 ];
             }
@@ -157,7 +164,7 @@ final class Gaps
             ->chunkById(1000, function ($facts) use (&$wanted, $family) {
                 foreach ($facts as $fact) {
                     $wanted[self::key('no_source', $family->id, $fact->id)] = [
-                        'kind' => 'no_source', 'question' => null, 'site_id' => (int) $fact->site_id, 'fact_id' => $fact->id, 'test_case_id' => null,
+                        'kind' => 'no_source', 'question' => null, 'site_id' => (int) $fact->site_id, 'fact_id' => $fact->id, 'test_case_id' => null, 'asked_question_id' => null,
                         'detail' => mb_substr($fact->attribute.': '.$fact->current().'. '.(in_array($fact->status, Fact::SETTLED, true)
                             ? 'Your team relies on it, and no source says it any more.'
                             : 'No source says it any more.'), 0, 300),
@@ -177,7 +184,7 @@ final class Gaps
                 ? 'No datasheet is listed for this product.'
                 : 'Its datasheet could not be stored: '.$mine->map(fn ($s) => $s->host.' ('.strtolower(CatalogSource::STATUSES[$s->status] ?? $s->status).')')->unique()->implode(', ').'.';
             $wanted[self::key('no_datasheet', $family->id, $siteId)] = [
-                'kind' => 'no_datasheet', 'question' => null, 'site_id' => (int) $siteId, 'fact_id' => null, 'test_case_id' => null, 'detail' => mb_substr($detail, 0, 300),
+                'kind' => 'no_datasheet', 'question' => null, 'site_id' => (int) $siteId, 'fact_id' => null, 'test_case_id' => null, 'asked_question_id' => null, 'detail' => mb_substr($detail, 0, 300),
             ];
         }
 
@@ -189,7 +196,22 @@ final class Gaps
                 $detail = 'A colleague asked "'.$case->question.'" and rated the answer '.strtolower(TestQuestion::RATINGS[$case->rating]).($case->note ? ': '.$case->note : '.');
                 $wanted[self::key('test', $family->id, $case->id)] = [
                     'kind' => 'test', 'question' => null, 'site_id' => $case->site_id ? (int) $case->site_id : null, 'fact_id' => null,
-                    'test_case_id' => $case->id, 'detail' => mb_substr($detail, 0, 300),
+                    'test_case_id' => $case->id, 'asked_question_id' => null, 'detail' => mb_substr($detail, 0, 300),
+                ];
+            });
+
+        // Questions colleagues sent from Ask (docs/ASK.md): open until withdrawn, or until a statement added to answer one is found true.
+        AskedQuestion::query()->where('tenant_id', $tenant)->where('catalog_family_id', $family->id)->whereNull('withdrawn_at')
+            ->whereNotExists(fn ($e) => $e->from('additions')
+                ->join('cards', fn ($j) => $j->on('cards.addition_id', '=', 'additions.id')->on('cards.tenant_id', '=', 'additions.tenant_id'))
+                ->whereColumn('additions.asked_question_id', 'asked_questions.id')->whereColumn('additions.tenant_id', 'asked_questions.tenant_id')
+                ->where('cards.kind', 'added')->where('cards.status', 'done')->whereIn('cards.outcome', self::ANSWERED))
+            ->orderBy('id')->limit(1000)
+            ->get(['id', 'site_id', 'question'])
+            ->each(function (AskedQuestion $asked) use (&$wanted, $family) {
+                $wanted[self::key('asked', $family->id, $asked->id)] = [
+                    'kind' => 'asked', 'question' => null, 'site_id' => $asked->site_id ? (int) $asked->site_id : null, 'fact_id' => null,
+                    'test_case_id' => null, 'asked_question_id' => $asked->id, 'detail' => mb_substr($asked->question, 0, 300),
                 ];
             });
 

@@ -569,7 +569,12 @@ final class Review
      */
     private static function regap(Card $card): void
     {
-        if ($card->kind !== 'added' || $card->question === null) {
+        if ($card->kind !== 'added') {
+            return;
+        }
+        // An answer to a family question, or to a question a colleague sent from Ask (docs/ASK.md).
+        if ($card->question === null && ! ($card->addition_id && \App\Models\Addition::query()->where('tenant_id', $card->tenant_id)
+            ->whereKey($card->addition_id)->whereNotNull('asked_question_id')->exists())) {
             return;
         }
         $family = CatalogFamily::query()->where('tenant_id', $card->tenant_id)->find($card->catalog_family_id);

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Account\SecurityController;
+use App\Http\Controllers\AskController;
 use App\Http\Controllers\Account\TwoStepController;
 use App\Http\Controllers\Account\TwoStepMoveController;
 use App\Http\Controllers\Company\ActivityController;
@@ -212,6 +213,22 @@ Route::middleware('auth')->group(function () {
         Route::post('/{boost}/decline', 'decline')->whereNumber('boost')->name('.decline');
         Route::post('/{boost}/revoke', 'revoke')->whereNumber('boost')->name('.revoke');
     });
+});
+
+// Ask (S10 part 3, docs/ASK.md): a person's own conversations with the company's knowledge, for the company's
+// people with C1; their own only. The company's CEOs and the Super Admin open the list page to decide whether
+// general answers are allowed. Anything else gets "not found".
+Route::middleware('auth')->controller(AskController::class)->prefix('ask')->name('ask')->group(function () {
+    Route::get('/', 'index');
+    Route::post('/', 'store')->middleware('throttle:30,1')->name('.store');
+    Route::put('/setting', 'setting')->name('.setting');
+    Route::get('/{chat}', 'show')->whereNumber('chat')->name('.show');
+    Route::post('/{chat}', 'follow')->whereNumber('chat')->middleware('throttle:30,1')->name('.follow');
+    Route::post('/{chat}/delete', 'destroy')->whereNumber('chat')->name('.delete');
+    Route::post('/answers/{message}/general', 'generalAnswer')->whereNumber('message')->middleware('throttle:30,1')->name('.general');
+    Route::post('/answers/{message}/board', 'board')->whereNumber('message')->name('.board');
+    Route::post('/answers/{message}/retry', 'retry')->whereNumber('message')->name('.retry');
+    Route::post('/asked/{asked}/withdraw', 'withdraw')->whereNumber('asked')->name('.withdraw');
 });
 
 // Points and badges (S10, docs/REWARDS.md): everyone in the company sees their own and the department totals; the

@@ -34,6 +34,7 @@ final class LogFilter
         'tasks' => ['Tasks and the open board', ['task.']],
         'discussion' => ['Discussions', ['discussion.']],
         'rewards' => ['Points and badges', ['rewards.']],
+        'ask' => ['Ask', ['ask.']],
     ];
 
     private function __construct(

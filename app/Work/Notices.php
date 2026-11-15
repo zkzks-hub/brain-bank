@@ -7,8 +7,11 @@ use App\Knowledge\WeeklyEmails;
 use App\Mail\NoticesMail;
 use App\Models\ActivityEntry;
 use App\Models\AiBoost;
+use App\Models\AiChatMessage;
+use App\Models\AskedQuestion;
 use App\Models\Card;
 use App\Models\Comment;
+use App\Models\Gap;
 use App\Models\Membership;
 use App\Models\Notice;
 use App\Models\PublishBatch;
@@ -79,6 +82,7 @@ final class Notices
         'publish_news' => ['Publish batches I prepared, signed or rolled back: published, failed or rolled back', 'publisher', true],
         'site_batch' => ['A change batch waits to be applied on the company\'s site', 'website', true],
         'badge' => ['I earn a badge', 'member', true],
+        'asked' => ['A question I sent from Ask to the open board is answered', 'member', true],
     ];
 
     /** Seconds an instant email waits, so events of the same minute travel together. */
@@ -194,6 +198,21 @@ final class Notices
                         : ($who ? "{$who} gave you a {$kind}" : "A {$kind} was given to you");
                     self::notify([(int) $task->owner_user_id], 'task_mine', $company, $entry, $key, $title,
                         self::taskBody($task), route('tasks.show', $task->id, false));
+                }
+                break;
+
+            case $action === 'task.done':
+                // A question someone sent from Ask (docs/ASK.md) is answered: they hear it, and can ask again.
+                $task = self::task($entry);
+                $gap = $task && $task->kind === 'question' && $task->gap_id && $company
+                    ? Gap::query()->where('tenant_id', $company->id)->find($task->gap_id) : null;
+                $asked = $gap?->kind === 'asked' && $gap->asked_question_id
+                    ? AskedQuestion::query()->where('tenant_id', $company->id)->find($gap->asked_question_id) : null;
+                if ($asked) {
+                    $chat = $asked->ai_chat_message_id
+                        ? AiChatMessage::query()->where('tenant_id', $company->id)->whereKey($asked->ai_chat_message_id)->value('ai_chat_id') : null;
+                    self::notify([(int) $asked->asked_by], 'asked', $company, $entry, $key, 'A question you sent to the open board is answered',
+                        mb_substr($asked->question, 0, 200), $chat ? route('ask.show', $chat, false) : route('ask', absolute: false));
                 }
                 break;
 

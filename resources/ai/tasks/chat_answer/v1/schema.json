@@ -1,0 +1,22 @@
+{
+  "type": "object",
+  "properties": {
+    "answered": {"type": "boolean"},
+    "sentences": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "properties": {
+          "text": {"type": "string", "minLength": 1, "maxLength": 600},
+          "sources": {"type": "array", "maxItems": 8, "items": {"type": "string"}}
+        },
+        "required": ["text", "sources"],
+        "additionalProperties": false
+      }
+    },
+    "missing": {"type": ["string", "null"], "maxLength": 500}
+  },
+  "required": ["answered", "sentences", "missing"],
+  "additionalProperties": false
+}

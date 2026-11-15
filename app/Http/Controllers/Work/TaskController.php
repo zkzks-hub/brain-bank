@@ -263,7 +263,7 @@ class TaskController extends Controller
         return $query->with([
             'card:id,tenant_id,kind,topic,statement,question,fact_id,status,added_by,catalog_family_id',
             'card.fact:id,tenant_id,attribute,value,unit,own_value,own_unit,status',
-            'gap:id,tenant_id,kind,question,detail,status,test_case_id,site_id',
+            'gap:id,tenant_id,kind,question,detail,status,test_case_id,asked_question_id,site_id',
             'family:id,name',
             'holder:id,name',
             'department:id,name',
