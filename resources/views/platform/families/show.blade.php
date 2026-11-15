@@ -8,7 +8,8 @@
     $kinds = \App\Models\CatalogDefect::KINDS;
     $counts = $report ? ($family->defect_counts ?? []) : [];
     $latest = $family->latestExport;
-    $busy = in_array($family->check_status, ['queued', 'running'], true);
+    $busy = $family->checkIsBusy();
+    $stuck = $family->checkIsStuck();
 @endphp
 <a class="back-link" href="{{ route('platform.companies.families', $company) }}"><x-icon name="arrow-left" />Product families</a>
 <div class="page-head">
@@ -32,6 +33,9 @@
     @endif
 </div>
 
+@if ($stuck)
+    <p class="alert alert-warning"><x-icon name="alert-triangle" /><span><strong>The last check seems stuck.</strong> It has not moved for {{ \App\Models\CatalogFamily::STUCK_MINUTES }} minutes. Start it again. If it gets stuck again, the background work is not running: see Troubleshooting in the help.</span></p>
+@endif
 @if ($family->check_status === 'failed')
     <p class="alert alert-error"><x-icon name="alert-circle" /><span><strong>The last check stopped.</strong> {{ $family->check_error }} Press Check again; if it stops again, the activity log and the failed jobs show more.</span></p>
 @endif
@@ -67,6 +71,8 @@
                     Made {{ $family->checked_at?->format('j M Y, H:i') }} UTC: {{ number_format($family->defects) }} {{ $family->defects === 1 ? 'defect' : 'defects' }} on {{ number_format($family->products_with_defects) }} of {{ number_format($export->items_received) }} products.
                 @elseif ($busy)
                     {{ \App\Models\CatalogFamily::CHECK_STATUSES[$family->check_status] }}. The report appears here within a minute or two.
+                @elseif ($stuck)
+                    The check seems stuck. Start it again with {{ $family->checked_export_id ? 'Check again' : 'Check now' }}.
                 @elseif ($export)
                     Not made yet for this export.
                 @else
@@ -76,7 +82,7 @@
         </li>
         @php
             $sourcesTotal = array_sum($sources);
-            $listing = in_array($family->sources_status, ['queued', 'running'], true);
+            $listing = $family->sourcesAreBusy();
             $listed = $family->sources_status === 'done' && $family->sources_export_id === $family->current_export_id;
         @endphp
         <li class="{{ $listed && $sourcesTotal > 0 && ($sources['stored'] ?? 0) === $sourcesTotal - ($sources['blocked'] ?? 0) ? 'step-done' : '' }}">
@@ -84,6 +90,8 @@
             <span class="row-meta">
                 @if ($family->sources_status === 'failed')
                     Listing the sources stopped: {{ $family->sources_error }}
+                @elseif ($family->sourcesAreStuck())
+                    Listing the sources seems stuck: it has not moved for {{ \App\Models\CatalogFamily::STUCK_MINUTES }} minutes. List them again.
                 @elseif ($listing)
                     {{ \App\Models\CatalogFamily::SOURCES_STATUSES[$family->sources_status] }}. Product page, datasheets and manufacturer pages appear within a minute or two.
                 @elseif (! $export)

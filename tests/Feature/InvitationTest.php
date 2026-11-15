@@ -47,7 +47,7 @@ class InvitationTest extends TestCase
         $this->assertNotSame(substr($link, -48), $invitation->token_hash, 'only the hash is stored');
         $this->assertSame(hash('sha256', substr($link, -48)), $invitation->token_hash);
         $this->assertEqualsWithDelta(72 * 3600, now()->diffInSeconds($invitation->expires_at), 5);
-        Mail::assertSent(InvitationLink::class, fn ($mail) => $mail->hasTo('grace@example.com') && $mail->link === $link);
+        Mail::assertQueued(InvitationLink::class, fn ($mail) => $mail->hasTo('grace@example.com') && $mail->link === $link);
         $this->assertSame(1, ActivityEntry::where('action', 'invitation.sent')->where('tenant_id', $company->id)->count());
 
         $this->get(route('platform.companies.show', $company))->assertSee('Invitations waiting')->assertSee('grace@example.com');
@@ -128,7 +128,7 @@ class InvitationTest extends TestCase
 
         $second = $this->linkFrom($this->post(route('platform.invitations.resend', [$company, $invitation])));
         $this->assertNotSame($first, $second);
-        Mail::assertSent(InvitationLink::class, 2);
+        Mail::assertQueued(InvitationLink::class, 2);
 
         $this->delete(route('platform.invitations.destroy', [$company, $invitation]))->assertRedirect();
         $this->assertNotNull($invitation->fresh()->cancelled_at);
@@ -151,7 +151,7 @@ class InvitationTest extends TestCase
 
         $this->assertSame(0, Invitation::count());
         $this->assertTrue(Membership::where('tenant_id', $company->id)->where('user_id', $person->id)->where('level', 'member')->exists());
-        Mail::assertSent(AddedToCompany::class, fn ($mail) => $mail->hasTo('grace@example.com'));
+        Mail::assertQueued(AddedToCompany::class, fn ($mail) => $mail->hasTo('grace@example.com'));
         $this->assertTrue(ActivityEntry::where('tenant_id', $company->id)->where('action', 'membership.created')->exists());
     }
 

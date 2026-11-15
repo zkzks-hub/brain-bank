@@ -2,8 +2,10 @@
 
 namespace App\Mail;
 
-/** Someone who already has an account was added to another company. */
-class AddedToCompany extends TextMail
+use Illuminate\Contracts\Queue\ShouldQueue;
+
+/** Someone who already has an account was added to another company (queued). */
+class AddedToCompany extends TextMail implements ShouldQueue
 {
     public function __construct(public string $name, public string $company, public string $level) {}
 

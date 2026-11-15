@@ -232,6 +232,37 @@ class CatalogFamiliesTest extends TestCase
         $this->get("/platform/companies/{$company->id}/families/{$family->id}")->assertOk()->assertSee('No defects')->assertSee('Check again');
     }
 
+    public function test_a_check_or_listing_stuck_for_ten_minutes_can_be_started_again(): void
+    {
+        $company = $this->company();
+        $this->connect($company);
+        $this->send('mount-on-metal-tags', 'Mount-On-Metal Tags', [$this->clean(10)], 'export-333');
+        $family = CatalogFamily::query()->where('tenant_id', $company->id)->firstOrFail();
+        $page = "/platform/companies/{$company->id}/families/{$family->id}";
+        $checkButtonDisabled = '/<button[^>]*btn-secondary[^>]*disabled/';
+        $this->actingAs($this->admin());
+
+        // Running for a minute: wait, the button is off and the server refuses a second run.
+        CatalogFamily::query()->whereKey($family->id)->update(['check_status' => 'running', 'sources_status' => 'running', 'updated_at' => now()->subMinute()]);
+        $html = $this->get($page)->assertOk()->assertSee('Being checked')->assertDontSee('seems stuck')->assertDontSee('List again')->getContent();
+        $this->assertMatchesRegularExpression($checkButtonDisabled, $html);
+        $this->post("{$page}/check")->assertSessionHas('status', 'The check is already waiting or running.');
+        $this->post("{$page}/sources")->assertSessionHas('status', 'The sources are already being listed.');
+
+        // No progress for ten minutes: it says so and both can start again.
+        CatalogFamily::query()->whereKey($family->id)->update(['updated_at' => now()->subMinutes(CatalogFamily::STUCK_MINUTES)]);
+        $html = $this->get($page)->assertOk()->assertSee('The last check seems stuck.')->assertSee('Check seems stuck')
+            ->assertSee('Listing the sources seems stuck')->assertSee('List again')->getContent();
+        $this->assertDoesNotMatchRegularExpression($checkButtonDisabled, $html);
+        $this->get("/platform/companies/{$company->id}/families")->assertOk()->assertSee('Check seems stuck')->assertSee('Start the check again');
+
+        $this->post("{$page}/check")->assertSessionHas('status', 'Check started. The report appears here within a minute or two.');
+        $this->assertSame('done', $family->refresh()->check_status);
+        CatalogFamily::query()->whereKey($family->id)->update(['sources_status' => 'running', 'updated_at' => now()->subMinutes(11)]);
+        $this->post("{$page}/sources")->assertSessionHas('status', 'Listing the sources. Outside sources are then fetched in the background.');
+        $this->assertSame('done', $family->refresh()->sources_status);
+    }
+
     public function test_only_the_super_admin_reaches_the_family_screens(): void
     {
         $company = $this->company();

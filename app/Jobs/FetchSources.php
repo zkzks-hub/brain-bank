@@ -10,14 +10,15 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 
 /**
- * Fetch a company's waiting outside sources for about 35 seconds, then queue
- * itself again while more are due. One waiting job per company at a time.
+ * Fetch a company's waiting outside sources (new fetches start for
+ * Sources::FETCH_WINDOW seconds), then queue itself again while more are due.
+ * One waiting job per company at a time.
  */
 class FetchSources implements ShouldBeUniqueUntilProcessing, ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable;
 
-    public int $timeout = 45;
+    public int $timeout = 50;
 
     public int $tries = 1;
 
