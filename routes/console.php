@@ -34,3 +34,11 @@ Schedule::call(fn () => \App\Connector\Housekeeping::run())
     ->hourly()
     ->name('connector-housekeeping')
     ->withoutOverlapping(10);
+
+// Outside sources still waiting (a fetch that failed once, a host allowed while
+// the queue was idle) get another round every hour (docs/CATALOG.md).
+Schedule::call(fn () => \App\Models\CatalogSource::query()->where('status', 'waiting')->where('origin', 'outside')
+    ->distinct()->pluck('tenant_id')->each(fn ($tenant) => \App\Jobs\FetchSources::dispatch((int) $tenant)))
+    ->hourly()
+    ->name('source-fetch-retry')
+    ->withoutOverlapping(10);

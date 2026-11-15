@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Connector\ExportController;
+use App\Http\Controllers\Connector\SourceFileController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -15,3 +16,7 @@ Route::post('/exports', [ExportController::class, 'start']);
 Route::get('/exports/{key}', [ExportController::class, 'show'])->where('key', $key);
 Route::put('/exports/{key}/chunks/{number}', [ExportController::class, 'chunk'])->where('key', $key)->whereNumber('number');
 Route::post('/exports/{key}/finish', [ExportController::class, 'finish'])->where('key', $key);
+
+// The site's own source files for a complete export (docs/CONNECTOR.md "Source files").
+Route::post('/exports/{key}/files/check', [SourceFileController::class, 'check'])->where('key', $key);
+Route::post('/exports/{key}/files', [SourceFileController::class, 'store'])->where('key', $key);

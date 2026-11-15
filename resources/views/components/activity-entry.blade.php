@@ -68,6 +68,11 @@
         'catalog.family_checked' => 'made the defect report of a product family',
         'catalog.check_requested' => 'asked for the defect report of a product family',
         'catalog.report_exported' => 'downloaded the defect report of a product family',
+        'catalog.sources_requested' => 'asked to list the sources of a product family',
+        'catalog.source_refetch_requested' => 'asked to fetch a source again',
+        'catalog.snapshot_downloaded' => 'downloaded a source snapshot',
+        'catalog.source_host_added' => 'added a host to the allowed source list',
+        'catalog.source_host_removed' => 'removed a host from the allowed source list',
     ][$entry->action] ?? $entry->action;
     $labels = ['name' => 'Name', 'slug' => 'Short name', 'plan' => 'Plan', 'starts_on' => 'Starts on', 'ends_on' => 'Ends on',
         'status' => 'Status', 'source' => 'Source', 'contract_ref' => 'Reference', 'notes' => 'Notes',

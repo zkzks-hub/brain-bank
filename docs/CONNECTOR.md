@@ -121,6 +121,35 @@ another body 409 `chunk_differs`. The same `site_id` twice in one export is
 item arrived, else 422 `missing_chunks` with the `missing` numbers, or
 `item_count`. Finishing twice is harmless. A finished export never changes.
 
+### Source files
+
+After `finish`, the site sends its own sources of that export (docs/CATALOG.md
+"Sources and snapshots"): the product page as shown to visitors and the PDFs
+in its uploads. Brain Bank takes only addresses the export itself names for
+that product (its `url` for `page`, a PDF attachment or `pdf_links` entry on
+the site's host for `datasheet`). The export must be `complete`.
+
+**`POST /exports/{export_key}/files/check`**, up to 50 files:
+
+```json
+{"files": [{"site_id": 4001, "kind": "datasheet", "url": "http://rfid.local/wp-content/uploads/tag.pdf", "sha256": "…"}]}
+```
+
+Answers each file in order with `"answer"`: `send`, `have` (the same sha256 is
+stored; its date is confirmed) or `refused` (not named by this export).
+
+**`POST /exports/{export_key}/files`**, one file, base64 in the signed body:
+
+```json
+{"site_id": 4001, "kind": "page", "url": "http://rfid.local/product/…/", "content": "base64…"}
+```
+
+200 `{"stored": "new" | "unchanged", "sha256": "…"}`. Files up to 6 MB (413
+`file_too_large`), so the body stays under 8 MB. A datasheet must start with
+`%PDF-` (422 `not_a_pdf`), a page must be HTML (422 `not_a_page`); an address
+the export does not name is 422 `not_in_export`; an export not complete is 409
+`export_not_complete`.
+
 An export with no chunk for 24 hours is marked failed by the hourly clean-up,
 which also forgets nonces older than 10 minutes (`App\Connector\Housekeeping`).
 

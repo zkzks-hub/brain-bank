@@ -11,6 +11,7 @@
         <p class="muted measure">Each family the site has sent, with its latest complete export and the defect report made from it. The report is made by rules, without AI, and nothing on the site changes from here.</p>
     </div>
     <div class="page-head-actions">
+        <a class="btn btn-ghost" href="{{ route('platform.companies.sources', $company) }}"><x-icon name="facts" />Sources</a>
         <a class="btn btn-ghost" href="{{ route('platform.companies.site', $company) }}"><x-icon name="plug" />Site connection</a>
     </div>
 </div>
