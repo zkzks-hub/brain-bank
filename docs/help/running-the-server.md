@@ -19,8 +19,8 @@ server over SSH, in the site's folder (the one that holds `artisan`).
 | What | How often | What it does |
 |---|---|---|
 | **Updates** | After each merge | The new version is tested, published and pulled by the server. See "How an update arrives" below. |
-| **Scheduler** (cron line 1) | Every minute | Records that it ran, cleans up old records each hour, looks after site connections, retries sources that failed, and pings the outside check. Every 15 minutes it queues the [weekly emails](weekly-email.md) that are due. |
-| **Worker** (cron line 2) | Every minute, up to 50 seconds | Does the queued work: emails (the weekly ones too), defect checks, finding and fetching sources. Each job has a time limit, so a stuck job cannot hold the rest. |
+| **Scheduler** (cron line 1) | Every minute | Records that it ran, cleans up old records each hour, looks after site connections, retries sources that failed, and pings the outside check. Every 15 minutes it queues the [weekly emails](weekly-email.md) and the [notification digests](notifications.md) that are due (with the [weekly summary](weekly-summary.md) on each person's weekly day), and sweeps the tasks. |
+| **Worker** (cron line 2) | Every minute, up to 50 seconds | Does the queued work: emails (the weekly ones and notifications too), defect checks, finding and fetching sources. Each job has a time limit, so a stuck job cannot hold the rest. |
 | **Alert emails** | When something stops | Tell every active Super Admin, see "Alert emails" below. |
 
 The two cron lines are set once in the hosting control panel (Cron Jobs),

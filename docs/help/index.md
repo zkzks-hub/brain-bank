@@ -41,6 +41,7 @@ The person who installs the connector plugin on a company's WordPress site
 - [Trusted browsers](trusted-browsers.md): skip the password and code on your own browser
 - [Security page](security-page.md): password, recovery codes, where you are signed in, trusted browsers
 - [My profile](my-profile.md): your details, what waits for you, your numbers, your weekly email, your AI settings, asking for a boost
+- [Notifications](notifications.md): the bell, what you are told about, email right away or in a daily or weekly digest
 
 ## Your company (CEO and Super Admin)
 
@@ -48,6 +49,7 @@ The person who installs the connector plugin on a company's WordPress site
 - [Departments](departments.md)
 - [Permissions reference](permissions-reference.md)
 - [Activity log](activity-log.md)
+- [The weekly summary](weekly-summary.md): last week in numbers: sign-ins, sessions, cards by person, lockouts, fast approvals
 - [Boosts](boosts.md)
 - [Tasks for managers](tasks.md): every task, who has it and for how long, what waited too long, and giving a task with a due date
 

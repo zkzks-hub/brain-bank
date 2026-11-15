@@ -3,13 +3,14 @@
 System plan section 13 (work routing and notifications) and 14.1 (discussion on
 an object). Built in three parts, one pull request each:
 
-1. **Tasks, forward, open board, assignment** (this document, built).
-2. Notifications: the bell, email digests (instant, daily, weekly), the weekly
-   summary to the Super Admin and the CEO (plan 7). Not built yet.
+1. **Tasks, forward, open board, assignment** (built).
+2. **Notifications**: the bell, email right away or in daily / weekly digests,
+   the weekly summary to the Super Admin and the CEO (plan 7). Built.
 3. Discussion threads on cards, facts and questions, with mentions. Not built yet.
 
 Help pages: `docs/help/open-board.md` (people who review or add),
-`docs/help/tasks.md` (CEO, Super Admin, C4).
+`docs/help/tasks.md` (CEO, Super Admin, C4), `docs/help/notifications.md`
+(everyone signed in), `docs/help/weekly-summary.md` (CEO, Super Admin).
 
 ## Part 1: tasks
 
@@ -115,3 +116,117 @@ holder, 7 day flag once, decided elsewhere, retired), assignment with due
 dates and who may, undo of a forward and of a decision that ended a task, the
 review queue moving tasks, tenant isolation, and constant query counts on the
 board and the task desk. `ReviewAppTest` checks the forward's `task.forwarded`.
+
+## Part 2: notifications
+
+### Tables (migration `2026_11_15_001300_create_notice_tables`)
+
+- `users.notify_email`: `instant`, `daily` (default), `weekly`, `bell` (no
+  email). `users.notify_off`: the kinds switched off (`Notices::TYPES` keys).
+  Digests use the weekly email's `weekly_day`, `weekly_hour` and `timezone`.
+- `notices`: one line of a person's bell. `key` is unique per person
+  (`activity:<entry id>`, `summary:<tenant>:<week>`, `summary:platform:<week>`,
+  `news:<tenant>:<period>`, `health:...`), so an event is told once.
+  `activity_id` is the log entry it came from. `link` is a path inside the
+  app. `mail`: `none` (bell only), `waiting`, `sent`, `late` (waited more than
+  `MAIL_DAYS`). `mail_batch` claims the rows of one email.
+- `notice_digests`: one row per person and period (local date, or ISO week for
+  weekly digests), made before the run, so a period runs once. Statuses in
+  `NoticeDigest::STATUSES`.
+
+### Written from the activity log (`App\Work\Notices`)
+
+`ActivityEntry::created` calls `Notices::fromEntry` for every new entry, in the
+same transaction: the log and the bell can never disagree, and work that is
+rolled back tells nobody. Problems are reported (`report()`) and never stop the
+work. Never the person who acted; only active accounts with an active
+membership in the notice's company (the Super Admin: any).
+
+| Entry | Kind | Who |
+|---|---|---|
+| `task.forwarded`, `task.assigned` (to a person) | `task_mine` | the person who has the task now |
+| `task.escalated`, `task.flagged` | `task_alert` | the company's CEOs |
+| `knowledge.added_approved/corrected/rejected/internal`, `knowledge.card_decision_undone` (kind `added`) | `contribution` | the author (`cards.added_by`) |
+| `ai.boost_requested` | `boost_request` | the CEOs; for a CEO's request, the Super Admins |
+| `ai.boost_granted`, `ai.boost_declined` | `boost_answer` | the person of the boost |
+| `access.locked_out` (real accounts only) | `lockout` | the Super Admins (bell only) |
+| `ai.cap_reached`, `ai.cap_alert` | `ai_cap` | the Super Admins |
+| `Health` new problems and failed jobs (`Notices::backgroundWork`) | `job_failure` | the Super Admins (bell only) |
+
+Kinds with their own alert email (`lockout`, `job_failure`) are never mailed
+again. Titles and bodies hold no knowledge text: the family, the owner, the
+due date, "With a note".
+
+Mentions (part 3) and badges (S10) will add their kinds here.
+
+### The bell and opening a notice
+
+- Top bar: `Notices::unread` (one indexed count, capped at 99+), not during
+  the forced two-step setup. `/notifications`: Unread / All, 30 a page, the
+  company on each line; Mark all as read.
+- `/notifications/{id}/open`: someone else's notice is 404. Marks it read;
+  a company notice switches the workspace (member: active membership only,
+  else back to the list with a warning; Super Admin: any company, logged
+  `workspace.opened`); a platform notice for the Super Admin leaves the
+  company workspace. Then redirects to `Notices::target` (a path inside the
+  app, else the bell: no open redirect).
+- Kept 90 days once read, 180 days in any case (`Notices::prune`, hourly in
+  `App\Support\Cleanup`).
+
+### Email
+
+- **Right away**: `SendNotices` (unique per person until processing, queued
+  after commit with a 60 s delay) sends everything waiting in one email.
+- **Daily / weekly**: `PlanDigests` (schedule `notice-digests`, every 15
+  minutes) queues `SendDigest` for each person whose hour came (weekly: on
+  their day) and has no row for the period. A missed hour is caught up the same
+  local day; a row still queued after `Digests::LATE_HOURS` is `late`.
+  `Digests::run`: weekly summaries (on the weekly day), board news, then the
+  digest email of every waiting notice (`Notices::mail`). Also runs daily for
+  instant and bell-only people (summary and board news only).
+- `Notices::mail` claims the rows with a ULID batch; a failing mail server
+  puts them back (`mail_batch` null) and throws, so the job tries again (3
+  tries, 60 / 300 s); the digest row is then `failed`, the notices wait.
+- `NoticesMail` (text): up to 25 lines (the rest: "on your notifications"),
+  each with its `/notifications/{id}/open` address. Headers List-Unsubscribe +
+  one-click (RFC 8058) to `/notifications/email/stop/{user}` (signed relative
+  URL, CSRF-exempt path): sets `notify_email` to `bell`; waiting notices become
+  `none`. Logged `account.notifications_changed`.
+- The weekly email about cards waiting (S7 part 4) stays a separate email.
+
+### Board news
+
+`Digests::news`: for each company where the person may use the board, the
+tasks of `Tasks::board($membership)` with `owned_at` after the last news notice
+(else the period start: 1 day, or 7 for weekly digests). One `task_news`
+notice when there are any, never one per task (no fan-out).
+
+### Weekly summary (`App\Work\WeeklySummary`, plan 7)
+
+For one ISO week in the reader's time zone: sign-ins (`access.signed_in` of
+the company's people, any membership status), sessions with at least one card
+decided (people, minutes), decisions not undone by person (split by action;
+skips apart), lockouts of the company's accounts, fast approvals (`reviews.fast`,
+under `Review::FAST_SECONDS`). Nothing stored. `platform()`: every company, plus
+lockouts of accounts in no company.
+
+- Notice `weekly_summary` on the person's weekly day, for last week: each CEO
+  per company they lead (with a running contract), the Super Admin one for the
+  platform. Travels in the digest.
+- Pages: `/activity/summary?week=` (CEOs and the Super Admin in the company;
+  else 404) with Tasks now; `/platform/activity/summary?week=` (Super Admin).
+  The last 12 full weeks; an unknown week shows the last one. Linked from the
+  activity log head.
+
+### Tests
+
+`tests/Feature/NotificationsTest.php` (14): forward to a person (once, never
+the actor, bell count, open, 404 for others), CEO alerts (forwarded twice,
+flagged once), contributions and undo, boosts (CEOs; a CEO's request to the
+Super Admin; the answer), lockouts and caps (bell only vs instant mail, the
+platform workspace), right away / bell only / switched off, daily and weekly
+digests (hour, once a day, the weekly day), mail failure and late runs and
+pruning, board news, the weekly summary (numbers, notices, digest, pages, who
+may see them), settings and the stop link, a company left behind, the open
+redirect guard, constant queries on the bell list, and a notice that cannot be
+written.

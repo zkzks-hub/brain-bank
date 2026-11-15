@@ -70,3 +70,7 @@ marked as not a gap.
 
 Each of these is in the [activity log](activity-log.md), under **Tasks and the
 open board**.
+
+The CEOs are told on the bell when a task is forwarded twice without an
+answer, passes its due date or waits 7 days, and the person a task is given or
+forwarded to is told too. See [Notifications](notifications.md).

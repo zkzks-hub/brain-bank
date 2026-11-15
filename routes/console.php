@@ -130,3 +130,12 @@ Schedule::call(fn () => \App\Jobs\SweepTasks::dispatch())
     ->name('task-sweep')
     ->when($ready)
     ->withoutOverlapping(10);
+
+// Notifications (docs/WORK.md "Part 2"): every 15 minutes, the people whose hour came (in their own
+// time zone; weekly digests on their day) get their run: the weekly summary on their weekly day
+// (CEOs, the Super Admin), the board news, then the daily or weekly digest email.
+Schedule::call(fn () => \App\Jobs\PlanDigests::dispatch())
+    ->everyFifteenMinutes()
+    ->name('notice-digests')
+    ->when($ready)
+    ->withoutOverlapping(10);

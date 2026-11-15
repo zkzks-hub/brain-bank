@@ -4,7 +4,7 @@ summary: Sign in, the code step, the link in your weekly email, failed attempts 
 audience: [everyone]
 section: account
 order: 20
-screens: [login, sign-in, two-step.challenge, two-step.verify, sign-out, weekly-link.show, weekly-link.use, weekly-email.stop, weekly-email.stop.confirm]
+screens: [login, sign-in, two-step.challenge, two-step.verify, sign-out, weekly-link.show, weekly-link.use, weekly-email.stop, weekly-email.stop.confirm, notices.stop, notices.stop.confirm]
 ---
 
 # Signing in and out
@@ -43,6 +43,13 @@ sign-in link. See [The weekly email](weekly-email.md).
 The link **Stop these emails** at the end of the email opens a page with one
 button, **Stop weekly emails**. No sign-in is needed. To get the email again,
 sign in and turn it on under **Weekly email** on your profile.
+
+### Stop notification emails
+
+Notification emails (see [Notifications](notifications.md)) end with the same
+kind of link, **Stop these emails**. Its page has one button, **Stop
+notification emails**, and needs no sign-in. You keep every notification
+under the bell; choose emails again under **Notifications** on your profile.
 
 ## When sign-in fails
 

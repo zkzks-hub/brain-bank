@@ -137,6 +137,13 @@
                     <span class="workspace-name">{{ $workspace }}@if ($sample) <span class="chip">Sample</span>@endif</span>
                 </div>
             @endif
+            @if ($showHelp && ! $sample)
+                {{-- The bell (B9): unread notifications of every company, one indexed count (App\Work\Notices). --}}
+                @php($unreadNotices = \App\Work\Notices::unread($user))
+                @php($unreadLabel = $unreadNotices > \App\Work\Notices::COUNT_MAX ? \App\Work\Notices::COUNT_MAX.'+' : (string) $unreadNotices)
+                <a class="topbar-bell" href="{{ route('notices') }}" @if ($active === 'notices') aria-current="page" @endif
+                   aria-label="Notifications{{ $unreadNotices > 0 ? ', '.$unreadLabel.' unread' : '' }}" title="Notifications"><x-icon name="bell" />@if ($unreadNotices > 0)<span class="bell-count" aria-hidden="true">{{ $unreadLabel }}</span>@endif</a>
+            @endif
             @if ($showHelp)
                 <a class="topbar-help" href="{{ $helpPage ? route('help.show', $helpPage['name']) : route('help') }}"
                    @if ($helpPage) aria-label="Help for this screen: {{ $helpPage['title'] }}" title="Help for this screen: {{ $helpPage['title'] }}" @endif

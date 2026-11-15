@@ -90,6 +90,8 @@
             @include('profile._weekly', ['weekly' => $weekly])
         @endif
 
+        @include('profile._notifications', ['notify' => $notify])
+
         @if ($membership)
             @php($steps = \App\Ai\Providers::EFFORT)
             <section class="card stack" aria-labelledby="my-ai">
