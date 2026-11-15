@@ -70,6 +70,7 @@ class CatalogFamilyController extends Controller
             'defects' => $defects,
             'statuses' => $statuses,
             'sources' => $export ? Sources::summary($company->id, $export->id) : [],
+            'reading' => $export ? \App\Knowledge\Extractor::summary($company->id, $export->id) : null,
             'kind' => $kind,
             'only' => $only,
         ]);
