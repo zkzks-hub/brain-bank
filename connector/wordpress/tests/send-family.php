@@ -2,16 +2,19 @@
 /**
  * Test harness: runs the same steps as the Send button, from the command line.
  *
- *   php send-family.php /path/to/wordpress <family-slug|--all> [--restart] [--stop-after=N]
+ *   php send-family.php /path/to/wordpress <family-slug|--all> [--restart] [--stop-after=N] [--no-ping] [--no-wait]
  *
  * It uses the connection saved on Tools > Brain Bank. For a scratch site the
  * environment variables BB_URL, BB_CONNECTOR_ID and BB_SECRET save one first.
  * --stop-after=N sends N parts and stops, to try Resume.
  * After the parts it sends the products' pages and PDFs (files/check, files).
+ * Busy, out of reach or updating: it waits (Brain Bank's Retry-After, at most
+ * 30 s) and tries again, 5 times, as the browser does. --no-wait reports the
+ * first such answer instead. --no-ping skips Test connection.
  */
 
 if ( PHP_SAPI !== 'cli' || empty( $argv[2] ) ) {
-	exit( "Usage: php send-family.php /path/to/wordpress <family-slug|--all> [--restart] [--stop-after=N]\n" );
+	exit( "Usage: php send-family.php /path/to/wordpress <family-slug|--all> [--restart] [--stop-after=N] [--no-ping] [--no-wait]\n" );
 }
 $_SERVER['HTTP_HOST'] = '127.0.0.1';
 require rtrim( $argv[1], '/' ) . '/wp-load.php';
@@ -33,10 +36,28 @@ if ( getenv( 'BB_URL' ) ) {
 	);
 }
 
-$ping = bbc_ping();
-echo 'Ping: ', $ping['message'], "\n";
-if ( ! $ping['ok'] ) {
-	exit( 1 );
+if ( ! in_array( '--no-ping', $argv, true ) ) {
+	$ping = bbc_ping();
+	echo 'Ping: ', $ping['message'], "\n";
+	if ( ! $ping['ok'] ) {
+		exit( 1 );
+	}
+}
+
+$no_wait = in_array( '--no-wait', $argv, true );
+
+/** Runs one step; on a "try again" answer waits like the browser, 5 times at most. */
+function bbc_harness_step( $label, callable $run, $no_wait ) {
+	for ( $tries = 0; ; $tries++ ) {
+		$result = $run();
+		if ( ! is_wp_error( $result ) || 'bbc_retry' !== $result->get_error_code() || $no_wait || $tries >= 5 ) {
+			return $result;
+		}
+		$data = $result->get_error_data();
+		$wait = min( 30, max( 5, is_array( $data ) && ! empty( $data['retry_after'] ) ? (int) $data['retry_after'] : 10 ) );
+		echo "$label: ", $result->get_error_message(), " Trying again in $wait s.\n";
+		sleep( $wait );
+	}
 }
 
 $restart    = in_array( '--restart', $argv, true );
@@ -63,7 +84,9 @@ if ( ! $families ) {
 $failed = false;
 foreach ( $families as $term ) {
 	$t    = microtime( true );
-	$view = bbc_job_start( $term->term_id, $restart );
+	$view = bbc_harness_step( $term->slug, function () use ( $term, $restart ) {
+		return bbc_job_start( $term->term_id, $restart );
+	}, $no_wait );
 	$sent = 0;
 	for ( $round = 0; ! is_wp_error( $view ) && 'sending' === $view['status'] && $round < 4; $round++ ) {
 		while ( ! is_wp_error( $view ) && 'sending' === $view['status'] && $view['pending'] ) {
@@ -71,11 +94,16 @@ foreach ( $families as $term ) {
 				echo "{$term->slug}: stopped after $sent parts on purpose; run again to resume.\n";
 				continue 3;
 			}
-			$view = bbc_job_send_chunk( $term->term_id, $view['pending'][0] );
+			$number = $view['pending'][0];
+			$view   = bbc_harness_step( $term->slug, function () use ( $term, $number ) {
+				return bbc_job_send_chunk( $term->term_id, $number );
+			}, $no_wait );
 			$sent++;
 		}
 		if ( ! is_wp_error( $view ) && 'sending' === $view['status'] ) {
-			$view = bbc_job_finish( $term->term_id );
+			$view = bbc_harness_step( $term->slug, function () use ( $term ) {
+				return bbc_job_finish( $term->term_id );
+			}, $no_wait );
 		}
 	}
 	if ( is_wp_error( $view ) ) {
@@ -87,16 +115,11 @@ foreach ( $families as $term ) {
 	$failed = $failed || 'complete' !== $view['status'];
 
 	// Then the pages and PDFs, a few products per step, as the browser does.
-	$t     = microtime( true );
-	$tries = 0;
+	$t = microtime( true );
 	while ( ! is_wp_error( $view ) && isset( $view['files']['status'] ) && 'sending' === $view['files']['status'] ) {
-		$step = bbc_job_send_files( $term->term_id );
-		if ( is_wp_error( $step ) && 'bbc_retry' === $step->get_error_code() && $tries++ < 5 ) {
-			echo "{$term->slug}: ", $step->get_error_message(), " Trying again in 10 s.\n";
-			sleep( 10 );
-			continue;
-		}
-		$view = $step;
+		$view = bbc_harness_step( $term->slug, function () use ( $term ) {
+			return bbc_job_send_files( $term->term_id );
+		}, $no_wait );
 	}
 	if ( is_wp_error( $view ) ) {
 		echo "{$term->slug}: files: ", $view->get_error_message(), "\n";

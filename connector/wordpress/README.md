@@ -18,8 +18,12 @@ brain-bank-connector/
   assets/admin.js            drives a send one part per request (no long PHP request)
   uninstall.php              removes the plugin's options
 tests/
+  ci.sh                      the whole plugin test: scratch WordPress + WooCommerce + local Brain Bank (CI job "plugin")
   seed.php                   fills an EMPTY scratch WordPress + WooCommerce with test products
+  checks.php                 checks inside WordPress with Brain Bank's answers faked (updating, refusals, screen)
   send-family.php            the Send button from the command line
+  brain-bank.php             Brain Bank side of ci.sh (test company, "updating" on and off, what arrived)
+  mu-scratch-site.php        scratch sites only: the family taxonomy the RFID site has
 ```
 
 ## Install on the local site (rfid.local)
@@ -45,12 +49,20 @@ The values can also be set in `wp-config.php` instead of the screen:
 ## How a send works
 
 - **Start** fixes the plan: the family's products (child terms included;
-  published, scheduled, draft, pending and private), lowest id first, cut into
+  published and scheduled, plus draft, pending and private only when **Also
+  send products visitors cannot see** is ticked), lowest id first, cut into
   parts of at most 100 products and about 3 MB of text. The plan is kept in the
   option `bbc_job_{term_id}`.
 - **Parts** go one per browser request. A part sent again has the same bytes,
-  so Brain Bank answers "already received". When Brain Bank is busy or out of
-  reach the screen waits and tries again (5 times), then offers **Resume**.
+  so Brain Bank answers "already received". When Brain Bank is busy, out of
+  reach, or being updated (right after a deploy it answers 503 `updating` for
+  under a minute, with `Retry-After: 30`) the screen waits and tries again
+  (5 times: 5, 10, 20, 40, 60 s, or longer when Brain Bank asks), then offers
+  **Resume**. Nothing is lost: the send keeps its place.
+- A refusal about the connection (wrong secret, switched off, paused
+  contract, clock) stops the send but keeps its place: fix the connection,
+  then **Resume**. Other refusals (invalid data, products changed) fail the
+  send; **Send** starts it again.
 - **Finish**: parts Brain Bank reports missing are sent again.
 - If products change during a send, Brain Bank refuses the part
   (`chunk_differs`) and the row says to start the family again.
@@ -71,6 +83,15 @@ product's own files, because Brain Bank never calls the site
   folder is read from disk; any other is asked from the site. PDFs on other
   hosts are not sent: Brain Bank fetches those itself from its allowed list.
 
+Before hashing, a page loses what changes on every request and that no
+visitor reads: per-request element ids (`uniqid()`, such as WooCommerce's
+`quantity_…` field) in `id`, `for` and `aria-*`, and WordPress nonces in
+hidden fields and inline scripts. So an unchanged page is "already in Brain
+Bank" on the next send instead of a new copy (filter `bbc_stable_page` for a
+theme's own tokens). For the plugin's own read (its user agent), WooCommerce
+keeps the related products in order instead of shuffling them; visitors are
+not affected.
+
 Each request handles up to 5 products (or about 15 seconds): it reads their
 files, computes sha256, asks `files/check` once and sends only the files Brain
 Bank does not have yet (`files`, base64, one file per request). A file Brain
@@ -84,6 +105,36 @@ the files. Filter `bbc_send_files` (return false) turns the files off;
 `bbc_own_request_args` changes the request used to read the site's own pages
 (for example a site behind a password).
 
+## What is sent, and what is not (0.3.0)
+
+Each product's item holds its content, short description, terms,
+WooCommerce view, attachments and PDF links, and its **own** meta:
+
+- meta keys without a leading `_` (custom fields, ACF values), and the `_`
+  keys that describe the product: WooCommerce's fields (`_sku`, prices,
+  stock, sizes, images, attributes, ...) and the SEO title and description
+  (`_yoast_wpseo_*`). Filter `bbc_allowed_hidden_meta_keys` adds keys;
+- **never**: other plugins' `_` bookkeeping, and any key whose name looks
+  like a credential or session (`password`, `token`, `secret`, `api_key`,
+  `nonce`, `session`, `_transient`, ...; filter `bbc_secret_meta_pattern`),
+  not even when allowed above. PDF addresses in `_` meta still reach
+  `pdf_links` (only the addresses).
+
+Products visitors cannot see (draft, pending review, private) are sent only
+when **Also send products visitors cannot see** is ticked (off by default,
+also after an upgrade). **See what is sent** on a family row shows the exact
+item for its first product, and the meta keys left out (names only), without
+sending anything. Product counts on the screen are refreshed every 5 minutes.
+
+## Upgrade from 0.1.0 or 0.2.0
+
+Plugins, Add New, Upload Plugin, the 0.3.0 zip, then **Replace current with
+uploaded**. The saved connection stays. Do not delete the old version first:
+deleting runs `uninstall.php`, which removes the saved connection. Let a send
+that is under way finish first (or press **Start again** after the upgrade),
+because 0.3.0 sends less meta, so its parts differ from 0.2.0's. Then press
+**Send** on each family once: Brain Bank keeps the new, smaller copy.
+
 ## Requirements
 
 WordPress 6.4+, PHP 7.4+ with sodium (standard), WooCommerce for the
@@ -92,18 +143,30 @@ must be https, except localhost.
 
 Capability: `manage_options` (constant `BBC_CAPABILITY` to change).
 
-## Industry auto-assignment
+## Industry auto-assignment (RFID Canada site only)
 
-Brain Bank's plan keeps the switch that stops the site assigning every
-industry to products (`rfid_kb_disable_auto_industry_assignment()` in the RFID
-Knowledge Review plugin). This plugin shows whether that switch is running
-(Tools, Brain Bank); it does not carry a copy, because the original code is on
-the site and not in this repository. Keep RFID Knowledge Review active until
-the switch moves here.
+Brain Bank's plan keeps the switch that stops the RFID Canada site assigning
+every industry to products (`rfid_kb_disable_auto_industry_assignment()` in
+the RFID Knowledge Review plugin). The screen shows whether that switch is
+running **only on a site that has that plugin** (installed, active or not) or
+the switch; every other client sees nothing about it. Filter
+`bbc_show_industry_switch` forces it either way. The plugin does not carry a
+copy of the switch, because the original code is on the site and not in this
+repository.
 
 ## Test harness
 
-On a scratch WordPress with WooCommerce (never a real site):
+The whole test, as CI runs it on every push (job **Connector plugin**):
+a scratch WordPress + WooCommerce from GitHub, this plugin, a local Brain Bank
+on scratch databases, 231 seeded products, `checks.php`, a send of every
+family with pages, a second send (every file already there), a real
+"updating" answer then Resume, and a check of what Brain Bank stored.
+
+```
+DB_ROOT_PASSWORD=root connector/wordpress/tests/ci.sh
+```
+
+By hand, on a scratch WordPress with WooCommerce (never a real site):
 
 ```
 php connector/wordpress/tests/seed.php /path/to/wordpress
@@ -114,4 +177,4 @@ php connector/wordpress/tests/send-family.php /path/to/wordpress mount-on-metal-
 ```
 
 `tests/Feature/ConnectorPluginTest.php` (Brain Bank's own suite) checks that
-the plugin signs exactly like the server.
+the plugin signs exactly like the server, and names the same site files.

@@ -39,6 +39,7 @@ function bbc_settings_raw() {
 			'site_user'         => '',
 			'site_password_enc' => '',
 			'family_taxonomy'   => '',
+			'send_hidden'       => false,
 			'last_ping'         => array(),
 		)
 	);

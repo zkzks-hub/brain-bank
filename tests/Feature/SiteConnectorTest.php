@@ -135,6 +135,21 @@ class SiteConnectorTest extends TestCase
         $this->signed('POST', '/api/connector/ping', [], $connector, $secret)->assertForbidden()->assertJson(['error' => 'connector_off']);
     }
 
+    /** Plugin 0.3.0 waits as long as Retry-After says instead of guessing (docs/CONNECTOR.md). */
+    public function test_too_many_requests_says_when_to_try_again(): void
+    {
+        [$connector, $secret] = $this->connector();
+
+        for ($i = 0; $i < 120; $i++) {
+            $this->signed('POST', '/api/connector/ping', [], $connector, $secret)->assertOk();
+        }
+        $refused = $this->signed('POST', '/api/connector/ping', [], $connector, $secret)
+            ->assertStatus(429)->assertExactJson(['error' => 'rate_limited']);
+        $wait = (int) $refused->headers->get('Retry-After');
+        $this->assertGreaterThan(0, $wait);
+        $this->assertLessThanOrEqual(60, $wait);
+    }
+
     public function test_a_company_without_a_running_contract_is_refused(): void
     {
         [$connector, $secret] = $this->connector($this->company('Lapsed Labels', ['status' => 'ended']));
