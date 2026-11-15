@@ -1,14 +1,26 @@
 name: Build
 
-# Every push: run the tests on MariaDB.
-# Push to main (a merge): after the tests pass, publish main plus vendor/ to
-# the deploy branch. The hosting auto-deploys the deploy branch, so the server
-# never runs Composer and gets exactly the files that were tested.
+# Every push: run the tests on MariaDB, twice (as developed, and with the
+# route cache the server gets), and check the dependencies for known
+# security advisories.
+# Push to main (a merge): after the tests pass, publish main plus vendor/ and
+# the route cache to the deploy branch. The hosting auto-deploys the deploy
+# branch, so the server never runs Composer and gets exactly the files that
+# were tested. Its cron runs the migrations within a minute; until then the
+# site answers "updating" (docs/SETUP.md, "After each deploy").
+#
+# Roll back: Actions, Build, Run workflow on main, with "redeploy" set to an
+# earlier main commit. That commit is tested and published again.
 
 on:
   push:
     branches-ignore: [deploy]
   workflow_dispatch:
+    inputs:
+      redeploy:
+        description: 'Roll back: an earlier commit of main to publish again (empty: the latest main)'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -31,6 +43,16 @@ jobs:
           --health-interval=5s --health-timeout=5s --health-retries=20
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.redeploy || github.sha }}
+          fetch-depth: 0
+
+      - name: Only commits of main are redeployed
+        if: inputs.redeploy != ''
+        env:
+          REDEPLOY: ${{ inputs.redeploy }}
+        run: |
+          git merge-base --is-ancestor HEAD origin/main || { echo "::error::$REDEPLOY is not a commit of main"; exit 1; }
 
       - name: PHP version
         run: php -v | head -1 && php -m | grep -qi pdo_mysql
@@ -46,8 +68,21 @@ jobs:
       - name: Dependencies
         run: composer install --no-interaction --no-progress --prefer-dist
 
+      # A new advisory stops deploys until the package is updated; a roll back
+      # to a commit that was already tested is not held up by it.
+      - name: Known security advisories
+        if: inputs.redeploy == ''
+        run: composer audit --no-interaction --locked
+
       - name: Tests
         run: vendor/bin/phpunit
+
+      - name: Tests with the route cache (as deployed)
+        if: inputs.redeploy == ''
+        run: |
+          php artisan route:cache
+          vendor/bin/phpunit
+          php artisan route:clear
 
   deploy:
     needs: test
@@ -55,11 +90,27 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.redeploy || github.sha }}
 
       - name: Production dependencies
         run: composer install --no-dev --no-interaction --no-progress --prefer-dist --optimize-autoloader
 
+      # The route cache is built here and shipped, so every deploy brings its
+      # own and the server never keeps a stale one. Not the config cache: it
+      # would freeze the server's .env. Not packages.php or services.php: the
+      # server already has untracked copies, and a pull refuses to overwrite
+      # untracked files.
+      - name: Route cache
+        run: |
+          routes=$(php artisan route:list --json | jq length)
+          php artisan route:cache
+          cached=$(php artisan route:list --json | jq length)
+          test "$routes" -gt 0 && test "$routes" = "$cached" || { echo "::error::route cache has $cached routes, the app $routes"; exit 1; }
+
       - name: Publish to the deploy branch
+        env:
+          REDEPLOY: ${{ inputs.redeploy }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -67,15 +118,17 @@ jobs:
 
           # Without composer.json the hosting has nothing to run Composer on.
           git rm -q --cached composer.json
-          git add -f vendor
+          git add -f vendor bootstrap/cache/routes-v7.php
           tree=$(git write-tree)
+          sha=$(git rev-parse HEAD)
+          if [ -n "$REDEPLOY" ]; then message="Roll back to ${sha::7}"; else message="Deploy ${sha::7}"; fi
 
           # Each deploy commit sits on the previous one, so the hosting's pull
           # is always a fast-forward. The second parent is the main commit.
           if parent=$(git rev-parse -q --verify refs/remotes/origin/deploy); then
-            commit=$(git commit-tree "$tree" -p "$parent" -p "$GITHUB_SHA" -m "Deploy ${GITHUB_SHA::7}")
+            commit=$(git commit-tree "$tree" -p "$parent" -p "$sha" -m "$message")
           else
-            commit=$(git commit-tree "$tree" -p "$GITHUB_SHA" -m "Deploy ${GITHUB_SHA::7}")
+            commit=$(git commit-tree "$tree" -p "$sha" -m "$message")
           fi
           git push origin "$commit:refs/heads/deploy"
-          echo "deploy is now $commit (main ${GITHUB_SHA::7})"
+          echo "deploy is now $commit ($message)"

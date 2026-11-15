@@ -4,6 +4,7 @@
     Phones: top bar with the mark, the workspace and the account menu, and a tab bar at the bottom, in thumb reach.
     No scripts: the account menu is a <details> element.
     Pages pass $active (the navigation key), and may pass $workspace and $sample.
+    $healthAlerts (view composer, Super Admin only): background work that stopped (App\Support\Health).
     The workspace (company) comes from App\Tenancy\Workspace: a member with several companies, and the
     Super Admin, get a workspace menu to switch.
 --}}
@@ -136,6 +137,15 @@
         </header>
 
         <main id="main" class="shell-content">
+            @if ($healthAlerts ?? [])
+                <div class="alert alert-error" role="status">
+                    <x-icon name="alert-triangle" />
+                    <span class="stack-xs">
+                        <strong>Background work needs attention.</strong>
+                        <span>{{ implode('. ', $healthAlerts) }}. Run <code>php artisan brainbank:check</code> over SSH to see why.</span>
+                    </span>
+                </div>
+            @endif
             @if ($user->is_super_admin && $current?->tenant && ! $current->tenant->hasAccess())
                 <p class="alert alert-warning"><x-icon name="alert-triangle" /><span><strong>{{ $current->tenant->name }} has no running contract.</strong> Its members cannot use the workspace. You see it as the Super Admin.</span></p>
             @endif

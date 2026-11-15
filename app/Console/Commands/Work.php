@@ -2,8 +2,11 @@
 
 namespace App\Console\Commands;
 
+use App\Support\Deploy;
+use App\Support\Health;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Queue;
 
 /**
  * The background worker (docs/SETUP.md, cron line 2, every minute). Works the
@@ -15,6 +18,11 @@ use Illuminate\Support\Facades\Cache;
  * At most two run at once: a run starts a job until MAX_TIME and a job lasts
  * at most JOB_TIMEOUT_CEILING, so a run ends before the next-but-one starts.
  * The database queue hands each job to one worker only.
+ *
+ * Each run also migrates a fresh deploy (App\Support\Deploy) and watches the
+ * scheduler (App\Support\Health). While a deploy waits for its migrations
+ * the run takes no job, and a deploy that lands during a run ends it after
+ * the current job: new code never works a job on old tables.
  */
 class Work extends Command
 {
@@ -38,11 +46,33 @@ class Work extends Command
 
     public function handle(): int
     {
+        $previous = Health::lastRun('worker');
         Cache::forever(self::HEARTBEAT, [
             'at' => now()->toIso8601String(),
             'php' => PHP_VERSION,
             'limits' => self::limitsEnforced(),
         ]);
+
+        $ready = Deploy::migrate();
+        Health::watch('worker', $previous);
+        if (! $ready) {
+            $this->line('Held: a deploy waits for its database changes (php artisan brainbank:check).');
+
+            return self::SUCCESS;
+        }
+
+        // A deploy that lands during this run: finish the current job, take no other.
+        $fingerprint = Deploy::fingerprint();
+        $landed = function () use ($fingerprint) {
+            if (Deploy::fingerprint() === $fingerprint) {
+                return true;
+            }
+            $this->laravel['queue.worker']->shouldQuit = true;
+
+            return false;
+        };
+        Queue::looping($landed);
+        Queue::after(fn () => $landed());
 
         return $this->call('queue:work', [
             'connection' => 'database',

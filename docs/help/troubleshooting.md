@@ -26,6 +26,14 @@ screens: []
 | The browser asks for a user name and password before the sign-in page | This is the site password of the installation. Use the one you were given. |
 | Invitation link "no longer works" | Ask for the invitation to be sent again. See [Joining by invitation](joining-by-invitation.md). |
 
+## Updates and background work
+
+| Problem | Fix |
+|---|---|
+| "Brain Bank is being updated" | A new version is being installed. It usually takes about a minute. Nothing you saved is lost: press **Try again**. Still there after 10 minutes: tell the Super Admin. |
+| Super Admin: "Background work needs attention" | A cron line has stopped: emails, checks and fetches wait. Run `php artisan brainbank:check` on the server and see the setup guide (docs/SETUP.md, Alerts). |
+| Super Admin: an email says "An update could not finish" | The new version's database changes failed. Everyone sees "updating" until it is fixed. The email names the error. |
+
 ## Access
 
 | Problem | Fix |

@@ -19,8 +19,8 @@ class HelpDocsTest extends TestCase
 
     private const SECTIONS = ['start', 'account', 'company', 'platform', 'ai', 'catalog', 'reference'];
 
-    /** Named routes that are not screens a person uses. */
-    private const NOT_SCREENS = ['/^connector\./', '/^storage\./', '/^ignition\./'];
+    /** Named routes that are not screens a person uses. generated::: unnamed routes under route:cache (the deploy branch). */
+    private const NOT_SCREENS = ['/^connector\./', '/^storage\./', '/^ignition\./', '/^generated::/'];
 
     /** @return array<string, array{meta: array<string, string|list<string>>, body: string}> file name => page */
     private function pages(): array

@@ -22,8 +22,13 @@ domains/honeydew-louse-397902.hostingersite.com/
    and pull: edits made on the server to tracked files are lost; untracked
    files stay). `deploy` has no `composer.json`, so the server never runs
    Composer and gets exactly what was tested.
+4. Within a minute, cron runs the new migrations by itself. Until they have
+   run, every page answers "Brain Bank is being updated" (HTTP 503) and the
+   worker takes no job, so new code never runs on old tables. See
+   [After each deploy](#after-each-deploy).
 
-Never commit to `deploy` by hand.
+Never commit to `deploy` by hand. CI also refuses dependencies with a known
+security advisory (`composer audit`): update the package, then merge.
 
 ## First-time setup
 
@@ -128,14 +133,16 @@ php artisan brainbank:check
 ```
 
 Every line should say OK, including the two cron lines (scheduler and queue
-worker in the last 5 minutes), the job time limits, and no job waiting longer
-than 10 minutes. Then open the site: the browser asks for the site
+worker in the last 5 minutes), the job time limits, no job waiting longer
+than 10 minutes, and "Database matches the code". NOTE lines are advice:
+alert emails need step 8, and the outside check is in [Alerts](#alerts). Then open the site: the browser asks for the site
 password, then the sign-in screen appears. Any other address sends you back
 to it.
 
-**8. Email (optional, for invitations and password links).** With
+**8. Email (for alerts, invitations and password links).** With
 `MAIL_MAILER=log` nothing is sent: the company page shows each invitation
-link once so you can send it yourself, and password links go to the log.
+link once so you can send it yourself, password links go to the log, and
+the Super Admin is not told when background work stops (see [Alerts](#alerts)).
 To send real email, create a mailbox in hPanel (Emails) and set in `.env`:
 
 ```
@@ -168,9 +175,76 @@ also says when a sign-in arrived with a forwarded address.
 
 ## After each deploy
 
-When a merge adds migrations, run `php artisan migrate --force` over SSH.
-Do not run `config:cache` or `route:cache`: a cached config would hide changes
-to `.env` and survives deploys.
+Nothing to do. When a deploy brings migrations (`App\Support\Deploy`):
+
+1. Hostinger pulls the code. From that moment every page, the API and the site
+   connector answer "updating" (503, `Retry-After: 30`), with a **Try again**
+   button (no automatic reload, for screen reader users). The check is one folder listing and one small file
+   (`bootstrap/cache/schema-current`), no database.
+2. The next cron minute (the scheduler or the worker, whichever runs first)
+   runs `php artisan migrate --force --isolated`. The site opens again, and
+   `brainbank:check` shows "Database matches the code".
+3. If a migration fails, it is not tried again by itself (it may have done half
+   its work, and MySQL cannot undo table changes). The site keeps answering
+   "updating" and the Super Admins get an email with the error. Read the
+   error, fix the cause (often a new PR), then run by hand:
+
+   ```sh
+   php artisan migrate --force --isolated
+   ```
+
+To migrate only by hand, set `BRAINBANK_AUTO_MIGRATE=false` in `.env`: the
+site then shows "updating" after such a deploy until you run the command, and
+you get an email saying so.
+
+**Rules for new migrations**, so a roll back stays possible: add tables and
+columns first and remove old ones in a later release; never rename or drop
+in the same release that stops using them; keep data changes repeatable.
+
+**Roll back.** GitHub, Actions, **Build**, **Run workflow** on `main`, with
+**redeploy** set to the earlier `main` commit (its short id is in the deploy
+commit message, "Deploy abc1234"). The workflow tests that commit and
+publishes it as a new deploy commit ("Roll back to abc1234"); Hostinger pulls
+it as usual. Migrations are not reversed: the older code runs on the newer
+tables, which is why migrations only add. Undo one by hand only when you
+know it is safe (`php artisan migrate:rollback --step=1 --force`).
+
+**Caches.** The deploy brings its own route cache
+(`bootstrap/cache/routes-v7.php`). Do not run `config:cache`, `route:cache`
+or `optimize` on the server: a cached config would hide changes to `.env`,
+and a route cache made there would be overwritten by the next deploy.
+
+## Alerts
+
+The Super Admins get an email (`App\Support\Health`), sent at once, never
+queued:
+
+| When | Email |
+|---|---|
+| The worker (cron line 2) has not run for 5 minutes | "The background worker stopped" (the scheduler notices) |
+| The scheduler (cron line 1) has not run for 5 minutes | "The scheduler stopped" (the worker notices) |
+| A job has waited 10 minutes although the worker runs | "Background jobs are waiting" |
+| A deploy's migrations failed, or wait for a manual migrate | "An update could not finish" |
+| Errors were reported, or jobs failed after all tries | One email with counts, class and place (never the page address or message), at most once an hour; details in `storage/logs` |
+| Both cron lines stopped together and run again | "Background work was stopped" with the times |
+
+Each problem gives one email when it starts, a reminder a day while it lasts,
+and one when it ends. While a cron line has stopped, the Super Admin also sees
+a red "Background work needs attention" line on every page. The emails need
+real email (step 8); `brainbank:check` shows where they go and the last one
+sent.
+
+**Outside check (recommended).** If both cron lines stop, or the whole server
+is down, Brain Bank cannot send anything. A free cron monitor closes that gap:
+create a check with a 1-minute period and a few minutes' grace at a service
+such as healthchecks.io, and put its ping address in `.env`:
+
+```
+BRAINBANK_PING_URL=https://hc-ping.com/your-check-id
+```
+
+The scheduler opens it every minute (https only, 5-second limit, nothing
+sent but the request). When the pings stop, the service emails you.
 
 ## What is protected, and where
 
