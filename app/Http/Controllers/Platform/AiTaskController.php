@@ -6,6 +6,7 @@ use App\Ai\Caps;
 use App\Ai\Providers;
 use App\Ai\TaskRunner;
 use App\Ai\Tasks;
+use App\Ai\TryGuard;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityEntry;
 use App\Models\AiCall;
@@ -54,7 +55,7 @@ class AiTaskController extends Controller
             'sampleInput' => Tasks::sample($task),
             'tried' => $tried && ($tried['task'] ?? null) === $task ? $tried : null,
             'tryCalls' => $tryCalls,
-            'calls' => AiCall::query()->with(['aiModel.provider', 'tenant'])->where('task', $task)->orderByDesc('id')->limit(10)->get(),
+            'calls' => AiCall::query()->with(['aiModel.provider', 'tenant', 'user', 'triedBy'])->where('task', $task)->orderByDesc('id')->limit(10)->get(),
         ]);
     }
 
@@ -101,14 +102,20 @@ class AiTaskController extends Controller
         return redirect()->route('platform.ai.tasks.show', $task)->with('status', $created || $after ? 'Routing saved.' : 'Nothing changed.');
     }
 
-    /** Runs the task on its sample input, on one model, through the whole contract. Spends tokens. */
+    /**
+     * Runs the task on its sample input, on one model, through the whole contract.
+     * Spends tokens. One try per task at a time, within config('ai.try_budget') seconds (M9).
+     */
     public function try(Request $request, TaskRunner $runner, string $task): RedirectResponse
     {
         $data = $request->validate(['model' => ['required', 'integer', Rule::exists('ai_models', 'id')->where('active', true)]]);
         $model = AiModel::with('provider')->findOrFail($data['model']);
 
-        @set_time_limit(150);
-        $run = $runner->run($task, Tasks::sample($task), tenant: null, model: $model, budget: 100, user: $request->user());
+        $run = TryGuard::run('task:'.$task, fn (int $seconds) => $runner->run($task, Tasks::sample($task), tenant: null, model: $model,
+            budget: $seconds, user: $request->user(), triedBy: $request->user()));
+        if ($run === null) {
+            return redirect()->route('platform.ai.tasks.show', $task)->with('warning', TryGuard::BUSY);
+        }
 
         return redirect()->route('platform.ai.tasks.show', $task)
             ->with('ai_try', ['task' => $task, 'run' => $run->run, 'ok' => $run->ok, 'error' => $run->error, 'data' => $run->data, 'model' => $model->label])

@@ -74,7 +74,8 @@ class AiBoost extends Model
     /** US dollars spent under this boost so far. */
     public function spent(): float
     {
-        return (float) AiCall::query()->where('ai_boost_id', $this->id)->sum('cost');
+        // A Super Admin's try runs under the boost but does not use it up.
+        return (float) AiCall::query()->where('ai_boost_id', $this->id)->whereNull('tried_by')->sum('cost');
     }
 
     public function used(): bool

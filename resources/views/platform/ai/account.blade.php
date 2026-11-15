@@ -77,7 +77,7 @@
 
         <section class="card stack" aria-labelledby="try">
             <h2 id="try">Try as {{ $membership->user->name }}</h2>
-            <p class="muted">Sends the "Answer a question" sample with this person's model, effort, budget and boosts. It costs what a real request costs and counts toward their budget and the company's cap. The sample holds no company data.</p>
+            <p class="muted">Sends the "Answer a question" sample with this person's model, effort, budget and boosts. It costs what a real request costs and counts toward the company's cap, but not toward their budget or a boost. The calls are marked as your try and the company log records it. It stops after {{ \App\Ai\TryGuard::seconds() }} seconds. The sample holds no company data.</p>
             <form method="post" action="{{ route('platform.ai.accounts.try', $membership) }}">
                 @csrf
                 <button type="submit" class="btn btn-secondary"><x-icon name="arrow-right" />Try</button>

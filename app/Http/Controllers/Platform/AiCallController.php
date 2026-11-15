@@ -31,7 +31,7 @@ class AiCallController extends Controller
 
         return view('platform.ai.calls', [
             'active' => 'ai',
-            'calls' => (clone $query)->with(['aiModel.provider', 'tenant', 'user'])->orderByDesc('id')->simplePaginate(50)->withQueryString(),
+            'calls' => (clone $query)->with(['aiModel.provider', 'tenant', 'user', 'triedBy'])->orderByDesc('id')->simplePaginate(50)->withQueryString(),
             'totals' => (clone $query)->selectRaw('count(*) as calls, coalesce(sum(cost), 0) as cost, coalesce(sum(input_tokens), 0) as input_tokens, coalesce(sum(output_tokens), 0) as output_tokens')->first(),
             'companies' => Tenant::query()->orderBy('name')->get(['id', 'name']),
             'filter' => ['task' => $task, 'outcome' => $outcome, 'company' => $company],

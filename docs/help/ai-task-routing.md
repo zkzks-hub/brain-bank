@@ -38,7 +38,9 @@ of providers that may receive internal knowledge can be chosen.
 **Try on the sample** sends the task's built-in sample input to one model you
 choose, through the whole process: answer check, one repair request, retries.
 It spends tokens and is recorded in Calls. **No company data is sent.** Open
-**Sample input** to see what is sent.
+**Sample input** to see what is sent. A try stops after 45 seconds, so a slow
+model on a long task may end with "The time for this run ran out"; real work
+in the background has more time. Only one try per task runs at a time.
 
 The result shows the outcome, tokens, cost and time, and the data the model
 returned, or the reason it failed. If it took more than one request, each one

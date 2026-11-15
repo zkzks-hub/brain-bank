@@ -47,7 +47,10 @@ return [
     |
     */
 
-    'encrypt' => env('SESSION_ENCRYPT', false),
+    // On by default (quality review L1): a session row can hold a one-time
+    // flash such as a new connector secret, an invitation link or new recovery
+    // codes, so it is encrypted with APP_KEY in the sessions table.
+    'encrypt' => env('SESSION_ENCRYPT', true),
 
     /*
     |--------------------------------------------------------------------------

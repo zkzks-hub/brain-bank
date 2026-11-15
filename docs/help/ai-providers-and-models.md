@@ -54,6 +54,12 @@ abcd"). To replace the key, edit the provider and paste the new one. Leave the
 field empty to keep the saved key. Changing the key is recorded in the log as
 "(changed)", never the key itself.
 
+A saved key is only ever sent to the host it was saved for. If you change the
+**Address** to another host, Brain Bank asks for the key again. Private or
+local addresses (for example 10.x, 192.168.x or localhost) are refused, and a
+provider that answers with a redirect fails the test with "answered with a
+redirect": check the address in the provider's documentation.
+
 ## Add a model
 
 1. On the provider's page, press **Add model**.

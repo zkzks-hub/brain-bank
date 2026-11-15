@@ -18,6 +18,13 @@ System plan section 8. Built in parts during S3; this file says what exists.
   "Key (changed)", never the key. Error texts from providers are cleaned of
   the key and anything shaped like one. A key that no longer decrypts (APP_KEY
   changed) fails with a clear message instead of an error page.
+- **Where a key may go** (quality review M4). A saved key belongs to the host
+  (and port) of its address: an edit that moves the address to another host
+  must type the key again. Only public addresses are accepted, on save and on
+  every request (`App\Support\PublicHost`: no private, local, link-local,
+  carrier-grade or reserved ranges), and each request is pinned to the
+  address checked. Redirects are never followed: a 3xx answer fails with
+  "answered with a redirect", because the key header would go along.
 - **Test connection** lists the models the key can use (no tokens spent),
   and names saved models the key cannot see. The result is kept on the
   provider and logged (`ai.provider_tested`, platform entry).
@@ -100,7 +107,15 @@ JSON; `reasoning_effort` none/low/high/max). Plan 8.2's assumption holds.
 - **Time.** The queue worker (`brainbank:work`, its own cron line) gives a job
   45 s unless the job names its own limit (at most 50 s). A queued AI job must
   call `run(..., budget: 40)` so the run ends inside it; each request's time
-  limit is cut to what is left of the budget. "Try" uses 100 s.
+  limit is cut to what is left of the budget.
+- **Try buttons** (quality review M9, L9) run inside the page request, so they
+  get `ai.try_budget` (45 s), under common web server and proxy limits, and
+  one try per task or person at a time (`App\Ai\TryGuard`; a second press
+  says a try is running). Every call of a try has `ai_calls.tried_by` = the
+  Super Admin. A try on a person runs with their settings and is listed under
+  their name ("Try by … as …" in Calls), counts toward the company and
+  provider caps, but not toward their monthly budget or a boost's cost limit.
+  The company log gets `ai.account_tried` with the Super Admin as actor.
 
 ## Caps and usage (S3 part 3, built)
 

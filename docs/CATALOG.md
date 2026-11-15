@@ -115,9 +115,11 @@ the Sources screen groups those by host with an **Allow** button.
 
 ### Fetch rules (`App\Catalog\Fetcher`)
 
-http(s) only; the host and every redirect (at most 3) must be on the allowed
-list; every address of the host must be public (no private, local or reserved
-ranges) and the connection is pinned to the address checked; 5 s to connect,
+http(s) only, on ports 80 and 443 only; the host and every redirect (at most
+3) must be on the allowed list; every address of the host must be public
+(`App\Support\PublicHost`: no private, local, link-local, carrier-grade
+100.64.0.0/10, reserved or multicast ranges) and the connection is pinned to
+the address checked; 5 s to connect,
 15 s for the whole fetch, every redirect included (`Fetcher::DEADLINE`); at
 most 8 MB; only web pages, PDFs (also when sent as
 `octet-stream`) and plain text are kept. User agent `BrainBankSnapshot/1.0`.

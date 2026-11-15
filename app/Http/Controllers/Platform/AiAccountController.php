@@ -7,6 +7,7 @@ use App\Ai\Caps;
 use App\Ai\Providers;
 use App\Ai\TaskRunner;
 use App\Ai\Tasks;
+use App\Ai\TryGuard;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityEntry;
 use App\Models\AiBoost;
@@ -159,14 +160,26 @@ class AiAccountController extends Controller
     /**
      * Runs the "Answer a question" sample as this person: their model, effort,
      * budget and boosts. It costs what a real request costs and counts toward
-     * their budget and their company's cap. The sample holds no company data.
+     * the company's and the provider's caps, but not toward the person's budget
+     * or boost: the calls are marked as the Super Admin's try, and the company
+     * log says who pressed it (quality review L9). The sample holds no company data.
+     * One try per person at a time, within config('ai.try_budget') seconds (M9).
      */
     public function try(Request $request, TaskRunner $runner, Membership $membership): RedirectResponse
     {
         $membership->load(['tenant', 'user', 'department']);
-        @set_time_limit(150);
-        $run = $runner->personal($membership, 'answer', Tasks::sample('answer'), budget: 100);
+        $run = TryGuard::run('account:'.$membership->id, fn (int $seconds) => $runner->personal(
+            $membership, 'answer', Tasks::sample('answer'), budget: $seconds, triedBy: $request->user()));
+        if ($run === null) {
+            return back()->with('warning', TryGuard::BUSY);
+        }
         $last = $run->last();
+        ActivityEntry::record('ai.account_tried', tenant: $membership->tenant, subject: $membership, after: array_filter([
+            'person' => $membership->user->name,
+            'model' => $last?->aiModel ? $last->aiModel->provider->name.' · '.$last->aiModel->label : null,
+            'result' => $run->ok ? 'Valid data' : mb_substr((string) $run->error, 0, 200),
+            'cost' => '$'.number_format($run->cost(), 4),
+        ], fn ($value) => $value !== null));
 
         return back()->with('ai_account_try', [
             'membership' => $membership->id, 'ok' => $run->ok, 'error' => $run->error, 'notice' => $run->notice, 'paused' => $run->paused,

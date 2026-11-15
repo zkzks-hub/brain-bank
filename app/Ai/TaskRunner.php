@@ -69,9 +69,10 @@ final class TaskRunner
      * @param  ?string  $effort  our effort step for this run; else the route's, else the task's
      * @param  bool  $internal  the inputs hold internal knowledge although the task is public (internal test questions)
      * @param  ?int  $budget  seconds the whole run may take, retries and fallback included
+     * @param  ?User  $triedBy  the Super Admin pressing a "Try": the calls are marked as a try
      */
     public function run(string $task, array $inputs, ?Tenant $tenant, ?AiModel $model = null, ?string $effort = null,
-        bool $internal = false, ?int $budget = null, ?User $user = null): TaskRun
+        bool $internal = false, ?int $budget = null, ?User $user = null, ?User $triedBy = null): TaskRun
     {
         $personal = $this->pending;
         $this->pending = null;
@@ -94,11 +95,11 @@ final class TaskRunner
         $this->stopped = null;
         $this->paused = false;
         $this->limits = $personal['limits'] ?? [];
-        $this->after = $personal['after'] ?? null;
+        $this->after = $triedBy ? null : ($personal['after'] ?? null); // a try never uses up a budget
         $this->notice = $personal['notice'] ?? null;
         $this->context = [
             'tenant_id' => $tenant?->id, 'task' => $task, 'prompt_version' => $definition['version'],
-            'effort' => $effort, 'user_id' => ($user ?? auth()->user())?->id,
+            'effort' => $effort, 'user_id' => ($user ?? auth()->user())?->id, 'tried_by' => $triedBy?->id,
             'personal' => $personal !== null, 'ai_boost_id' => $personal['boost']?->id ?? null,
         ];
 
@@ -296,10 +297,11 @@ final class TaskRunner
      * Requests under a boost count toward the boost's cost limit, not the budget.
      *
      * @param  ?string  $effort  the step the person asked for; else their default
+     * @param  ?User  $triedBy  a Super Admin trying the person's settings: not counted in their budget or boost
      *
      * @throws InvalidArgumentException for a task people do not use directly
      */
-    public function personal(Membership $membership, string $task, array $inputs, ?string $effort = null, ?int $budget = null): TaskRun
+    public function personal(Membership $membership, string $task, array $inputs, ?string $effort = null, ?int $budget = null, ?User $triedBy = null): TaskRun
     {
         if (empty(Tasks::get($task)['personal'])) {
             throw new InvalidArgumentException("The {$task} task is not one people use directly.");
@@ -332,6 +334,6 @@ final class TaskRunner
         $this->pending = ['model' => $plan['model'], 'boost' => $plan['boost'], 'blocked' => $plan['blocked'],
             'notice' => $plan['notice'], 'limits' => $limits, 'after' => $after];
 
-        return $this->run($task, $inputs, $membership->tenant, effort: $plan['effort'], budget: $budget, user: $membership->user);
+        return $this->run($task, $inputs, $membership->tenant, effort: $plan['effort'], budget: $budget, user: $membership->user, triedBy: $triedBy);
     }
 }
