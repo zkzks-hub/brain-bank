@@ -504,3 +504,101 @@ giving back (and the hand-back when the assignee is paused), refusals, who may
 see and give, tenant isolation of cards and gaps, the queue's query count, the
 three kinds of gaps closing and re-opening, dismiss/reopen, K1 only.
 `CardsTest` checks the question gap after drafting.
+
+## Review app, part 1: sessions and decisions (S7)
+
+System plan screens B2 (home) and B4 (card session), phone first, inside the
+current company. Help page: `docs/help/reviewing-cards.md`. The S1 prototype
+(`ReviewSessionController`, sample cards) is gone; `/review` is the real app.
+
+### Tables (migration `2026_11_15_000800_create_review_tables`)
+
+- `review_sessions`: one sitting of one person. `catalog_family_id` (one
+  family, or empty: everything waiting), `status` open / ended, `end_reason`
+  (cards, time, empty, stopped, idle), `on_behalf` + `on_behalf_reason`,
+  `card_id` + `shown_at` (the card on the screen, held from other reviewers),
+  `decided` (decisions incl. skips, minus undone), `seconds` (time on cards),
+  `started_at`, `last_at`, `ended_at`.
+- `reviews`: one row per decision, never edited except `undone_at`. `action`
+  approve / correct / reject / internal / forward / skip, `fact_id`,
+  `fact_event_id` (the history line it wrote), `forwarded_to`, `before` /
+  `after` (`card`: status, note, reviewed_*, outcome, final_statement,
+  assignee fields; `fact`: status, own value, reviewed_*, visibility, hold),
+  `statement` (a drafted answer as corrected), `reason`, `reach` (topic,
+  given, outside, behalf), `seconds`, `fast` (approval under 3 s).
+- `cards` gains `reviewed_by`, `outcome` (approved, corrected, rejected,
+  internal) and `final_statement`.
+- `facts` gains `held_internal_by` / `held_internal_at`: a reviewer said "true,
+  keep internal". The desk fact page warns; making the fact public lifts the
+  hold and its history line says so (`FactDesk::visibility`).
+
+### Code (`App\Knowledge\Review`)
+
+- Who: `canReview()` = Super Admin inside a company, or an active member with
+  R1. `onBehalf()` = Super Admin or platform team department (plan 5.6): a
+  reason is required at the start and is prefixed to every fact decision's
+  reason ("On the company's behalf: ..."), cards get the note, reviews get
+  `reach = behalf`.
+- `waiting()`: `Routing::queue($membership)`; the Super Admin gets every
+  waiting card. `suggestions()`: one grouped query: total, minutes (45 s a
+  card), up to three families ordered by lowest lane (conflicts first), then
+  most cards.
+- Limits: `MAX_CARDS` 20, `MAX_SECONDS` 600 (time on cards, each capped at
+  `CARD_SECONDS_CAP` 300), `IDLE_MINUTES` 30 (ended as idle by `open()`),
+  `HOLD_SECONDS` 300 (a card on another open session's screen is skipped by
+  `candidates()`). One open session per person: `start()` ends earlier ones.
+- `current()`: the card on the screen while it still waits for the person,
+  else the next candidate (waiting for them, in the session's family, not
+  reviewed in this session, not on another screen), stored as `card_id`.
+- `decide()`: one transaction; session and card locked. A press for a card
+  that is not `card_id` does nothing (double press, old page, another
+  company's card). A card no longer waiting or no longer reaching the person
+  ("someone else decided") moves on. Fact cards go through `FactDesk::decide`
+  (history, desk log entry `knowledge.fact_*` with `card`, `session` and
+  `on_behalf` in `after`); correcting to the sources' own value is an
+  approval; a conflict's correction can pick a source's value (`pick=s<statement
+  id>`, reason given by the pick). Keep internal = approve if not settled +
+  `FactDesk::hold`. Drafted answers: `card_approved`, `card_corrected`,
+  `card_rejected`, `card_internal` log entries. Forward: to a
+  `Queue::reviewers()` person other than oneself, sets `assignee_id`, logs
+  `knowledge.card_forwarded`. Skip: no log entry.
+- `undo()`: only the person's own decision in that session, once. Refused when
+  the card's fields differ from `after.card`, or the fact's last history line
+  is not `fact_event_id` (`FactDesk::restore` writes `review_undone`). Logs
+  `knowledge.card_decision_undone`. The undone card comes back on the screen
+  of an open session.
+- `evidence()`: the fact and every source (fact cards) or each cited fact's
+  best agreeing quote (drafts), products, and the conflict's distinct values;
+  seven queries whatever the card rests on.
+- Log: `review.session_started` (family, on_behalf), `review.session_ended`
+  (cards, minutes, ended). Activity log areas gain "Knowledge desk" and
+  "Review sessions".
+
+### Screens
+
+- `/review` (B2): open session (Go on, End it), waiting count and minutes,
+  **Start with the first cards**, up to three families with **Start**, this
+  week's sessions, minutes and decided cards; on-behalf people get one form
+  with the family choice and the reason. The dashboard shows the same count or
+  the open session.
+- `/review/sessions/{id}` (B4): focus screen without the shell; progress bar,
+  End; the card (kind chip, Draft for drafts, topic, product, statement,
+  sources with value, quote, host, page, Open link, Disagrees), why it reached
+  the person; the action bar (Correct, Skip, More: Forward, True keep internal,
+  Not true; Approve) fixed at the bottom on phones; each step a form under
+  the card (`?step=`); the notice with Undo after each decision. When the
+  session ends: Session done, counts, Another session, every decision with
+  Undo.
+- Nav: Review (rail and tab bar) only for `canReview()`.
+
+### Tests
+
+`tests/Feature/ReviewAppTest.php` (13): who opens it (no R1, CEO, paused,
+Super Admin on the platform, someone else's session), home suggestions and
+the dashboard, approve and undo with the fact history and log, correcting by
+pick or typed value, every decision on drafted answers and the summary,
+keep internal and the desk hold, forward and skip (and their undo), two
+reviewers on one topic and a card decided on the desk meanwhile, the 20 card,
+10 minute and idle limits, undo refused after a change, the Super Admin on the
+company's behalf, tenant isolation, and the card screen's query count.
+`tests/Support/BuildsKnowledge.php` holds the catalog helpers.

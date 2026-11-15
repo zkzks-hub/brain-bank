@@ -97,6 +97,7 @@ class FactController extends Controller
             'events' => $events,
             'card' => Card::query()->where('tenant_id', $company->id)->where('card_key', Cards::key($fact->id))->first(['id', 'status', 'kind', 'topic', 'reviewed_at']),
             'reviewer' => $fact->reviewed_by ? User::query()->find($fact->reviewed_by, ['id', 'name', 'is_super_admin']) : null,
+            'holder' => $fact->held_internal_by ? (User::query()->whereKey($fact->held_internal_by)->value('name') ?? 'A reviewer') : null,
             'canDecide' => $user->holds('K1', $company),
             'canPublish' => $user->holds('K3', $company),
             'canBulk' => $user->holds('K2', $company),

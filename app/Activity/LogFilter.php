@@ -27,6 +27,8 @@ final class LogFilter
         'log' => ['Log opened and exported', ['activity.']],
         'ai' => ['AI providers, routing and caps', ['ai.']],
         'site' => ['Site connection and catalog', ['connector.', 'catalog.']],
+        'knowledge' => ['Knowledge desk', ['knowledge.']],
+        'review' => ['Review sessions', ['review.']],
     ];
 
     private function __construct(

@@ -80,15 +80,16 @@ final class FactDesk
      * Approve, correct, reject or send back one fact.
      *
      * @param  array{value?: ?string, unit?: ?string, reason?: ?string}  $input
+     * @param  array<string, mixed>  $context  added to the activity log entry (the review app: the card and the session)
      * @return string what happened, for the person
      *
      * @throws ValidationException
      */
-    public static function decide(Fact $fact, User $actor, Tenant $company, string $action, array $input = []): string
+    public static function decide(Fact $fact, User $actor, Tenant $company, string $action, array $input = [], array $context = []): string
     {
         $reason = self::reason($input['reason'] ?? null);
 
-        return DB::transaction(function () use ($fact, $actor, $company, $action, $input, $reason) {
+        return DB::transaction(function () use ($fact, $actor, $company, $action, $input, $reason, $context) {
             $fact = self::locked($fact, $company);
             $before = self::seen($fact);
             $now = now();
@@ -160,7 +161,8 @@ final class FactDesk
             $fact->save();
             self::history($fact, $event, $actor, $before, self::seen($fact), $reason, null, $now);
             $event === 'back_to_draft' ? self::reopenCards($company->id, [$fact->id], $now) : self::settleCards($company->id, [$fact->id], $now);
-            ActivityEntry::record('knowledge.fact_'.$event, $company, $fact, before: self::logged($before), after: self::logged(self::seen($fact)) + ['with_reason' => $reason !== null]);
+            ActivityEntry::record('knowledge.fact_'.$event, $company, $fact, before: self::logged($before),
+                after: self::logged(self::seen($fact)) + ['with_reason' => $reason !== null] + $context);
 
             return $message;
         });
@@ -190,8 +192,13 @@ final class FactDesk
             }
             $before = self::seen($fact);
             $now = now();
-            $fact->forceFill(['visibility' => $to])->save();
+            $held = $fact->held_internal_at !== null;
+            // Making it public lifts a reviewer's hold; the history line says so (the form warned first).
+            $fact->forceFill(['visibility' => $to] + ($to === 'public' ? ['held_internal_by' => null, 'held_internal_at' => null] : []))->save();
             $event = $to === 'public' ? 'made_public' : 'made_internal';
+            if ($to === 'public' && $held) {
+                $reason = mb_substr('Lifts a reviewer\'s request to keep it internal. '.$reason, 0, self::REASON_MAX);
+            }
             self::history($fact, $event, $actor, $before, self::seen($fact), $reason, null, $now);
             ActivityEntry::record('knowledge.fact_'.$event, $company, $fact, before: ['visibility' => $before['visibility']],
                 after: ['visibility' => $to, 'with_reason' => $reason !== null]);
@@ -285,6 +292,70 @@ final class FactDesk
 
             return ['undone' => count($undo), 'kept' => $kept];
         });
+    }
+
+    /**
+     * A reviewer says the fact is true but for staff only (the review app's
+     * "Keep internal"): it becomes internal if it was public, and carries a
+     * hold that the desk shows before anyone makes it public again. Runs in
+     * the caller's transaction; the caller logs the decision.
+     *
+     * @return int the history line written
+     */
+    public static function hold(Fact $fact, User $actor, Tenant $company, string $reason): int
+    {
+        $reason = self::reason($reason) ?? 'Keep internal.';
+
+        return DB::transaction(function () use ($fact, $actor, $company, $reason) {
+            $fact = self::locked($fact, $company);
+            $before = self::seen($fact);
+            $now = now();
+            $fact->forceFill(['visibility' => 'internal', 'held_internal_by' => $actor->id, 'held_internal_at' => $now])->save();
+            self::history($fact, 'held_internal', $actor, $before, self::seen($fact), $reason, null, $now);
+
+            return self::lastEvent($fact);
+        });
+    }
+
+    /** The review fields of a fact, as a decision found them (an undo puts them back). */
+    public static function snapshot(Fact $fact): array
+    {
+        return [
+            'status' => $fact->status, 'own_value' => $fact->own_value, 'own_unit' => $fact->own_unit,
+            'reviewed_by' => $fact->reviewed_by, 'reviewed_at' => $fact->reviewed_at?->toIso8601String(),
+            'visibility' => $fact->visibility, 'held_internal_by' => $fact->held_internal_by,
+            'held_internal_at' => $fact->held_internal_at?->toIso8601String(),
+        ];
+    }
+
+    /**
+     * Undo a review decision: put the fact back as it was, but only when
+     * nothing happened to it since ($expected is the last history line the
+     * decision wrote). Writes a history line and logs nothing (the caller does).
+     *
+     * @return ?int the history line written, or null when the fact moved on
+     */
+    public static function restore(Fact $fact, User $actor, Tenant $company, array $state, int $expected): ?int
+    {
+        return DB::transaction(function () use ($fact, $actor, $company, $state, $expected) {
+            $fact = self::locked($fact, $company);
+            if (self::lastEvent($fact) !== $expected) {
+                return null;
+            }
+            $before = self::seen($fact);
+            $now = now();
+            $fact->forceFill(array_intersect_key($state, array_flip(['status', 'own_value', 'own_unit', 'reviewed_by', 'reviewed_at', 'visibility',
+                'held_internal_by', 'held_internal_at'])))->save();
+            self::history($fact, 'review_undone', $actor, $before, self::seen($fact), null, null, $now);
+
+            return self::lastEvent($fact);
+        });
+    }
+
+    /** The id of the fact's last history line. */
+    public static function lastEvent(Fact $fact): int
+    {
+        return (int) FactEvent::query()->where('tenant_id', $fact->tenant_id)->where('fact_id', $fact->id)->max('id');
     }
 
     /** What the history keeps of a fact. */

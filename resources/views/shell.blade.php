@@ -26,7 +26,9 @@
     $company = $sample ? null : $current?->tenant;
     $navigation = array_values(array_filter([
         ['key' => 'dashboard', 'label' => 'Dashboard', 'icon' => 'home', 'url' => url('/'), 'phone' => true],
-        ['key' => 'review', 'label' => 'Review', 'icon' => 'cards', 'url' => $user->is_super_admin ? route('review') : null, 'phone' => true],
+        // The review app: the people of the company who review cards (R1), and the Super Admin inside a company (App\Knowledge\Review::canReview).
+        ! $sample && \App\Knowledge\Review::canReview($user, $company)
+            ? ['key' => 'review', 'label' => 'Review', 'icon' => 'cards', 'url' => route('review'), 'phone' => true] : null,
         // The knowledge desk (families, their sources, facts, the review queue, gaps): only for people who may open it (App\Knowledge\FactDesk::canSee).
         ...(! $company || \App\Knowledge\FactDesk::canSee($user, $company) ? [
             ['key' => 'families', 'label' => 'Families', 'icon' => 'drawers', 'url' => $company ? route('knowledge.families') : null, 'phone' => true],

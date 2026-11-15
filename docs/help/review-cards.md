@@ -10,8 +10,8 @@ screens: [platform.companies.families.cards, platform.companies.families.cards.d
 # Review cards and the family questions
 
 A **review card** is one thing a person of the company looks at and decides:
-approve, correct or skip (the review app that shows cards to members comes in
-a later stage; for now the Super Admin sees every card here). Each card has a
+approve, correct or skip, in short sessions (see [Reviewing cards](reviewing-cards.md));
+the Super Admin sees every card here. Each card has a
 **topic** (T1 to T7), and the topic decides who gets it.
 
 Open **Companies**, the company, **Product families**, the family. Step **6.

@@ -17,7 +17,7 @@ class HelpDocsTest extends TestCase
 
     private const AUDIENCES = ['everyone', 'member', 'ceo', 'super-admin', 'site-admin'];
 
-    private const SECTIONS = ['start', 'account', 'company', 'knowledge', 'platform', 'ai', 'catalog', 'reference'];
+    private const SECTIONS = ['start', 'account', 'company', 'review', 'knowledge', 'platform', 'ai', 'catalog', 'reference'];
 
     /** Named routes that are not screens a person uses. generated::: unnamed routes under route:cache (the deploy branch). */
     private const NOT_SCREENS = ['/^connector\./', '/^storage\./', '/^ignition\./', '/^generated::/'];
