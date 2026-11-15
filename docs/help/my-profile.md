@@ -28,8 +28,9 @@ every device. The same switch is in your account menu. See
 
 ## My work
 
-This part will show the review cards waiting for you, your numbers, the facts
-that carry your name and your points, once reviewing starts in your company.
+This part will show your numbers, the facts that carry your name and your
+points. The cards waiting for you are on **Review** and on the dashboard (see
+[Reviewing cards](reviewing-cards.md)).
 
 ## My AI
 

@@ -26,7 +26,7 @@ when it has room).
 | CEO, or **C4** Assign tasks to other people | Give cards to one person, or back to the topic's people |
 
 People without one of these see no **Queue** item. The people who review the
-cards get them in the review app. The CEO gives the switches on **People** (see
+cards get them in **Review** (see [Reviewing cards](reviewing-cards.md)). The CEO gives the switches on **People** (see
 [Permissions reference](permissions-reference.md)).
 
 ## Who has what

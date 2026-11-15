@@ -4,7 +4,7 @@ summary: The screen layout, workspaces, the account menu, light and dark, and wh
 audience: [everyone]
 section: start
 order: 10
-screens: [login, review, review.decide, review.restart, review.undo, design, workspace.switch, theme]
+screens: [login, design, workspace.switch, theme]
 ---
 
 # Getting started
@@ -44,7 +44,7 @@ Brain Bank works without installing anything and does not need JavaScript.
 | Item | Who sees it | What it opens |
 |---|---|---|
 | Dashboard | Everyone | Your home screen. It fills up with cards and figures once your company's knowledge is set up. |
-| Review | Everyone (Super Admin only, for now) | The review session, where you approve or correct statements. |
+| Review | People who review cards, and the Super Admin inside a company | What waits for you and short review sessions. See [Reviewing cards](reviewing-cards.md). |
 | Families | Everyone (Super Admin only, for now) | The product families of the current company. See [Product families](product-families.md). |
 | Facts | Everyone | Coming soon. |
 | Activity | Everyone inside a company | The activity log, limited to what you may see. See [Activity log](activity-log.md). |
@@ -142,15 +142,10 @@ last used in that browser.
 <!-- only: super-admin -->
 ## Preview screens
 
-Two screens are early previews, shown to the Super Admin only:
+The **Dashboard** of the Super Admin on the platform is an early preview with
+**sample numbers**, marked as such, to show how the finished dashboard will
+look.
 
-- The **Dashboard** of the Super Admin shows **sample numbers**, marked as
-  such, to show how the finished dashboard will look.
-- **Review** runs a session of five sample cards. You can **Approve**,
-  **Correct**, **Skip**, or use **More** to **Forward** a card or **Keep it
-  internal**, and **Undo** the last decision. Decisions last only for that
-  session and change nothing.
-
-Everyone else sees an empty dashboard with "Nothing here yet" until the
-knowledge pipeline is running for their company.
+Inside a company, people who review cards see what waits for them on the
+dashboard; everyone else sees "Nothing here yet" for now.
 <!-- /only -->

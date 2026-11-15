@@ -30,7 +30,7 @@ screens: [people, people.show]
 | `title` | Text | Page title and lists. |
 | `summary` | One sentence | Lists, search results, link previews. |
 | `audience` | `everyone`, `member`, `ceo`, `super-admin`, `site-admin` | Which pages a person sees in Help. |
-| `section` | `start`, `account`, `company`, `knowledge`, `platform`, `ai`, `catalog`, `reference` | Grouping in the Help menu. |
+| `section` | `start`, `account`, `company`, `review`, `knowledge`, `platform`, `ai`, `catalog`, `reference` | Grouping in the Help menu. |
 | `order` | Number | Order inside its section. |
 | `screens` | Route names | Which app screens this page explains: the "Help for this screen" link. |
 

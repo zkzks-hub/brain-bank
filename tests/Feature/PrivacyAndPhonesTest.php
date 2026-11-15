@@ -134,7 +134,7 @@ class PrivacyAndPhonesTest extends TestCase
         $this->assertSame(['Dashboard', 'Families', 'Activity', 'People', 'Facts'], $this->tabs($html));
         $this->assertStringNotContainsString('<span class="tab" aria-disabled="true">', $html, 'no "Soon" places on phones');
         $this->assertContains('Boosts', $this->accountMenu($html));
-        $this->assertStringContainsString('<span class="nav-soon">Soon</span>', $html, 'the side rail still shows what is planned');
+        $this->assertStringNotContainsString('<span class="nav-soon">Soon</span>', $html, 'a CEO without R1 has no Review item, not a planned one');
     }
 
     public function test_a_member_gets_no_boosts_and_no_planned_tabs(): void

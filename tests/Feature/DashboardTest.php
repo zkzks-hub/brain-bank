@@ -25,7 +25,7 @@ class DashboardTest extends TestCase
             ->assertSee('Coverage by family')
             ->assertSee('Cards waiting by topic')
             ->assertSee('Recent activity')
-            ->assertSee(route('review'), false)
+            ->assertDontSee(route('review'), false) // the Super Admin reviews inside a company
             ->assertSee('AL')
             ->assertDontSee('<script', false)
             ->assertDontSee('style="', false);
@@ -63,7 +63,7 @@ class DashboardTest extends TestCase
             ->get('/')
             ->assertOk()
             ->assertSee('Acme Sensors')
-            ->assertSee('Nothing here yet')
+            ->assertSee('Nothing waits for you') // the Super Admin may review the company's cards
             ->assertDontSee('Sample numbers.');
     }
 

@@ -36,7 +36,7 @@ use App\Http\Controllers\Platform\SiteConnectorController;
 use App\Http\Controllers\Platform\StatementController;
 use App\Http\Controllers\Platform\TrustedBrowserPolicyController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\ReviewSessionController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\SignInController;
 use App\Http\Controllers\ThemeController;
 use App\Http\Controllers\TwoStepChallengeController;
@@ -93,12 +93,15 @@ Route::put('/theme', ThemeController::class)->name('theme');
 
 Route::post('/sign-out', [SignInController::class, 'destroy'])->middleware('auth')->name('sign-out');
 
-// Review card session (B4). A prototype with sample cards for now: Super Admin only.
-Route::middleware('auth')->controller(ReviewSessionController::class)->group(function () {
-    Route::get('/review', 'show')->name('review');
-    Route::post('/review/restart', 'restart')->name('review.restart');
-    Route::post('/review/{card}', 'decide')->whereNumber('card')->name('review.decide');
-    Route::post('/review/{card}/undo', 'undo')->whereNumber('card')->name('review.undo');
+// The review app (S7, B2 and B4): the Super Admin inside a company, and the company's people with R1
+// (App\Knowledge\Review::canReview); everyone else, and anyone else's session, gets "not found".
+Route::middleware('auth')->controller(ReviewController::class)->prefix('review')->name('review')->group(function () {
+    Route::get('/', 'home');
+    Route::post('/sessions', 'start')->name('.start');
+    Route::get('/sessions/{session}', 'show')->whereNumber('session')->name('.session');
+    Route::post('/sessions/{session}/cards/{card}', 'decide')->whereNumber(['session', 'card'])->name('.decide');
+    Route::post('/sessions/{session}/decisions/{review}/undo', 'undo')->whereNumber(['session', 'review'])->name('.undo');
+    Route::post('/sessions/{session}/end', 'end')->whereNumber('session')->name('.end');
 });
 
 // Switch the company you work in (members), or open one (Super Admin).
