@@ -8,7 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * What the sources say about one attribute of one product, after the
  * cross-check (docs/KNOWLEDGE.md, part 2). Built from verified statements
- * without AI; a draft until a person reviews it.
+ * without AI; a draft until a person reviews it on the knowledge desk
+ * (App\Knowledge\FactDesk). Every change is in its history (FactEvent).
  */
 class Fact extends Model
 {
@@ -28,11 +29,28 @@ class Fact extends Model
         'none' => 'No source says it any more',
     ];
 
+    /** What a person decided (S6). "changed": the sources moved after a review, so it waits for a person again. */
+    public const STATUSES = [
+        'draft' => 'Not reviewed',
+        'approved' => 'Approved',
+        'corrected' => 'Corrected',
+        'rejected' => 'Rejected',
+        'changed' => 'Changed since review',
+    ];
+
+    /** A person said what is true: the value can be relied on (and, with K3, made public). */
+    public const SETTLED = ['approved', 'corrected'];
+
+    /** A person decided something about it. */
+    public const REVIEWED = ['approved', 'corrected', 'rejected'];
+
+    public const VISIBILITIES = ['internal' => 'Internal', 'public' => 'Public'];
+
     protected $guarded = ['id'];
 
     protected function casts(): array
     {
-        return ['compared' => 'array', 'changed_at' => 'datetime', 'sources' => 'integer', 'top_rank' => 'integer'];
+        return ['compared' => 'array', 'changed_at' => 'datetime', 'reviewed_at' => 'datetime', 'sources' => 'integer', 'top_rank' => 'integer'];
     }
 
     public function factSources(): HasMany
@@ -40,9 +58,30 @@ class Fact extends Model
         return $this->hasMany(FactSource::class);
     }
 
-    /** "6 m" style: the value with its unit, when there is one. */
+    public function events(): HasMany
+    {
+        return $this->hasMany(FactEvent::class);
+    }
+
+    /** "6 m" style: what the sources say, with the unit when there is one. */
     public function shown(): string
     {
-        return $this->unit !== null && $this->unit !== '' ? $this->value.' '.$this->unit : $this->value;
+        return self::join($this->value, $this->unit);
+    }
+
+    /** What is true for the company: a person's correction, else what the sources say. */
+    public function current(): string
+    {
+        return $this->own_value !== null ? self::join($this->own_value, $this->own_unit) : $this->shown();
+    }
+
+    public function isCorrected(): bool
+    {
+        return $this->own_value !== null;
+    }
+
+    public static function join(?string $value, ?string $unit): string
+    {
+        return $unit !== null && $unit !== '' ? $value.' '.$unit : (string) $value;
     }
 }

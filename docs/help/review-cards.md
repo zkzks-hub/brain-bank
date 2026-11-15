@@ -27,7 +27,8 @@ Review cards** shows how many cards wait, and **Open the cards** lists them.
 
 Facts where two sources agree, or that the datasheet or the manufacturer
 gives, do not become cards: they need no engineer. They are approved in bulk
-on the knowledge desk (a later stage).
+on the knowledge desk (see [Facts on the knowledge desk](knowledge-facts.md)).
+A card whose fact is decided on the desk is done.
 
 Cards from facts are built **without AI** after every cross-check, so they
 always follow the facts. **Build the cards again** builds them now.
