@@ -260,7 +260,9 @@ function bbc_read_site_file( array $file ) {
  * - per-request element ids made with uniqid() (WooCommerce's quantity field:
  *   id="quantity_6af98aa647041"), in id, for and aria-* attributes;
  * - WordPress nonces and their times: hidden fields named *nonce*, and
- *   *nonce* keys with a 10-character hex or 10-digit value in inline scripts.
+ *   *nonce* keys with a 10-character hex or 10-digit value in inline scripts;
+ * - the Technical details block of this plugin (display.php), so Brain Bank
+ *   never reads its own published facts back as a source of them.
  * Filter bbc_stable_page for a theme's own tokens.
  */
 function bbc_stable_page( $body, $url = '' ) {
@@ -269,6 +271,8 @@ function bbc_stable_page( $body, $url = '' ) {
 	$body = (string) preg_replace( '/(<input\b[^>]*\bvalue=(["\']))[0-9a-f]{10}(\2[^>]*\bname=(["\'])[^"\']*nonce[^"\']*\4)/i', '${1}0${3}', $body );
 	// Inline scripts: "restNonce": "abc…", wcStoreApiNonce: 'abc…', wcStoreApiNonceTimestamp: '1794739613'.
 	$body = (string) preg_replace( '/(\b[A-Za-z_]*nonce[A-Za-z_]*["\']?\s*[:=]\s*(["\']))(?:[0-9a-f]{10}|[0-9]{10})(?=\2)/i', '${1}0', $body );
+	// The site's own copy of Brain Bank's facts (display.php), when a page cache served it anyway: never sent back as a source.
+	$body = (string) preg_replace( '#<div class="bbc-details" data-brain-bank-details="1">.*?</div>#s', '', $body );
 
 	return (string) apply_filters( 'bbc_stable_page', $body, $url );
 }

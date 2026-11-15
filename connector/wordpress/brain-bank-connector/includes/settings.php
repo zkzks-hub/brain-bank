@@ -40,6 +40,8 @@ function bbc_settings_raw() {
 			'site_password_enc' => '',
 			'family_taxonomy'   => '',
 			'send_hidden'       => false,
+			'display'           => 'tab',
+			'tab_title'         => '',
 			'last_ping'         => array(),
 		)
 	);
@@ -55,7 +57,7 @@ function bbc_setting_locked( $key ) {
 /**
  * One setting, decrypted. Returns '' when not set or no longer readable.
  *
- * @param string $key base_url, connector_id, secret, site_user, site_password, family_taxonomy.
+ * @param string $key base_url, connector_id, secret, site_user, site_password, family_taxonomy, display, tab_title.
  */
 function bbc_setting( $key ) {
 	$constants = bbc_setting_constants();

@@ -107,6 +107,7 @@ class ActivityEntry extends Model
             $subject instanceof AiRoute => 'ai_route',
             $subject instanceof AiBoost => 'ai_boost',
             $subject instanceof SiteConnector => 'site_connector',
+            $subject instanceof SiteBatch => 'site_batch',
             $subject instanceof CatalogExport => 'catalog_export',
             $subject instanceof ReviewSession => 'review_session',
             $subject instanceof PublishBatch => 'publish_batch',

@@ -7,7 +7,7 @@ Acceptance: only approved public facts reach the public database.
 S9 is built in three parts:
 
 1. **This part:** policy table, publish batches, the public database, roll back, withdrawals.
-2. Site sync: change batches pulled by the connector, apply and undo on the local site (A13, W1, W2).
+2. Site sync (docs/SITE-SYNC.md): change batches pulled by the connector, apply and undo on the site (A13, W1, W2).
 3. CEO desk screens: overview, public preview with one-tap keep internal, tasks view (C).
 
 Boosts (plan 8.7) were built in S3 part 4.
@@ -42,7 +42,9 @@ is gone, or its value, unit, kind or product no longer match the row
   title, code, URL, family names, count), `public_meta` (per company: batch
   number, policy version, counts). No foreign keys to core. Written only by
   `App\Publishing\PublicCopy::apply`, in one transaction of the public database,
-  under a cache lock per company (`publishing:{tenant}`).
+  under a cache lock per company (`publishing:{tenant}`). Every write that
+changes rows asks for the company's next change batch for its site
+(`SiteSync::changed`, docs/SITE-SYNC.md).
 
 The public advisor (S11) gets the public credentials only.
 

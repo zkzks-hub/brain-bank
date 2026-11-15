@@ -2,7 +2,10 @@
 
 The plugin on the client's site that sends its WooCommerce catalog to Brain
 Bank, one family at a time, over the signed protocol in `docs/CONNECTOR.md`.
-It only reads products; nothing on the site is changed.
+Sending only reads products. From 0.4.0 it also pulls **change batches**
+(docs/SITE-SYNC.md): the public facts Brain Bank prepares for the products,
+written in the plugin's own product meta when a person presses Apply, shown in
+a "Technical details" product tab, and the latest batch can be undone.
 
 ```
 brain-bank-connector/
@@ -14,15 +17,19 @@ brain-bank-connector/
   includes/export.php        start, parts, finish, resume
   includes/site-files.php    which pages and PDFs a product names (plain PHP, same rule as Brain Bank)
   includes/files.php         after the parts: reads and sends each product's page and PDFs
+  includes/sync.php          change batches: check, start, pages, full-batch clean-up, finish; product meta
+  includes/display.php       the Technical details tab and the [brain_bank_details] shortcode
   includes/admin.php         Tools > Brain Bank
-  assets/admin.js            drives a send one part per request (no long PHP request)
-  uninstall.php              removes the plugin's options
+  includes/sync-admin.php    Tools > Brain Bank, Change batches: the waiting batch, its list, Apply, Undo, Resume
+  assets/admin.js            drives a send one part per request, and a change batch one page per request
+  uninstall.php              removes the plugin's options and the facts it wrote on products
 tests/
   ci.sh                      the whole plugin test: scratch WordPress + WooCommerce + local Brain Bank (CI job "plugin")
   seed.php                   fills an EMPTY scratch WordPress + WooCommerce with test products
   checks.php                 checks inside WordPress with Brain Bank's answers faked (updating, refusals, screen)
   send-family.php            the Send button from the command line
-  brain-bank.php             Brain Bank side of ci.sh (test company, "updating" on and off, what arrived)
+  sync.php                   the Apply and Undo buttons from the command line, then the product pages as a visitor
+  brain-bank.php             Brain Bank side of ci.sh (test company, "updating" on and off, what arrived, public facts, the record)
   mu-scratch-site.php        scratch sites only: the family taxonomy the RFID site has
 ```
 
@@ -178,3 +185,41 @@ php connector/wordpress/tests/send-family.php /path/to/wordpress mount-on-metal-
 
 `tests/Feature/ConnectorPluginTest.php` (Brain Bank's own suite) checks that
 the plugin signs exactly like the server, and names the same site files.
+
+## Change batches (0.4.0)
+
+Brain Bank prepares a change batch whenever the company's public copy
+changes (docs/SITE-SYNC.md). On **Tools, Brain Bank, Change batches**:
+
+- **Check for changes** asks Brain Bank (the screen also asks by itself when
+  its last check is older than 5 minutes, waiting at most 8 seconds).
+- **See the list**: each product of the batch, with what it shows now and
+  after. Nothing is written.
+- **Apply**: start, then one page of 25 products per browser request; each
+  product's whole list is written to the meta `_brain_bank_facts` (JSON) and
+  `_brain_bank_batch` (the batch number), or both are removed when it is
+  cleared. A full batch then clears every product whose `_brain_bank_batch`
+  is another number. Finally Brain Bank is told, with the WordPress user's
+  display name and the products that are not on the site. Busy, out of reach
+  and updating answers wait and try again, as for a send; a stop keeps the
+  place (option `bbc_sync_job`) and **Resume** goes on.
+- **Undo**: the latest applied batch, or the one being applied ("Undo
+  instead"). Brain Bank sends each product's earlier list without the facts
+  that are no longer public; the same steps write it.
+- One step runs at a time on a site (option `bbc_sync_lock`, one minute).
+- Nothing else of a product is touched: not its content, attributes, price,
+  terms or other meta. Facts are plain text, escaped where they are shown.
+
+**Product pages.** Setting **Public facts on product pages**: a product tab
+(title "Technical details" unless changed), or not shown, with the
+`[brain_bank_details]` shortcode (`product="123"`, `heading="no"`) for page
+builders either way. Hooks: `bbc_product_details` (the list),
+`bbc_product_details_groups` (headings), `bbc_product_details_title`, and
+the action `bbc_product_details_changed` (a product's facts changed; page
+caches can purge it). The block is marked `data-brain-bank-details`: the
+plugin's own page reads never show it and strip it from a cached page, and
+Brain Bank leaves it out when it reads a page, so the site never becomes a
+source of Brain Bank's own facts.
+
+**Who.** The same capability as the rest of the screen (`BBC_CAPABILITY`,
+`manage_options` unless wp-config.php sets it).

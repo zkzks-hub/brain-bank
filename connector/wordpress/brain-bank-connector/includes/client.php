@@ -15,11 +15,12 @@ const BBC_API_PREFIX = '/api/connector';
  * @param string     $method GET, POST or PUT.
  * @param string     $path   Under /api/connector, for example '/ping'.
  * @param array|null $body   Encoded as JSON; null sends an empty body.
+ * @param int        $timeout Seconds to wait for the answer.
  * @return array{code:int, data:array|null, error:string, detail:string, retry_after:int}
  *         code 0 means the request did not reach Brain Bank. retry_after is
  *         the wait Brain Bank asked for (Retry-After, seconds, at most 120), or 0.
  */
-function bbc_api( $method, $path, $body = null ) {
+function bbc_api( $method, $path, $body = null, $timeout = 60 ) {
 	if ( ! bbc_is_configured() ) {
 		return array( 'code' => 0, 'data' => null, 'error' => 'not_configured', 'detail' => '', 'retry_after' => 0 );
 	}
@@ -46,7 +47,7 @@ function bbc_api( $method, $path, $body = null ) {
 			'method'      => $method,
 			'headers'     => $headers,
 			'body'        => '' === $payload ? null : $payload,
-			'timeout'     => 60,
+			'timeout'     => (int) $timeout,
 			'redirection' => 0,
 			'user-agent'  => 'BrainBankConnector/' . BBC_VERSION . '; ' . home_url( '/' ),
 		)
@@ -174,6 +175,13 @@ function bbc_error_text( $code, $detail = '' ) {
 		'file_too_large'     => __( 'Brain Bank takes files up to 6 MB.', 'brain-bank-connector' ),
 		'not_a_pdf'          => __( 'Brain Bank says the file is not a PDF.', 'brain-bank-connector' ),
 		'not_a_page'         => __( 'Brain Bank says the page is not a web page.', 'brain-bank-connector' ),
+		'replaced'           => __( 'A newer change batch replaced this one. Check for changes again.', 'brain-bank-connector' ),
+		'not_ready'          => __( 'This change batch is not waiting to be applied any more. Check for changes again.', 'brain-bank-connector' ),
+		'not_undoable'       => __( 'Only the latest applied change batch, or the one being applied, can be undone.', 'brain-bank-connector' ),
+		'wrong_state'        => __( 'Brain Bank says this change batch is in another state. Check for changes again.', 'brain-bank-connector' ),
+		'not_finished'       => __( 'Some products of this change batch were not fetched yet. Press Resume.', 'brain-bank-connector' ),
+		'unknown_batch'      => __( 'Brain Bank does not know this change batch.', 'brain-bank-connector' ),
+		'busy'               => __( 'Another change batch step is running on this site.', 'brain-bank-connector' ),
 	);
 	$text = isset( $texts[ $code ] ) ? $texts[ $code ] : sprintf( /* translators: %s: error code */ __( 'Brain Bank answered: %s.', 'brain-bank-connector' ), $code );
 

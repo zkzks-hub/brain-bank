@@ -44,6 +44,7 @@ add_filter(
 		}
 		$path    = (string) wp_parse_url( $url, PHP_URL_PATH );
 		$calls[] = $args['method'] . ' ' . $path;
+		$GLOBALS['bbc_check_bodies'][ $args['method'] . ' ' . $path ] = isset( $args['body'] ) ? json_decode( (string) $args['body'], true ) : null;
 		foreach ( $answers as $match => $answer ) {
 			list( $method, $part ) = explode( ' ', $match, 2 );
 			if ( $method === $args['method'] && false !== strpos( $path, $part ) ) {
@@ -97,7 +98,8 @@ update_option(
 check( bbc_is_configured() && bbc_setting( 'secret' ) === $secret, 'a connection saved by 0.2.0 still works' );
 check( false === bbc_settings_raw()['send_hidden'], 'products visitors cannot see are off after the upgrade' );
 $header = get_file_data( BBC_FILE, array( 'Version' => 'Version' ) );
-check( '0.3.0' === BBC_VERSION && BBC_VERSION === $header['Version'], 'version 0.3.0 in the header and the constant' );
+check( '0.4.0' === BBC_VERSION && BBC_VERSION === $header['Version'], 'version 0.4.0 in the header and the constant' );
+check( 'tab' === bbc_setting( 'display' ), 'after the upgrade, applied public facts show in a product tab' );
 
 // A family with one product of each kind of status.
 $term   = wp_insert_term( 'Checks Family', $tax, array( 'slug' => 'bbc-checks-family' ) );
@@ -322,6 +324,148 @@ bbc_own_fetch_setup();
 check( ! $shuffle_visitor && false !== has_filter( 'woocommerce_product_related_posts_shuffle', '__return_false' ), 'related products keep their order only for the connector\'s own read' );
 remove_filter( 'woocommerce_product_related_posts_shuffle', '__return_false' );
 unset( $_SERVER['HTTP_USER_AGENT'] );
+
+// Change batches (0.4.0): apply, undo, full batches, refusals, the product tab.
+$fact = function ( $id, $kind, $attribute, $value, $unit = null ) {
+	return array( 'id' => $id, 'kind' => $kind, 'attribute' => $attribute, 'value' => $value, 'unit' => $unit );
+};
+$page_id = wp_insert_post( array( 'post_type' => 'page', 'post_title' => 'Not a product', 'post_status' => 'publish' ) );
+$made[]  = $page_id;
+check( false === bbc_write_product_facts( $page_id, array( $fact( 1, 'spec', 'Chip', 'X' ) ), 1 ), 'facts are never written on something that is not a product' );
+check( '' === (string) get_post_meta( $page_id, BBC_FACTS_META, true ), 'the page got no facts' );
+
+$draft = $ids['draft'];
+bbc_write_product_facts( $draft, array( $fact( 9, 'spec', 'Old', 'value' ) ), 6 );
+$state = array( 'number' => 7, 'status' => 'applying', 'full' => false, 'products_set' => 2, 'products_cleared' => 1, 'facts' => 3, 'facts_removed' => 1, 'more' => 0 );
+$answers = array(
+	'POST /site-batches/7/start'  => array( 200, $state ),
+	'POST /site-batches/7/items'  => array(
+		200,
+		array(
+			'items' => array(
+				array( 'site_id' => $pub, 'action' => 'set', 'facts' => array( $fact( 2, 'application', 'Use', 'Metal racks' ), $fact( 1, 'spec', 'Response time', '<5', 'ms' ), $fact( 3, 'spec', 'Note', '<script>alert(1)</script>' ), $fact( 4, 'recipe', 'Secret', 'never' ) ) ),
+				array( 'site_id' => $draft, 'action' => 'clear', 'facts' => array() ),
+				array( 'site_id' => 999999, 'action' => 'set', 'facts' => array( $fact( 5, 'spec', 'Chip', 'Y' ) ) ),
+			),
+			'next'  => null,
+		),
+	),
+	'POST /site-batches/7/finish' => array( 200, array( 'status' => 'applied' ) + $state ),
+	'GET /site-batches'           => array( 200, array( 'ready' => null, 'working' => null, 'undoable' => array( 'status' => 'applied', 'applied_by' => 'Admin' ) + $state, 'recent' => array(), 'shown' => array( 'products' => 1, 'facts' => 3 ), 'page_max' => 50 ) ),
+);
+$view = bbc_sync_start( 7, 'apply' );
+check( is_array( $view ) && 'pages' === $view['step'] && 3 === $view['total'], 'Apply starts the batch in Brain Bank and keeps its place', is_wp_error( $view ) ? $view->get_error_message() : '' );
+$sent_start = $GLOBALS['bbc_check_bodies']['POST /api/connector/site-batches/7/start'];
+check( 'apply' === $sent_start['mode'] && '0.4.0' === $sent_start['plugin_version'] && '' !== $sent_start['site_user'], 'the start names the mode, the plugin version and the site user' );
+$view = bbc_sync_page();
+check( is_array( $view ) && 'finish' === $view['step'] && 3 === $view['done'], 'one page writes every product of a small batch' );
+$shown = bbc_product_facts( $pub );
+check( array( 2, 1, 3 ) === array_column( $shown, 'id' ), 'the product holds the facts it was sent, and an unknown kind is dropped', implode( ',', array_column( $shown, 'id' ) ) );
+check( '<5' === $shown[1]['value'] && 'ms' === $shown[1]['unit'], 'values are kept as written ("<5 ms" stays)' );
+check( 7 === (int) get_post_meta( $pub, BBC_BATCH_META, true ), 'the product remembers the batch that wrote it' );
+check( array() === bbc_product_facts( $draft ) && '' === (string) get_post_meta( $draft, BBC_BATCH_META, true ), 'a cleared product loses its facts' );
+$job = bbc_get_sync_job();
+check( array( 999999 ) === $job['missing'], 'a product not on this site is listed as missing' );
+$view = bbc_sync_finish();
+$sent_finish = $GLOBALS['bbc_check_bodies']['POST /api/connector/site-batches/7/finish'];
+check( is_array( $view ) && 'done' === $view['step'] && null === bbc_get_sync_job(), 'Brain Bank is told and the batch is done', is_wp_error( $view ) ? $view->get_error_message() : '' );
+check( array( 999999 ) === $sent_finish['missing'] && 'apply' === $sent_finish['mode'], 'the finish names the missing products' );
+check( false !== strpos( $view['message'], '1 product is no longer on this site' ), 'the message says a product was skipped', $view['message'] );
+$log = get_option( 'bbc_sync_log' );
+check( 7 === $log[0]['number'] && 'apply' === $log[0]['mode'], 'the site keeps a short log of what it applied' );
+
+// The product page: a tab, escaped, grouped, never for the plugin's own page reads.
+$html = bbc_details_html( $pub );
+check( false !== strpos( $html, '&lt;script&gt;' ) && false === strpos( $html, '<script>' ), 'the block is escaped' );
+check( false !== strpos( $html, '&lt;5 ms' ), 'a value with its unit is shown as written' );
+check( strpos( $html, 'Specifications' ) < strpos( $html, 'Applications' ) && false !== strpos( $html, 'data-brain-bank-details="1"' ), 'specifications come first, and the block is marked' );
+check( false === stripos( $html, 'brain bank' ) && false === stripos( $html, 'generated' ), 'visitors see the facts only, with no word about where they come from' );
+$GLOBALS['product'] = wc_get_product( $pub );
+$_SERVER['HTTP_USER_AGENT'] = 'Mozilla/5.0';
+$tabs = bbc_product_tab( array() );
+check( isset( $tabs['brain_bank_details'] ) && 'Technical details' === $tabs['brain_bank_details']['title'], 'a product with facts gets the Technical details tab' );
+bbc_save_settings( array( 'tab_title' => 'Specs' ) );
+$tabs = bbc_product_tab( array() );
+check( 'Specs' === $tabs['brain_bank_details']['title'], 'the tab title can be changed' );
+bbc_save_settings( array( 'display' => 'none', 'tab_title' => '' ) );
+check( array() === bbc_product_tab( array() ), 'no tab when the setting says not to show them' );
+bbc_save_settings( array( 'display' => 'tab' ) );
+$_SERVER['HTTP_USER_AGENT'] = 'BrainBankConnector/' . BBC_VERSION . '; ' . home_url( '/' );
+check( array() === bbc_product_tab( array() ) && '' === bbc_details_shortcode( array( 'product' => $pub ) ), 'the plugin\'s own page reads never show the block' );
+$_SERVER['HTTP_USER_AGENT'] = 'Mozilla/5.0';
+check( '' !== bbc_details_shortcode( array( 'product' => $pub ) ) && '' === bbc_details_shortcode( array( 'product' => $draft ) ), 'the shortcode shows published products only' );
+$GLOBALS['product'] = wc_get_product( $draft );
+check( array() === bbc_product_tab( array() ), 'a product without facts gets no tab' );
+unset( $GLOBALS['product'], $_SERVER['HTTP_USER_AGENT'] );
+$cached = '<main><p>Tag</p>' . $html . '<p>Contact us</p></main>';
+check( false === strpos( bbc_stable_page( $cached ), 'Response time' ) && false !== strpos( bbc_stable_page( $cached ), 'Contact us' ), 'a cached page sent as a source loses the block, nothing else' );
+
+// The screen: the latest applied batch can be undone.
+delete_option( 'bbc_sync_status' );
+$html = render_screen();
+check( false !== strpos( $html, 'Latest applied: change batch 7' ) && false !== strpos( $html, 'data-mode="undo"' ), 'the screen offers Undo for the latest applied batch' );
+
+// Undo, with a busy answer on the way and a lock held by another step.
+$undo_state = array( 'status' => 'undoing' ) + $state;
+$answers = array(
+	'POST /site-batches/7/start'  => array( 200, $undo_state ),
+	'POST /site-batches/7/items'  => array( 503, array( 'error' => 'updating' ), array( 'retry-after' => '30' ) ),
+	'POST /site-batches/7/finish' => array( 200, array( 'status' => 'undone' ) + $state ),
+	'GET /site-batches'           => array( 200, array( 'ready' => null, 'working' => null, 'undoable' => null, 'recent' => array(), 'shown' => array( 'products' => 0, 'facts' => 0 ), 'page_max' => 50 ) ),
+);
+$view = bbc_sync_start( 7, 'undo' );
+check( is_array( $view ) && 'undo' === $view['mode'] && 0 === $view['done'], 'Undo starts again from the first product' );
+$retry = bbc_sync_page();
+check( is_wp_error( $retry ) && 'bbc_retry' === $retry->get_error_code() && 0 === bbc_get_sync_job()['after'], 'Brain Bank updating: the step waits and keeps its place' );
+add_option( 'bbc_sync_lock', time() + 60, '', false );
+$busy = bbc_sync_page();
+check( is_wp_error( $busy ) && 'bbc_retry' === $busy->get_error_code(), 'two steps never run at once' );
+bbc_sync_unlock();
+$answers['POST /site-batches/7/items'] = array( 200, array( 'items' => array( array( 'site_id' => $pub, 'action' => 'set', 'facts' => array( $fact( 1, 'spec', 'Response time', '<5', 'ms' ) ) ), array( 'site_id' => $draft, 'action' => 'clear', 'facts' => array() ) ), 'next' => null ) );
+bbc_sync_page();
+$view = bbc_sync_finish();
+check( is_array( $view ) && 'done' === $view['step'] && array( 1 ) === array_column( bbc_product_facts( $pub ), 'id' ), 'the undo writes what Brain Bank says the product showed before' );
+
+// A refusal ends the batch on this site and asks Brain Bank again.
+$answers = array(
+	'POST /site-batches/8/start' => array( 409, array( 'error' => 'replaced', 'detail' => 'A newer change batch replaced this one.' ) ),
+	'GET /site-batches'          => array( 200, array( 'ready' => array( 'number' => 9 ) + $state, 'working' => null, 'undoable' => null, 'recent' => array(), 'shown' => array( 'products' => 1, 'facts' => 1 ), 'page_max' => 50 ) ),
+);
+$refused = bbc_sync_start( 8, 'apply' );
+check( is_wp_error( $refused ) && 'bbc_failed' === $refused->get_error_code() && false !== strpos( $refused->get_error_message(), 'newer change batch' ), 'a replaced batch is refused with words' );
+check( 9 === (int) bbc_sync_status()['data']['ready']['number'], 'the screen then shows the newer batch' );
+$answers['POST /site-batches/8/start'] = array( 401, array( 'error' => 'signature' ) );
+$stopped = bbc_sync_start( 8, 'apply' );
+check( is_wp_error( $stopped ) && 'bbc_stopped' === $stopped->get_error_code(), 'a connection refusal stops with the place kept' );
+
+// The ready batch on the screen, with its list.
+$answers['POST /site-batches/9/items'] = array( 200, array( 'items' => array( array( 'site_id' => $pub, 'action' => 'set', 'facts' => array( $fact( 1, 'spec', 'Response time', '<4', 'ms' ) ), 'before' => array() ) ), 'next' => null ) );
+$_GET = array( 'page' => 'brain-bank-connector', 'bbc_sync_preview' => '9', '_wpnonce' => wp_create_nonce( 'bbc_sync_preview_9' ) );
+$html = render_screen();
+check( false !== strpos( $html, 'Change batch 9 waits to be applied' ) && false !== strpos( $html, 'Apply this batch soon' ), 'the screen shows the waiting batch, and that facts leave the site' );
+check( false !== strpos( $html, 'Change batch 9, product by product' ) && false !== strpos( $html, 'Response time: &lt;4 ms' ) && false !== strpos( $html, 'Response time: &lt;5 ms' ), 'See the list shows each product now and after, escaped' );
+$_GET['_wpnonce'] = 'expired';
+check( false !== strpos( render_screen(), 'This link has expired. Press &quot;See the list&quot; again.' ) || false !== strpos( render_screen(), 'This link has expired. Press "See the list" again.' ), 'a list link without a valid nonce shows nothing' );
+$_GET = array();
+
+// A full batch clears products it did not write.
+$other = $ids['private'];
+bbc_write_product_facts( $other, array( $fact( 8, 'spec', 'Stale', 'value' ) ), 3 );
+$full_state = array( 'number' => 10, 'status' => 'applying', 'full' => true, 'products_set' => 1, 'products_cleared' => 0, 'facts' => 1, 'facts_removed' => 0, 'more' => 0 );
+$answers = array(
+	'POST /site-batches/10/start'  => array( 200, $full_state ),
+	'POST /site-batches/10/items'  => array( 200, array( 'items' => array( array( 'site_id' => $pub, 'action' => 'set', 'facts' => array( $fact( 1, 'spec', 'Response time', '<4', 'ms' ) ) ) ), 'next' => null ) ),
+	'POST /site-batches/10/finish' => array( 200, array( 'status' => 'applied' ) + $full_state ),
+	'GET /site-batches'            => array( 200, array( 'ready' => null, 'working' => null, 'undoable' => null, 'recent' => array(), 'shown' => array( 'products' => 1, 'facts' => 1 ), 'page_max' => 50 ) ),
+);
+bbc_sync_start( 10, 'apply' );
+$view = bbc_sync_page();
+check( 'cleanup' === $view['step'], 'a full batch clears the rest after its pages' );
+$view = bbc_sync_cleanup();
+check( 'finish' === $view['step'] && array() === bbc_product_facts( $other ) && array( 1 ) === array_column( bbc_product_facts( $pub ), 'id' ), 'products the full batch did not name are cleared; its own stay' );
+bbc_sync_finish();
+delete_option( 'bbc_sync_log' );
+delete_option( 'bbc_sync_status' );
 
 // Clean up.
 foreach ( $made as $id ) {
