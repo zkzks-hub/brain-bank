@@ -86,6 +86,18 @@
             </section>
         @endif
 
+        @if ($points !== null)
+            <section class="card stack" aria-labelledby="my-points">
+                <h2 id="my-points">My points</h2>
+                <dl class="details">
+                    <div><dt>This month</dt><dd>{{ number_format($points['month']) }}</dd></div>
+                    <div><dt>In all</dt><dd>{{ number_format($points['total']) }}</dd></div>
+                </dl>
+                <p class="muted">Points follow checked results, not clicks. Each one is a line tied to what earned it.</p>
+                <p><a class="btn btn-secondary" href="{{ route('points') }}"><x-icon name="award" />See every line</a></p>
+            </section>
+        @endif
+
         @if ($weekly !== null)
             @include('profile._weekly', ['weekly' => $weekly])
         @endif

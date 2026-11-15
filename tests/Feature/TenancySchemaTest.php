@@ -17,7 +17,7 @@ class TenancySchemaTest extends TestCase
             'catalog_exports', 'catalog_export_chunks', 'catalog_items', 'catalog_item_bodies', 'catalog_families', 'catalog_defects',
             'source_hosts', 'catalog_sources', 'catalog_snapshots', 'source_texts', 'extractions', 'statements',
             'facts', 'fact_sources', 'fact_checks', 'attribute_synonyms', 'fact_events', 'drafts', 'cards', 'card_facts', 'gaps', 'review_sessions', 'reviews',
-            'site_products', 'site_batches', 'site_batch_items'] as $table) {
+            'site_products', 'site_batches', 'site_batch_items', 'points_rules', 'points_ledger'] as $table) {
             $this->assertTrue(Schema::hasColumn($table, 'tenant_id'), "{$table}.tenant_id");
 
             foreach (Schema::getIndexes($table) as $index) {

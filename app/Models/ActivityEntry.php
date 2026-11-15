@@ -30,7 +30,11 @@ class ActivityEntry extends Model
         static::updating(fn () => throw new LogicException('The activity log is append only.'));
         static::deleting(fn () => throw new LogicException('The activity log is append only.'));
         // Notifications are written from the same entries (docs/WORK.md "Part 2"), so the two never disagree.
-        static::created(fn (self $entry) => \App\Work\Notices::fromEntry($entry));
+        static::created(function (self $entry) {
+            \App\Work\Notices::fromEntry($entry);
+            // Points are written from the same entries too (docs/REWARDS.md): each one tied to the logged result.
+            \App\Rewards\Points::fromEntry($entry);
+        });
     }
 
     /**

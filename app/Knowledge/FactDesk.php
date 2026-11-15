@@ -165,7 +165,7 @@ final class FactDesk
             self::history($fact, $event, $actor, $before, self::seen($fact), $reason, null, $now);
             $event === 'back_to_draft' ? self::reopenCards($company->id, [$fact->id], $now) : self::settleCards($company->id, [$fact->id], $now);
             ActivityEntry::record('knowledge.fact_'.$event, $company, $fact, before: self::logged($before),
-                after: self::logged(self::seen($fact)) + ['with_reason' => $reason !== null] + $context);
+                after: self::logged(self::seen($fact)) + ['with_reason' => $reason !== null] + $context, actor: $actor);
 
             return $message;
         });
@@ -210,7 +210,7 @@ final class FactDesk
             }
             self::history($fact, $event, $actor, $before, self::seen($fact), $reason, null, $now);
             ActivityEntry::record('knowledge.fact_'.$event, $company, $fact, before: ['visibility' => $before['visibility']],
-                after: ['visibility' => $to, 'with_reason' => $reason !== null]);
+                after: ['visibility' => $to, 'with_reason' => $reason !== null], actor: $actor);
 
             return $to === 'public'
                 ? 'Public: it may be published once the publish batch is signed.'
