@@ -45,7 +45,7 @@ Calls (one line per request, with tokens and cost)
   | Extract statements | Reads one source, such as a datasheet, and lists what it states about the product, each with its exact quote. | Public |
   | Draft selection knowledge | Drafts two to four short answers to one family question (applications, limits, buyers, what customers ask) from the family's facts, each naming the facts it rests on. | Internal |
   | Restate a correction | Rewrites a statement with the correction a reviewer typed, in the same style, without adding anything. | Internal |
-  | Split added text | Splits text a reviewer added into separate statements, one fact each. | Internal |
+  | Split added text | Splits what a person of the company wrote about a product family into separate statements, each with the exact words it comes from, its topic and its product. | Internal |
   | Answer a question | Answers a question from the facts it is given only, naming the facts it used, or says what is missing. | Public |
 
 - **Routing**: for each task, a **main model**, a **fallback** model, an effort

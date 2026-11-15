@@ -21,7 +21,8 @@ use Illuminate\View\View;
  * a time (B4) and its summary. The decisions are App\Knowledge\Review.
  *
  * Who: the Super Admin inside a company, and the company's active people with
- * R1. Everyone else, and anyone else's session, gets "not found".
+ * R1. The home also opens for people who only add knowledge (R2). Everyone
+ * else, and anyone else's session, gets "not found".
  */
 class ReviewController extends Controller
 {
@@ -29,7 +30,8 @@ class ReviewController extends Controller
 
     public function home(Request $request): View
     {
-        [$user, $company] = $this->reviewer($request);
+        [$user, $company] = \App\Http\Controllers\Review\FamilyController::person($request);
+        $canReview = Review::canReview($user, $company);
 
         $weekStart = now()->startOfWeek();
         $week = ReviewSession::query()->where('tenant_id', $company->id)->where('user_id', $user->id)->where('started_at', '>=', $weekStart)
@@ -44,6 +46,9 @@ class ReviewController extends Controller
             'suggestions' => Review::suggestions($user, $company),
             'onBehalf' => Review::onBehalf($user, $company),
             'week' => ['sessions' => (int) $week->sessions, 'minutes' => (int) round($week->seconds / 60), 'decided' => $decided],
+            'canReview' => $canReview,
+            'canAdd' => \App\Knowledge\Adding::canAdd($user, $company),
+            'texts' => \App\Knowledge\FamilySummary::texts($company->id, $user, null, 3),
         ]);
     }
 
@@ -75,7 +80,7 @@ class ReviewController extends Controller
 
         $step = in_array($request->query('step'), self::STEPS, true) ? $request->query('step') : null;
         $evidence = Review::evidence($card, $company);
-        if ($step === 'correct' && $card->kind !== 'draft' && ! $evidence['fact']) {
+        if ($step === 'correct' && ! $card->isText() && ! $evidence['fact']) {
             $step = null;
         }
         $left = Review::left($session, $user, $company); // with the card on the screen

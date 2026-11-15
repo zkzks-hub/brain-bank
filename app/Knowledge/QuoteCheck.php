@@ -92,6 +92,22 @@ final class QuoteCheck
             'page' => count($prepared['starts']) > 1 ? $page : null];
     }
 
+    /**
+     * Whether a quote is in the prepared text, with the same normalising as
+     * check(), without a value to look for (added text, docs/KNOWLEDGE.md
+     * "Review app, part 2"). Null when found, else quote_short or quote_missing.
+     */
+    public static function find(array $prepared, string $quote): ?string
+    {
+        $exactQuote = self::normalize($quote);
+        $looseQuote = self::loosen($exactQuote);
+        if (mb_strlen($looseQuote) < self::MIN_QUOTE || ! preg_match('/[\p{L}\p{N}]/u', $looseQuote)) {
+            return 'quote_short';
+        }
+
+        return str_contains($prepared['exact'], $exactQuote) || str_contains($prepared['loose'], $looseQuote) ? null : 'quote_missing';
+    }
+
     /** The comparison form of a text (see the class note). */
     public static function normalize(string $text): string
     {

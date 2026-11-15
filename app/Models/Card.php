@@ -10,7 +10,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * One thing a person reviews (system plan 5.3 and 13; docs/KNOWLEDGE.md,
  * part 3): a fact whose sources disagree, a claim only the site's product
- * page makes, or a drafted answer to a family question. Its topic decides who
+ * page makes, a drafted answer to a family question, or a statement a person
+ * of the company added (never shown to its author). Its topic decides who
  * it reaches (App\Knowledge\Routing); its lane orders the queue.
  */
 class Card extends Model
@@ -19,13 +20,17 @@ class Card extends Model
         'conflict' => 'Sources disagree',
         'draft' => 'Drafted answer',
         'claim' => 'Only the product page says it',
+        'added' => 'Added by a colleague',
     ];
+
+    /** Cards whose statement is text (a drafted or an added answer), not a fact. */
+    public const TEXT_KINDS = ['draft', 'added'];
 
     /** Queue order (architecture doc section 6, step 7): conflicts first, ties before the ones a rank decided, then drafts, then claims. */
     public const LANES = [
         1 => 'Sources of the same rank disagree',
         2 => 'Sources disagree',
-        3 => 'Drafted answers',
+        3 => 'Drafted and added answers',
         4 => 'Claims of the product page',
     ];
 
@@ -57,6 +62,11 @@ class Card extends Model
     public function cardFacts(): HasMany
     {
         return $this->hasMany(CardFact::class);
+    }
+
+    public function isText(): bool
+    {
+        return in_array($this->kind, self::TEXT_KINDS, true);
     }
 
     public function scopeWaiting(Builder $query): void

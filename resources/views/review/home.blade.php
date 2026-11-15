@@ -16,7 +16,11 @@
 <div class="page-head">
     <div class="stack-sm">
         <h1>Review</h1>
-        <p class="muted measure">Short sessions: at most {{ \App\Knowledge\Review::MAX_CARDS }} cards or {{ \App\Knowledge\Review::MAX_SECONDS / 60 }} minutes. Stop whenever you like; what you skip waits for later.</p>
+        @if ($canReview)
+            <p class="muted measure">Short sessions: at most {{ \App\Knowledge\Review::MAX_CARDS }} cards or {{ \App\Knowledge\Review::MAX_SECONDS / 60 }} minutes. Stop whenever you like; what you skip waits for later.</p>
+        @else
+            <p class="muted measure">Add what you know about the product families. A colleague reviews each statement before it counts.</p>
+        @endif
     </div>
 </div>
 
@@ -34,7 +38,13 @@
     </section>
 @endif
 
-@if ($total === 0)
+@if (! $canReview)
+    <section class="card stack" aria-labelledby="add">
+        <h2 id="add">Add what you know</h2>
+        <p class="muted measure">Pick a family, see what is known and what is missing, and write what you know in your own words.</p>
+        <div><a class="btn" href="{{ route('review.families') }}"><x-icon name="drawers" />Choose a family<x-icon name="arrow-right" /></a></div>
+    </section>
+@elseif ($total === 0)
     <section class="card empty" aria-labelledby="nothing">
         <svg class="empty-art" viewBox="0 0 120 96" aria-hidden="true" focusable="false">
             <rect class="drawer" x="14" y="8" width="92" height="38" rx="8"/>
@@ -82,7 +92,7 @@
                 @foreach ($suggestions['families'] as $s)
                     <li class="row row-with-action">
                         <div class="row-main">
-                            <span class="row-title">{{ $s['family']->name }}</span>
+                            <a class="row-title" href="{{ route('review.families.show', $s['family']) }}">{{ $s['family']->name }}</a>
                             <span class="row-meta">{{ $cardsWord($s['cards']) }}, about {{ $s['minutes'] }} min{{ $s['conflicts'] ? ' · '.$s['conflicts'].' where sources disagree' : '' }}</span>
                             <span class="cluster">
                                 @foreach ($s['topics'] as $topic)
@@ -102,6 +112,29 @@
     @endif
 @endif
 
+<section class="stack" aria-labelledby="families">
+    <div class="row">
+        <h2 id="families">Families</h2>
+        <a class="btn btn-secondary btn-sm" href="{{ route('review.families') }}">All families<x-icon name="arrow-right" /></a>
+    </div>
+    <p class="muted measure">What the company knows about each family, its gaps{{ $canAdd ? ', and Add' : '' }}.</p>
+    @if ($canAdd && $texts->isNotEmpty())
+        <ul class="list card" role="list" aria-label="Your latest texts">
+            @foreach ($texts as $text)
+                <li class="row row-with-action">
+                    <div class="row-main">
+                        <a class="row-title" href="{{ route('review.added.show', $text) }}">{{ $text->question ? \App\Knowledge\Questions::text($text->question) : 'About the family' }}</a>
+                        <span class="row-meta"><time datetime="{{ $text->created_at->toIso8601String() }}">{{ $text->created_at->format('j M, H:i') }}</time></span>
+                    </div>
+                    @include('review.add._status', ['status' => $text->status])
+                </li>
+            @endforeach
+        </ul>
+        <p><a href="{{ route('review.added') }}">All your texts</a></p>
+    @endif
+</section>
+
+@if ($canReview)
 <section class="stack" aria-labelledby="week">
     <h2 id="week">This week</h2>
     <div class="tiles">
@@ -110,4 +143,5 @@
         <div class="tile tile-wide"><span class="tile-label"><x-icon name="cards" />Cards decided</span><span class="stat-value">{{ $week['decided'] }}</span><span class="stat-note">Skips not counted</span></div>
     </div>
 </section>
+@endif
 @endsection

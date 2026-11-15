@@ -3,6 +3,7 @@
 namespace App\Knowledge;
 
 use App\Models\ActivityEntry;
+use App\Models\AdditionStatement;
 use App\Models\Card;
 use App\Models\CardFact;
 use App\Models\CatalogFamily;
@@ -82,6 +83,15 @@ final class Review
         }
 
         return $user->is_super_admin || (bool) $user->membershipIn($company)?->allows('R1');
+    }
+
+    /**
+     * Who opens the review app at all: reviewers, and people who add what they
+     * know (R2) without reviewing cards (docs/KNOWLEDGE.md "Review app, part 2").
+     */
+    public static function canOpen(User $user, ?Tenant $company): bool
+    {
+        return self::canReview($user, $company) || Adding::canAdd($user, $company);
     }
 
     /** Reviews for the company rather than as one of its people (plan 5.6): the Super Admin and the platform team. */
@@ -270,7 +280,7 @@ final class Review
             }
 
             $fact = $card->fact_id ? Fact::query()->where('tenant_id', $company->id)->whereKey($card->fact_id)->lockForUpdate()->first() : null;
-            if ($card->kind !== 'draft' && ! $fact && in_array($action, Decision::SETTLING, true)) {
+            if (! $card->isText() && ! $fact && in_array($action, Decision::SETTLING, true)) {
                 self::fail('action', 'The fact of this card is gone, so there is nothing to decide. Skip it: it leaves the queue when the cards are built again.');
             }
             $seconds = (int) min(self::CARD_SECONDS_CAP, $session->shown_at ? abs($now->getTimestamp() - $session->shown_at->getTimestamp()) : 0);
@@ -326,9 +336,9 @@ final class Review
                             self::fail('statement', 'The answer can have at most '.self::STATEMENT_MAX.' characters.');
                         }
                         if ($statement === trim((string) $card->statement)) {
-                            self::fail('statement', 'That is the drafted answer as it is. Approve it instead, or change the words.');
+                            self::fail('statement', 'That is the '.($card->kind === 'added' ? 'statement' : 'drafted answer').' as it is. Approve it instead, or change the words.');
                         }
-                        $message = 'Corrected. Your words replace the draft, with your name.';
+                        $message = $card->kind === 'added' ? 'Corrected. Your words replace the statement, with your name.' : 'Corrected. Your words replace the draft, with your name.';
                     }
                     $outcome = 'corrected';
                     break;
@@ -373,6 +383,9 @@ final class Review
                     if ($to === $user->id || ! $reviewers->has($to)) {
                         self::fail('to', 'Choose someone of '.$company->name.' who may review cards.');
                     }
+                    if ($card->added_by && (int) $card->added_by === $to) {
+                        self::fail('to', $reviewers[$to]['name'].' added this statement. Choose someone else to check it.');
+                    }
                     $note = trim((string) ($input['note'] ?? ''));
                     if (mb_strlen($note) > Queue::NOTE_MAX) {
                         self::fail('note', 'The note can have at most '.Queue::NOTE_MAX.' characters.');
@@ -397,7 +410,7 @@ final class Review
                     'note' => $session->on_behalf ? 'Reviewed on the company\'s behalf.' : 'Reviewed in the review app.',
                 ])->save();
                 if (! $fact) {
-                    ActivityEntry::record('knowledge.card_'.$outcome, $company, $card, before: ['status' => $cardBefore['status']],
+                    ActivityEntry::record(($card->kind === 'added' ? 'knowledge.added_' : 'knowledge.card_').$outcome, $company, $card, before: ['status' => $cardBefore['status']],
                         after: ['status' => 'done', 'with_reason' => $reason !== null] + $context);
                 }
             }
@@ -414,6 +427,9 @@ final class Review
             ]);
             $session->forceFill(['decided' => $session->decided + 1, 'seconds' => $session->seconds + $seconds,
                 'card_id' => null, 'shown_at' => null, 'last_at' => $now])->save();
+            if ($outcome !== null) {
+                self::regap($card);
+            }
 
             return ['status' => $message, 'review' => $review];
         });
@@ -450,6 +466,7 @@ final class Review
                 $card->forceFill(self::fromState($review->before['card']))->save();
                 ActivityEntry::record('knowledge.card_decision_undone', $company, $card, before: ['decision' => $review->label()],
                     after: ['status' => $card->status, 'card' => $card->id, 'session' => $session->id]);
+                self::regap($card);
             }
             $review->forceFill(['undone_at' => $now])->save();
             $back = $session->isOpen() && $card && in_array($card->status, Card::WAITING, true);
@@ -516,7 +533,36 @@ final class Review
         }
 
         return ['fact' => $fact, 'product' => $card->site_id ? ($products[$card->site_id] ?? null) : null, 'rows' => $rows,
-            'choices' => $choices, 'products' => $products];
+            'choices' => $choices, 'products' => $products, 'added' => $card->kind === 'added' ? self::added($card, $company) : null];
+    }
+
+    /**
+     * What an added statement rests on: its author's own words, who wrote
+     * them and when. Two queries.
+     *
+     * @return array{quote: ?string, author: string, at: ?\Illuminate\Support\Carbon}
+     */
+    public static function added(Card $card, Tenant $company): array
+    {
+        $row = AdditionStatement::query()->where('tenant_id', $company->id)->where('card_id', $card->id)->first(['quote']);
+        $by = User::query()->whereKey($card->added_by)->first(['id', 'name']);
+
+        return ['quote' => $row?->quote, 'author' => $by?->name ?? 'A former colleague', 'at' => $card->created_at];
+    }
+
+    /**
+     * A decision on an added answer to a family question can close (or, undone,
+     * open again) that question's gap.
+     */
+    private static function regap(Card $card): void
+    {
+        if ($card->kind !== 'added' || $card->question === null) {
+            return;
+        }
+        $family = CatalogFamily::query()->where('tenant_id', $card->tenant_id)->find($card->catalog_family_id);
+        if ($family) {
+            Gaps::family($family);
+        }
     }
 
     /**

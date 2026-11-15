@@ -191,7 +191,7 @@
                     $p = $card->site_id ? ($products[$card->site_id] ?? null) : null;
                     $route = $routing['topics'][$card->topic] ?? null;
                     $held = $card->assignee_id && in_array((int) $card->assignee_id, $holders, true);
-                    $title = $card->kind === 'draft' ? $card->statement : ($fact ? $fact->attribute.': '.$fact->current() : 'This fact is gone; the card leaves on the next build.');
+                    $title = $card->isText() ? $card->statement : ($fact ? $fact->attribute.': '.$fact->current() : 'This fact is gone; the card leaves on the next build.');
                     $open = $card->fact_id ? route('knowledge.facts.show', $card->fact_id) : route('knowledge.families.cards', [$card->catalog_family_id, 'topic' => $card->topic, 'kind' => $card->kind]);
                 @endphp
                 <li class="card stack-sm">
@@ -202,7 +202,7 @@
                                 <label class="visually-hidden" for="pick-{{ $card->id }}">Tick card {{ $card->id }}</label>
                             @endif
                             <div class="stack-sm" id="card-{{ $card->id }}">
-                                @if ($card->kind === 'draft')
+                                @if ($card->isText() && $card->question)
                                     <span class="row-meta">{{ \App\Knowledge\Questions::text((string) $card->question) }}</span>
                                 @endif
                                 <a class="row-title" href="{{ $open }}">{{ $title }}</a>
