@@ -1,4 +1,4 @@
-{{-- Platform: a family's review cards in queue order, where each topic's cards go, and the drafting of the family questions (S5 part 3, docs/KNOWLEDGE.md). Super Admin only. --}}
+{{-- A family's review cards in queue order, where each topic's cards go, and the drafting of the family questions (S5 part 3, docs/KNOWLEDGE.md). On the platform (Super Admin) and on the knowledge desk; drafting and building need K1 ($canRun). --}}
 @extends('shell')
 
 @section('title', 'Review cards · '.$family->name)
@@ -15,16 +15,17 @@
     };
     $busy = $draft?->busy();
     $plan = $draft?->plan ?? [];
+    $canRun = auth()->user()->holds('K1', $company);
 @endphp
-<a class="back-link" href="{{ route('platform.companies.families.show', [$company, $family->id]) }}"><x-icon name="arrow-left" />{{ $family->name }}</a>
+<a class="back-link" href="{{ \App\Knowledge\Screens::route('families.show', $company, [$family->id]) }}"><x-icon name="arrow-left" />{{ $family->name }}</a>
 <div class="page-head">
     <div class="stack-sm">
         <h1>Review cards</h1>
         <p class="muted measure">What people of {{ $company->name }} review for this family, in the order they get it: facts whose sources disagree first, then answers drafted to the family questions, then claims only the product page makes. Each card has a topic, and reaches the people who hold that topic.</p>
     </div>
-    @if ($export)
+    @if ($export && $canRun)
         <div class="page-head-actions">
-            <form method="post" action="{{ route('platform.companies.families.cards.build', [$company, $family->id]) }}">
+            <form method="post" action="{{ \App\Knowledge\Screens::route('families.cards.build', $company, [$family->id]) }}">
                 @csrf
                 <button type="submit" class="btn btn-ghost"><x-icon name="undo" />Build the cards again</button>
             </form>
@@ -32,6 +33,9 @@
     @endif
 </div>
 
+@unless ($canRun)
+    <p class="muted measure">You can look at these cards. Drafting the answers and building the cards needs the switch "Edit facts and sources" (K1).</p>
+@endunless
 @if (! $export)
     <div class="card empty"><p class="muted">No complete export of this family yet. Send it from the site first.</p></div>
 @else
@@ -62,7 +66,7 @@
                 @endif
             </p>
             @if ($draft->status === 'waiting')
-                <p class="alert alert-warning"><x-icon name="alert-triangle" /><span><strong>Drafting waits for AI.</strong> {{ $draft->error }} Route the task Draft selection knowledge to a model that may receive internal knowledge, allow it for this company, then press Draft the answers again.</span></p>
+                <p class="alert alert-warning"><x-icon name="alert-triangle" /><span><strong>Drafting waits for AI.</strong> {{ $draft->error }} @if (auth()->user()->is_super_admin)Route the task Draft selection knowledge to a model that may receive internal knowledge, allow it for this company, then press Draft the answers again.@else The Super Admin must route the task to a model that may receive internal knowledge; then press Go on drafting.@endif</span></p>
             @elseif ($draft->status === 'failed')
                 <p class="alert alert-error"><x-icon name="alert-circle" /><span><strong>Drafting stopped.</strong> {{ $draft->error }} Press Draft the answers to go on from that question.</span></p>
             @elseif ($draft->error)
@@ -72,10 +76,12 @@
         @if ($draftable === 0)
             <p class="muted">Nothing to draft from yet: the family has no facts that its sources agree on. Read the sources first (step 4 on the family page).</p>
         @endif
-        <form method="post" action="{{ route('platform.companies.families.cards.draft', [$company, $family->id]) }}">
-            @csrf
-            <button type="submit" class="btn {{ $draft ? 'btn-secondary' : 'btn-primary' }}" @disabled($busy || $draftable === 0)><x-icon name="draft" />{{ $draft && in_array($draft->status, ['failed', 'waiting'], true) ? 'Go on drafting' : ($draft ? 'Draft the answers again' : 'Draft the answers') }}</button>
-        </form>
+        @if ($canRun)
+            <form method="post" action="{{ \App\Knowledge\Screens::route('families.cards.draft', $company, [$family->id]) }}">
+                @csrf
+                <button type="submit" class="btn {{ $draft ? 'btn-secondary' : 'btn-primary' }}" @disabled($busy || $draftable === 0)><x-icon name="draft" />{{ $draft && in_array($draft->status, ['failed', 'waiting'], true) ? 'Go on drafting' : ($draft ? 'Draft the answers again' : 'Draft the answers') }}</button>
+            </form>
+        @endif
         <details class="disclosure">
             <summary>The {{ count(\App\Knowledge\Questions::ALL) }} questions and who reviews their answers</summary>
             <ul class="list">
@@ -140,7 +146,7 @@
 
     <section class="stack" aria-labelledby="list">
         <h2 id="list">{{ $tabs[$show] }}</h2>
-        <form class="card filters" method="get" action="{{ route('platform.companies.families.cards', [$company, $family->id]) }}" aria-label="Filter the cards">
+        <form class="card filters" method="get" action="{{ \App\Knowledge\Screens::route('families.cards', $company, [$family->id]) }}" aria-label="Filter the cards">
             <input type="hidden" name="show" value="{{ $show }}">
             <div class="field">
                 <label class="label" for="f-topic">Topic</label>
@@ -163,14 +169,14 @@
             <div class="cluster">
                 <button type="submit" class="btn btn-secondary">Show</button>
                 @if ($filters)
-                    <a class="btn btn-ghost" href="{{ route('platform.companies.families.cards', [$company, $family->id, 'show' => $show]) }}">Clear</a>
+                    <a class="btn btn-ghost" href="{{ \App\Knowledge\Screens::route('families.cards', $company, [$family->id, 'show' => $show]) }}">Clear</a>
                 @endif
             </div>
         </form>
 
         <nav class="subnav subnav-wrap" aria-label="Show">
             @foreach ($tabs as $tab => $label)
-                <a href="{{ route('platform.companies.families.cards', [$company, $family->id] + $filters + ['show' => $tab]) }}" @if ($show === $tab) aria-current="page" @endif>{{ $label }} {{ number_format($tabCount($tab)) }}</a>
+                <a href="{{ \App\Knowledge\Screens::route('families.cards', $company, [$family->id] + $filters + ['show' => $tab]) }}" @if ($show === $tab) aria-current="page" @endif>{{ $label }} {{ number_format($tabCount($tab)) }}</a>
             @endforeach
         </nav>
 
@@ -242,7 +248,7 @@
                                                             {{ $fp?->sku ?: ($fp?->title ?: '#'.$fact->site_id) }}
                                                             <span class="row-meta cell-sub">{{ \App\Http\Controllers\Platform\FactController::where($source, $statement) }}</span>
                                                         @elseif ($source)
-                                                            <a href="{{ route('platform.companies.sources.show', [$company, $link->catalog_source_id]) }}">{{ \App\Http\Controllers\Platform\FactController::where($source, $statement) }}</a>
+                                                            <a href="{{ \App\Knowledge\Screens::route('sources.show', $company, [$link->catalog_source_id]) }}">{{ \App\Http\Controllers\Platform\FactController::where($source, $statement) }}</a>
                                                             <span class="row-meta cell-sub">{{ $source->host }}</span>
                                                         @else
                                                             {{ \App\Models\CatalogSource::KINDS[$link->source_kind] ?? 'Source' }}

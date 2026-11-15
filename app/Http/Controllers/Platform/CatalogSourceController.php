@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Platform;
 
 use App\Catalog\Sources;
 use App\Http\Controllers\Controller;
+use App\Knowledge\Screens;
 use App\Jobs\FetchSources;
 use App\Jobs\FindSources;
 use App\Models\ActivityEntry;
@@ -13,7 +14,6 @@ use App\Models\CatalogSnapshot;
 use App\Models\CatalogSource;
 use App\Models\SourceHost;
 use App\Models\Tenant;
-use App\Tenancy\Workspace;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -22,7 +22,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * A company's sources and their snapshots, with the allowed source list
- * (system plan A9, docs/CATALOG.md "Sources and snapshots"). Super Admin only.
+ * (system plan A9, docs/CATALOG.md "Sources and snapshots"). On the platform for the Super Admin,
+ * and on the knowledge desk inside the company (App\Http\Controllers\Knowledge\SourceController
+ * says who may do what there; App\Knowledge\Screens keeps links where the page is).
  */
 class CatalogSourceController extends Controller
 {
@@ -48,7 +50,7 @@ class CatalogSourceController extends Controller
             ->selectRaw('host, count(*) as n')->groupBy('host')->orderByDesc('n')->orderBy('host')->limit(12)->pluck('n', 'host');
 
         return view('platform.sources.index', [
-            'active' => self::nav($company),
+            'active' => Screens::nav($company),
             'company' => $company,
             'families' => $families,
             'family' => $family,
@@ -68,7 +70,7 @@ class CatalogSourceController extends Controller
         $source = CatalogSource::query()->where('tenant_id', $company->id)->findOrFail($source);
 
         return view('platform.sources.show', [
-            'active' => self::nav($company),
+            'active' => Screens::nav($company),
             'company' => $company,
             'source' => $source,
             'product' => self::products($company, [$source->site_id])[$source->site_id] ?? null,
@@ -81,7 +83,7 @@ class CatalogSourceController extends Controller
     public function fetch(Tenant $company, int $source): RedirectResponse
     {
         $source = CatalogSource::query()->where('tenant_id', $company->id)->findOrFail($source);
-        $back = redirect()->route('platform.companies.sources.show', [$company, $source->id]);
+        $back = redirect(Screens::route('sources.show', $company, $source->id));
         if ($source->origin !== 'outside') {
             return $back->with('status', 'This file comes from the site. Send the family again from the site to refresh it.');
         }
@@ -115,7 +117,7 @@ class CatalogSourceController extends Controller
     public function allow(Request $request, Tenant $company): RedirectResponse
     {
         $host = SourceHost::clean((string) $request->input('host'));
-        $back = redirect()->route('platform.companies.sources', $company);
+        $back = redirect(Screens::route('sources', $company));
         if (! $host) {
             return $back->withErrors(['host' => 'Enter a host such as impinj.com.'])->withInput();
         }
@@ -137,14 +139,14 @@ class CatalogSourceController extends Controller
         $changed = Sources::hostChanged($company->id, $entry->host);
         ActivityEntry::record('catalog.source_host_removed', $company, $entry, before: ['host' => $entry->host], after: ['sources' => $changed]);
 
-        return redirect()->route('platform.companies.sources', $company)->with('status', "{$entry->host} removed. Snapshots already stored are kept.");
+        return redirect(Screens::route('sources', $company))->with('status', "{$entry->host} removed. Snapshots already stored are kept.");
     }
 
     /** List the family's sources again from its current export (the family screen's step 3). */
     public function find(Tenant $company, int $family): RedirectResponse
     {
         $family = CatalogFamily::query()->where('tenant_id', $company->id)->findOrFail($family);
-        $back = redirect()->route('platform.companies.families.show', [$company, $family->id]);
+        $back = redirect(Screens::route('families.show', $company, $family->id));
         if (! $family->current_export_id) {
             return $back->with('status', 'No complete export of this family yet. Send it from the site first.');
         }
@@ -167,10 +169,5 @@ class CatalogSourceController extends Controller
 
         return CatalogItem::query()->where('tenant_id', $company->id)->whereIn('site_id', array_unique($siteIds))
             ->orderByDesc('id')->get(['site_id', 'title', 'sku'])->unique('site_id')->keyBy('site_id')->all();
-    }
-
-    private static function nav(Tenant $company): string
-    {
-        return Workspace::current()?->tenant?->id === $company->id ? 'families' : 'companies';
     }
 }

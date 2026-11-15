@@ -1,4 +1,8 @@
-{{-- Platform: one product family, its products and their defect report (system plan A6). Super Admin only. --}}
+{{--
+    One product family, its pipeline, its products and their defect report (system plan A6).
+    On the platform (Super Admin) and on the knowledge desk (App\Http\Controllers\Knowledge\FamilyController):
+    there, running a step needs K1 ($canRun) and the report download K1 or M4 ($canExport).
+--}}
 @extends('shell')
 
 @section('title', $family->name.' · Families')
@@ -10,8 +14,10 @@
     $latest = $family->latestExport;
     $busy = $family->checkIsBusy();
     $stuck = $family->checkIsStuck();
+    $canRun = auth()->user()->holds('K1', $company);
+    $canExport = $canRun || auth()->user()->holds('M4', $company);
 @endphp
-<a class="back-link" href="{{ route('platform.companies.families', $company) }}"><x-icon name="arrow-left" />Product families</a>
+<a class="back-link" href="{{ \App\Knowledge\Screens::route('families', $company) }}"><x-icon name="arrow-left" />Product families</a>
 <div class="page-head">
     <div class="stack-sm">
         <h1>{{ $family->name }}</h1>
@@ -20,19 +26,24 @@
             <span class="muted">{{ $family->slug }}@if ($family->site_term_id) · term {{ $family->site_term_id }}@endif</span>
         </div>
     </div>
-    @if ($export)
+    @if ($export && ($canRun || ($report && $canExport)))
         <div class="page-head-actions">
-            @if ($report)
-                <a class="btn btn-ghost" href="{{ route('platform.companies.families.csv', [$company, $family->id]) }}"><x-icon name="draft" />Download the report</a>
+            @if ($report && $canExport)
+                <a class="btn btn-ghost" href="{{ \App\Knowledge\Screens::route('families.csv', $company, [$family->id]) }}"><x-icon name="draft" />Download the report</a>
             @endif
-            <form method="post" action="{{ route('platform.companies.families.check', [$company, $family->id]) }}">
-                @csrf
-                <button type="submit" class="btn btn-secondary" @disabled($busy)><x-icon name="undo" />{{ $family->checked_export_id ? 'Check again' : 'Check now' }}</button>
-            </form>
+            @if ($canRun)
+                <form method="post" action="{{ \App\Knowledge\Screens::route('families.check', $company, [$family->id]) }}">
+                    @csrf
+                    <button type="submit" class="btn btn-secondary" @disabled($busy)><x-icon name="undo" />{{ $family->checked_export_id ? 'Check again' : 'Check now' }}</button>
+                </form>
+            @endif
         </div>
     @endif
 </div>
 
+@unless ($canRun)
+    <p class="muted measure">You can look at this family. Running its steps needs the switch "Edit facts and sources" (K1).</p>
+@endunless
 @if ($stuck)
     <p class="alert alert-warning"><x-icon name="alert-triangle" /><span><strong>The last check seems stuck.</strong> It has not moved for {{ \App\Models\CatalogFamily::STUCK_MINUTES }} minutes. Start it again. If it gets stuck again, the background work is not running: see Troubleshooting in the help.</span></p>
 @endif
@@ -58,7 +69,9 @@
                     @if ($statuses->count() > 1 || $statuses->keys()->first() !== 'publish')
                         {{ $statuses->map(fn ($n, $s) => number_format($n).' '.$s)->implode(', ') }}.
                     @endif
-                    <a href="{{ route('platform.companies.site.export', [$company, $export->id]) }}">Open the export</a>
+                    @if (auth()->user()->is_super_admin)
+                        <a href="{{ route('platform.companies.site.export', [$company, $export->id]) }}">Open the export</a>
+                    @endif
                 @else
                     No complete export yet.
                 @endif
@@ -103,11 +116,11 @@
                     @if ($family->sources_at)Listed {{ $family->sources_at->format('j M Y, H:i') }} UTC.@endif
                 @endif
                 @if ($export)
-                    <a href="{{ route('platform.companies.sources', [$company, 'family' => $family->id]) }}">Open the sources</a>
+                    <a href="{{ \App\Knowledge\Screens::route('sources', $company, ['family' => $family->id]) }}">Open the sources</a>
                 @endif
             </span>
-            @if ($export && ! $listing)
-                <form method="post" action="{{ route('platform.companies.families.sources', [$company, $family->id]) }}">
+            @if ($export && ! $listing && $canRun)
+                <form method="post" action="{{ \App\Knowledge\Screens::route('families.sources', $company, [$family->id]) }}">
                     @csrf
                     <button type="submit" class="btn btn-sm btn-ghost"><x-icon name="undo" />List again</button>
                 </form>
@@ -124,10 +137,10 @@
         <h2 id="products">Products</h2>
         @if ($report && $family->defects > 0)
             <nav class="subnav subnav-wrap" aria-label="Show">
-                <a href="{{ route('platform.companies.families.show', [$company, $family->id]) }}" @if (! $only) aria-current="page" @endif>All {{ number_format($export->items_received) }}</a>
-                <a href="{{ route('platform.companies.families.show', [$company, $family->id, 'defects' => 1]) }}" @if ($only && ! $kind) aria-current="page" @endif>With defects {{ number_format($family->products_with_defects) }}</a>
+                <a href="{{ \App\Knowledge\Screens::route('families.show', $company, [$family->id]) }}" @if (! $only) aria-current="page" @endif>All {{ number_format($export->items_received) }}</a>
+                <a href="{{ \App\Knowledge\Screens::route('families.show', $company, [$family->id, 'defects' => 1]) }}" @if ($only && ! $kind) aria-current="page" @endif>With defects {{ number_format($family->products_with_defects) }}</a>
                 @foreach ($counts as $k => $n)
-                    <a href="{{ route('platform.companies.families.show', [$company, $family->id, 'kind' => $k]) }}" @if ($kind === $k) aria-current="page" @endif>{{ $kinds[$k] ?? $k }} {{ number_format($n) }}</a>
+                    <a href="{{ \App\Knowledge\Screens::route('families.show', $company, [$family->id, 'kind' => $k]) }}" @if ($kind === $k) aria-current="page" @endif>{{ $kinds[$k] ?? $k }} {{ number_format($n) }}</a>
                 @endforeach
             </nav>
         @endif

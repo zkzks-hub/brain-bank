@@ -1,4 +1,4 @@
-{{-- Platform: statements read from a family's sources and the quote check (S5 part 1, docs/KNOWLEDGE.md). Super Admin only. --}}
+{{-- Statements read from a family's sources and the quote check (S5 part 1, docs/KNOWLEDGE.md). On the platform (Super Admin) and on the knowledge desk (read only there without K1). --}}
 @extends('shell')
 
 @section('title', 'Statements · '.$family->name)
@@ -9,7 +9,7 @@
     $states = $summary['states'] ?? [];
     $productRow = $product ? ($products[$product] ?? null) : null;
 @endphp
-<a class="back-link" href="{{ route('platform.companies.families.show', [$company, $family->id]) }}"><x-icon name="arrow-left" />{{ $family->name }}</a>
+<a class="back-link" href="{{ \App\Knowledge\Screens::route('families.show', $company, [$family->id]) }}"><x-icon name="arrow-left" />{{ $family->name }}</a>
 <div class="page-head">
     <div class="stack-sm">
         <h1>Statements</h1>
@@ -34,7 +34,7 @@
                 <span class="muted">{{ ($states['waiting'] ?? 0) + ($states['failed'] ?? 0) + ($states['skipped'] ?? 0) }}</span>
             </div>
             @if ($states['waiting'] ?? 0)
-                <p class="alert alert-warning"><x-icon name="alert-triangle" /><span><strong>Reading waits for AI.</strong> No model may take the task "Extract statements", or a monthly cap is reached. Route the task under AI, Task routing, or raise the cap under AI, Caps, then press <strong>Read the sources</strong> on the family page.</span></p>
+                <p class="alert alert-warning"><x-icon name="alert-triangle" /><span><strong>Reading waits for AI.</strong> No model may take the task "Extract statements", or a monthly cap is reached. @if (auth()->user()->is_super_admin)Route the task under AI, Task routing, or raise the cap under AI, Caps, then press <strong>Read the sources</strong> on the family page.@else The Super Admin must route the task or raise the cap; then press <strong>Read the sources</strong> on the family page.@endif</span></p>
             @endif
             <ul class="list">
                 @foreach ($attention as $reading)
@@ -50,7 +50,7 @@
                                 @endswitch
                                 {{ $reading->error }}
                                 @if ($reading->source)
-                                    · <a href="{{ route('platform.companies.sources.show', [$company, $reading->catalog_source_id]) }}">Open the source</a>
+                                    · <a href="{{ \App\Knowledge\Screens::route('sources.show', $company, [$reading->catalog_source_id]) }}">Open the source</a>
                                 @endif
                             </span>
                         </div>
@@ -62,7 +62,7 @@
 
     <section class="stack" aria-labelledby="list">
         <h2 id="list">{{ $result === 'dropped' ? 'Dropped statements' : 'Kept statements' }}</h2>
-        <form class="card filters" method="get" action="{{ route('platform.companies.families.statements', [$company, $family->id]) }}" aria-label="Filter the statements">
+        <form class="card filters" method="get" action="{{ \App\Knowledge\Screens::route('families.statements', $company, [$family->id]) }}" aria-label="Filter the statements">
             <input type="hidden" name="result" value="{{ $result }}">
             <div class="field">
                 <label class="label" for="f-kind">Kind</label>
@@ -79,7 +79,7 @@
             <div class="cluster">
                 <button type="submit" class="btn btn-secondary">Show</button>
                 @if ($filters || $reason)
-                    <a class="btn btn-ghost" href="{{ route('platform.companies.families.statements', [$company, $family->id, 'result' => $result]) }}">Clear</a>
+                    <a class="btn btn-ghost" href="{{ \App\Knowledge\Screens::route('families.statements', $company, [$family->id, 'result' => $result]) }}">Clear</a>
                 @endif
             </div>
         </form>
@@ -88,10 +88,10 @@
         @endif
 
         <nav class="subnav subnav-wrap" aria-label="Show">
-            <a href="{{ route('platform.companies.families.statements', [$company, $family->id] + $filters) }}" @if ($result === 'verified') aria-current="page" @endif>Kept {{ number_format($counts['verified'] ?? 0) }}</a>
-            <a href="{{ route('platform.companies.families.statements', [$company, $family->id] + $filters + ['result' => 'dropped']) }}" @if ($result === 'dropped' && ! $reason) aria-current="page" @endif>Dropped {{ number_format($counts['dropped'] ?? 0) }}</a>
+            <a href="{{ \App\Knowledge\Screens::route('families.statements', $company, [$family->id] + $filters) }}" @if ($result === 'verified') aria-current="page" @endif>Kept {{ number_format($counts['verified'] ?? 0) }}</a>
+            <a href="{{ \App\Knowledge\Screens::route('families.statements', $company, [$family->id] + $filters + ['result' => 'dropped']) }}" @if ($result === 'dropped' && ! $reason) aria-current="page" @endif>Dropped {{ number_format($counts['dropped'] ?? 0) }}</a>
             @foreach ($reasons as $r => $n)
-                <a href="{{ route('platform.companies.families.statements', [$company, $family->id] + $filters + ['result' => 'dropped', 'reason' => $r]) }}" @if ($reason === $r) aria-current="page" @endif>{{ \App\Models\Statement::REASONS[$r] ?? $r }} {{ number_format($n) }}</a>
+                <a href="{{ \App\Knowledge\Screens::route('families.statements', $company, [$family->id] + $filters + ['result' => 'dropped', 'reason' => $r]) }}" @if ($reason === $r) aria-current="page" @endif>{{ \App\Models\Statement::REASONS[$r] ?? $r }} {{ number_format($n) }}</a>
             @endforeach
         </nav>
 
@@ -114,7 +114,7 @@
                             @php($p = $products[$statement->site_id] ?? null)
                             <tr>
                                 <td>
-                                    <a href="{{ route('platform.companies.families.statements', [$company, $family->id, 'product' => $statement->site_id, 'result' => $result]) }}">{{ $p?->title ?: '#'.$statement->site_id }}</a>
+                                    <a href="{{ \App\Knowledge\Screens::route('families.statements', $company, [$family->id, 'product' => $statement->site_id, 'result' => $result]) }}">{{ $p?->title ?: '#'.$statement->site_id }}</a>
                                     <span class="row-meta cell-sub">{{ $p?->sku ?? 'No code' }}</span>
                                 </td>
                                 <td>
@@ -124,7 +124,7 @@
                                 <td><q>{{ \Illuminate\Support\Str::limit($statement->quote, 300) }}</q></td>
                                 <td class="nowrap">
                                     @if ($statement->source)
-                                        <a href="{{ route('platform.companies.sources.show', [$company, $statement->catalog_source_id]) }}">{{ \App\Http\Controllers\Platform\StatementController::where($statement) }}</a>
+                                        <a href="{{ \App\Knowledge\Screens::route('sources.show', $company, [$statement->catalog_source_id]) }}">{{ \App\Http\Controllers\Platform\StatementController::where($statement) }}</a>
                                         <span class="row-meta cell-sub">{{ $statement->source->host }}</span>
                                     @else
                                         —

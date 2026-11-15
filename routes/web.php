@@ -10,6 +10,8 @@ use App\Http\Controllers\Company\PeopleController;
 use App\Http\Controllers\HelpController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\Knowledge\FactController as DeskFactController;
+use App\Http\Controllers\Knowledge\FamilyController as DeskFamilyController;
+use App\Http\Controllers\Knowledge\SourceController as DeskSourceController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\Platform\AccountController;
 use App\Http\Controllers\Platform\ActivityController as PlatformActivityController;
@@ -148,6 +150,29 @@ Route::middleware('auth')->controller(DeskFactController::class)->prefix('knowle
     Route::get('/{fact}', 'show')->whereNumber('fact')->name('.show');
     Route::post('/{fact}/decision', 'decide')->whereNumber('fact')->name('.decide');
     Route::put('/{fact}/visibility', 'visibility')->whereNumber('fact')->name('.visibility');
+});
+
+// Families and sources on the desk (S6 part 2): the platform's screens inside the current company.
+// Seeing: as the facts above. Running a step, fetching, the allowed list: K1. The report CSV: K1 or M4.
+Route::middleware('auth')->controller(DeskFamilyController::class)->prefix('knowledge/families')->name('knowledge.families')->group(function () {
+    Route::get('/', 'index');
+    Route::get('/{family}', 'show')->whereNumber('family')->name('.show');
+    Route::post('/{family}/check', 'check')->whereNumber('family')->name('.check');
+    Route::get('/{family}/defects.csv', 'csv')->whereNumber('family')->name('.csv');
+    Route::post('/{family}/sources', 'sources')->whereNumber('family')->name('.sources');
+    Route::post('/{family}/extract', 'extract')->whereNumber('family')->name('.extract');
+    Route::get('/{family}/statements', 'statements')->whereNumber('family')->name('.statements');
+    Route::get('/{family}/cards', 'cards')->whereNumber('family')->name('.cards');
+    Route::post('/{family}/cards/draft', 'draft')->whereNumber('family')->name('.cards.draft');
+    Route::post('/{family}/cards/build', 'build')->whereNumber('family')->name('.cards.build');
+});
+Route::middleware('auth')->controller(DeskSourceController::class)->prefix('knowledge/sources')->name('knowledge.sources')->group(function () {
+    Route::get('/', 'index');
+    Route::post('/hosts', 'allow')->name('.allow');
+    Route::delete('/hosts/{host}', 'disallow')->whereNumber('host')->name('.disallow');
+    Route::get('/{source}', 'show')->whereNumber('source')->name('.show');
+    Route::post('/{source}/fetch', 'fetch')->whereNumber('source')->name('.fetch');
+    Route::get('/{source}/snapshots/{snapshot}', 'download')->whereNumber(['source', 'snapshot'])->name('.download');
 });
 
 // Platform: every account, and the whole activity log. Super Admin only.

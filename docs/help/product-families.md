@@ -13,6 +13,11 @@ A **family** is a group of products as the site organises them, for example
 one product category. Open **Companies**, the company, **Product families**
 (Open), or **Families** in the rail while you work inside the company.
 
+Inside the company, **Families** opens the same screens on the knowledge desk,
+which the company's CEOs and people with a knowledge switch use too (K1 runs
+the steps there). What they read is
+[Product families on the knowledge desk](knowledge-families.md).
+
 ## The families list
 
 Each family the site has sent, with:

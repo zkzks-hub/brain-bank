@@ -17,7 +17,7 @@
             Family questions: {{ mb_strtolower(\App\Models\Draft::STATUSES[$draftState->status] ?? $draftState->status) }}.
         @endif
         @if ($export)
-            <a href="{{ route('platform.companies.families.cards', [$company, $family->id]) }}">Open the cards</a>
+            <a href="{{ \App\Knowledge\Screens::route('families.cards', $company, [$family->id]) }}">Open the cards</a>
         @endif
     </span>
 </li>

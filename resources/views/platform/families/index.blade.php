@@ -1,18 +1,22 @@
-{{-- Platform: a company's product families and where each one is in the pipeline (system plan A5). Super Admin only. --}}
+{{-- A company's product families and where each one is in the pipeline (system plan A5). On the platform (Super Admin) and on the knowledge desk (App\Http\Controllers\Knowledge\FamilyController). --}}
 @extends('shell')
 
 @section('title', 'Families · '.$company->name)
 
 @section('content')
-<a class="back-link" href="{{ route('platform.companies.show', $company) }}"><x-icon name="arrow-left" />{{ $company->name }}</a>
+@unless (\App\Knowledge\Screens::onDesk())
+    <a class="back-link" href="{{ route('platform.companies.show', $company) }}"><x-icon name="arrow-left" />{{ $company->name }}</a>
+@endunless
 <div class="page-head">
     <div class="stack-sm">
         <h1>Product families</h1>
         <p class="muted measure">Each family the site has sent, with its latest complete export and the defect report made from it. The report is made by rules, without AI, and nothing on the site changes from here.</p>
     </div>
     <div class="page-head-actions">
-        <a class="btn btn-ghost" href="{{ route('platform.companies.sources', $company) }}"><x-icon name="facts" />Sources</a>
-        <a class="btn btn-ghost" href="{{ route('platform.companies.site', $company) }}"><x-icon name="plug" />Site connection</a>
+        <a class="btn btn-ghost" href="{{ \App\Knowledge\Screens::route('sources', $company) }}"><x-icon name="facts" />Sources</a>
+        @if (auth()->user()->is_super_admin)
+            <a class="btn btn-ghost" href="{{ route('platform.companies.site', $company) }}"><x-icon name="plug" />Site connection</a>
+        @endif
     </div>
 </div>
 
@@ -38,7 +42,7 @@
                     @php($latest = $family->latestExport)
                     <tr>
                         <td>
-                            <a href="{{ route('platform.companies.families.show', [$company, $family->id]) }}">{{ $family->name }}</a>
+                            <a href="{{ \App\Knowledge\Screens::route('families.show', $company, [$family->id]) }}">{{ $family->name }}</a>
                             <span class="row-meta cell-sub">{{ $family->slug }}</span>
                         </td>
                         <td class="num">{{ $current ? number_format($current->items_received) : '—' }}</td>
