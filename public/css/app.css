@@ -470,6 +470,7 @@ a.tab:hover { color: var(--color-text); }
 .alert-warning .icon { color: var(--color-warning); }
 .alert-info { background: var(--color-info-soft); border-color: var(--color-info); }
 .alert-info .icon { color: var(--color-info); }
+.alert code { font-family: var(--font-mono); font-size: 0.9em; overflow-wrap: anywhere; }
 
 /* Status chips */
 .chip {

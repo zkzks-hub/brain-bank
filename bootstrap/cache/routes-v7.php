@@ -1,0 +1,7550 @@
+<?php
+
+app('router')->setCompiledRoutes(
+    array (
+  'compiled' => 
+  array (
+    0 => false,
+    1 => 
+    array (
+      '/api/me' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'generated::zoMtsP13zgB5F5qk',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/api' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'generated::ElYhhSHMQ66xNZng',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+            'POST' => 2,
+            'PUT' => 3,
+            'PATCH' => 4,
+            'DELETE' => 5,
+            'OPTIONS' => 6,
+            'QUERY' => 7,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'login',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/sign-in' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'sign-in',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/sign-in/code' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'two-step.challenge',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+        1 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'two-step.verify',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/forgot-password' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'password.request',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+        1 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'password.email',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/reset-password' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'password.update',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/account/security' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'account.security',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/account/password' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'account.password',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'PUT' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/account/sessions/end-others' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'account.sessions.end',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/account/trusted-browsers' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'account.trusted-browsers.forget-all',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'DELETE' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/account/two-step' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'account.two-step',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+        1 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'account.two-step.store',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+        2 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'account.two-step.destroy',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'DELETE' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/account/two-step/recovery-codes' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'account.recovery-codes',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+        1 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'account.recovery-codes.replace',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/design' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'design',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/sign-out' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'sign-out',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/review' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'review',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/review/restart' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'review.restart',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/workspace' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'workspace.switch',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/profile' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'profile',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/people' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'people',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/departments' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'departments',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+        1 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'departments.store',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/departments/new' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'departments.create',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/activity' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'activity',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/activity/export' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'activity.export',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/profile/boost' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'boosts.ask',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/boosts' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'boosts',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+        1 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'boosts.store',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/platform/accounts' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.accounts',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/platform/accounts/trusted-browsers' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.trusted-browsers',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'PUT' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/platform/activity' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.activity',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/platform/activity/export' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.activity.export',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/platform/companies' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.companies',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+        1 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.companies.store',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/platform/companies/new' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.companies.create',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/platform/ai' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.ai',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+        1 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.ai.store',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/platform/ai/new' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.ai.create',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/platform/ai/tasks' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.ai.tasks',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/platform/ai/calls' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.ai.calls',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/platform/ai/usage' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.ai.usage',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/platform/ai/caps' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.ai.caps',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+        1 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.ai.caps.update',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'PUT' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/platform/ai/accounts' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.ai.accounts',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/platform/ai/accounts/when-used' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.ai.accounts.mode',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'PUT' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/api/connector/ping' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'generated::7oN5cVVv0S33DufP',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/api/connector/exports' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'generated::77lhRQCSp7zOPR2H',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+    ),
+    2 => 
+    array (
+      0 => '{^(?|/re(?|set\\-password/([^/]++)(*:35)|view/(?|([0-9]+)(*:58)|([0-9]+)/undo(*:78)))|/invitation/([^/]++)(?|(*:110))|/a(?|ccount/trusted\\-browsers/([0-9]+)(*:157)|pi/(?|connector/exports/(?|([A-Za-z0-9-]{8,36})(*:212)|([A-Za-z0-9-]{8,36})/chunks/([0-9]+)(*:256)|([A-Za-z0-9-]{8,36})/finish(*:291)|([A-Za-z0-9-]{8,36})/files/check(*:331)|([A-Za-z0-9-]{8,36})/files(*:365))|(.*)(*:378)))|/p(?|eople/(?|([0-9]+)(*:410)|([0-9]+)/department(*:437)|([0-9]+)/permissions(*:465)|([0-9]+)/level(*:487)|([0-9]+)/disable(*:511)|([0-9]+)/enable(*:534))|latform/(?|a(?|ccounts/(?|([0-9]+)(*:577)|([0-9]+)/disable(*:601)|([0-9]+)/enable(*:624)|([0-9]+)/reset\\-two\\-step(*:657))|i/(?|([0-9]+)(*:679)|([0-9]+)/edit(*:700)|([0-9]+)(*:716)|([0-9]+)/test(*:737)|([0-9]+)/models/new(*:764)|([0-9]+)/models(*:787)|([0-9]+)/models/([0-9]+)/edit(*:824)|([0-9]+)/models/([0-9]+)(*:856)|tasks/(?|(extract_statements|draft_selection_knowledge|restate_correction|split_added_text|answer)(?|(*:965))|(extract_statements|draft_selection_knowledge|restate_correction|split_added_text|answer)/try(*:1067))|accounts/(?|([0-9]+)(?|(*:1100))|([0-9]+)/try(*:1122))|departments/([0-9]+)(?|(*:1155))))|companies/(?|([0-9]+)(*:1188)|([0-9]+)/edit(*:1210)|([0-9]+)(*:1227)|([0-9]+)/contracts/new(*:1258)|([0-9]+)/contracts(*:1285)|([0-9]+)/contracts/([0-9]+)/edit(*:1326)|([0-9]+)/contracts/([0-9]+)(*:1362)|([0-9]+)/invitations/new(*:1395)|([0-9]+)/invitations(*:1424)|([0-9]+)/invitations/([0-9]+)/resend(*:1469)|([0-9]+)/invitations/([0-9]+)(*:1507)|([0-9]+)/ai\\-consent(*:1536)|([0-9]+)/trusted\\-browsers(*:1571)|([0-9]+)/site(?|(*:1596))|([0-9]+)/site/secret(*:1626)|([0-9]+)/site/exports/([0-9]+)(*:1665)|([0-9]+)/families(*:1691)|([0-9]+)/families/([0-9]+)(*:1726)|([0-9]+)/families/([0-9]+)/check(*:1767)|([0-9]+)/families/([0-9]+)/defects\\.csv(*:1815)|([0-9]+)/families/([0-9]+)/sources(*:1858)|([0-9]+)/sources(*:1883)|([0-9]+)/sources/hosts(*:1914)|([0-9]+)/sources/hosts/([0-9]+)(*:1954)|([0-9]+)/sources/([0-9]+)(*:1988)|([0-9]+)/sources/([0-9]+)/fetch(*:2028)|([0-9]+)/sources/([0-9]+)/snapshots/([0-9]+)(*:2081))))|/departments/(?|([0-9]+)/edit(*:2122)|([0-9]+)(*:2139)|([0-9]+)/retire(*:2163)|([0-9]+)/restore(*:2188))|/boosts/(?|([0-9]+)/grant(*:2223)|([0-9]+)/decline(*:2248)|([0-9]+)/revoke(*:2272))|/((?!api(?:/|$)).*)(*:2301))/?$}sDu',
+    ),
+    3 => 
+    array (
+      35 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'password.reset',
+          ),
+          1 => 
+          array (
+            0 => 'token',
+          ),
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => true,
+          6 => NULL,
+        ),
+      ),
+      58 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'review.decide',
+          ),
+          1 => 
+          array (
+            0 => 'card',
+          ),
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => true,
+          6 => NULL,
+        ),
+      ),
+      78 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'review.undo',
+          ),
+          1 => 
+          array (
+            0 => 'card',
+          ),
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      110 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'invitation.show',
+          ),
+          1 => 
+          array (
+            0 => 'token',
+          ),
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => true,
+          6 => NULL,
+        ),
+        1 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'invitation.accept',
+          ),
+          1 => 
+          array (
+            0 => 'token',
+          ),
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => true,
+          6 => NULL,
+        ),
+      ),
+      157 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'account.trusted-browsers.forget',
+          ),
+          1 => 
+          array (
+            0 => 'browser',
+          ),
+          2 => 
+          array (
+            'DELETE' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => true,
+          6 => NULL,
+        ),
+      ),
+      212 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'generated::IG94wk1LfwhS7yOi',
+          ),
+          1 => 
+          array (
+            0 => 'key',
+          ),
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => true,
+          6 => NULL,
+        ),
+      ),
+      256 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'generated::BW84s4BlR1hYIMIQ',
+          ),
+          1 => 
+          array (
+            0 => 'key',
+            1 => 'number',
+          ),
+          2 => 
+          array (
+            'PUT' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => true,
+          6 => NULL,
+        ),
+      ),
+      291 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'generated::OMJv05d262TOgBlm',
+          ),
+          1 => 
+          array (
+            0 => 'key',
+          ),
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      331 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'generated::ODFQ4RNCQpip1RGg',
+          ),
+          1 => 
+          array (
+            0 => 'key',
+          ),
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      365 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'generated::irbgKnVSVYf5kAeT',
+          ),
+          1 => 
+          array (
+            0 => 'key',
+          ),
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      378 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'generated::gDzV0NTvqoNzKvvf',
+          ),
+          1 => 
+          array (
+            0 => 'fallbackPlaceholder',
+          ),
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => true,
+          6 => NULL,
+        ),
+      ),
+      410 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'people.show',
+          ),
+          1 => 
+          array (
+            0 => 'membership',
+          ),
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => true,
+          6 => NULL,
+        ),
+      ),
+      437 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'people.department',
+          ),
+          1 => 
+          array (
+            0 => 'membership',
+          ),
+          2 => 
+          array (
+            'PUT' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      465 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'people.permissions',
+          ),
+          1 => 
+          array (
+            0 => 'membership',
+          ),
+          2 => 
+          array (
+            'PUT' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      487 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'people.level',
+          ),
+          1 => 
+          array (
+            0 => 'membership',
+          ),
+          2 => 
+          array (
+            'PUT' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      511 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'people.disable',
+          ),
+          1 => 
+          array (
+            0 => 'membership',
+          ),
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      534 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'people.enable',
+          ),
+          1 => 
+          array (
+            0 => 'membership',
+          ),
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      577 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.accounts.show',
+          ),
+          1 => 
+          array (
+            0 => 'account',
+          ),
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => true,
+          6 => NULL,
+        ),
+      ),
+      601 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.accounts.disable',
+          ),
+          1 => 
+          array (
+            0 => 'account',
+          ),
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      624 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.accounts.enable',
+          ),
+          1 => 
+          array (
+            0 => 'account',
+          ),
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      657 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.accounts.reset-two-step',
+          ),
+          1 => 
+          array (
+            0 => 'account',
+          ),
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      679 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.ai.show',
+          ),
+          1 => 
+          array (
+            0 => 'provider',
+          ),
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => true,
+          6 => NULL,
+        ),
+      ),
+      700 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.ai.edit',
+          ),
+          1 => 
+          array (
+            0 => 'provider',
+          ),
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      716 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.ai.update',
+          ),
+          1 => 
+          array (
+            0 => 'provider',
+          ),
+          2 => 
+          array (
+            'PUT' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => true,
+          6 => NULL,
+        ),
+      ),
+      737 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.ai.test',
+          ),
+          1 => 
+          array (
+            0 => 'provider',
+          ),
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      764 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.ai.models.create',
+          ),
+          1 => 
+          array (
+            0 => 'provider',
+          ),
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      787 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.ai.models.store',
+          ),
+          1 => 
+          array (
+            0 => 'provider',
+          ),
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      824 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.ai.models.edit',
+          ),
+          1 => 
+          array (
+            0 => 'provider',
+            1 => 'model',
+          ),
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      856 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.ai.models.update',
+          ),
+          1 => 
+          array (
+            0 => 'provider',
+            1 => 'model',
+          ),
+          2 => 
+          array (
+            'PUT' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => true,
+          6 => NULL,
+        ),
+      ),
+      965 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.ai.tasks.show',
+          ),
+          1 => 
+          array (
+            0 => 'task',
+          ),
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => true,
+          6 => NULL,
+        ),
+        1 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.ai.tasks.update',
+          ),
+          1 => 
+          array (
+            0 => 'task',
+          ),
+          2 => 
+          array (
+            'PUT' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => true,
+          6 => NULL,
+        ),
+      ),
+      1067 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.ai.tasks.try',
+          ),
+          1 => 
+          array (
+            0 => 'task',
+          ),
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      1100 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.ai.accounts.show',
+          ),
+          1 => 
+          array (
+            0 => 'membership',
+          ),
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => true,
+          6 => NULL,
+        ),
+        1 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.ai.accounts.update',
+          ),
+          1 => 
+          array (
+            0 => 'membership',
+          ),
+          2 => 
+          array (
+            'PUT' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => true,
+          6 => NULL,
+        ),
+      ),
+      1122 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.ai.accounts.try',
+          ),
+          1 => 
+          array (
+            0 => 'membership',
+          ),
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      1155 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.ai.departments.show',
+          ),
+          1 => 
+          array (
+            0 => 'department',
+          ),
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => true,
+          6 => NULL,
+        ),
+        1 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.ai.departments.update',
+          ),
+          1 => 
+          array (
+            0 => 'department',
+          ),
+          2 => 
+          array (
+            'PUT' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => true,
+          6 => NULL,
+        ),
+      ),
+      1188 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.companies.show',
+          ),
+          1 => 
+          array (
+            0 => 'company',
+          ),
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => true,
+          6 => NULL,
+        ),
+      ),
+      1210 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.companies.edit',
+          ),
+          1 => 
+          array (
+            0 => 'company',
+          ),
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      1227 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.companies.update',
+          ),
+          1 => 
+          array (
+            0 => 'company',
+          ),
+          2 => 
+          array (
+            'PUT' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => true,
+          6 => NULL,
+        ),
+      ),
+      1258 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.contracts.create',
+          ),
+          1 => 
+          array (
+            0 => 'company',
+          ),
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      1285 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.contracts.store',
+          ),
+          1 => 
+          array (
+            0 => 'company',
+          ),
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      1326 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.contracts.edit',
+          ),
+          1 => 
+          array (
+            0 => 'company',
+            1 => 'contract',
+          ),
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      1362 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.contracts.update',
+          ),
+          1 => 
+          array (
+            0 => 'company',
+            1 => 'contract',
+          ),
+          2 => 
+          array (
+            'PUT' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => true,
+          6 => NULL,
+        ),
+      ),
+      1395 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.invitations.create',
+          ),
+          1 => 
+          array (
+            0 => 'company',
+          ),
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      1424 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.invitations.store',
+          ),
+          1 => 
+          array (
+            0 => 'company',
+          ),
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      1469 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.invitations.resend',
+          ),
+          1 => 
+          array (
+            0 => 'company',
+            1 => 'invitation',
+          ),
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      1507 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.invitations.destroy',
+          ),
+          1 => 
+          array (
+            0 => 'company',
+            1 => 'invitation',
+          ),
+          2 => 
+          array (
+            'DELETE' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => true,
+          6 => NULL,
+        ),
+      ),
+      1536 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.companies.ai-consent',
+          ),
+          1 => 
+          array (
+            0 => 'company',
+          ),
+          2 => 
+          array (
+            'PUT' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      1571 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.companies.trusted-browsers',
+          ),
+          1 => 
+          array (
+            0 => 'company',
+          ),
+          2 => 
+          array (
+            'PUT' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      1596 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.companies.site',
+          ),
+          1 => 
+          array (
+            0 => 'company',
+          ),
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+        1 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.companies.site.update',
+          ),
+          1 => 
+          array (
+            0 => 'company',
+          ),
+          2 => 
+          array (
+            'PUT' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      1626 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.companies.site.secret',
+          ),
+          1 => 
+          array (
+            0 => 'company',
+          ),
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      1665 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.companies.site.export',
+          ),
+          1 => 
+          array (
+            0 => 'company',
+            1 => 'export',
+          ),
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => true,
+          6 => NULL,
+        ),
+      ),
+      1691 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.companies.families',
+          ),
+          1 => 
+          array (
+            0 => 'company',
+          ),
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      1726 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.companies.families.show',
+          ),
+          1 => 
+          array (
+            0 => 'company',
+            1 => 'family',
+          ),
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => true,
+          6 => NULL,
+        ),
+      ),
+      1767 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.companies.families.check',
+          ),
+          1 => 
+          array (
+            0 => 'company',
+            1 => 'family',
+          ),
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      1815 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.companies.families.csv',
+          ),
+          1 => 
+          array (
+            0 => 'company',
+            1 => 'family',
+          ),
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      1858 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.companies.families.sources',
+          ),
+          1 => 
+          array (
+            0 => 'company',
+            1 => 'family',
+          ),
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      1883 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.companies.sources',
+          ),
+          1 => 
+          array (
+            0 => 'company',
+          ),
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      1914 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.companies.sources.allow',
+          ),
+          1 => 
+          array (
+            0 => 'company',
+          ),
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      1954 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.companies.sources.disallow',
+          ),
+          1 => 
+          array (
+            0 => 'company',
+            1 => 'host',
+          ),
+          2 => 
+          array (
+            'DELETE' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => true,
+          6 => NULL,
+        ),
+      ),
+      1988 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.companies.sources.show',
+          ),
+          1 => 
+          array (
+            0 => 'company',
+            1 => 'source',
+          ),
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => true,
+          6 => NULL,
+        ),
+      ),
+      2028 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.companies.sources.fetch',
+          ),
+          1 => 
+          array (
+            0 => 'company',
+            1 => 'source',
+          ),
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      2081 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.companies.sources.download',
+          ),
+          1 => 
+          array (
+            0 => 'company',
+            1 => 'source',
+            2 => 'snapshot',
+          ),
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => true,
+          6 => NULL,
+        ),
+      ),
+      2122 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'departments.edit',
+          ),
+          1 => 
+          array (
+            0 => 'department',
+          ),
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      2139 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'departments.update',
+          ),
+          1 => 
+          array (
+            0 => 'department',
+          ),
+          2 => 
+          array (
+            'PUT' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => true,
+          6 => NULL,
+        ),
+      ),
+      2163 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'departments.retire',
+          ),
+          1 => 
+          array (
+            0 => 'department',
+          ),
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      2188 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'departments.restore',
+          ),
+          1 => 
+          array (
+            0 => 'department',
+          ),
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      2223 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'boosts.grant',
+          ),
+          1 => 
+          array (
+            0 => 'boost',
+          ),
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      2248 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'boosts.decline',
+          ),
+          1 => 
+          array (
+            0 => 'boost',
+          ),
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      2272 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'boosts.revoke',
+          ),
+          1 => 
+          array (
+            0 => 'boost',
+          ),
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      2301 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'generated::zCFeRhmEXvVStVdW',
+          ),
+          1 => 
+          array (
+            0 => 'fallbackPlaceholder',
+          ),
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => true,
+          6 => NULL,
+        ),
+        1 => 
+        array (
+          0 => NULL,
+          1 => NULL,
+          2 => NULL,
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => 0,
+        ),
+      ),
+    ),
+    4 => NULL,
+  ),
+  'attributes' => 
+  array (
+    'generated::zoMtsP13zgB5F5qk' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'api/me',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'api',
+          1 => 'auth',
+        ),
+        'uses' => 'O:55:"Laravel\\SerializableClosure\\UnsignedSerializableClosure":1:{s:12:"serializable";O:46:"Laravel\\SerializableClosure\\Serializers\\Native":5:{s:3:"use";a:0:{}s:8:"function";s:129:"fn (\\Illuminate\\Http\\Request $request) => [
+        \'id\' => $request->user()->id,
+        \'name\' => $request->user()->name,
+    ]";s:5:"scope";s:37:"Illuminate\\Routing\\RouteFileRegistrar";s:4:"this";N;s:4:"self";s:32:"000000000000039e0000000000000000";}}',
+        'namespace' => NULL,
+        'prefix' => 'api',
+        'where' => 
+        array (
+        ),
+        'as' => 'generated::zoMtsP13zgB5F5qk',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'generated::ElYhhSHMQ66xNZng' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+        2 => 'POST',
+        3 => 'PUT',
+        4 => 'PATCH',
+        5 => 'DELETE',
+        6 => 'OPTIONS',
+        7 => 'QUERY',
+      ),
+      'uri' => 'api',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'api',
+        ),
+        'uses' => 'O:55:"Laravel\\SerializableClosure\\UnsignedSerializableClosure":1:{s:12:"serializable";O:46:"Laravel\\SerializableClosure\\Serializers\\Native":5:{s:3:"use";a:0:{}s:8:"function";s:45:"fn () => \\abort(\\auth()->check() ? 404 : 401)";s:5:"scope";s:37:"Illuminate\\Routing\\RouteFileRegistrar";s:4:"this";N;s:4:"self";s:32:"00000000000003a00000000000000000";}}',
+        'namespace' => NULL,
+        'prefix' => 'api',
+        'where' => 
+        array (
+        ),
+        'as' => 'generated::ElYhhSHMQ66xNZng',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'generated::gDzV0NTvqoNzKvvf' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'api/{fallbackPlaceholder}',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'api',
+        ),
+        'uses' => 'O:55:"Laravel\\SerializableClosure\\UnsignedSerializableClosure":1:{s:12:"serializable";O:46:"Laravel\\SerializableClosure\\Serializers\\Native":5:{s:3:"use";a:0:{}s:8:"function";s:45:"fn () => \\abort(\\auth()->check() ? 404 : 401)";s:5:"scope";s:37:"Illuminate\\Routing\\RouteFileRegistrar";s:4:"this";N;s:4:"self";s:32:"00000000000003a30000000000000000";}}',
+        'namespace' => NULL,
+        'prefix' => 'api',
+        'where' => 
+        array (
+        ),
+        'as' => 'generated::gDzV0NTvqoNzKvvf',
+      ),
+      'fallback' => true,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'fallbackPlaceholder' => '.*',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'login' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => '/',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+        ),
+        'uses' => 'App\\Http\\Controllers\\SignInController@show',
+        'controller' => 'App\\Http\\Controllers\\SignInController@show',
+        'namespace' => NULL,
+        'prefix' => '',
+        'where' => 
+        array (
+        ),
+        'as' => 'login',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'sign-in' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'sign-in',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'guest',
+        ),
+        'uses' => 'App\\Http\\Controllers\\SignInController@store',
+        'controller' => 'App\\Http\\Controllers\\SignInController@store',
+        'namespace' => NULL,
+        'prefix' => '',
+        'where' => 
+        array (
+        ),
+        'as' => 'sign-in',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'two-step.challenge' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'sign-in/code',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'guest',
+        ),
+        'uses' => 'App\\Http\\Controllers\\TwoStepChallengeController@show',
+        'controller' => 'App\\Http\\Controllers\\TwoStepChallengeController@show',
+        'namespace' => NULL,
+        'prefix' => '',
+        'where' => 
+        array (
+        ),
+        'as' => 'two-step.challenge',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'two-step.verify' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'sign-in/code',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'guest',
+        ),
+        'uses' => 'App\\Http\\Controllers\\TwoStepChallengeController@store',
+        'controller' => 'App\\Http\\Controllers\\TwoStepChallengeController@store',
+        'namespace' => NULL,
+        'prefix' => '',
+        'where' => 
+        array (
+        ),
+        'as' => 'two-step.verify',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'password.request' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'forgot-password',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'guest',
+        ),
+        'uses' => 'App\\Http\\Controllers\\PasswordResetController@request',
+        'controller' => 'App\\Http\\Controllers\\PasswordResetController@request',
+        'namespace' => NULL,
+        'prefix' => '',
+        'where' => 
+        array (
+        ),
+        'as' => 'password.request',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'password.email' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'forgot-password',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'guest',
+        ),
+        'uses' => 'App\\Http\\Controllers\\PasswordResetController@send',
+        'controller' => 'App\\Http\\Controllers\\PasswordResetController@send',
+        'namespace' => NULL,
+        'prefix' => '',
+        'where' => 
+        array (
+        ),
+        'as' => 'password.email',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'password.reset' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'reset-password/{token}',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'guest',
+        ),
+        'uses' => 'App\\Http\\Controllers\\PasswordResetController@edit',
+        'controller' => 'App\\Http\\Controllers\\PasswordResetController@edit',
+        'namespace' => NULL,
+        'prefix' => '',
+        'where' => 
+        array (
+        ),
+        'as' => 'password.reset',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'password.update' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'reset-password',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'guest',
+        ),
+        'uses' => 'App\\Http\\Controllers\\PasswordResetController@update',
+        'controller' => 'App\\Http\\Controllers\\PasswordResetController@update',
+        'namespace' => NULL,
+        'prefix' => '',
+        'where' => 
+        array (
+        ),
+        'as' => 'password.update',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'invitation.show' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'invitation/{token}',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'guest',
+        ),
+        'uses' => 'App\\Http\\Controllers\\InvitationController@show',
+        'controller' => 'App\\Http\\Controllers\\InvitationController@show',
+        'namespace' => NULL,
+        'prefix' => '',
+        'where' => 
+        array (
+        ),
+        'as' => 'invitation.show',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'invitation.accept' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'invitation/{token}',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'guest',
+        ),
+        'uses' => 'App\\Http\\Controllers\\InvitationController@accept',
+        'controller' => 'App\\Http\\Controllers\\InvitationController@accept',
+        'namespace' => NULL,
+        'prefix' => '',
+        'where' => 
+        array (
+        ),
+        'as' => 'invitation.accept',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'account.security' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'account/security',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Account\\SecurityController@show',
+        'controller' => 'App\\Http\\Controllers\\Account\\SecurityController@show',
+        'as' => 'account.security',
+        'namespace' => NULL,
+        'prefix' => '/account',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'account.password' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'PUT',
+      ),
+      'uri' => 'account/password',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Account\\SecurityController@password',
+        'controller' => 'App\\Http\\Controllers\\Account\\SecurityController@password',
+        'as' => 'account.password',
+        'namespace' => NULL,
+        'prefix' => '/account',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'account.sessions.end' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'account/sessions/end-others',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Account\\SecurityController@endOtherSessions',
+        'controller' => 'App\\Http\\Controllers\\Account\\SecurityController@endOtherSessions',
+        'as' => 'account.sessions.end',
+        'namespace' => NULL,
+        'prefix' => '/account',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'account.trusted-browsers.forget' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'DELETE',
+      ),
+      'uri' => 'account/trusted-browsers/{browser}',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Account\\SecurityController@forgetBrowser',
+        'controller' => 'App\\Http\\Controllers\\Account\\SecurityController@forgetBrowser',
+        'as' => 'account.trusted-browsers.forget',
+        'namespace' => NULL,
+        'prefix' => '/account',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'browser' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'account.trusted-browsers.forget-all' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'DELETE',
+      ),
+      'uri' => 'account/trusted-browsers',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Account\\SecurityController@forgetAllBrowsers',
+        'controller' => 'App\\Http\\Controllers\\Account\\SecurityController@forgetAllBrowsers',
+        'as' => 'account.trusted-browsers.forget-all',
+        'namespace' => NULL,
+        'prefix' => '/account',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'account.two-step' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'account/two-step',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Account\\TwoStepController@show',
+        'controller' => 'App\\Http\\Controllers\\Account\\TwoStepController@show',
+        'as' => 'account.two-step',
+        'namespace' => NULL,
+        'prefix' => '/account',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'account.two-step.store' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'account/two-step',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Account\\TwoStepController@store',
+        'controller' => 'App\\Http\\Controllers\\Account\\TwoStepController@store',
+        'as' => 'account.two-step.store',
+        'namespace' => NULL,
+        'prefix' => '/account',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'account.two-step.destroy' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'DELETE',
+      ),
+      'uri' => 'account/two-step',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Account\\TwoStepController@destroy',
+        'controller' => 'App\\Http\\Controllers\\Account\\TwoStepController@destroy',
+        'as' => 'account.two-step.destroy',
+        'namespace' => NULL,
+        'prefix' => '/account',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'account.recovery-codes' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'account/two-step/recovery-codes',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Account\\TwoStepController@codes',
+        'controller' => 'App\\Http\\Controllers\\Account\\TwoStepController@codes',
+        'as' => 'account.recovery-codes',
+        'namespace' => NULL,
+        'prefix' => '/account',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'account.recovery-codes.replace' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'account/two-step/recovery-codes',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Account\\TwoStepController@replaceCodes',
+        'controller' => 'App\\Http\\Controllers\\Account\\TwoStepController@replaceCodes',
+        'as' => 'account.recovery-codes.replace',
+        'namespace' => NULL,
+        'prefix' => '/account',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'design' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'design',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'O:55:"Laravel\\SerializableClosure\\UnsignedSerializableClosure":1:{s:12:"serializable";O:46:"Laravel\\SerializableClosure\\Serializers\\Native":5:{s:3:"use";a:0:{}s:8:"function";s:106:"fn (\\Illuminate\\Http\\Request $request) => $request->user()->is_super_admin ? \\view(\'design\') : \\abort(404)";s:5:"scope";s:37:"Illuminate\\Routing\\RouteFileRegistrar";s:4:"this";N;s:4:"self";s:32:"00000000000003aa0000000000000000";}}',
+        'namespace' => NULL,
+        'prefix' => '',
+        'where' => 
+        array (
+        ),
+        'as' => 'design',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'sign-out' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'sign-out',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\SignInController@destroy',
+        'controller' => 'App\\Http\\Controllers\\SignInController@destroy',
+        'namespace' => NULL,
+        'prefix' => '',
+        'where' => 
+        array (
+        ),
+        'as' => 'sign-out',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'review' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'review',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\ReviewSessionController@show',
+        'controller' => 'App\\Http\\Controllers\\ReviewSessionController@show',
+        'namespace' => NULL,
+        'prefix' => '',
+        'where' => 
+        array (
+        ),
+        'as' => 'review',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'review.restart' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'review/restart',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\ReviewSessionController@restart',
+        'controller' => 'App\\Http\\Controllers\\ReviewSessionController@restart',
+        'namespace' => NULL,
+        'prefix' => '',
+        'where' => 
+        array (
+        ),
+        'as' => 'review.restart',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'review.decide' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'review/{card}',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\ReviewSessionController@decide',
+        'controller' => 'App\\Http\\Controllers\\ReviewSessionController@decide',
+        'namespace' => NULL,
+        'prefix' => '',
+        'where' => 
+        array (
+        ),
+        'as' => 'review.decide',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'card' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'review.undo' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'review/{card}/undo',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\ReviewSessionController@undo',
+        'controller' => 'App\\Http\\Controllers\\ReviewSessionController@undo',
+        'namespace' => NULL,
+        'prefix' => '',
+        'where' => 
+        array (
+        ),
+        'as' => 'review.undo',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'card' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'workspace.switch' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'workspace',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\WorkspaceController@switch',
+        'controller' => 'App\\Http\\Controllers\\WorkspaceController@switch',
+        'namespace' => NULL,
+        'prefix' => '',
+        'where' => 
+        array (
+        ),
+        'as' => 'workspace.switch',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'profile' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'profile',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\ProfileController@__invoke',
+        'controller' => 'App\\Http\\Controllers\\ProfileController',
+        'namespace' => NULL,
+        'prefix' => '',
+        'where' => 
+        array (
+        ),
+        'as' => 'profile',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'people' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'people',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Company\\PeopleController@index',
+        'controller' => 'App\\Http\\Controllers\\Company\\PeopleController@index',
+        'as' => 'people',
+        'namespace' => NULL,
+        'prefix' => '/people',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'people.show' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'people/{membership}',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Company\\PeopleController@show',
+        'controller' => 'App\\Http\\Controllers\\Company\\PeopleController@show',
+        'as' => 'people.show',
+        'namespace' => NULL,
+        'prefix' => '/people',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'membership' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'people.department' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'PUT',
+      ),
+      'uri' => 'people/{membership}/department',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Company\\PeopleController@department',
+        'controller' => 'App\\Http\\Controllers\\Company\\PeopleController@department',
+        'as' => 'people.department',
+        'namespace' => NULL,
+        'prefix' => '/people',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'membership' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'people.permissions' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'PUT',
+      ),
+      'uri' => 'people/{membership}/permissions',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Company\\PeopleController@permissions',
+        'controller' => 'App\\Http\\Controllers\\Company\\PeopleController@permissions',
+        'as' => 'people.permissions',
+        'namespace' => NULL,
+        'prefix' => '/people',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'membership' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'people.level' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'PUT',
+      ),
+      'uri' => 'people/{membership}/level',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Company\\PeopleController@level',
+        'controller' => 'App\\Http\\Controllers\\Company\\PeopleController@level',
+        'as' => 'people.level',
+        'namespace' => NULL,
+        'prefix' => '/people',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'membership' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'people.disable' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'people/{membership}/disable',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Company\\PeopleController@disable',
+        'controller' => 'App\\Http\\Controllers\\Company\\PeopleController@disable',
+        'as' => 'people.disable',
+        'namespace' => NULL,
+        'prefix' => '/people',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'membership' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'people.enable' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'people/{membership}/enable',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Company\\PeopleController@enable',
+        'controller' => 'App\\Http\\Controllers\\Company\\PeopleController@enable',
+        'as' => 'people.enable',
+        'namespace' => NULL,
+        'prefix' => '/people',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'membership' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'departments' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'departments',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Company\\DepartmentController@index',
+        'controller' => 'App\\Http\\Controllers\\Company\\DepartmentController@index',
+        'as' => 'departments',
+        'namespace' => NULL,
+        'prefix' => '/departments',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'departments.create' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'departments/new',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Company\\DepartmentController@create',
+        'controller' => 'App\\Http\\Controllers\\Company\\DepartmentController@create',
+        'as' => 'departments.create',
+        'namespace' => NULL,
+        'prefix' => '/departments',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'departments.store' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'departments',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Company\\DepartmentController@store',
+        'controller' => 'App\\Http\\Controllers\\Company\\DepartmentController@store',
+        'as' => 'departments.store',
+        'namespace' => NULL,
+        'prefix' => '/departments',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'departments.edit' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'departments/{department}/edit',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Company\\DepartmentController@edit',
+        'controller' => 'App\\Http\\Controllers\\Company\\DepartmentController@edit',
+        'as' => 'departments.edit',
+        'namespace' => NULL,
+        'prefix' => '/departments',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'department' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'departments.update' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'PUT',
+      ),
+      'uri' => 'departments/{department}',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Company\\DepartmentController@update',
+        'controller' => 'App\\Http\\Controllers\\Company\\DepartmentController@update',
+        'as' => 'departments.update',
+        'namespace' => NULL,
+        'prefix' => '/departments',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'department' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'departments.retire' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'departments/{department}/retire',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Company\\DepartmentController@retire',
+        'controller' => 'App\\Http\\Controllers\\Company\\DepartmentController@retire',
+        'as' => 'departments.retire',
+        'namespace' => NULL,
+        'prefix' => '/departments',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'department' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'departments.restore' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'departments/{department}/restore',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Company\\DepartmentController@restore',
+        'controller' => 'App\\Http\\Controllers\\Company\\DepartmentController@restore',
+        'as' => 'departments.restore',
+        'namespace' => NULL,
+        'prefix' => '/departments',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'department' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'activity' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'activity',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Company\\ActivityController@index',
+        'controller' => 'App\\Http\\Controllers\\Company\\ActivityController@index',
+        'namespace' => NULL,
+        'prefix' => '',
+        'where' => 
+        array (
+        ),
+        'as' => 'activity',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'activity.export' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'activity/export',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Company\\ActivityController@export',
+        'controller' => 'App\\Http\\Controllers\\Company\\ActivityController@export',
+        'namespace' => NULL,
+        'prefix' => '',
+        'where' => 
+        array (
+        ),
+        'as' => 'activity.export',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'boosts.ask' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'profile/boost',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Company\\BoostController@ask',
+        'controller' => 'App\\Http\\Controllers\\Company\\BoostController@ask',
+        'namespace' => NULL,
+        'prefix' => '',
+        'where' => 
+        array (
+        ),
+        'as' => 'boosts.ask',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'boosts' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'boosts',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Company\\BoostController@index',
+        'controller' => 'App\\Http\\Controllers\\Company\\BoostController@index',
+        'as' => 'boosts',
+        'namespace' => NULL,
+        'prefix' => '/boosts',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'boosts.store' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'boosts',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Company\\BoostController@store',
+        'controller' => 'App\\Http\\Controllers\\Company\\BoostController@store',
+        'as' => 'boosts.store',
+        'namespace' => NULL,
+        'prefix' => '/boosts',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'boosts.grant' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'boosts/{boost}/grant',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Company\\BoostController@grant',
+        'controller' => 'App\\Http\\Controllers\\Company\\BoostController@grant',
+        'as' => 'boosts.grant',
+        'namespace' => NULL,
+        'prefix' => '/boosts',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'boost' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'boosts.decline' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'boosts/{boost}/decline',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Company\\BoostController@decline',
+        'controller' => 'App\\Http\\Controllers\\Company\\BoostController@decline',
+        'as' => 'boosts.decline',
+        'namespace' => NULL,
+        'prefix' => '/boosts',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'boost' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'boosts.revoke' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'boosts/{boost}/revoke',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Company\\BoostController@revoke',
+        'controller' => 'App\\Http\\Controllers\\Company\\BoostController@revoke',
+        'as' => 'boosts.revoke',
+        'namespace' => NULL,
+        'prefix' => '/boosts',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'boost' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.accounts' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'platform/accounts',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\AccountController@index',
+        'controller' => 'App\\Http\\Controllers\\Platform\\AccountController@index',
+        'as' => 'platform.accounts',
+        'namespace' => NULL,
+        'prefix' => '/platform',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.accounts.show' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'platform/accounts/{account}',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\AccountController@show',
+        'controller' => 'App\\Http\\Controllers\\Platform\\AccountController@show',
+        'as' => 'platform.accounts.show',
+        'namespace' => NULL,
+        'prefix' => '/platform',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'account' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.accounts.disable' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'platform/accounts/{account}/disable',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\AccountController@disable',
+        'controller' => 'App\\Http\\Controllers\\Platform\\AccountController@disable',
+        'as' => 'platform.accounts.disable',
+        'namespace' => NULL,
+        'prefix' => '/platform',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'account' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.accounts.enable' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'platform/accounts/{account}/enable',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\AccountController@enable',
+        'controller' => 'App\\Http\\Controllers\\Platform\\AccountController@enable',
+        'as' => 'platform.accounts.enable',
+        'namespace' => NULL,
+        'prefix' => '/platform',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'account' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.trusted-browsers' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'PUT',
+      ),
+      'uri' => 'platform/accounts/trusted-browsers',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\TrustedBrowserPolicyController@forPlatform',
+        'controller' => 'App\\Http\\Controllers\\Platform\\TrustedBrowserPolicyController@forPlatform',
+        'as' => 'platform.trusted-browsers',
+        'namespace' => NULL,
+        'prefix' => '/platform',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.accounts.reset-two-step' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'platform/accounts/{account}/reset-two-step',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\AccountController@resetTwoStep',
+        'controller' => 'App\\Http\\Controllers\\Platform\\AccountController@resetTwoStep',
+        'as' => 'platform.accounts.reset-two-step',
+        'namespace' => NULL,
+        'prefix' => '/platform',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'account' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.activity' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'platform/activity',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\ActivityController@index',
+        'controller' => 'App\\Http\\Controllers\\Platform\\ActivityController@index',
+        'as' => 'platform.activity',
+        'namespace' => NULL,
+        'prefix' => '/platform',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.activity.export' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'platform/activity/export',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\ActivityController@export',
+        'controller' => 'App\\Http\\Controllers\\Platform\\ActivityController@export',
+        'as' => 'platform.activity.export',
+        'namespace' => NULL,
+        'prefix' => '/platform',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.companies' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'platform/companies',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\CompanyController@index',
+        'controller' => 'App\\Http\\Controllers\\Platform\\CompanyController@index',
+        'as' => 'platform.companies',
+        'namespace' => NULL,
+        'prefix' => '/platform/companies',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.companies.create' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'platform/companies/new',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\CompanyController@create',
+        'controller' => 'App\\Http\\Controllers\\Platform\\CompanyController@create',
+        'as' => 'platform.companies.create',
+        'namespace' => NULL,
+        'prefix' => '/platform/companies',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.companies.store' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'platform/companies',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\CompanyController@store',
+        'controller' => 'App\\Http\\Controllers\\Platform\\CompanyController@store',
+        'as' => 'platform.companies.store',
+        'namespace' => NULL,
+        'prefix' => '/platform/companies',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.companies.show' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'platform/companies/{company}',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\CompanyController@show',
+        'controller' => 'App\\Http\\Controllers\\Platform\\CompanyController@show',
+        'as' => 'platform.companies.show',
+        'namespace' => NULL,
+        'prefix' => '/platform/companies',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'company' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.companies.edit' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'platform/companies/{company}/edit',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\CompanyController@edit',
+        'controller' => 'App\\Http\\Controllers\\Platform\\CompanyController@edit',
+        'as' => 'platform.companies.edit',
+        'namespace' => NULL,
+        'prefix' => '/platform/companies',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'company' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.companies.update' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'PUT',
+      ),
+      'uri' => 'platform/companies/{company}',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\CompanyController@update',
+        'controller' => 'App\\Http\\Controllers\\Platform\\CompanyController@update',
+        'as' => 'platform.companies.update',
+        'namespace' => NULL,
+        'prefix' => '/platform/companies',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'company' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.contracts.create' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'platform/companies/{company}/contracts/new',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\ContractController@create',
+        'controller' => 'App\\Http\\Controllers\\Platform\\ContractController@create',
+        'as' => 'platform.contracts.create',
+        'namespace' => NULL,
+        'prefix' => '/platform/companies',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'company' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.contracts.store' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'platform/companies/{company}/contracts',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\ContractController@store',
+        'controller' => 'App\\Http\\Controllers\\Platform\\ContractController@store',
+        'as' => 'platform.contracts.store',
+        'namespace' => NULL,
+        'prefix' => '/platform/companies',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'company' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.contracts.edit' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'platform/companies/{company}/contracts/{contract}/edit',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\ContractController@edit',
+        'controller' => 'App\\Http\\Controllers\\Platform\\ContractController@edit',
+        'as' => 'platform.contracts.edit',
+        'namespace' => NULL,
+        'prefix' => '/platform/companies',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'company' => '[0-9]+',
+        'contract' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.contracts.update' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'PUT',
+      ),
+      'uri' => 'platform/companies/{company}/contracts/{contract}',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\ContractController@update',
+        'controller' => 'App\\Http\\Controllers\\Platform\\ContractController@update',
+        'as' => 'platform.contracts.update',
+        'namespace' => NULL,
+        'prefix' => '/platform/companies',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'company' => '[0-9]+',
+        'contract' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.invitations.create' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'platform/companies/{company}/invitations/new',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\InvitationController@create',
+        'controller' => 'App\\Http\\Controllers\\Platform\\InvitationController@create',
+        'as' => 'platform.invitations.create',
+        'namespace' => NULL,
+        'prefix' => '/platform/companies',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'company' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.invitations.store' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'platform/companies/{company}/invitations',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\InvitationController@store',
+        'controller' => 'App\\Http\\Controllers\\Platform\\InvitationController@store',
+        'as' => 'platform.invitations.store',
+        'namespace' => NULL,
+        'prefix' => '/platform/companies',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'company' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.invitations.resend' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'platform/companies/{company}/invitations/{invitation}/resend',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\InvitationController@resend',
+        'controller' => 'App\\Http\\Controllers\\Platform\\InvitationController@resend',
+        'as' => 'platform.invitations.resend',
+        'namespace' => NULL,
+        'prefix' => '/platform/companies',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'company' => '[0-9]+',
+        'invitation' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.invitations.destroy' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'DELETE',
+      ),
+      'uri' => 'platform/companies/{company}/invitations/{invitation}',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\InvitationController@destroy',
+        'controller' => 'App\\Http\\Controllers\\Platform\\InvitationController@destroy',
+        'as' => 'platform.invitations.destroy',
+        'namespace' => NULL,
+        'prefix' => '/platform/companies',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'company' => '[0-9]+',
+        'invitation' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.companies.ai-consent' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'PUT',
+      ),
+      'uri' => 'platform/companies/{company}/ai-consent',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\AiConsentController@update',
+        'controller' => 'App\\Http\\Controllers\\Platform\\AiConsentController@update',
+        'as' => 'platform.companies.ai-consent',
+        'namespace' => NULL,
+        'prefix' => '/platform/companies',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'company' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.companies.trusted-browsers' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'PUT',
+      ),
+      'uri' => 'platform/companies/{company}/trusted-browsers',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\TrustedBrowserPolicyController@forCompany',
+        'controller' => 'App\\Http\\Controllers\\Platform\\TrustedBrowserPolicyController@forCompany',
+        'as' => 'platform.companies.trusted-browsers',
+        'namespace' => NULL,
+        'prefix' => '/platform/companies',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'company' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.companies.site' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'platform/companies/{company}/site',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\SiteConnectorController@show',
+        'controller' => 'App\\Http\\Controllers\\Platform\\SiteConnectorController@show',
+        'as' => 'platform.companies.site',
+        'namespace' => NULL,
+        'prefix' => '/platform/companies',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'company' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.companies.site.update' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'PUT',
+      ),
+      'uri' => 'platform/companies/{company}/site',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\SiteConnectorController@update',
+        'controller' => 'App\\Http\\Controllers\\Platform\\SiteConnectorController@update',
+        'as' => 'platform.companies.site.update',
+        'namespace' => NULL,
+        'prefix' => '/platform/companies',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'company' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.companies.site.secret' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'platform/companies/{company}/site/secret',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\SiteConnectorController@secret',
+        'controller' => 'App\\Http\\Controllers\\Platform\\SiteConnectorController@secret',
+        'as' => 'platform.companies.site.secret',
+        'namespace' => NULL,
+        'prefix' => '/platform/companies',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'company' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.companies.site.export' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'platform/companies/{company}/site/exports/{export}',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\SiteConnectorController@export',
+        'controller' => 'App\\Http\\Controllers\\Platform\\SiteConnectorController@export',
+        'as' => 'platform.companies.site.export',
+        'namespace' => NULL,
+        'prefix' => '/platform/companies',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'company' => '[0-9]+',
+        'export' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.companies.families' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'platform/companies/{company}/families',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\CatalogFamilyController@index',
+        'controller' => 'App\\Http\\Controllers\\Platform\\CatalogFamilyController@index',
+        'as' => 'platform.companies.families',
+        'namespace' => NULL,
+        'prefix' => '/platform/companies',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'company' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.companies.families.show' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'platform/companies/{company}/families/{family}',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\CatalogFamilyController@show',
+        'controller' => 'App\\Http\\Controllers\\Platform\\CatalogFamilyController@show',
+        'as' => 'platform.companies.families.show',
+        'namespace' => NULL,
+        'prefix' => '/platform/companies',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'company' => '[0-9]+',
+        'family' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.companies.families.check' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'platform/companies/{company}/families/{family}/check',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\CatalogFamilyController@check',
+        'controller' => 'App\\Http\\Controllers\\Platform\\CatalogFamilyController@check',
+        'as' => 'platform.companies.families.check',
+        'namespace' => NULL,
+        'prefix' => '/platform/companies',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'company' => '[0-9]+',
+        'family' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.companies.families.csv' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'platform/companies/{company}/families/{family}/defects.csv',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\CatalogFamilyController@csv',
+        'controller' => 'App\\Http\\Controllers\\Platform\\CatalogFamilyController@csv',
+        'as' => 'platform.companies.families.csv',
+        'namespace' => NULL,
+        'prefix' => '/platform/companies',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'company' => '[0-9]+',
+        'family' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.companies.families.sources' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'platform/companies/{company}/families/{family}/sources',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\CatalogSourceController@find',
+        'controller' => 'App\\Http\\Controllers\\Platform\\CatalogSourceController@find',
+        'as' => 'platform.companies.families.sources',
+        'namespace' => NULL,
+        'prefix' => '/platform/companies',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'company' => '[0-9]+',
+        'family' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.companies.sources' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'platform/companies/{company}/sources',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\CatalogSourceController@index',
+        'controller' => 'App\\Http\\Controllers\\Platform\\CatalogSourceController@index',
+        'as' => 'platform.companies.sources',
+        'namespace' => NULL,
+        'prefix' => '/platform/companies',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'company' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.companies.sources.allow' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'platform/companies/{company}/sources/hosts',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\CatalogSourceController@allow',
+        'controller' => 'App\\Http\\Controllers\\Platform\\CatalogSourceController@allow',
+        'as' => 'platform.companies.sources.allow',
+        'namespace' => NULL,
+        'prefix' => '/platform/companies',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'company' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.companies.sources.disallow' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'DELETE',
+      ),
+      'uri' => 'platform/companies/{company}/sources/hosts/{host}',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\CatalogSourceController@disallow',
+        'controller' => 'App\\Http\\Controllers\\Platform\\CatalogSourceController@disallow',
+        'as' => 'platform.companies.sources.disallow',
+        'namespace' => NULL,
+        'prefix' => '/platform/companies',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'company' => '[0-9]+',
+        'host' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.companies.sources.show' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'platform/companies/{company}/sources/{source}',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\CatalogSourceController@show',
+        'controller' => 'App\\Http\\Controllers\\Platform\\CatalogSourceController@show',
+        'as' => 'platform.companies.sources.show',
+        'namespace' => NULL,
+        'prefix' => '/platform/companies',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'company' => '[0-9]+',
+        'source' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.companies.sources.fetch' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'platform/companies/{company}/sources/{source}/fetch',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\CatalogSourceController@fetch',
+        'controller' => 'App\\Http\\Controllers\\Platform\\CatalogSourceController@fetch',
+        'as' => 'platform.companies.sources.fetch',
+        'namespace' => NULL,
+        'prefix' => '/platform/companies',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'company' => '[0-9]+',
+        'source' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.companies.sources.download' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'platform/companies/{company}/sources/{source}/snapshots/{snapshot}',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\CatalogSourceController@download',
+        'controller' => 'App\\Http\\Controllers\\Platform\\CatalogSourceController@download',
+        'as' => 'platform.companies.sources.download',
+        'namespace' => NULL,
+        'prefix' => '/platform/companies',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'company' => '[0-9]+',
+        'source' => '[0-9]+',
+        'snapshot' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.ai' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'platform/ai',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\AiProviderController@index',
+        'controller' => 'App\\Http\\Controllers\\Platform\\AiProviderController@index',
+        'as' => 'platform.ai',
+        'namespace' => NULL,
+        'prefix' => '/platform/ai',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.ai.create' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'platform/ai/new',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\AiProviderController@create',
+        'controller' => 'App\\Http\\Controllers\\Platform\\AiProviderController@create',
+        'as' => 'platform.ai.create',
+        'namespace' => NULL,
+        'prefix' => '/platform/ai',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.ai.store' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'platform/ai',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\AiProviderController@store',
+        'controller' => 'App\\Http\\Controllers\\Platform\\AiProviderController@store',
+        'as' => 'platform.ai.store',
+        'namespace' => NULL,
+        'prefix' => '/platform/ai',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.ai.show' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'platform/ai/{provider}',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\AiProviderController@show',
+        'controller' => 'App\\Http\\Controllers\\Platform\\AiProviderController@show',
+        'as' => 'platform.ai.show',
+        'namespace' => NULL,
+        'prefix' => '/platform/ai',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'provider' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.ai.edit' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'platform/ai/{provider}/edit',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\AiProviderController@edit',
+        'controller' => 'App\\Http\\Controllers\\Platform\\AiProviderController@edit',
+        'as' => 'platform.ai.edit',
+        'namespace' => NULL,
+        'prefix' => '/platform/ai',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'provider' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.ai.update' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'PUT',
+      ),
+      'uri' => 'platform/ai/{provider}',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\AiProviderController@update',
+        'controller' => 'App\\Http\\Controllers\\Platform\\AiProviderController@update',
+        'as' => 'platform.ai.update',
+        'namespace' => NULL,
+        'prefix' => '/platform/ai',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'provider' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.ai.test' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'platform/ai/{provider}/test',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\AiProviderController@test',
+        'controller' => 'App\\Http\\Controllers\\Platform\\AiProviderController@test',
+        'as' => 'platform.ai.test',
+        'namespace' => NULL,
+        'prefix' => '/platform/ai',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'provider' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.ai.models.create' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'platform/ai/{provider}/models/new',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\AiModelController@create',
+        'controller' => 'App\\Http\\Controllers\\Platform\\AiModelController@create',
+        'as' => 'platform.ai.models.create',
+        'namespace' => NULL,
+        'prefix' => '/platform/ai',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'provider' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.ai.models.store' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'platform/ai/{provider}/models',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\AiModelController@store',
+        'controller' => 'App\\Http\\Controllers\\Platform\\AiModelController@store',
+        'as' => 'platform.ai.models.store',
+        'namespace' => NULL,
+        'prefix' => '/platform/ai',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'provider' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.ai.models.edit' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'platform/ai/{provider}/models/{model}/edit',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\AiModelController@edit',
+        'controller' => 'App\\Http\\Controllers\\Platform\\AiModelController@edit',
+        'as' => 'platform.ai.models.edit',
+        'namespace' => NULL,
+        'prefix' => '/platform/ai',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'provider' => '[0-9]+',
+        'model' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.ai.models.update' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'PUT',
+      ),
+      'uri' => 'platform/ai/{provider}/models/{model}',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\AiModelController@update',
+        'controller' => 'App\\Http\\Controllers\\Platform\\AiModelController@update',
+        'as' => 'platform.ai.models.update',
+        'namespace' => NULL,
+        'prefix' => '/platform/ai',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'provider' => '[0-9]+',
+        'model' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.ai.tasks' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'platform/ai/tasks',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\AiTaskController@index',
+        'controller' => 'App\\Http\\Controllers\\Platform\\AiTaskController@index',
+        'as' => 'platform.ai.tasks',
+        'namespace' => NULL,
+        'prefix' => '/platform/ai',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.ai.tasks.show' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'platform/ai/tasks/{task}',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\AiTaskController@show',
+        'controller' => 'App\\Http\\Controllers\\Platform\\AiTaskController@show',
+        'as' => 'platform.ai.tasks.show',
+        'namespace' => NULL,
+        'prefix' => '/platform/ai',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'task' => 'extract_statements|draft_selection_knowledge|restate_correction|split_added_text|answer',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.ai.tasks.update' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'PUT',
+      ),
+      'uri' => 'platform/ai/tasks/{task}',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\AiTaskController@update',
+        'controller' => 'App\\Http\\Controllers\\Platform\\AiTaskController@update',
+        'as' => 'platform.ai.tasks.update',
+        'namespace' => NULL,
+        'prefix' => '/platform/ai',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'task' => 'extract_statements|draft_selection_knowledge|restate_correction|split_added_text|answer',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.ai.tasks.try' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'platform/ai/tasks/{task}/try',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\AiTaskController@try',
+        'controller' => 'App\\Http\\Controllers\\Platform\\AiTaskController@try',
+        'as' => 'platform.ai.tasks.try',
+        'namespace' => NULL,
+        'prefix' => '/platform/ai',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'task' => 'extract_statements|draft_selection_knowledge|restate_correction|split_added_text|answer',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.ai.calls' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'platform/ai/calls',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\AiCallController@index',
+        'controller' => 'App\\Http\\Controllers\\Platform\\AiCallController@index',
+        'as' => 'platform.ai.calls',
+        'namespace' => NULL,
+        'prefix' => '/platform/ai',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.ai.usage' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'platform/ai/usage',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\AiUsageController@index',
+        'controller' => 'App\\Http\\Controllers\\Platform\\AiUsageController@index',
+        'as' => 'platform.ai.usage',
+        'namespace' => NULL,
+        'prefix' => '/platform/ai',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.ai.caps' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'platform/ai/caps',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\AiCapController@index',
+        'controller' => 'App\\Http\\Controllers\\Platform\\AiCapController@index',
+        'as' => 'platform.ai.caps',
+        'namespace' => NULL,
+        'prefix' => '/platform/ai',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.ai.caps.update' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'PUT',
+      ),
+      'uri' => 'platform/ai/caps',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\AiCapController@update',
+        'controller' => 'App\\Http\\Controllers\\Platform\\AiCapController@update',
+        'as' => 'platform.ai.caps.update',
+        'namespace' => NULL,
+        'prefix' => '/platform/ai',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.ai.accounts' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'platform/ai/accounts',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\AiAccountController@index',
+        'controller' => 'App\\Http\\Controllers\\Platform\\AiAccountController@index',
+        'as' => 'platform.ai.accounts',
+        'namespace' => NULL,
+        'prefix' => '/platform/ai',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.ai.accounts.mode' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'PUT',
+      ),
+      'uri' => 'platform/ai/accounts/when-used',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\AiAccountController@mode',
+        'controller' => 'App\\Http\\Controllers\\Platform\\AiAccountController@mode',
+        'as' => 'platform.ai.accounts.mode',
+        'namespace' => NULL,
+        'prefix' => '/platform/ai',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.ai.accounts.show' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'platform/ai/accounts/{membership}',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\AiAccountController@show',
+        'controller' => 'App\\Http\\Controllers\\Platform\\AiAccountController@show',
+        'as' => 'platform.ai.accounts.show',
+        'namespace' => NULL,
+        'prefix' => '/platform/ai',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'membership' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.ai.accounts.update' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'PUT',
+      ),
+      'uri' => 'platform/ai/accounts/{membership}',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\AiAccountController@update',
+        'controller' => 'App\\Http\\Controllers\\Platform\\AiAccountController@update',
+        'as' => 'platform.ai.accounts.update',
+        'namespace' => NULL,
+        'prefix' => '/platform/ai',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'membership' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.ai.accounts.try' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'platform/ai/accounts/{membership}/try',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\AiAccountController@try',
+        'controller' => 'App\\Http\\Controllers\\Platform\\AiAccountController@try',
+        'as' => 'platform.ai.accounts.try',
+        'namespace' => NULL,
+        'prefix' => '/platform/ai',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'membership' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.ai.departments.show' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'platform/ai/departments/{department}',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\AiAccountController@department',
+        'controller' => 'App\\Http\\Controllers\\Platform\\AiAccountController@department',
+        'as' => 'platform.ai.departments.show',
+        'namespace' => NULL,
+        'prefix' => '/platform/ai',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'department' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.ai.departments.update' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'PUT',
+      ),
+      'uri' => 'platform/ai/departments/{department}',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\AiAccountController@updateDepartment',
+        'controller' => 'App\\Http\\Controllers\\Platform\\AiAccountController@updateDepartment',
+        'as' => 'platform.ai.departments.update',
+        'namespace' => NULL,
+        'prefix' => '/platform/ai',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'department' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'generated::zCFeRhmEXvVStVdW' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => '{fallbackPlaceholder}',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+        ),
+        'uses' => 'O:55:"Laravel\\SerializableClosure\\UnsignedSerializableClosure":1:{s:12:"serializable";O:46:"Laravel\\SerializableClosure\\Serializers\\Native":5:{s:3:"use";a:0:{}s:8:"function";s:56:"fn () => \\auth()->check() ? \\abort(404) : \\redirect(\'/\')";s:5:"scope";s:37:"Illuminate\\Routing\\RouteFileRegistrar";s:4:"this";N;s:4:"self";s:32:"00000000000003c10000000000000000";}}',
+        'namespace' => NULL,
+        'prefix' => '',
+        'where' => 
+        array (
+        ),
+        'as' => 'generated::zCFeRhmEXvVStVdW',
+      ),
+      'fallback' => true,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'fallbackPlaceholder' => '^(?!api(/|$)).*',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'generated::7oN5cVVv0S33DufP' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'api/connector/ping',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'connector',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Connector\\ExportController@ping',
+        'controller' => 'App\\Http\\Controllers\\Connector\\ExportController@ping',
+        'namespace' => NULL,
+        'prefix' => 'api/connector',
+        'where' => 
+        array (
+        ),
+        'as' => 'generated::7oN5cVVv0S33DufP',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'generated::77lhRQCSp7zOPR2H' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'api/connector/exports',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'connector',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Connector\\ExportController@start',
+        'controller' => 'App\\Http\\Controllers\\Connector\\ExportController@start',
+        'namespace' => NULL,
+        'prefix' => 'api/connector',
+        'where' => 
+        array (
+        ),
+        'as' => 'generated::77lhRQCSp7zOPR2H',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'generated::IG94wk1LfwhS7yOi' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'api/connector/exports/{key}',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'connector',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Connector\\ExportController@show',
+        'controller' => 'App\\Http\\Controllers\\Connector\\ExportController@show',
+        'namespace' => NULL,
+        'prefix' => 'api/connector',
+        'where' => 
+        array (
+        ),
+        'as' => 'generated::IG94wk1LfwhS7yOi',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'key' => '[A-Za-z0-9-]{8,36}',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'generated::BW84s4BlR1hYIMIQ' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'PUT',
+      ),
+      'uri' => 'api/connector/exports/{key}/chunks/{number}',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'connector',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Connector\\ExportController@chunk',
+        'controller' => 'App\\Http\\Controllers\\Connector\\ExportController@chunk',
+        'namespace' => NULL,
+        'prefix' => 'api/connector',
+        'where' => 
+        array (
+        ),
+        'as' => 'generated::BW84s4BlR1hYIMIQ',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'key' => '[A-Za-z0-9-]{8,36}',
+        'number' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'generated::OMJv05d262TOgBlm' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'api/connector/exports/{key}/finish',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'connector',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Connector\\ExportController@finish',
+        'controller' => 'App\\Http\\Controllers\\Connector\\ExportController@finish',
+        'namespace' => NULL,
+        'prefix' => 'api/connector',
+        'where' => 
+        array (
+        ),
+        'as' => 'generated::OMJv05d262TOgBlm',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'key' => '[A-Za-z0-9-]{8,36}',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'generated::ODFQ4RNCQpip1RGg' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'api/connector/exports/{key}/files/check',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'connector',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Connector\\SourceFileController@check',
+        'controller' => 'App\\Http\\Controllers\\Connector\\SourceFileController@check',
+        'namespace' => NULL,
+        'prefix' => 'api/connector',
+        'where' => 
+        array (
+        ),
+        'as' => 'generated::ODFQ4RNCQpip1RGg',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'key' => '[A-Za-z0-9-]{8,36}',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'generated::irbgKnVSVYf5kAeT' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'api/connector/exports/{key}/files',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'connector',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Connector\\SourceFileController@store',
+        'controller' => 'App\\Http\\Controllers\\Connector\\SourceFileController@store',
+        'namespace' => NULL,
+        'prefix' => 'api/connector',
+        'where' => 
+        array (
+        ),
+        'as' => 'generated::irbgKnVSVYf5kAeT',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'key' => '[A-Za-z0-9-]{8,36}',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+  ),
+)
+);

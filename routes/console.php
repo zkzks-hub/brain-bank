@@ -1,6 +1,7 @@
 <?php
 
-use Illuminate\Support\Facades\Cache;
+use App\Support\Deploy;
+use App\Support\Health;
 use Illuminate\Support\Facades\Schedule;
 
 /*
@@ -10,10 +11,15 @@ use Illuminate\Support\Facades\Schedule;
 | line (php artisan brainbank:work), so no task here may be slow.
 */
 
-// Proof of life for brainbank:check.
-Schedule::call(fn () => Cache::forever('brainbank:scheduler:last-run', now()->toIso8601String()))
+// Every minute, first: proof of life, the migrations of a fresh deploy
+// (App\Support\Deploy), the watch that emails the Super Admins when the
+// worker stops (App\Support\Health), and the optional outside ping.
+Schedule::call(fn () => Health::schedulerMinute())
     ->everyMinute()
     ->name('heartbeat');
+
+// The tasks below run new code on the tables: not while a deploy waits for its migrations.
+$ready = fn () => rescue(fn () => Deploy::isCurrent(), false, false);
 
 // Heavy work (imports, extraction, embeddings, publishing) is queued on the
 // database queue and worked by its own cron line, "php artisan brainbank:work"
@@ -24,6 +30,7 @@ Schedule::call(fn () => Cache::forever('brainbank:scheduler:last-run', now()->to
 Schedule::call(fn () => \App\Support\Cleanup::run())
     ->hourly()
     ->name('cleanup')
+    ->when($ready)
     ->withoutOverlapping(10);
 
 // Site connector clean-up (docs/CONNECTOR.md): request ids older than the
@@ -31,6 +38,7 @@ Schedule::call(fn () => \App\Support\Cleanup::run())
 Schedule::call(fn () => \App\Connector\Housekeeping::run())
     ->hourly()
     ->name('connector-housekeeping')
+    ->when($ready)
     ->withoutOverlapping(10);
 
 // Outside sources still waiting (a fetch that failed once, a host allowed while
@@ -39,4 +47,5 @@ Schedule::call(fn () => \App\Models\CatalogSource::query()->where('status', 'wai
     ->distinct()->pluck('tenant_id')->each(fn ($tenant) => \App\Jobs\FetchSources::dispatch((int) $tenant)))
     ->hourly()
     ->name('source-fetch-retry')
+    ->when($ready)
     ->withoutOverlapping(10);

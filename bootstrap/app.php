@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\AccountGuard;
 use App\Http\Middleware\EnsureSuperAdmin;
+use App\Http\Middleware\HoldDuringUpdate;
 use App\Http\Middleware\ResolveWorkspace;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\TrustedBrowserSignIn;
@@ -30,6 +31,9 @@ $app = Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Every response, including errors and redirects.
         $middleware->append(SecurityHeaders::class);
+        // A deploy whose migrations have not run answers "updating" (App\Support\Deploy),
+        // before the session and sign-in middleware read any table.
+        $middleware->append(HoldDuringUpdate::class);
 
         // The API is called by the signed-in browser, so it shares the session and CSRF.
         $middleware->api(prepend: [
@@ -73,6 +77,9 @@ $app = Application::configure(basePath: dirname(__DIR__))
                 return redirect('/')->withErrors(['email' => 'The page expired. Sign in again.']);
             }
         });
+
+        // Counted for the Super Admin's hourly error email (App\Support\Health). Reporting goes on as usual.
+        $exceptions->report(fn (Throwable $e) => \App\Support\Health::recordError($e));
 
         $exceptions->dontFlash(['password', 'current_password', 'password_confirmation']);
     })->create();
