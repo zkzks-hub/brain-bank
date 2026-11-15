@@ -1,6 +1,7 @@
 {{--
     The website advisor (S11 part 1, plan A14; docs/ADVISOR.md): whether it answers, today's use against the
-    daily limits, the last 30 days, and the conversations (all, handed to a colleague, rated not helpful).
+    daily limits, the last 30 days, a reference lookup, and the conversations (all, handed to a colleague, sent an
+    enquiry through the site's form, rated not helpful).
 --}}
 @extends('shell')
 
@@ -50,7 +51,7 @@
         <div class="tile">
             <span class="tile-label"><x-icon name="forward" />Handed to a colleague</span>
             <span class="stat-value">{{ number_format($numbers['handoffs']) }}</span>
-            <span class="row-meta">of {{ $plural($numbers['conversations'], 'conversation', 'conversations') }} · {{ number_format($numbers['up']) }} helpful, {{ number_format($numbers['down']) }} not</span>
+            <span class="row-meta">of {{ $plural($numbers['conversations'], 'conversation', 'conversations') }} · {{ number_format($numbers['leads']) }} sent an enquiry · {{ number_format($numbers['up']) }} helpful, {{ number_format($numbers['down']) }} not</span>
         </div>
     </section>
 
@@ -63,6 +64,19 @@
                 @endforeach
             </nav>
         </div>
+        <form class="card filters" method="get" action="{{ route('advisor') }}" role="search" aria-label="Find a reference">
+            <div class="field">
+                <label class="label" for="a-ref">Find a reference</label>
+                <input class="input" type="search" id="a-ref" name="ref" value="{{ $refMissing ?? '' }}" maxlength="30" placeholder="W-1042" aria-describedby="a-ref-hint{{ $refMissing !== null ? ' a-ref-error' : '' }}" @if ($refMissing !== null) aria-invalid="true" @endif>
+                <p class="hint" id="a-ref-hint">The reference at the top of an enquiry that came through the website chat.</p>
+                @if ($refMissing !== null)
+                    <p class="field-error" id="a-ref-error"><x-icon name="alert-circle" />No conversation of {{ $company->name }} has the reference {{ $refMissing }}. It may have been deleted after its retention time.</p>
+                @endif
+            </div>
+            <div class="cluster">
+                <button type="submit" class="btn btn-secondary"><x-icon name="search" />Find</button>
+            </div>
+        </form>
         @if ($conversations->isEmpty())
             <div class="card empty"><p class="muted">{{ $filter === 'all' ? 'No conversation yet. They appear here once a visitor asks a question.' : 'No conversation matches.' }}</p></div>
         @else
@@ -78,9 +92,14 @@
                                 @if ($c->page) · {{ \Illuminate\Support\Str::limit(preg_replace('#^https?://#', '', $c->page), 60) }} @endif
                             </span>
                         </div>
-                        @if ($c->handoff_reason)
-                            <span class="chip chip-info"><x-icon name="forward" />{{ \App\Advisor\Advisor::HANDOFF_LABELS[$c->handoff_reason] ?? $c->handoff_reason }}</span>
-                        @endif
+                        <span class="cluster">
+                            @if ($c->lead_at)
+                                <span class="chip chip-success"><x-icon name="check-circle" />Enquiry sent</span>
+                            @endif
+                            @if ($c->handoff_reason)
+                                <span class="chip chip-info"><x-icon name="forward" />{{ \App\Advisor\Advisor::HANDOFF_LABELS[$c->handoff_reason] ?? $c->handoff_reason }}</span>
+                            @endif
+                        </span>
                     </li>
                 @endforeach
             </ul>

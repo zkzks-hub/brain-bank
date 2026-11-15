@@ -192,7 +192,7 @@ class AdvisorTest extends TestCase
         $this->assertTrue(Fact::query()->where('tenant_id', $company->id)->where('attribute', 'Tuning offset')->exists());
 
         $this->signed('GET', '/api/connector/advisor/status', [], $connector, $secret)->assertOk()
-            ->assertExactJson(['enabled' => true, 'available' => true, 'topics' => ['Tags']]);
+            ->assertExactJson(['enabled' => true, 'available' => true, 'topics' => ['Tags'], 'retention_days' => 90, 'lead_days' => Advisor::LEAD_DAYS]);
         $handle = $this->start($connector, $secret);
         $conversation = AdvisorConversation::query()->where('public_id', $handle)->sole();
         $this->assertSame('https://shop.example/tags/mt-100/', $conversation->page, 'no query, no fragment');
@@ -468,7 +468,7 @@ class AdvisorTest extends TestCase
     public function test_off_unsigned_and_paused_requests_are_refused(): void
     {
         [$company, $connector, $secret] = $this->site(on: false);
-        $this->signed('GET', '/api/connector/advisor/status', [], $connector, $secret)->assertOk()->assertExactJson(['enabled' => false, 'available' => false, 'topics' => []]);
+        $this->signed('GET', '/api/connector/advisor/status', [], $connector, $secret)->assertOk()->assertExactJson(['enabled' => false, 'available' => false, 'topics' => [], 'retention_days' => 90, 'lead_days' => Advisor::LEAD_DAYS]);
         $this->signed('POST', '/api/connector/advisor/conversations', ['visitor' => self::VISITOR, 'consent' => true], $connector, $secret)
             ->assertForbidden()->assertExactJson(['error' => 'advisor_off']);
         $this->postJson('/api/connector/advisor/conversations', ['visitor' => self::VISITOR, 'consent' => true])->assertUnauthorized();
@@ -593,5 +593,98 @@ class AdvisorTest extends TestCase
         $prompt = \App\Ai\Tasks::prompt('advisor_answer', $sample);
         $this->assertStringContainsString('MT-100 Mount-on-metal tag: Read range: 6 m', $prompt);
         $this->assertSame([], \App\Ai\Schema::errors(self::answer([['text' => 'x', 'facts' => ['f1']]]), \App\Ai\Tasks::schema('advisor_answer')));
+    }
+
+    public function test_the_enquiry_brief_goes_to_the_sites_form_and_the_sent_form_makes_an_enquiry(): void
+    {
+        [$company, $connector, $secret] = $this->site();
+        $this->model();
+        $this->fakeModel(fn (string $p) => self::answer([['text' => 'The MT-100 tag reads up to 6 m.', 'facts' => [self::fact($p, 'Read range')]]],
+            ['products' => [self::product($p, 'MT-100')], 'need' => ['industry' => 'Logistics', 'application' => 'Steel containers', 'surface' => null, 'environment' => null, 'range' => null]]));
+        $started = $this->signed('POST', '/api/connector/advisor/conversations', ['visitor' => self::VISITOR, 'consent' => true, 'page' => 'https://shop.example/tags/'],
+            $connector, $secret)->assertCreated()->json();
+        $conversation = AdvisorConversation::query()->where('public_id', $started['conversation'])->sole();
+        $this->assertSame('W-'.$conversation->id, $started['ref']);
+        $conversation->forceFill(['started_at' => now()->subSeconds(5)])->save();
+        $handle = $started['conversation'];
+
+        $this->ask($connector, $secret, $handle, 'Which tag reads far on steel containers?')->assertOk();
+        $this->ask($connector, $secret, $handle, 'What is the price of 500 MT-100 tags?')->assertOk()->assertJsonPath('handoff.reason', 'price');
+
+        $post = fn (string $what, string $visitor = self::VISITOR) => $this->signed('POST', "/api/connector/advisor/conversations/{$handle}/{$what}",
+            ['visitor' => $visitor], $connector, $secret);
+        $brief = $post('brief')->assertOk()->json();
+        $this->assertSame(['conversation' => $handle, 'ref' => 'W-'.$conversation->id], array_intersect_key($brief, ['conversation' => 1, 'ref' => 1]));
+        $this->assertSame(implode("\n", [
+            'Website chat W-'.$conversation->id,
+            'Asked on: https://shop.example/tags/',
+            '',
+            'What they need',
+            'Industry: Logistics',
+            'Application: Steel containers',
+            '',
+            'Products they were shown',
+            'MT-100 tag (MT-100): http://rfid.local/p/10/',
+            '',
+            'Their questions',
+            '1. Which tag reads far on steel containers?',
+            '2. What is the price of 500 MT-100 tags?',
+            '',
+            'Passed to the team for: Price',
+        ]), $brief['brief']);
+        $this->assertStringNotContainsString(self::VISITOR, $brief['brief']);
+        $this->assertStringNotContainsString($handle, $brief['brief'], 'the handle stays the site\'s secret');
+
+        // Another visitor, an unknown handle, another company: not found.
+        $post('brief', 'visitor-ffffffffffffffff')->assertNotFound()->assertExactJson(['error' => 'not_found']);
+        $post('lead', 'visitor-ffffffffffffffff')->assertNotFound();
+        $this->signed('POST', '/api/connector/advisor/conversations/'.str_repeat('a', 32).'/lead', ['visitor' => self::VISITOR], $connector, $secret)->assertNotFound();
+        [, $otherConnector, $otherSecret] = $this->site('Other Co');
+        $this->signed('POST', "/api/connector/advisor/conversations/{$handle}/lead", ['visitor' => self::VISITOR], $otherConnector, $otherSecret)->assertNotFound();
+        $this->assertNull($conversation->refresh()->lead_at);
+
+        // The form was sent: an enquiry, once; an ended conversation still takes it (forms are filled in later).
+        $conversation->forceFill(['last_at' => now()->subHours(3)])->save();
+        $this->ask($connector, $secret, $handle, 'One more question?')->assertStatus(410);
+        $post('lead')->assertOk()->assertExactJson(['ok' => true, 'ref' => 'W-'.$conversation->id, 'first' => true]);
+        $at = $conversation->refresh()->lead_at;
+        $this->assertNotNull($at);
+        $this->travel(5)->minutes();
+        $post('lead')->assertOk()->assertJsonPath('first', false);
+        $this->assertTrue($at->equalTo($conversation->refresh()->lead_at));
+        $post('brief')->assertOk();
+        $this->assertSame(1, Records::numbers($company->id)['leads']);
+        $this->assertSame([$conversation->id], Records::conversations($company->id, 'lead')->pluck('id')->all());
+        $this->assertSame([], Records::conversations($company->id, 'down')->pluck('id')->all());
+
+        // Briefs are limited per visitor (each one reads the conversation).
+        for ($i = 2; $i < Advisor::BRIEFS_HOUR; $i++) {
+            $post('brief')->assertOk();
+        }
+        $post('brief')->assertStatus(429)->assertExactJson(['error' => 'rate_limited'])->assertHeader('Retry-After');
+        $post('lead')->assertOk();
+    }
+
+    public function test_the_back_office_finds_a_reference_and_shows_enquiries(): void
+    {
+        [$company] = $this->site();
+        $make = fn (Tenant $c, bool $lead) => AdvisorConversation::query()->create(['tenant_id' => $c->id, 'public_id' => \Illuminate\Support\Str::random(32),
+            'visitor' => str_repeat('a', 64), 'turns' => 1, 'started_at' => now(), 'last_at' => now(), 'lead_at' => $lead ? now() : null]);
+        $lead = $make($company, true);
+        AdvisorMessage::query()->create(['tenant_id' => $company->id, 'conversation_id' => $lead->id, 'turn' => 1, 'question' => 'Tags for steel drums?', 'status' => 'not_answered', 'created_at' => now()]);
+        [$other] = $this->site('Other Co');
+        $foreign = $make($other, true);
+        $ceo = $this->ceo($company);
+
+        $this->assertSame($lead->id, Advisor::fromRef(' w-'.$lead->id.' '));
+        $this->assertSame($lead->id, Advisor::fromRef('W'.$lead->id));
+        $this->assertNull(Advisor::fromRef('X-1'));
+        $this->actingAs($ceo)->get(route('advisor', ['ref' => 'w-'.$lead->id]))->assertRedirect(route('advisor.show', $lead->id));
+        $this->actingAs($ceo)->get(route('advisor.show', $lead->id))->assertOk()->assertSee('Reference W-'.$lead->id)->assertSee('Enquiry sent');
+        $this->actingAs($ceo)->get(route('advisor', ['ref' => 'W-'.$foreign->id]))->assertOk()
+            ->assertSee('No conversation of Acme Sensors has the reference W-'.$foreign->id)->assertSee('aria-invalid="true"', false);
+        $this->actingAs($ceo)->get(route('advisor', ['ref' => '<script>x</script>']))->assertOk()->assertDontSee('<script>x</script>', false);
+        $this->actingAs($ceo)->get(route('advisor', ['show' => 'lead']))->assertOk()->assertSee('Tags for steel drums?')->assertSee('Enquiry sent')
+            ->assertSee('1 sent an enquiry');
     }
 }

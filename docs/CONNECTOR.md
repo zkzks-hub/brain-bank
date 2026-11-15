@@ -225,10 +225,12 @@ limits). Refusals are `{"error": code}`, with `Retry-After` on 429.
 
 | Request | Body | Answer |
 |---|---|---|
-| `GET /status` | `{}` | `{"enabled", "available", "topics"}` |
-| `POST /conversations` | `visitor`, `consent: true`, `page` | 201 `{"conversation", "turns_left", "note", "topics"}` |
+| `GET /status` | `{}` | `{"enabled", "available", "topics", "retention_days", "lead_days"}` |
+| `POST /conversations` | `visitor`, `consent: true`, `page` | 201 `{"conversation", "ref", "turns_left", "note", "topics"}` |
 | `POST /conversations/{handle}/messages` | `visitor`, `question`, `page` | one turn (below) |
 | `POST /conversations/{handle}/feedback` | `visitor`, `turn`, `rating` (`up`, `down` or null) | `{"ok": true}` |
+| `POST /conversations/{handle}/brief` | `visitor` | `{"conversation", "ref", "brief"}`: the enquiry brief, plain text (at most 4,000 characters; 10 an hour per visitor) |
+| `POST /conversations/{handle}/lead` | `visitor` | `{"ok": true, "ref", "first"}`: the visitor sent the site's enquiry form; `first` is false when it was known |
 
 `visitor`: 16 to 64 of `A-Z a-z 0-9 _ -`, made by the site (a first-party
 cookie), the same for every request of the conversation; Brain Bank keeps a
@@ -242,6 +244,11 @@ A turn: `{"conversation", "turn", "status", "answer": [{"text", "sources": [n]}]
 `handoff`, `failed`, `limited` (`limit`: `conversation`, `day_turns`,
 `day_spend`; nothing stored). It takes up to about 20 seconds; the site waits
 25 and then shows its contact form.
+
+`ref` (`W-` and a number) names the conversation for people: it heads the
+brief, the site's analytics events carry it, and the Advisor screen finds it.
+The handle stays between the site and Brain Bank. Brief and lead are answered
+for an ended conversation too (forms are filled in later).
 
 Codes: `advisor_off` 403, `limited` 429 (no new conversation today),
 `not_found` 404 (unknown handle, another visitor or company), `ended` 410

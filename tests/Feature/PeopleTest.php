@@ -26,7 +26,8 @@ class PeopleTest extends TestCase
     {
         $company = $this->company();
         $this->member($company, ['name' => 'Ada Lovelace'], department: 'Sales');
-        $this->member($company, ['name' => 'Alan Turing']);
+        // A fixed email: the search also matches emails, and a random one can contain "ada".
+        $this->member($company, ['name' => 'Alan Turing', 'email' => 'alan.turing@example.test']);
         $this->member($this->company('Other Co'), ['name' => 'Someone Else']);
 
         $this->actingAs($this->ceo($company, ['name' => 'Chief Person']))->get(route('people'))->assertOk()

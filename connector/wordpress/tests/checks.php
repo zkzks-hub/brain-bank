@@ -98,7 +98,7 @@ update_option(
 check( bbc_is_configured() && bbc_setting( 'secret' ) === $secret, 'a connection saved by 0.2.0 still works' );
 check( false === bbc_settings_raw()['send_hidden'], 'products visitors cannot see are off after the upgrade' );
 $header = get_file_data( BBC_FILE, array( 'Version' => 'Version' ) );
-check( '0.4.0' === BBC_VERSION && BBC_VERSION === $header['Version'], 'version 0.4.0 in the header and the constant' );
+check( '0.5.0' === BBC_VERSION && BBC_VERSION === $header['Version'], 'version 0.5.0 in the header and the constant' );
 check( 'tab' === bbc_setting( 'display' ), 'after the upgrade, applied public facts show in a product tab' );
 
 // A family with one product of each kind of status.
@@ -356,7 +356,7 @@ $answers = array(
 $view = bbc_sync_start( 7, 'apply' );
 check( is_array( $view ) && 'pages' === $view['step'] && 3 === $view['total'], 'Apply starts the batch in Brain Bank and keeps its place', is_wp_error( $view ) ? $view->get_error_message() : '' );
 $sent_start = $GLOBALS['bbc_check_bodies']['POST /api/connector/site-batches/7/start'];
-check( 'apply' === $sent_start['mode'] && '0.4.0' === $sent_start['plugin_version'] && '' !== $sent_start['site_user'], 'the start names the mode, the plugin version and the site user' );
+check( 'apply' === $sent_start['mode'] && '0.5.0' === $sent_start['plugin_version'] && '' !== $sent_start['site_user'], 'the start names the mode, the plugin version and the site user' );
 $view = bbc_sync_page();
 check( is_array( $view ) && 'finish' === $view['step'] && 3 === $view['done'], 'one page writes every product of a small batch' );
 $shown = bbc_product_facts( $pub );
@@ -466,6 +466,204 @@ check( 'finish' === $view['step'] && array() === bbc_product_facts( $other ) && 
 bbc_sync_finish();
 delete_option( 'bbc_sync_log' );
 delete_option( 'bbc_sync_status' );
+
+// The website chat box (0.5.0): settings, the relay, its guards, Brain Bank's answers passed on safely, the enquiry form.
+echo "Website chat box\n";
+$relay = function ( $action, $body, array $headers = array() ) {
+	$request = new WP_REST_Request( 'POST', '/brain-bank/v1/advisor/' . $action );
+	$request->set_header( 'content-type', isset( $headers['content-type'] ) ? $headers['content-type'] : 'application/json' );
+	foreach ( $headers as $name => $value ) {
+		$request->set_header( $name, $value );
+	}
+	$request->set_body( is_string( $body ) ? $body : wp_json_encode( $body ) );
+
+	return rest_do_request( $request );
+};
+$sent = function ( $key ) {
+	return isset( $GLOBALS['bbc_check_bodies'][ $key ] ) ? $GLOBALS['bbc_check_bodies'][ $key ] : null;
+};
+$_SERVER['REMOTE_ADDR'] = '203.0.113.7';
+unset( $_COOKIE[ BBC_ADVISOR_COOKIE ] );
+// Generous limits while the relay is tried; the real ones are checked at the end.
+$loose = function () {
+	return array_fill_keys( array( 'start', 'message', 'feedback', 'brief' ), array( array( 1000, 60 ) ) );
+};
+add_filter( 'bbc_advisor_limits', $loose );
+delete_option( BBC_ADVISOR_STATUS );
+delete_option( BBC_ADVISOR_LEADS );
+
+check( false === bbc_advisor_settings()['show'] && ! bbc_advisor_live(), 'the chat box is off after the upgrade' );
+$routes = rest_get_server()->get_routes();
+check( isset( $routes['/brain-bank/v1/advisor/(?P<action>start|message|feedback|brief)'] ), 'the relay route is registered' );
+$calls = array();
+$r     = $relay( 'start', array( 'consent' => true ) );
+check( 403 === $r->get_status() && array( 'error' => 'advisor_off' ) === $r->get_data() && array() === $calls, 'while it is off, the relay refuses without calling Brain Bank' );
+
+// Settings.
+$page_id = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Contact us', 'post_content' => '<form data-bbc-enquiry><textarea name="message"></textarea></form>' ) );
+$errors  = array();
+$values  = bbc_advisor_values( array( 'advisor_show' => '1', 'advisor_page' => '0' ), $errors );
+check( 1 === count( $errors ) && false === $values['advisor_show'], 'switching it on needs the enquiry form page' );
+$errors = array();
+$values = bbc_advisor_values( array( 'advisor_show' => '1', 'advisor_page' => (string) $page_id, 'advisor_form' => '</style><script>alert(1)</script>', 'advisor_field' => 'textarea[name*="message"]', 'advisor_color' => '#ABCDEF', 'advisor_side' => 'left', 'advisor_label' => str_repeat( 'x', 90 ) ), $errors );
+check( 1 === count( $errors ) && ! isset( $values['advisor_form'] ) && 'textarea[name*="message"]' === $values['advisor_field'], 'a selector that could end the style or script is refused' );
+check( '#abcdef' === $values['advisor_color'] && 'left' === $values['advisor_side'] && 40 === strlen( $values['advisor_label'] ), 'colour, side and label are cleaned' );
+$errors = array();
+$values = bbc_advisor_values( array( 'advisor_show' => '1', 'advisor_page' => (string) $page_id, 'advisor_color' => '#abcdef', 'advisor_color_theme' => '1' ), $errors );
+check( array() === $errors && '' === $values['advisor_color'], '"Use the theme\'s main colour" keeps no colour of its own' );
+bbc_save_settings( $values );
+check( $page_id === bbc_advisor_enquiry_page() && '' === bbc_advisor_clean_selector( 'a{}</style>' ), 'the enquiry page is saved' );
+
+$c = function ( $accent ) {
+	bbc_save_settings( array( 'advisor_color' => $accent ) );
+	return bbc_advisor_colors();
+};
+check( array( 'accent' => '#ffeb3b', 'on' => '#111111', 'link' => '#1f2937' ) === $c( '#ffeb3b' ), 'a light colour gets dark text, and links stay readable on white' );
+check( array( 'accent' => '#0b5394', 'on' => '#ffffff', 'link' => '#0b5394' ) === $c( '#0b5394' ), 'a dark colour gets white text and is the link colour' );
+bbc_save_settings( array( 'advisor_color' => '' ) );
+
+// Nothing a visitor reads says how answers are made.
+$words = implode( ' ', bbc_advisor_texts() );
+check( ! preg_match( '/\b(ai|a\.i\.|bot|chatbot|artificial|generated|model|gpt|llm|machine|brain bank|robot|automatic|automated)\b/i', $words ), 'no visitor text says how answers are made', $words );
+check( false !== strpos( bbc_advisor_texts()['consent'], '90 days' ) && false !== strpos( bbc_advisor_texts()['consent'], '730 days' ), 'the consent line names the retention days' );
+
+// Status: asked of Brain Bank by WP-Cron, never while a page is built.
+$answers = array( 'GET /advisor/status' => array( 200, array( 'enabled' => true, 'available' => true, 'topics' => array( 'Tags', 'Readers <b>' ), 'retention_days' => 30, 'lead_days' => 730 ) ) );
+bbc_advisor_schedule();
+check( false !== wp_next_scheduled( BBC_ADVISOR_CRON ), 'switched on, the status check is scheduled' );
+do_action( BBC_ADVISOR_CRON );
+$st = bbc_advisor_status();
+check( bbc_advisor_live() && array( 'Tags', 'Readers <b>' ) === $st['topics'] && 30 === $st['retention_days'], 'the status run keeps what Brain Bank says' );
+$answers = array();
+bbc_advisor_refresh_status();
+check( bbc_advisor_live() && false === bbc_advisor_status()['ok'], 'Brain Bank out of reach once: the box stays a while' );
+bbc_advisor_note_status( array( 'ok_at' => time() - BBC_ADVISOR_STALE - 5 ) );
+check( ! bbc_advisor_live(), 'out of reach for half an hour: the box hides' );
+bbc_advisor_note_status( array( 'ok' => true, 'ok_at' => time() ) );
+
+// Start: consent, cookie, the page without query.
+$handle  = str_repeat( 'Ab1', 10 ) . 'Zz';
+$answers = array( 'POST /advisor/conversations' => array( 201, array( 'conversation' => $handle, 'ref' => 'W-7', 'turns_left' => 12, 'note' => 'x', 'topics' => array( 'Tags' ), 'extra' => 'not passed' ) ) );
+$calls   = array();
+$r       = $relay( 'start', array( 'page' => home_url( '/x/' ) ) );
+check( 422 === $r->get_status() && array() === $calls && ! isset( $_COOKIE[ BBC_ADVISOR_COOKIE ] ), 'no consent: refused, no cookie, no call' );
+$r = $relay( 'start', array( 'consent' => true, 'page' => home_url( '/tags/mt-100/?utm_source=x&email=a@b.c#top' ) ) );
+$visitor = isset( $_COOKIE[ BBC_ADVISOR_COOKIE ] ) ? $_COOKIE[ BBC_ADVISOR_COOKIE ] : '';
+$body    = $sent( 'POST /api/connector/advisor/conversations' );
+check( 201 === $r->get_status() && array( 'conversation' => $handle, 'ref' => 'W-7', 'turns_left' => 12, 'topics' => array( 'Tags' ) ) === $r->get_data(), 'start relays and passes on only what the chat box shows' );
+check( 1 === preg_match( '/^[a-f0-9]{32}$/', $visitor ) && $visitor === $body['visitor'] && true === $body['consent'], 'the visitor id is made at consent and sent with it' );
+check( home_url( '/tags/mt-100/' ) === $body['page'], 'the page goes without query and fragment' );
+check( 'no-store, private' === $r->get_headers()['Cache-Control'], 'relay answers are never cached' );
+$relay( 'start', array( 'consent' => true, 'page' => 'https://evil.example/x' ) );
+check( '' === $sent( 'POST /api/connector/advisor/conversations' )['page'], 'a page of another site is not sent' );
+
+// Guards: another site, a form post, too many questions.
+$calls = array();
+$r1    = $relay( 'start', array( 'consent' => true ), array( 'origin' => 'https://evil.example' ) );
+$r2    = $relay( 'start', array( 'consent' => true ), array( 'sec_fetch_site' => 'cross-site' ) );
+$r3    = $relay( 'start', 'consent=1', array( 'content-type' => 'application/x-www-form-urlencoded' ) );
+check( 403 === $r1->get_status() && 403 === $r2->get_status() && 415 === $r3->get_status() && array() === $calls, 'requests from another site, and non-JSON posts, are refused before Brain Bank' );
+$r = $relay( 'start', array( 'consent' => true ), array( 'origin' => home_url(), 'sec_fetch_site' => 'same-origin' ) );
+check( 201 === $r->get_status(), 'the site\'s own pages pass' );
+
+// A question: Brain Bank's answer, cleaned; only links to this site.
+$turn    = array(
+	'conversation' => $handle, 'turn' => 1, 'status' => 'answered', 'answer' => array( array( 'text' => "Reads 6 m.\x07", 'sources' => array( 1 ) ) ),
+	'sources' => array( array( 'n' => 1, 'product' => 'MT-100', 'attribute' => 'Read range', 'value' => '6 m', 'fact_id' => 501 ) ),
+	'products' => array( array( 'title' => 'MT-100', 'code' => 'MT-100', 'url' => home_url( '/p/mt-100/' ) ), array( 'title' => 'Elsewhere', 'code' => null, 'url' => 'https://evil.example/p' ), array( 'title' => 'Script', 'url' => 'javascript:alert(1)' ) ),
+	'clarify' => null, 'say' => null, 'handoff' => array( 'offered' => false, 'reason' => null, 'say' => null ), 'note' => 'Check the details with our team before you order.', 'turns_left' => 11,
+);
+$answers = array( 'POST /messages' => array( 200, $turn ) );
+$r       = $relay( 'message', array( 'conversation' => $handle, 'question' => '  How far does it read?  ', 'page' => home_url( '/p/' ) ) );
+$d       = $r->get_data();
+check( 200 === $r->get_status() && 'Reads 6 m.' === $d['answer'][0]['text'] && 'answered' === $d['status'] && 11 === $d['turns_left'], 'a turn is relayed and its text cleaned' );
+check( home_url( '/p/mt-100/' ) === $d['products'][0]['url'] && '' === $d['products'][1]['url'] && '' === $d['products'][2]['url'], 'product links are kept only when they point at this site' );
+check( ! isset( $d['sources'][0]['fact_id'] ) && ! isset( $d['conversation'] ), 'fields the chat box does not show are not passed on' );
+check( 'How far does it read?' === $sent( 'POST /api/connector/advisor/conversations/' . $handle . '/messages' )['question'] && $visitor === $sent( 'POST /api/connector/advisor/conversations/' . $handle . '/messages' )['visitor'], 'the question and the cookie\'s visitor id go to Brain Bank' );
+$calls = array();
+$short = $relay( 'message', array( 'conversation' => $handle, 'question' => 'x' ) );
+$long  = $relay( 'message', array( 'conversation' => $handle, 'question' => str_repeat( 'é', 501 ) ) );
+$bad   = $relay( 'message', array( 'conversation' => '../../ping', 'question' => 'Hello there' ) );
+check( 422 === $short->get_status() && 422 === $long->get_status() && 404 === $bad->get_status() && array() === $calls, 'too short, too long, or a bad handle: refused here' );
+$keep = $_COOKIE[ BBC_ADVISOR_COOKIE ];
+unset( $_COOKIE[ BBC_ADVISOR_COOKIE ] );
+$r = $relay( 'message', array( 'conversation' => $handle, 'question' => 'Hello there' ) );
+check( 404 === $r->get_status() && array() === $calls, 'no cookie: "not found", so the chat box starts again' );
+$_COOKIE[ BBC_ADVISOR_COOKIE ] = $keep;
+
+// Brain Bank's refusals: passed on, or "unavailable" (never how the site is wired).
+$cases = array(
+	array( array( 410, array( 'error' => 'ended' ) ), 410, 'ended' ),
+	array( array( 429, array( 'error' => 'too_fast' ), array( 'retry-after' => '2' ) ), 429, 'too_fast' ),
+	array( array( 409, array( 'error' => 'busy' ) ), 409, 'busy' ),
+	array( array( 401, array( 'error' => 'signature' ) ), 503, 'unavailable' ),
+	array( array( 503, array( 'error' => 'updating' ) ), 503, 'unavailable' ),
+	array( array( 500, array( 'message' => 'Server Error' ) ), 503, 'unavailable' ),
+);
+foreach ( $cases as $case ) {
+	$answers = array( 'POST /messages' => $case[0] );
+	$r       = $relay( 'message', array( 'conversation' => $handle, 'question' => 'Hello there' ) );
+	check( $case[1] === $r->get_status() && array( 'error' => $case[2] ) === $r->get_data(), "Brain Bank {$case[0][0]} becomes {$case[1]} {$case[2]}" );
+}
+$answers = array( 'POST /messages' => array( 429, array( 'error' => 'too_fast' ), array( 'retry-after' => '2' ) ) );
+check( '2' === $relay( 'message', array( 'conversation' => $handle, 'question' => 'Hello there' ) )->get_headers()['Retry-After'], 'Retry-After is passed on' );
+check( 'signature' === bbc_advisor_status()['error'], 'a connection refusal is kept for the admin screen' );
+$answers = array();
+$r       = $relay( 'message', array( 'conversation' => $handle, 'question' => 'Hello there' ) );
+check( 503 === $r->get_status() && '30' === $r->get_headers()['Retry-After'], 'Brain Bank out of reach: unavailable, try in 30 s' );
+$answers = array( 'POST /messages' => array( 403, array( 'error' => 'advisor_off' ) ) );
+$r       = $relay( 'message', array( 'conversation' => $handle, 'question' => 'Hello there' ) );
+check( 403 === $r->get_status() && ! bbc_advisor_live(), 'switched off in Brain Bank: the next pages hide the box at once' );
+bbc_advisor_note_status( array( 'enabled' => true, 'available' => true, 'ok' => true, 'ok_at' => time(), 'error' => '' ) );
+
+// Limits per visitor address on this site.
+remove_filter( 'bbc_advisor_limits', $loose );
+add_filter( 'bbc_advisor_limits', $tight = function () {
+	return array( 'feedback' => array( array( 2, 60 ) ) );
+} );
+$answers = array( 'POST /feedback' => array( 200, array( 'ok' => true ) ) );
+$f1      = $relay( 'feedback', array( 'conversation' => $handle, 'turn' => 1, 'rating' => 'up' ) );
+$f2      = $relay( 'feedback', array( 'conversation' => $handle, 'turn' => 1, 'rating' => 'nonsense' ) );
+$f3      = $relay( 'feedback', array( 'conversation' => $handle, 'turn' => 1, 'rating' => 'down' ) );
+check( 200 === $f1->get_status() && null === $sent( 'POST /api/connector/advisor/conversations/' . $handle . '/feedback' )['rating'] && 429 === $f3->get_status() && 'rate_limited' === $f3->get_data()['error'], 'ratings are relayed (unknown = taken back), and an address is limited' );
+remove_filter( 'bbc_advisor_limits', $tight );
+
+// The brief: lines kept, control characters out.
+$answers = array( 'POST /brief' => array( 200, array( 'conversation' => $handle, 'ref' => 'W-7', 'brief' => "Website chat W-7\nTheir questions\x07\n1. <b>Tags</b>?" ) ) );
+$r       = $relay( 'brief', array( 'conversation' => $handle ) );
+check( 200 === $r->get_status() && array( 'ref' => 'W-7', 'brief' => "Website chat W-7\nTheir questions \n1. <b>Tags</b>?" ) === $r->get_data(), 'the brief keeps its lines and nothing else' );
+
+// The enquiry form was sent: the conversation becomes an enquiry; a failure waits for WP-Cron.
+$calls = array();
+do_action( 'elementor_pro/forms/new_record' );
+check( array() === $calls, 'a form without the chat\'s hidden field tells Brain Bank nothing' );
+$_POST[ BBC_ADVISOR_FIELD ] = $handle;
+$answers = array( 'POST /lead' => array( 503, array( 'error' => 'updating' ) ) );
+do_action( 'wpcf7_mail_sent' );
+$queue = get_option( BBC_ADVISOR_LEADS );
+check( array( 'POST /api/connector/advisor/conversations/' . $handle . '/lead' ) === $calls && $visitor === $sent( 'POST /api/connector/advisor/conversations/' . $handle . '/lead' )['visitor'], 'a sent form with the field tells Brain Bank, with the cookie\'s visitor id' );
+check( is_array( $queue ) && 1 === count( $queue ) && $handle === $queue[0]['handle'], 'Brain Bank updating: the enquiry waits in the queue' );
+$answers = array( 'POST /lead' => array( 200, array( 'ok' => true, 'ref' => 'W-7', 'first' => true ) ) );
+bbc_advisor_flush_leads();
+check( false === get_option( BBC_ADVISOR_LEADS ), 'the next run tells Brain Bank and empties the queue' );
+unset( $_POST[ BBC_ADVISOR_FIELD ] );
+
+// The real limits: ten questions a minute from one address.
+$_SERVER['REMOTE_ADDR'] = '198.51.100.' . wp_rand( 1, 250 );
+$answers = array( 'POST /messages' => array( 200, $turn ) );
+$codes   = array();
+for ( $i = 0; $i < 11; $i++ ) {
+	$codes[] = $relay( 'message', array( 'conversation' => $handle, 'question' => 'Hello there' ) )->get_status();
+}
+check( array_fill( 0, 10, 200 ) === array_slice( $codes, 0, 10 ) && 429 === $codes[10], 'one address: ten questions a minute, then "wait"', implode( ',', $codes ) );
+
+// Switched off: no more runs.
+bbc_save_settings( array( 'advisor_show' => false ) );
+bbc_advisor_schedule();
+check( false === wp_next_scheduled( BBC_ADVISOR_CRON ), 'switched off, the status check is no longer scheduled' );
+wp_delete_post( $page_id, true );
+delete_option( BBC_ADVISOR_STATUS );
+unset( $_COOKIE[ BBC_ADVISOR_COOKIE ] );
 
 // Clean up.
 foreach ( $made as $id ) {

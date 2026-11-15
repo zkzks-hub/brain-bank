@@ -149,5 +149,14 @@ wp theme activate twentynineteen --quiet
 php "$TESTS/sync.php" "$WP" apply --expect='{"MOM-2": ["Read range: 6 m", "Mounting surface: metal containers"], "MOM-4": ["IP rating: IP68"]}'
 php "$TESTS/brain-bank.php" verify-sync applied '["Read range: 6, Mounting surface: metal containers", "IP rating: IP68"]'
 
+step "Website chat box: a visitor talks to the site's relay, the real Brain Bank answers, the enquiry form is sent"
+php "$TESTS/brain-bank.php" advisor on
+php "$TESTS/advisor.php" "$WP" "http://127.0.0.1:$WP_PORT" on
+php "$TESTS/brain-bank.php" verify-advisor
+
+step "Website chat box: switched off in Brain Bank"
+php "$TESTS/brain-bank.php" advisor off
+php "$TESTS/advisor.php" "$WP" "http://127.0.0.1:$WP_PORT" off
+
 echo
 echo "Connector end-to-end test passed."

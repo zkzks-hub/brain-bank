@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Advisor\Advisor;
 use App\Advisor\Records;
 use App\Advisor\Settings;
 use App\Knowledge\FactDesk;
@@ -26,9 +27,20 @@ use Throwable;
  */
 class AdvisorController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
         $company = $this->desk($request);
+        $ref = $request->query('ref');
+        $refMissing = null;
+        if (is_string($ref) && trim($ref) !== '') {
+            // "Find a reference": the W-number in an enquiry brief.
+            $id = Advisor::fromRef(mb_substr($ref, 0, 30));
+            $found = $id !== null && rescue(fn () => AdvisorConversation::query()->where('tenant_id', $company->id)->whereKey($id)->exists(), false, false);
+            if ($found) {
+                return redirect()->route('advisor.show', $id);
+            }
+            $refMissing = mb_substr(trim($ref), 0, 30);
+        }
         $filter = $request->query('show');
         $filter = is_string($filter) && array_key_exists($filter, Records::FILTERS) ? $filter : 'all';
 
@@ -46,7 +58,7 @@ class AdvisorController extends Controller
 
         return view('advisor.index', [
             'active' => 'advisor', 'company' => $company, 'filter' => $filter, 'settings' => $settings, 'numbers' => $numbers,
-            'conversations' => $conversations, 'first' => $first, 'canChange' => Settings::canChange($request->user(), $company),
+            'conversations' => $conversations, 'first' => $first, 'refMissing' => $refMissing, 'canChange' => Settings::canChange($request->user(), $company),
             'stats' => rescue(fn () => PublicCopy::stats($company->id), null, false),
         ]);
     }

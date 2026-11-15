@@ -18,6 +18,12 @@
                 @if ($conversation->page) on {{ preg_replace('#^https?://#', '', $conversation->page) }}@endif.
                 {{ number_format($conversation->turns) }} {{ $conversation->turns === 1 ? 'question' : 'questions' }}@if ($showCost), ${{ number_format($conversation->cost, 4) }}@endif.
             </p>
+            <p class="cluster">
+                <span class="chip"><x-icon name="chat" />Reference {{ \App\Advisor\Advisor::ref($conversation) }}</span>
+                @if ($conversation->lead_at)
+                    <span class="chip chip-success"><x-icon name="check-circle" />Enquiry sent <time datetime="{{ $conversation->lead_at->toIso8601String() }}">{{ $conversation->lead_at->format('j M Y, H:i') }}</time> UTC</span>
+                @endif
+            </p>
         @endif
     </div>
 </div>
