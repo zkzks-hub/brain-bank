@@ -25,5 +25,6 @@
 
     <button type="submit" class="btn btn-block">Sign in</button>
     <p class="hint"><a href="{{ route('password.request') }}">Forgot your password?</a> Accounts are by invitation; ask your administrator for access.</p>
+    @include('auth._privacy-notice')
 </form>
 @endsection

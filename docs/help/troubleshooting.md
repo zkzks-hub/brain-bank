@@ -49,7 +49,8 @@ screens: []
 | I cannot see People or Boosts | They are for CEOs and the Super Admin. |
 | I see only my own activity | Seeing more needs the M1 or M2 permission. Ask your CEO. |
 | A person's page is read-only for me | CEOs cannot change themselves, other CEOs or the Platform team. Ask the Super Admin. |
-| Boosts is missing on my phone | It is not in the phone tab bar. Use a wider screen, or open `/boosts`. |
+| Boosts is missing on my phone | When the tab bar is full, Boosts is in the account menu (your initials, top right). |
+| I changed phone and the codes do not work | Use **Move to a new phone** on Security, with a recovery code. See [Two-step verification](two-step-verification.md#move-to-a-new-phone). |
 
 ## AI
 

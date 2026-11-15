@@ -64,7 +64,9 @@ system plan.
 - **Activity log** (`activity_log`, append only): company and contract changes
   with the changed fields before and after (contract notes are logged as
   changed, never their text), workspace opened, sign-in and sign-out (platform
-  entries, no company). IP, device and a hash of the session are kept with each.
+  entries, no company). IP, device and a hash of the session are kept with each;
+  IP and device are blanked after 12 months by the hourly clean-up
+  (`App\Support\Retention`, privacy), the only change ever made to a row.
 
 ## Accounts and sign-in (S2 part 2, built)
 

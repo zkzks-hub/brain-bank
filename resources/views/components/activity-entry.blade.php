@@ -18,6 +18,7 @@
         'access.two_step_failed' => 'entered a wrong verification code',
         'access.two_step_enabled' => 'turned on two-step verification',
         'access.two_step_disabled' => 'turned off two-step verification',
+        'access.two_step_moved' => 'moved two-step verification to a new phone',
         'access.two_step_reset' => 'reset two-step verification',
         'access.recovery_codes_replaced' => 'made new recovery codes',
         'access.password_set' => 'set their password',

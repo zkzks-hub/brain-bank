@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Account\SecurityController;
 use App\Http\Controllers\Account\TwoStepController;
+use App\Http\Controllers\Account\TwoStepMoveController;
 use App\Http\Controllers\Company\ActivityController;
 use App\Http\Controllers\Company\BoostController;
 use App\Http\Controllers\Company\DepartmentController;
@@ -62,6 +63,10 @@ Route::middleware('auth')->prefix('account')->name('account.')->group(function (
     Route::get('/two-step', [TwoStepController::class, 'show'])->name('two-step');
     Route::post('/two-step', [TwoStepController::class, 'store'])->name('two-step.store');
     Route::delete('/two-step', [TwoStepController::class, 'destroy'])->name('two-step.destroy');
+    Route::post('/two-step/move', [TwoStepMoveController::class, 'start'])->name('two-step.move.start');
+    Route::get('/two-step/move', [TwoStepMoveController::class, 'show'])->name('two-step.move');
+    Route::put('/two-step/move', [TwoStepMoveController::class, 'finish'])->name('two-step.move.finish');
+    Route::delete('/two-step/move', [TwoStepMoveController::class, 'cancel'])->name('two-step.move.cancel');
     Route::get('/two-step/recovery-codes', [TwoStepController::class, 'codes'])->name('recovery-codes');
     Route::post('/two-step/recovery-codes', [TwoStepController::class, 'replaceCodes'])->name('recovery-codes.replace');
 });

@@ -25,5 +25,6 @@
         @include('auth._new-password', ['label' => 'Choose a password'])
         <button type="submit" class="btn btn-block">Set password and sign in</button>
     @endif
+    @include('auth._privacy-notice')
 </form>
 @endsection

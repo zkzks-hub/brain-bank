@@ -13,7 +13,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::et4hMKqe0AjA8vnD',
+            '_route' => 'generated::bnHB0RAr9n0NXQ6i',
           ),
           1 => NULL,
           2 => 
@@ -33,7 +33,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::uMQkB1T8w46VWDuO',
+            '_route' => 'generated::qucVeeBiN4B6YXNo',
           ),
           1 => NULL,
           2 => 
@@ -300,6 +300,74 @@ app('router')->setCompiledRoutes(
           0 => 
           array (
             '_route' => 'account.two-step.destroy',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'DELETE' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/account/two-step/move' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'account.two-step.move.start',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+        1 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'account.two-step.move',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+        2 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'account.two-step.move.finish',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'PUT' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+        3 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'account.two-step.move.cancel',
           ),
           1 => NULL,
           2 => 
@@ -1007,7 +1075,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::aZoDccJYDo0kRfbK',
+            '_route' => 'generated::A8QP1UTV5mWwKz5R',
           ),
           1 => NULL,
           2 => 
@@ -1026,7 +1094,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::8UiMS5L5gQLEir2U',
+            '_route' => 'generated::lXYhoH55rzy2m6mr',
           ),
           1 => NULL,
           2 => 
@@ -1183,7 +1251,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::OsD97sueykNnFxyZ',
+            '_route' => 'generated::llDKDW3jRheUJfKr',
           ),
           1 => 
           array (
@@ -1206,7 +1274,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::RUqksJamJMQ3aiwi',
+            '_route' => 'generated::u9BelnCQ2KIn2lc1',
           ),
           1 => 
           array (
@@ -1229,7 +1297,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::0IWJ9lym5mUnQEB5',
+            '_route' => 'generated::THwk4zn6DEBxN67B',
           ),
           1 => 
           array (
@@ -1251,7 +1319,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::QjGPRQn96QyFdFi1',
+            '_route' => 'generated::AQ1UhnJYVcT6qCJT',
           ),
           1 => 
           array (
@@ -1273,7 +1341,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::lkbrhvO2JxpdCIKC',
+            '_route' => 'generated::8lXepeGJWdC0nfLw',
           ),
           1 => 
           array (
@@ -1295,7 +1363,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::XYciQ1XalQDuJkNl',
+            '_route' => 'generated::2uIJrX5KSyV0mNTR',
           ),
           1 => 
           array (
@@ -2710,7 +2778,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::k5b59ouQS5bNIIPu',
+            '_route' => 'generated::4ssSuSErfjm2THwb',
           ),
           1 => 
           array (
@@ -2742,7 +2810,7 @@ app('router')->setCompiledRoutes(
   ),
   'attributes' => 
   array (
-    'generated::et4hMKqe0AjA8vnD' => 
+    'generated::bnHB0RAr9n0NXQ6i' => 
     array (
       'methods' => 
       array (
@@ -2760,13 +2828,13 @@ app('router')->setCompiledRoutes(
         'uses' => 'O:55:"Laravel\\SerializableClosure\\UnsignedSerializableClosure":1:{s:12:"serializable";O:46:"Laravel\\SerializableClosure\\Serializers\\Native":5:{s:3:"use";a:0:{}s:8:"function";s:129:"fn (\\Illuminate\\Http\\Request $request) => [
         \'id\' => $request->user()->id,
         \'name\' => $request->user()->name,
-    ]";s:5:"scope";s:37:"Illuminate\\Routing\\RouteFileRegistrar";s:4:"this";N;s:4:"self";s:32:"00000000000003a50000000000000000";}}',
+    ]";s:5:"scope";s:37:"Illuminate\\Routing\\RouteFileRegistrar";s:4:"this";N;s:4:"self";s:32:"00000000000003a90000000000000000";}}',
         'namespace' => NULL,
         'prefix' => 'api',
         'where' => 
         array (
         ),
-        'as' => 'generated::et4hMKqe0AjA8vnD',
+        'as' => 'generated::bnHB0RAr9n0NXQ6i',
       ),
       'fallback' => false,
       'defaults' => 
@@ -2782,7 +2850,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::uMQkB1T8w46VWDuO' => 
+    'generated::qucVeeBiN4B6YXNo' => 
     array (
       'methods' => 
       array (
@@ -2802,13 +2870,13 @@ app('router')->setCompiledRoutes(
         array (
           0 => 'api',
         ),
-        'uses' => 'O:55:"Laravel\\SerializableClosure\\UnsignedSerializableClosure":1:{s:12:"serializable";O:46:"Laravel\\SerializableClosure\\Serializers\\Native":5:{s:3:"use";a:0:{}s:8:"function";s:45:"fn () => \\abort(\\auth()->check() ? 404 : 401)";s:5:"scope";s:37:"Illuminate\\Routing\\RouteFileRegistrar";s:4:"this";N;s:4:"self";s:32:"00000000000003a70000000000000000";}}',
+        'uses' => 'O:55:"Laravel\\SerializableClosure\\UnsignedSerializableClosure":1:{s:12:"serializable";O:46:"Laravel\\SerializableClosure\\Serializers\\Native":5:{s:3:"use";a:0:{}s:8:"function";s:45:"fn () => \\abort(\\auth()->check() ? 404 : 401)";s:5:"scope";s:37:"Illuminate\\Routing\\RouteFileRegistrar";s:4:"this";N;s:4:"self";s:32:"00000000000003ab0000000000000000";}}',
         'namespace' => NULL,
         'prefix' => 'api',
         'where' => 
         array (
         ),
-        'as' => 'generated::uMQkB1T8w46VWDuO',
+        'as' => 'generated::qucVeeBiN4B6YXNo',
       ),
       'fallback' => false,
       'defaults' => 
@@ -2824,7 +2892,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::XYciQ1XalQDuJkNl' => 
+    'generated::2uIJrX5KSyV0mNTR' => 
     array (
       'methods' => 
       array (
@@ -2838,13 +2906,13 @@ app('router')->setCompiledRoutes(
         array (
           0 => 'api',
         ),
-        'uses' => 'O:55:"Laravel\\SerializableClosure\\UnsignedSerializableClosure":1:{s:12:"serializable";O:46:"Laravel\\SerializableClosure\\Serializers\\Native":5:{s:3:"use";a:0:{}s:8:"function";s:45:"fn () => \\abort(\\auth()->check() ? 404 : 401)";s:5:"scope";s:37:"Illuminate\\Routing\\RouteFileRegistrar";s:4:"this";N;s:4:"self";s:32:"00000000000003aa0000000000000000";}}',
+        'uses' => 'O:55:"Laravel\\SerializableClosure\\UnsignedSerializableClosure":1:{s:12:"serializable";O:46:"Laravel\\SerializableClosure\\Serializers\\Native":5:{s:3:"use";a:0:{}s:8:"function";s:45:"fn () => \\abort(\\auth()->check() ? 404 : 401)";s:5:"scope";s:37:"Illuminate\\Routing\\RouteFileRegistrar";s:4:"this";N;s:4:"self";s:32:"00000000000003ae0000000000000000";}}',
         'namespace' => NULL,
         'prefix' => 'api',
         'where' => 
         array (
         ),
-        'as' => 'generated::XYciQ1XalQDuJkNl',
+        'as' => 'generated::2uIJrX5KSyV0mNTR',
       ),
       'fallback' => true,
       'defaults' => 
@@ -3534,6 +3602,155 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
+    'account.two-step.move.start' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'account/two-step/move',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Account\\TwoStepMoveController@start',
+        'controller' => 'App\\Http\\Controllers\\Account\\TwoStepMoveController@start',
+        'as' => 'account.two-step.move.start',
+        'namespace' => NULL,
+        'prefix' => '/account',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'account.two-step.move' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'account/two-step/move',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Account\\TwoStepMoveController@show',
+        'controller' => 'App\\Http\\Controllers\\Account\\TwoStepMoveController@show',
+        'as' => 'account.two-step.move',
+        'namespace' => NULL,
+        'prefix' => '/account',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'account.two-step.move.finish' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'PUT',
+      ),
+      'uri' => 'account/two-step/move',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Account\\TwoStepMoveController@finish',
+        'controller' => 'App\\Http\\Controllers\\Account\\TwoStepMoveController@finish',
+        'as' => 'account.two-step.move.finish',
+        'namespace' => NULL,
+        'prefix' => '/account',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'account.two-step.move.cancel' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'DELETE',
+      ),
+      'uri' => 'account/two-step/move',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Account\\TwoStepMoveController@cancel',
+        'controller' => 'App\\Http\\Controllers\\Account\\TwoStepMoveController@cancel',
+        'as' => 'account.two-step.move.cancel',
+        'namespace' => NULL,
+        'prefix' => '/account',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
     'account.recovery-codes' => 
     array (
       'methods' => 
@@ -3624,7 +3841,7 @@ app('router')->setCompiledRoutes(
           0 => 'web',
           1 => 'auth',
         ),
-        'uses' => 'O:55:"Laravel\\SerializableClosure\\UnsignedSerializableClosure":1:{s:12:"serializable";O:46:"Laravel\\SerializableClosure\\Serializers\\Native":5:{s:3:"use";a:0:{}s:8:"function";s:106:"fn (\\Illuminate\\Http\\Request $request) => $request->user()->is_super_admin ? \\view(\'design\') : \\abort(404)";s:5:"scope";s:37:"Illuminate\\Routing\\RouteFileRegistrar";s:4:"this";N;s:4:"self";s:32:"00000000000003b10000000000000000";}}',
+        'uses' => 'O:55:"Laravel\\SerializableClosure\\UnsignedSerializableClosure":1:{s:12:"serializable";O:46:"Laravel\\SerializableClosure\\Serializers\\Native":5:{s:3:"use";a:0:{}s:8:"function";s:106:"fn (\\Illuminate\\Http\\Request $request) => $request->user()->is_super_admin ? \\view(\'design\') : \\abort(404)";s:5:"scope";s:37:"Illuminate\\Routing\\RouteFileRegistrar";s:4:"this";N;s:4:"self";s:32:"00000000000003b50000000000000000";}}',
         'namespace' => NULL,
         'prefix' => '',
         'where' => 
@@ -7422,7 +7639,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::k5b59ouQS5bNIIPu' => 
+    'generated::4ssSuSErfjm2THwb' => 
     array (
       'methods' => 
       array (
@@ -7436,13 +7653,13 @@ app('router')->setCompiledRoutes(
         array (
           0 => 'web',
         ),
-        'uses' => 'O:55:"Laravel\\SerializableClosure\\UnsignedSerializableClosure":1:{s:12:"serializable";O:46:"Laravel\\SerializableClosure\\Serializers\\Native":5:{s:3:"use";a:0:{}s:8:"function";s:56:"fn () => \\auth()->check() ? \\abort(404) : \\redirect(\'/\')";s:5:"scope";s:37:"Illuminate\\Routing\\RouteFileRegistrar";s:4:"this";N;s:4:"self";s:32:"00000000000003cb0000000000000000";}}',
+        'uses' => 'O:55:"Laravel\\SerializableClosure\\UnsignedSerializableClosure":1:{s:12:"serializable";O:46:"Laravel\\SerializableClosure\\Serializers\\Native":5:{s:3:"use";a:0:{}s:8:"function";s:56:"fn () => \\auth()->check() ? \\abort(404) : \\redirect(\'/\')";s:5:"scope";s:37:"Illuminate\\Routing\\RouteFileRegistrar";s:4:"this";N;s:4:"self";s:32:"00000000000003d30000000000000000";}}',
         'namespace' => NULL,
         'prefix' => '',
         'where' => 
         array (
         ),
-        'as' => 'generated::k5b59ouQS5bNIIPu',
+        'as' => 'generated::4ssSuSErfjm2THwb',
       ),
       'fallback' => true,
       'defaults' => 
@@ -7459,7 +7676,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::aZoDccJYDo0kRfbK' => 
+    'generated::A8QP1UTV5mWwKz5R' => 
     array (
       'methods' => 
       array (
@@ -7479,7 +7696,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::aZoDccJYDo0kRfbK',
+        'as' => 'generated::A8QP1UTV5mWwKz5R',
       ),
       'fallback' => false,
       'defaults' => 
@@ -7495,7 +7712,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::8UiMS5L5gQLEir2U' => 
+    'generated::lXYhoH55rzy2m6mr' => 
     array (
       'methods' => 
       array (
@@ -7515,7 +7732,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::8UiMS5L5gQLEir2U',
+        'as' => 'generated::lXYhoH55rzy2m6mr',
       ),
       'fallback' => false,
       'defaults' => 
@@ -7531,7 +7748,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::OsD97sueykNnFxyZ' => 
+    'generated::llDKDW3jRheUJfKr' => 
     array (
       'methods' => 
       array (
@@ -7552,7 +7769,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::OsD97sueykNnFxyZ',
+        'as' => 'generated::llDKDW3jRheUJfKr',
       ),
       'fallback' => false,
       'defaults' => 
@@ -7569,7 +7786,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::RUqksJamJMQ3aiwi' => 
+    'generated::u9BelnCQ2KIn2lc1' => 
     array (
       'methods' => 
       array (
@@ -7589,7 +7806,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::RUqksJamJMQ3aiwi',
+        'as' => 'generated::u9BelnCQ2KIn2lc1',
       ),
       'fallback' => false,
       'defaults' => 
@@ -7607,7 +7824,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::0IWJ9lym5mUnQEB5' => 
+    'generated::THwk4zn6DEBxN67B' => 
     array (
       'methods' => 
       array (
@@ -7627,7 +7844,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::0IWJ9lym5mUnQEB5',
+        'as' => 'generated::THwk4zn6DEBxN67B',
       ),
       'fallback' => false,
       'defaults' => 
@@ -7644,7 +7861,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::QjGPRQn96QyFdFi1' => 
+    'generated::AQ1UhnJYVcT6qCJT' => 
     array (
       'methods' => 
       array (
@@ -7664,7 +7881,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::QjGPRQn96QyFdFi1',
+        'as' => 'generated::AQ1UhnJYVcT6qCJT',
       ),
       'fallback' => false,
       'defaults' => 
@@ -7681,7 +7898,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::lkbrhvO2JxpdCIKC' => 
+    'generated::8lXepeGJWdC0nfLw' => 
     array (
       'methods' => 
       array (
@@ -7701,7 +7918,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::lkbrhvO2JxpdCIKC',
+        'as' => 'generated::8lXepeGJWdC0nfLw',
       ),
       'fallback' => false,
       'defaults' => 

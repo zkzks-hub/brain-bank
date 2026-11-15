@@ -46,6 +46,29 @@
                     <div class="form-actions"><button type="submit" class="btn btn-secondary">Make new codes</button></div>
                 </form>
 
+                <form class="stack-sm security-block" method="post" action="{{ route('account.two-step.move.start') }}" novalidate>
+                    @csrf
+                    <h3 id="move-phone">Move to a new phone</h3>
+                    <p class="hint">For a new phone or a new authenticator app. Prove it is you with your password and a code from the old phone, or a recovery code if the old phone is gone. Then you scan a new code with the new phone. Every trusted browser is forgotten.</p>
+                    <div class="field">
+                        <label class="label" for="move-password">Your password</label>
+                        <input class="input" id="move-password" name="password" type="password" autocomplete="current-password" required maxlength="1024"
+                               @if ($errors->move->has('password')) aria-invalid="true" aria-describedby="move-password-error" @endif>
+                        @if ($errors->move->has('password'))
+                            <p class="field-error" id="move-password-error"><x-icon name="alert-circle" />{{ $errors->move->first('password') }}</p>
+                        @endif
+                    </div>
+                    <div class="field">
+                        <label class="label" for="move-code">Code from the old phone, or a recovery code</label>
+                        <input class="input" id="move-code" name="code" type="text" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" required maxlength="64"
+                               @if ($errors->move->has('code')) aria-invalid="true" aria-describedby="move-code-error" @endif>
+                        @if ($errors->move->has('code'))
+                            <p class="field-error" id="move-code-error"><x-icon name="alert-circle" />{{ $errors->move->first('code') }}</p>
+                        @endif
+                    </div>
+                    <div class="form-actions"><button type="submit" class="btn btn-secondary"><x-icon name="phone" />Continue to the new phone</button></div>
+                </form>
+
                 @unless ($user->requiresTwoStep())
                     <form class="stack-sm security-block" method="post" action="{{ route('account.two-step.destroy') }}" novalidate>
                         @csrf

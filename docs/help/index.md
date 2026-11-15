@@ -83,3 +83,4 @@ The person who installs the connector plugin on a company's WordPress site
 
 - [Troubleshooting](troubleshooting.md)
 - [Glossary](glossary.md)
+- [Privacy](privacy.md)
