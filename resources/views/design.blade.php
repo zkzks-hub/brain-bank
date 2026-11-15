@@ -6,7 +6,7 @@
 <header class="stack-sm measure">
     <p class="eyebrow">Super Admin only</p>
     <h1>Design system</h1>
-    <p class="muted">Vault tokens and components as the app uses them. Switch your device to dark mode to check the dark theme. Tokens live in <code>public/css/tokens.css</code>, components in <code>public/css/app.css</code>.</p>
+    <p class="muted">Vault tokens and components as the app uses them. Use <strong>Theme</strong> in the account menu (or your device's setting with System) to check the dark theme. Tokens live in <code>public/css/tokens.css</code>, components in <code>public/css/app.css</code>.</p>
 </header>
 
 <section class="ds-section" aria-labelledby="ds-colour">
