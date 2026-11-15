@@ -18,6 +18,9 @@
         <nav aria-label="Breadcrumb">
             <ol class="crumbs">
                 <li><a href="{{ route('help') }}">Help</a></li>
+                @if ($guide)
+                    <li><span>{{ $guide }}</span></li>
+                @endif
                 <li><span>{{ $section }}</span></li>
             </ol>
         </nav>

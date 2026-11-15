@@ -28,7 +28,7 @@ class HelpController extends Controller
         return view('help.index', [
             'active' => 'help',
             'viewer' => $viewer,
-            'sections' => $this->manual->sectionsFor($viewer),
+            'guides' => $this->manual->guidesFor($viewer),
             'intro' => $this->manual->intro(Manual::HOME),
             'query' => $query,
             'results' => $query === '' ? null : $this->manual->search($query, $viewer),
@@ -56,9 +56,10 @@ class HelpController extends Controller
             'viewer' => $viewer,
             'page' => $found,
             'section' => Manual::SECTIONS[$found['section']],
+            'guide' => $viewer->isSuperAdmin() ? Manual::GUIDES[Manual::guideOf($found)]['label'] : null,
             'html' => $rendered['html'],
             'contents' => array_values(array_filter($rendered['headings'], fn (array $heading) => $heading['level'] === 2)),
-            'sections' => $this->manual->sectionsFor($viewer),
+            'guides' => $this->manual->guidesFor($viewer),
             'previous' => $previous,
             'next' => $next,
         ]);

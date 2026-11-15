@@ -25,9 +25,10 @@ client company.
 3. **Make sure alerts reach you.** Brain Bank emails the Super Admins when
    background work stops and when it works again, and about errors at most
    once an hour. This needs real email on the server, and an outside check
-   tells you when the whole server stops (the person who set up the hosting
-   does both; docs/SETUP.md, Alerts). A red "Background work needs attention"
-   line at the top of your pages means the same.
+   tells you when the whole server stops. A red "Background work needs
+   attention" line at the top of your pages means the same. See
+   [Running the server](running-the-server.md#alert-emails), and run
+   `php artisan brainbank:check` once: every line should say OK.
 
 ## For each company
 

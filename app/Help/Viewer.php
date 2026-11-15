@@ -54,12 +54,25 @@ final class Viewer
     /** @param  array{name: string, audience: list<string>}  $page */
     public function sees(array $page): bool
     {
+        return $this->kind === self::GUEST
+            ? in_array($page['name'], self::GUEST_PAGES, true)
+            : $this->seesAudience($page['audience']);
+    }
+
+    /** True when an audience list (of a page, or of a part of a page) includes this viewer. */
+    public function seesAudience(array $audience): bool
+    {
         return match ($this->kind) {
-            self::GUEST => in_array($page['name'], self::GUEST_PAGES, true),
             self::SUPER_ADMIN => true,
-            self::CEO => (bool) array_intersect($page['audience'], ['everyone', self::MEMBER, self::CEO]),
-            default => (bool) array_intersect($page['audience'], ['everyone', self::MEMBER]),
+            self::CEO => (bool) array_intersect($audience, ['everyone', self::MEMBER, self::CEO]),
+            self::MEMBER => (bool) array_intersect($audience, ['everyone', self::MEMBER]),
+            default => in_array('everyone', $audience, true),
         };
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->kind === self::SUPER_ADMIN;
     }
 
     /** How Help names the viewer: "You are reading Help as a CEO". */

@@ -44,6 +44,15 @@ class HelpScreensTest extends TestCase
         return array_values(array_unique($links[1]));
     }
 
+    /** Help pages listed as search results (not the full list below them). */
+    private function resultPages(string $html): array
+    {
+        $start = strpos($html, 'id="help-results"');
+        $this->assertNotFalse($start, 'No search results on the page.');
+
+        return $this->linkedPages(substr($html, $start, strpos($html, 'id="help-guide-', $start) - $start));
+    }
+
     // Who sees what
 
     public function test_guests_see_only_the_sign_in_pages(): void
@@ -148,6 +157,81 @@ class HelpScreensTest extends TestCase
                 }
             }
         }
+    }
+
+    public function test_every_reader_gets_links_and_anchors_that_resolve(): void
+    {
+        foreach ([Viewer::GUEST, Viewer::MEMBER, Viewer::CEO] as $kind) {
+            $viewer = Viewer::of($kind);
+            $visible = array_keys($this->manual()->visibleTo($viewer));
+            $ids = [];
+            foreach ($visible as $name) {
+                $ids[$name] = array_column($this->manual()->render($name, $viewer)['headings'], 'id');
+            }
+            foreach ($visible as $name) {
+                preg_match_all('/href="([^"]+)"/', $this->manual()->render($name, $viewer)['html'], $links);
+                foreach (array_map('html_entity_decode', $links[1]) as $link) {
+                    if (str_starts_with($link, '#')) {
+                        $this->assertContains(substr($link, 1), $ids[$name], "{$kind}: {$name} links to a hidden or missing {$link}.");
+                    } elseif (preg_match('#^'.preg_quote(url('/help'), '#').'/([a-z0-9-]+)\#(.+)$#', $link, $match)) {
+                        $this->assertContains($match[2], $ids[$match[1]], "{$kind}: {$name} links to {$link}, hidden from them.");
+                    }
+                }
+            }
+        }
+    }
+
+    public function test_super_admin_parts_of_shared_pages_are_hidden_from_users(): void
+    {
+        $company = $this->company();
+
+        $this->actingAs($this->member($company));
+        $this->get('/help/trusted-browsers')->assertOk()
+            ->assertDontSee('how many days')->assertDontSee('Days a browser')->assertDontSee('Only the Super Admin sees this part');
+        $this->get('/help/troubleshooting')->assertOk()->assertDontSee('brainbank:check')->assertDontSee('Website and catalog');
+        $this->get('/help/getting-started')->assertOk()->assertDontSee('Preview screens')->assertDontSee('Open workspace');
+        $this->assertNotContains('troubleshooting', $this->resultPages($this->get('/help?q=brainbank+check')->getContent()));
+        $this->assertNotContains('trusted-browsers', $this->resultPages($this->get('/help?q=shorter+number')->getContent()));
+
+        $this->actingAs($this->ceo($company));
+        $this->get('/help/activity-log')->assertOk()->assertDontSee('The platform activity log');
+
+        $this->actingAs(User::factory()->superAdmin()->create());
+        $this->get('/help/trusted-browsers')->assertOk()
+            ->assertSee('id="for-the-super-admin-how-many-days"', false)
+            ->assertSee('<section class="only-part"><p class="only-label">Only the Super Admin sees this part</p>', false);
+        $this->assertContains('troubleshooting', $this->resultPages($this->get('/help?q=brainbank+check')->getContent()));
+
+        // The ids do not move: a member's page keeps the ids the Super Admin's page has.
+        $member = array_column($this->manual()->render('troubleshooting', Viewer::of(Viewer::MEMBER))['headings'], 'id');
+        $super = array_column($this->manual()->render('troubleshooting', Viewer::of(Viewer::SUPER_ADMIN))['headings'], 'id');
+        $this->assertSame([], array_diff($member, $super));
+        $this->assertNotContains('website-and-catalog', $member);
+    }
+
+    public function test_the_super_admin_has_their_own_guide_first_and_the_users_guide_after(): void
+    {
+        $this->actingAs(User::factory()->superAdmin()->create());
+        $home = $this->get('/help')->assertOk()->assertSeeInOrder(['Running Brain Bank?', 'Super Admin guide', 'Super Admin checklist', 'Running the server', "Your users&#039; guide", 'Getting started'], false)->getContent();
+        $guides = $this->manual()->guidesFor(Viewer::of(Viewer::SUPER_ADMIN));
+        $this->assertSame(['admin', 'users'], array_keys($guides));
+        foreach ($guides['admin']['sections'] as $section) {
+            foreach ($section['pages'] as $page) {
+                $this->assertFalse(Viewer::of(Viewer::CEO)->sees($page), "{$page['name']} is in the Super Admin guide but a CEO can open it.");
+            }
+        }
+        $this->assertContains('running-the-server', $this->linkedPages($home));
+        $this->get('/help/running-the-server')->assertOk()->assertSee('Super Admin guide')->assertSee('brainbank:check');
+
+        $this->actingAs($this->ceo($this->company()));
+        $this->get('/help')->assertOk()->assertDontSee('Super Admin guide')->assertDontSee('Running the server');
+        $this->get('/help/running-the-server')->assertNotFound();
+    }
+
+    public function test_a_part_left_open_stays_for_its_readers(): void
+    {
+        $segments = Manual::segments("Everyone.\n\n<!-- only: super-admin -->\nSecret.\n<!-- /only -->\n\nAgain.\n\n<!-- only: ceo, super-admin -->\nLeft open.");
+        $this->assertSame([null, ['super-admin'], null, ['ceo', 'super-admin']], array_column($segments, 'only'));
     }
 
     public function test_links_to_pages_the_reader_cannot_open_are_plain_words(): void
