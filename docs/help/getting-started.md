@@ -44,7 +44,7 @@ Brain Bank works without installing anything and does not need JavaScript.
 | Item | Who sees it | What it opens |
 |---|---|---|
 | Dashboard | Everyone | Your home screen. It fills up with cards and figures once your company's knowledge is set up. |
-| Review | Everyone (Super Admin only, for now) | The review session, where you approve or correct statements. See "Preview screens" below. |
+| Review | Everyone (Super Admin only, for now) | The review session, where you approve or correct statements. |
 | Families | Everyone (Super Admin only, for now) | The product families of the current company. See [Product families](product-families.md). |
 | Facts | Everyone | Coming soon. |
 | Activity | Everyone inside a company | The activity log, limited to what you may see. See [Activity log](activity-log.md). |
@@ -52,8 +52,10 @@ Brain Bank works without installing anything and does not need JavaScript.
 | Boosts | CEOs and the Super Admin | Extra AI effort for a person. See [Boosts](boosts.md). |
 | Help | Everyone | This help. See "Help" below. |
 
+<!-- only: super-admin -->
 The **Platform** group (Super Admin only) holds Companies, Accounts, Activity
 log and AI.
+<!-- /only -->
 
 ### "Soon"
 
@@ -86,8 +88,10 @@ and a **Super Admin** badge if you are one. It contains:
 - **Help**: the help home.
 - **Sign out**.
 
+<!-- only: super-admin -->
 The Super Admin also finds shortcuts to Companies, Accounts, Activity log, AI
 and the Design system reference here.
+<!-- /only -->
 
 ## Workspaces
 
@@ -98,10 +102,13 @@ top bar.
 - **One company:** your workspace is chosen for you.
 - **Several companies:** open the workspace name in the top bar and choose
   another company under **Switch to**.
-- **Super Admin:** the workspace is **Platform** until you open a company
-  (Companies, the company, **Open workspace**). Inside a company, the
-  workspace menu offers **Company details**, **Back to the platform** and
-  **All companies**. Opening a company is recorded once in the activity log.
+
+<!-- only: super-admin -->
+**Super Admin:** the workspace is **Platform** until you open a company
+(Companies, the company, **Open workspace**). Inside a company, the workspace
+menu offers **Company details**, **Back to the platform** and **All
+companies**. Opening a company is recorded once in the activity log.
+<!-- /only -->
 
 If a company has no running contract, its members see an "Access paused" page
 instead. See [Roles and access](roles-and-access.md#when-access-is-paused).
@@ -115,6 +122,7 @@ Months for budgets and spending caps are calendar months in UTC.
 
 Brain Bank follows your device's light or dark setting automatically.
 
+<!-- only: super-admin -->
 ## Preview screens
 
 Two screens are early previews, shown to the Super Admin only:
@@ -128,3 +136,4 @@ Two screens are early previews, shown to the Super Admin only:
 
 Everyone else sees an empty dashboard with "Nothing here yet" until the
 knowledge pipeline is running for their company.
+<!-- /only -->

@@ -47,8 +47,25 @@ final class Manual
     /** Longest search, in characters. */
     public const MAX_QUERY = 100;
 
+    /**
+     * The Super Admin's Help has two guides: their own (pages no company
+     * member can open) and the one their users read.
+     */
+    public const GUIDES = [
+        'admin' => ['label' => 'Super Admin guide', 'intro' => 'Only you see these pages: running the platform, companies, accounts, AI, the catalog and the server.'],
+        'users' => ['label' => "Your users' guide", 'intro' => 'What members and CEOs read. Parts marked "Only the Super Admin sees this part" are hidden from them.'],
+    ];
+
+    /**
+     * A part of a page for some readers only, on lines of their own:
+     * <!-- only: super-admin --> ... <!-- /only -->. GitHub hides the markers.
+     */
+    private const ONLY_START = '/^<!-- only: ([a-z, -]+) -->$/';
+
+    private const ONLY_END = '<!-- /only -->';
+
     /** Bump when the shape of the cached index changes. */
-    private const FORMAT = 2;
+    private const FORMAT = 3;
 
     /** Ids the page around the help text already uses; a heading never takes them. */
     private const RESERVED_IDS = ['main', 'help-search', 'help-pages', 'help-pages-phone', 'help-on-this-page', 'rail-platform'];
@@ -84,23 +101,58 @@ final class Manual
      */
     public function visibleTo(Viewer $viewer): array
     {
-        return array_filter($this->pages(), fn (array $page) => $page['name'] !== self::HOME && $viewer->sees($page));
+        $pages = array_filter($this->pages(), fn (array $page) => $page['name'] !== self::HOME && $viewer->sees($page));
+        if ($viewer->isSuperAdmin()) {
+            // Their own guide first, then their users' guide; each keeps section order.
+            $pages = array_merge(
+                array_filter($pages, fn (array $page) => self::guideOf($page) === 'admin'),
+                array_filter($pages, fn (array $page) => self::guideOf($page) === 'users'),
+            );
+        }
+
+        return $pages;
+    }
+
+    /** "admin" for pages no company member can open, else "users". */
+    public static function guideOf(array $page): string
+    {
+        return Viewer::of(Viewer::CEO)->sees($page) ? 'users' : 'admin';
     }
 
     /**
-     * The viewer's pages grouped by section, in section order.
+     * The viewer's pages, by guide and then by section. Members, CEOs and
+     * guests have one guide without a label; the Super Admin has two.
      *
-     * @return array<string, array{label: string, pages: list<array<string, mixed>>}>
+     * @return array<string, array{label: string|null, intro: string|null, sections: array<string, array{label: string, pages: list<array<string, mixed>>}>}>
      */
-    public function sectionsFor(Viewer $viewer): array
+    public function guidesFor(Viewer $viewer): array
     {
-        $sections = [];
+        $guides = [];
         foreach ($this->visibleTo($viewer) as $page) {
-            $sections[$page['section']] ??= ['label' => self::SECTIONS[$page['section']], 'pages' => []];
-            $sections[$page['section']]['pages'][] = $page;
+            $key = $viewer->isSuperAdmin() ? self::guideOf($page) : 'users';
+            $guides[$key] ??= [
+                'label' => $viewer->isSuperAdmin() ? self::GUIDES[$key]['label'] : null,
+                'intro' => $viewer->isSuperAdmin() ? self::GUIDES[$key]['intro'] : null,
+                'sections' => [],
+            ];
+            $guides[$key]['sections'][$page['section']] ??= ['label' => self::SECTIONS[$page['section']], 'pages' => []];
+            $guides[$key]['sections'][$page['section']]['pages'][] = $page;
         }
 
-        return $sections;
+        return $guides;
+    }
+
+    /**
+     * The page's headings this viewer sees (parts for other readers left out).
+     *
+     * @return list<array{level: int, text: string, id: string}>
+     */
+    public function headingsFor(array $page, Viewer $viewer): array
+    {
+        return array_values(array_map(
+            fn (array $heading) => array_diff_key($heading, ['only' => true]),
+            array_filter($page['headings'], fn (array $heading) => $heading['only'] === null || $viewer->seesAudience($heading['only'])),
+        ));
     }
 
     /**
@@ -167,42 +219,56 @@ final class Manual
         $environment->addExtension(new CommonMarkCoreExtension);
         $environment->addExtension(new GithubFlavoredMarkdownExtension);
 
-        $document = (new MarkdownParser($environment))->parse($this->body($name));
+        $parser = new MarkdownParser($environment);
+        $renderer = new HtmlRenderer($environment);
 
-        $nodes = [];
-        foreach ($document->iterator() as $node) {
-            $nodes[] = $node;
-        }
-
+        // Every part is parsed, so heading ids are the same for every reader;
+        // only the parts this reader may see are rendered.
+        $html = '';
         $headings = [];
         $taken = array_fill_keys(self::RESERVED_IDS, true);
         $title = false;
-        foreach ($nodes as $node) {
-            if ($node instanceof Heading) {
-                if (! $title && $node->getLevel() === 1) {
-                    $title = true;
-                    $node->detach();
+        foreach (self::segments($this->body($name)) as $segment) {
+            $visible = $segment['only'] === null || $viewer->seesAudience($segment['only']);
+            $document = $parser->parse($segment['text']);
 
-                    continue;
-                }
-                $text = trim(StringContainerHelper::getChildText($node));
-                $id = self::uniqueId(self::slug($text), $taken);
-                $node->data->set('attributes/id', $id);
-                $headings[] = ['level' => $node->getLevel(), 'text' => $text, 'id' => $id];
-            } elseif ($node instanceof Link) {
-                $this->resolveLink($node, $viewer);
-            } elseif ($node instanceof Image) {
-                // Help has no pictures yet; show the description, never fetch an address.
-                $node->replaceWith(new Text(StringContainerHelper::getChildText($node)));
-            } elseif ($node instanceof Table) {
-                $node->data->append('attributes/class', 'table');
+            $nodes = [];
+            foreach ($document->iterator() as $node) {
+                $nodes[] = $node;
             }
+            foreach ($nodes as $node) {
+                if ($node instanceof Heading) {
+                    if (! $title && $node->getLevel() === 1) {
+                        $title = true;
+                        $node->detach();
+
+                        continue;
+                    }
+                    $text = trim(StringContainerHelper::getChildText($node));
+                    $id = self::uniqueId(self::slug($text), $taken);
+                    $node->data->set('attributes/id', $id);
+                    if ($visible) {
+                        $headings[] = ['level' => $node->getLevel(), 'text' => $text, 'id' => $id];
+                    }
+                } elseif ($node instanceof Link) {
+                    $this->resolveLink($node, $viewer);
+                } elseif ($node instanceof Image) {
+                    // Help has no pictures yet; show the description, never fetch an address.
+                    $node->replaceWith(new Text(StringContainerHelper::getChildText($node)));
+                } elseif ($node instanceof Table) {
+                    $node->data->append('attributes/class', 'table');
+                }
+            }
+
+            if (! $visible) {
+                continue;
+            }
+            $part = (string) $renderer->renderDocument($document);
+            $html .= $segment['only'] === null ? $part
+                : '<section class="only-part"><p class="only-label">'.e(self::onlyLabel($segment['only'])).'</p>'."\n".$part.'</section>'."\n";
         }
 
-        return [
-            'html' => (string) (new HtmlRenderer($environment))->renderDocument($document),
-            'headings' => $headings,
-        ];
+        return ['html' => $html, 'headings' => $headings];
     }
 
     /** The first paragraph of a page, as plain text: the help home shows the one from index.md. */
@@ -235,10 +301,11 @@ final class Manual
 
         $results = [];
         foreach ($this->visibleTo($viewer) as $name => $page) {
-            $text = self::plainText($this->body($name));
+            $text = self::plainText($this->bodyFor($name, $viewer));
+            $pageHeadings = $this->headingsFor($page, $viewer);
             $haystacks = [
                 'title' => mb_strtolower($page['title']),
-                'headings' => mb_strtolower(implode("\n", array_column($page['headings'], 'text'))),
+                'headings' => mb_strtolower(implode("\n", array_column($pageHeadings, 'text'))),
                 'summary' => mb_strtolower($page['summary']),
                 'text' => mb_strtolower($text),
             ];
@@ -257,7 +324,7 @@ final class Manual
             }
 
             $headings = array_values(array_filter(
-                $page['headings'],
+                $pageHeadings,
                 fn (array $heading) => self::containsAny(mb_strtolower($heading['text']), $words),
             ));
 
@@ -339,6 +406,56 @@ final class Manual
         $link->detach();
     }
 
+    /**
+     * A page's Markdown split into parts: for every reader (only null), or for some.
+     *
+     * @return list<array{only: list<string>|null, text: string}>
+     */
+    public static function segments(string $markdown): array
+    {
+        $segments = [];
+        $only = null;
+        $lines = [];
+        foreach (explode("\n", $markdown) as $line) {
+            if ($only === null && preg_match(self::ONLY_START, trim($line), $match)) {
+                $segments[] = ['only' => null, 'text' => implode("\n", $lines)];
+                $only = array_values(array_filter(array_map('trim', explode(',', $match[1]))));
+                $lines = [];
+            } elseif ($only !== null && trim($line) === self::ONLY_END) {
+                $segments[] = ['only' => $only, 'text' => implode("\n", $lines)];
+                $only = null;
+                $lines = [];
+            } else {
+                $lines[] = $line;
+            }
+        }
+        // A part left open runs to the end of the page, still for its readers only.
+        $segments[] = ['only' => $only, 'text' => implode("\n", $lines)];
+
+        return array_values(array_filter($segments, fn (array $segment) => trim($segment['text']) !== ''));
+    }
+
+    /** The parts of a page this viewer may read, as Markdown. */
+    private function bodyFor(string $name, Viewer $viewer): string
+    {
+        return implode("\n\n", array_column(array_filter(
+            self::segments($this->body($name)),
+            fn (array $segment) => $segment['only'] === null || $viewer->seesAudience($segment['only']),
+        ), 'text'));
+    }
+
+    private static function onlyLabel(array $only): string
+    {
+        $names = ['super-admin' => 'the Super Admin', 'ceo' => 'CEOs', 'member' => 'members', 'site-admin' => 'site administrators'];
+        $readers = array_values(array_filter(array_map(fn (string $who) => $names[$who] ?? null, $only)));
+        if ($readers === [] || $readers === ['the Super Admin']) {
+            return 'Only the Super Admin sees this part';
+        }
+        $last = array_pop($readers);
+
+        return 'Only '.($readers ? implode(', ', $readers).' and ' : '').$last.' see this part';
+    }
+
     private function body(string $name): string
     {
         $text = (string) file_get_contents($this->directory.'/'.$name.'.md');
@@ -350,7 +467,7 @@ final class Manual
     /** Markdown reduced to its words, for search and snippets. */
     private static function plainText(string $markdown): string
     {
-        $text = (string) preg_replace('/^```.*$/m', '', $markdown);
+        $text = (string) preg_replace(['/^```.*$/m', '/^<!-- .* -->$/m'], '', $markdown);
         $text = (string) preg_replace('/!?\[([^\]]*)\]\([^)]*\)/', '$1', $text);
         $text = (string) preg_replace('/^\s*(#+|>|[-*+]|\d+\.)\s+/m', '', $text);
         $text = (string) preg_replace('/^\|?[\s:|-]+\|?$/m', '', $text);
@@ -478,16 +595,18 @@ final class Manual
         $body = substr($text, strlen($match[0]));
         $headings = [];
         $taken = array_fill_keys(self::RESERVED_IDS, true);
-        $fenced = false;
-        foreach (explode("\n", $body) as $line) {
-            if (str_starts_with($line, '```')) {
-                $fenced = ! $fenced;
+        foreach (self::segments($body) as $segment) {
+            $fenced = false;
+            foreach (explode("\n", $segment['text']) as $line) {
+                if (str_starts_with($line, '```')) {
+                    $fenced = ! $fenced;
 
-                continue;
-            }
-            if (! $fenced && preg_match('/^(#{2,6})\s+(.+?)\s*#*\s*$/', $line, $heading)) {
-                $words = trim((string) preg_replace(['/!?\[([^\]]*)\]\([^)]*\)/', '/[*_`]/'], ['$1', ''], $heading[2]));
-                $headings[] = ['level' => strlen($heading[1]), 'text' => $words, 'id' => self::uniqueId(self::slug($words), $taken)];
+                    continue;
+                }
+                if (! $fenced && preg_match('/^(#{2,6})\s+(.+?)\s*#*\s*$/', $line, $heading)) {
+                    $words = trim((string) preg_replace(['/!?\[([^\]]*)\]\([^)]*\)/', '/[*_`]/'], ['$1', ''], $heading[2]));
+                    $headings[] = ['level' => strlen($heading[1]), 'text' => $words, 'id' => self::uniqueId(self::slug($words), $taken), 'only' => $segment['only']];
+                }
             }
         }
 

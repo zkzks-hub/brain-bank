@@ -131,6 +131,26 @@ class HelpDocsTest extends TestCase
         }
     }
 
+    public function test_parts_for_some_readers_are_closed_and_name_known_readers(): void
+    {
+        foreach ($this->pages() as $name => $page) {
+            $open = false;
+            foreach (explode("\n", $page['body']) as $number => $line) {
+                if (preg_match('/^<!-- only: (.+) -->$/', trim($line), $match)) {
+                    $this->assertFalse($open, "{$name}: a part opens inside another (line ".($number + 1).').');
+                    $this->assertSame([], array_diff(array_map('trim', explode(',', $match[1])), self::AUDIENCES), "{$name}: unknown reader in {$line}.");
+                    $open = true;
+                } elseif (trim($line) === '<!-- /only -->') {
+                    $this->assertTrue($open, "{$name}: a part closes that was not opened (line ".($number + 1).').');
+                    $open = false;
+                } elseif (str_contains($line, '<!--')) {
+                    $this->fail("{$name}: only <!-- only: ... --> and <!-- /only --> comments are allowed, on lines of their own.");
+                }
+            }
+            $this->assertFalse($open, "{$name}: a part is not closed.");
+        }
+    }
+
     public function test_pages_use_the_product_voice(): void
     {
         foreach ($this->pages() as $name => $page) {

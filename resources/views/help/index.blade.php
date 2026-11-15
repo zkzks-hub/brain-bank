@@ -68,12 +68,13 @@
     </section>
 @endif
 
-@if (! $viewer->isGuest() && ($sections['start']['pages'] ?? []) && $results === null)
+@php($first = array_slice(array_values(array_values($guides)[0]['sections'] ?? [])[0]['pages'] ?? [], 0, 2))
+@if (! $viewer->isGuest() && $first && $results === null)
     <p class="alert alert-info">
         <x-icon name="info" />
-        <span><strong>New to {{ config('app.name') }}?</strong>
+        <span><strong>{{ $viewer->isSuperAdmin() ? 'Running '.config('app.name').'?' : 'New to '.config('app.name').'?' }}</strong>
             Read
-            @foreach ($sections['start']['pages'] as $item)
+            @foreach ($first as $item)
                 <a href="{{ route('help.show', $item['name']) }}">{{ $item['title'] }}</a>@if (! $loop->last), then @endif
             @endforeach
             first. Every page ends with a link to the next one, so you can read Help in order.
@@ -81,22 +82,31 @@
     </p>
 @endif
 
-<section class="stack" aria-labelledby="help-all">
-    <h2 id="help-all" @class(['visually-hidden' => $results === null])>All your help pages</h2>
-    <div class="help-sections">
-        @foreach ($sections as $key => $section)
-            <section class="card stack-sm" aria-labelledby="help-section-{{ $key }}">
-                <h3 id="help-section-{{ $key }}">{{ $section['label'] }}</h3>
-                <ul class="list">
-                    @foreach ($section['pages'] as $item)
-                        <li class="row-main">
-                            <a class="help-result-title" href="{{ route('help.show', $item['name']) }}">{{ $item['title'] }}</a>
-                            <span class="row-meta">{{ $item['summary'] }}</span>
-                        </li>
-                    @endforeach
-                </ul>
-            </section>
-        @endforeach
-    </div>
-</section>
+@foreach ($guides as $guideKey => $guide)
+    <section class="stack" aria-labelledby="help-guide-{{ $guideKey }}">
+        @if ($guide['label'])
+            <div class="stack-sm help-guide-head">
+                <h2 id="help-guide-{{ $guideKey }}">{{ $guide['label'] }}</h2>
+                <p class="muted measure">{{ $guide['intro'] }}</p>
+            </div>
+        @else
+            <h2 id="help-guide-{{ $guideKey }}" @class(['visually-hidden' => $results === null])>All your help pages</h2>
+        @endif
+        <div class="help-sections">
+            @foreach ($guide['sections'] as $key => $section)
+                <section class="card stack-sm" aria-labelledby="help-section-{{ $guideKey }}-{{ $key }}">
+                    <h3 id="help-section-{{ $guideKey }}-{{ $key }}">{{ $section['label'] }}</h3>
+                    <ul class="list">
+                        @foreach ($section['pages'] as $item)
+                            <li class="row-main">
+                                <a class="help-result-title" href="{{ route('help.show', $item['name']) }}">{{ $item['title'] }}</a>
+                                <span class="row-meta">{{ $item['summary'] }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                </section>
+            @endforeach
+        </div>
+    </section>
+@endforeach
 @endsection

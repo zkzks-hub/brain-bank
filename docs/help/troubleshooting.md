@@ -31,8 +31,13 @@ screens: []
 | Problem | Fix |
 |---|---|
 | "Brain Bank is being updated" | A new version is being installed. It usually takes about a minute. Nothing you saved is lost: press **Try again**. Still there after 10 minutes: tell the Super Admin. |
-| Super Admin: "Background work needs attention" | A cron line has stopped: emails, checks and fetches wait. Run `php artisan brainbank:check` on the server and see the setup guide (docs/SETUP.md, Alerts). |
-| Super Admin: an email says "An update could not finish" | The new version's database changes failed. Everyone sees "updating" until it is fixed. The email names the error. |
+
+<!-- only: super-admin -->
+| Problem (Super Admin) | Fix |
+|---|---|
+| "Background work needs attention" | A cron line has stopped: emails, checks and fetches wait. Run `php artisan brainbank:check` on the server. See [Running the server](running-the-server.md#checking-the-server). |
+| An email says "An update could not finish" | The new version's database changes failed. Everyone sees "updating" until it is fixed. The email names the error. See [Running the server](running-the-server.md#when-an-update-does-not-finish). |
+<!-- /only -->
 
 ## Access
 
@@ -50,14 +55,20 @@ screens: []
 
 | Problem | Fix |
 |---|---|
+| "My AI features are paused" | Your monthly budget is used. Ask for a [boost](boosts.md), or wait for next month. |
+
+<!-- only: super-admin -->
+| Problem (Super Admin) | Fix |
+|---|---|
 | A provider's test failed | Check the key and the address, then test again. See [Providers and models](ai-providers-and-models.md#test-connection). |
 | A model is "Not found" after a test | The model id is wrong or the key cannot use it. Copy the id from the test result. |
 | Calls show **Blocked** | A spending cap or a person's budget is reached, or no allowed provider is routed. Read the reason in Calls. See [Spending caps](ai-caps.md). |
 | An internal task never runs | Its provider needs **May receive internal knowledge** on, and the company must allow it. See [Internal knowledge consent](ai-internal-knowledge.md). |
 | No model to choose for a person | Same rule: allow a provider for internal knowledge and for the company first. |
-| "My AI features are paused" | Your monthly budget is used. Ask for a [boost](boosts.md), or wait for next month. |
 | A red banner on the AI screens | A spending cap is reached. Raise it on Caps, or wait for next month. |
+<!-- /only -->
 
+<!-- only: super-admin -->
 ## Website and catalog
 
 | Problem | Fix |
@@ -73,6 +84,7 @@ screens: []
 | Outside sources are "Not allowed" | Allow the manufacturer's host on [Sources](sources.md#allowed-sources). |
 | A source "Failed" | Open it to see why, then **Fetch again** once the cause is fixed. |
 | A product page gets a new copy on every send | The page changes on every visit (for example a date or a security token in it). Tell support. |
+<!-- /only -->
 
 ## Still stuck?
 
