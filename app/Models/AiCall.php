@@ -53,6 +53,12 @@ class AiCall extends Model
         return $this->belongsTo(Tenant::class);
     }
 
+    /** The Super Admin who pressed a "Try"; null for real work. */
+    public function triedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'tried_by');
+    }
+
     public function boost(): BelongsTo
     {
         return $this->belongsTo(AiBoost::class, 'ai_boost_id');

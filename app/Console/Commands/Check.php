@@ -27,6 +27,7 @@ class Check extends Command
         $this->line('PHP '.PHP_VERSION.', '.config('app.name').', environment '.app()->environment());
         $this->check('Settings file outside the web root', is_file($env), $env);
         $this->check('Application key is set', filled(config('app.key')));
+        $this->check('Sessions are stored encrypted', (bool) config('session.encrypt'), config('session.encrypt') ? '' : 'remove SESSION_ENCRYPT=false from .env');
         $debugOk = ! config('app.debug') || ! app()->isProduction();
         $this->check('Debug is off in production', $debugOk, $debugOk ? '' : 'set APP_DEBUG=false');
 

@@ -6,11 +6,25 @@ use App\Models\Department;
 use App\Models\Membership;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Support\PublicHost;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Str;
 
 abstract class TestCase extends BaseTestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // No test looks up a real address: every host is public unless a test says otherwise.
+        PublicHost::$resolver = fn (string $host) => ['93.184.216.34'];
+    }
+
+    protected function tearDown(): void
+    {
+        PublicHost::$resolver = null;
+        parent::tearDown();
+    }
+
     /** A company with its starting departments and a contract that covers today; $contract overrides its fields, null leaves it without one. */
     protected function company(string $name = 'Acme Sensors', ?array $contract = []): Tenant
     {

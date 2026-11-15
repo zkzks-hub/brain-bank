@@ -63,10 +63,12 @@ Refusals answer JSON `{"error": "<code>"}`:
 | 403 | `connector_off` | the connection is switched off |
 | 403 | `no_secret` | no secret, or it cannot be read after an `APP_KEY` change |
 | 403 | `paused` | no contract covers today |
-| 413 | `too_large` | body over 8 MB |
+| 413 | `too_large` | body over 8 MB (refused on `Content-Length` before the body is read) |
 | 429 | `rate_limited` | over 120 requests a minute |
 
-The last refusal and its time show on the connection screen.
+The last refusal and its time show on the connection screen. The same refusal
+again within a minute is not written again, so a flood of bad requests costs
+no database writes.
 
 ## Endpoints
 
