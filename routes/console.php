@@ -50,3 +50,13 @@ Schedule::call(fn () => \App\Models\CatalogSource::query()->where('status', 'wai
     ->name('source-fetch-retry')
     ->when($ready)
     ->withoutOverlapping(10);
+
+// Readings of sources that wait for their next try (a part failed, the worker
+// stopped) are picked up again every ten minutes (docs/KNOWLEDGE.md).
+Schedule::call(fn () => \App\Models\Extraction::query()->whereIn('status', ['queued', 'running'])
+    ->where(fn ($q) => $q->whereNull('next_at')->orWhere('next_at', '<=', now()))
+    ->distinct()->pluck('tenant_id')->each(fn ($tenant) => \App\Jobs\ExtractStatements::dispatch((int) $tenant)))
+    ->everyTenMinutes()
+    ->name('extract-resume')
+    ->when($ready)
+    ->withoutOverlapping(10);

@@ -45,6 +45,9 @@ class Check extends Command
             $this->check('Writable '.str_replace(base_path().'/', '', $dir), is_writable($dir));
         }
 
+        $pdf = extension_loaded('zlib') && extension_loaded('iconv');
+        $this->check('Datasheets can be read (PHP zlib and iconv)', $pdf, $pdf ? '' : 'turn on zlib and iconv in hPanel, PHP Configuration: PDF text cannot be read without them');
+
         try {
             $migrated = Schema::hasTable('users');
             $this->check('Tables created (php artisan migrate --force)', $migrated);

@@ -295,7 +295,7 @@ class AiTaskRunnerTest extends TestCase
         $this->assertSame(['statements' => []], Schema::decode("Here you go:\n```json\n{\"statements\": []}\n```"));
         $this->assertNull(Schema::decode('[1, 2]'));
         $this->assertNull(Schema::decode('no json'));
-        $this->assertSame([], Schema::errors(['statements' => [['attribute' => 'Chip', 'value' => 'M730', 'unit' => null, 'quote' => 'Chip: Impinj M730']]], $schema));
+        $this->assertSame([], Schema::errors(['statements' => [['kind' => 'spec', 'attribute' => 'Chip', 'value' => 'M730', 'unit' => null, 'quote' => 'Chip: Impinj M730']]], $schema));
 
         $errors = Schema::errors(['statements' => [['attribute' => '', 'value' => 5, 'quote' => 'q', 'extra' => 1]], 'more' => true], $schema);
         $this->assertContains('answer.statements[0].attribute is shorter than 1 characters.', $errors);

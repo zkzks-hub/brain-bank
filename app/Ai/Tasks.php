@@ -24,7 +24,7 @@ final class Tasks
         'extract_statements' => [
             'label' => 'Extract statements',
             'about' => 'Reads one source, such as a datasheet, and lists what it states about the product, each with its exact quote.',
-            'data' => 'public', 'version' => 'v1', 'inputs' => ['product', 'source'], 'max_output_tokens' => 6000, 'effort' => 'standard',
+            'data' => 'public', 'version' => 'v2', 'inputs' => ['product', 'part', 'source'], 'max_output_tokens' => 6000, 'effort' => 'standard',
         ],
         'draft_selection_knowledge' => [
             'label' => 'Draft selection knowledge',
