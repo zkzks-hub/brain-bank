@@ -42,7 +42,7 @@ class BackgroundWorkTest extends TestCase
         $failed = fn (string $uuid, $at) => ['uuid' => $uuid, 'connection' => 'database', 'queue' => 'default', 'payload' => '{}', 'exception' => 'x', 'failed_at' => $at];
         DB::table('failed_jobs')->insert([$failed((string) Str::uuid(), now()->subDays(31)), $failed($recent = (string) Str::uuid(), now()->subDays(29))]);
 
-        $this->assertSame(['cache' => 1, 'locks' => 1, 'addresses' => 0], Cleanup::run());
+        $this->assertSame(['cache' => 1, 'locks' => 1, 'addresses' => 0, 'notices' => 0], Cleanup::run());
 
         $this->assertSame(['heartbeat', 'live-limit'], DB::table('cache')->orderBy('key')->pluck('key')->all());
         $this->assertSame(['live-lock'], DB::table('cache_locks')->pluck('key')->all());

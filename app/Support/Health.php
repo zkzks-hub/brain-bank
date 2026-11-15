@@ -195,6 +195,15 @@ final class Health
             $state['mail'] = self::send($mail) + ['at' => $now->toIso8601String(), 'subject' => $mail->subjectText()];
         }
 
+        // The Super Admins' bell too (docs/WORK.md "Part 2"); the email above is the alert itself.
+        $stamp = $now->format('YmdHi');
+        foreach ($new as $key => $problem) {
+            \App\Work\Notices::backgroundWork((string) $problem[0], (string) $problem[1], "problem:{$key}:{$stamp}");
+        }
+        if ($events) {
+            \App\Work\Notices::backgroundWork('Errors or failed background jobs', mb_substr(implode(' ', $events), 0, 300), "events:{$stamp}");
+        }
+
         Cache::forever(self::STATE, $state);
     }
 

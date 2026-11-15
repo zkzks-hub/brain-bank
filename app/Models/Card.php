@@ -54,6 +54,11 @@ class Card extends Model
         return ['opened_at' => 'datetime', 'reviewed_at' => 'datetime', 'assigned_at' => 'datetime', 'lane' => 'integer'];
     }
 
+    public function family(): BelongsTo
+    {
+        return $this->belongsTo(CatalogFamily::class, 'catalog_family_id');
+    }
+
     public function fact(): BelongsTo
     {
         return $this->belongsTo(Fact::class);

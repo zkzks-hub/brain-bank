@@ -51,6 +51,14 @@ class ProfileController extends Controller
                 'zone' => WeeklyEmails::timezone($user),
                 'latest' => $company ? WeeklyEmails::latest($user, $company->id) : null,
             ],
+            // Notifications (docs/WORK.md "Part 2"): how I am told by email, and the kinds I switched off.
+            'notify' => [
+                'email' => \App\Work\Notices::email($user),
+                'off' => \App\Work\Notices::off($user),
+                'types' => \App\Work\Notices::typesFor($user),
+                'when' => \App\Work\Notices::whenLabel($user),
+                'zone' => WeeklyEmails::timezone($user),
+            ],
             // My AI (plan 6.1, 8.7): my model and effort, my budget this month, my boosts and requests.
             'ai' => $ai,
             'aiBudget' => $membership ? AccountAi::budget($membership, $ai) : null,

@@ -52,6 +52,12 @@ People with **M4** (CEOs have it) and the Super Admin see **Export CSV**. It
 exports the entries that match the current filters. Every export is recorded in
 the log.
 
+## Weekly summary
+
+CEOs and the Super Admin see **Weekly summary** at the top: last week in
+numbers (sign-ins, review sessions, cards decided by person, lockouts, fast
+approvals). See [The weekly summary](weekly-summary.md).
+
 ## Personal data
 
 The log keeps the network address and browser of each entry for security.
