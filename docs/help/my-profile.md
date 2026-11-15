@@ -1,6 +1,6 @@
 ---
 title: My profile
-summary: Your details, light or dark theme, your AI settings and monthly budget, asking for a boost, what you can do, and your own activity.
+summary: Your details, light or dark theme, the cards waiting for you, your numbers, your weekly email, your AI settings and monthly budget, asking for a boost, what you can do, and your own activity.
 audience: [member, ceo, super-admin]
 section: account
 order: 60
@@ -26,11 +26,52 @@ dark setting of the device you are using. It is kept with your account, on
 every device. The same switch is in your account menu. See
 [Light and dark](getting-started.md#light-and-dark).
 
-## My work
+## Waiting for me
 
-This part will show your numbers, the facts that carry your name and your
-points. The cards waiting for you are on **Review** and on the dashboard (see
-[Reviewing cards](reviewing-cards.md)).
+Shown when you review cards. How many cards wait for you in this company now,
+about how long they take, and the families with the most (with how many are
+cards where the sources disagree). **Start a session** begins a review session
+over everything waiting (see [Reviewing cards](reviewing-cards.md)).
+
+<!-- only: super-admin -->
+The Super Admin sees every waiting card of the company and reviews on its
+behalf, so the button is **Open Review**: a session there asks for the reason
+first.
+<!-- /only -->
+
+## My numbers
+
+Your work in this company, in three columns: **This week**, **This month** and
+**All time**.
+
+| Row | What it counts |
+|---|---|
+| Sessions | Review sessions in which you did at least one card. |
+| Minutes | Time spent on cards in those sessions (each card counts up to 5 minutes). |
+| Cards decided | Cards you approved, corrected, marked not true, kept internal or forwarded. |
+| Approved, Corrected, Not true, Kept internal, Forwarded | Cards decided, by decision. |
+| Conflicts resolved | Decided cards where the sources disagreed. |
+| Skipped | Cards you skipped. They are not part of cards decided. |
+| Statements added | Statements from [what you added](adding-knowledge.md) that you sent for review. |
+| Test questions asked | Questions you put to [the advisor test](testing-the-advisor.md). |
+
+A decision you undid does not count. Weeks start on Monday and months on the
+1st, in your time zone (see below); the line under the table says when this
+week began. Your CEO and the Super Admin see the same numbers on your person
+page in [People](people.md).
+
+## Weekly email
+
+Once a week, when cards wait for you, Brain Bank emails how many, about how
+long they take, and a link that signs you in once. Here you choose:
+
+- **Send me the weekly email**, on or off;
+- the **Day** and the hour (**From**);
+- your **Time zone**, which also sets where your week and month start in My
+  numbers.
+
+Press **Save**. The card shows when the next one is due and what happened to
+the last one. See [The weekly email](weekly-email.md).
 
 ## My AI
 

@@ -16,4 +16,9 @@ return [
     // are down and Brain Bank cannot send anything itself. Empty: off.
     'ping_url' => env('BRAINBANK_PING_URL'),
 
+    // The time zone of people who did not choose their own on My profile:
+    // when their weekly email goes out and where their week and month start
+    // (docs/KNOWLEDGE.md "Review app, part 4"). An unknown name means UTC.
+    'timezone' => env('BRAINBANK_TIMEZONE', 'America/Toronto'),
+
 ];

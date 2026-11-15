@@ -1,10 +1,10 @@
 ---
 title: Signing in and out
-summary: Sign in, the code step, failed attempts and lockout, how long a session lasts, and signing out.
+summary: Sign in, the code step, the link in your weekly email, failed attempts and lockout, how long a session lasts, and signing out.
 audience: [everyone]
 section: account
 order: 20
-screens: [login, sign-in, two-step.challenge, two-step.verify, sign-out]
+screens: [login, sign-in, two-step.challenge, two-step.verify, sign-out, weekly-link.show, weekly-link.use, weekly-email.stop, weekly-email.stop.confirm]
 ---
 
 # Signing in and out
@@ -21,6 +21,28 @@ screens: [login, sign-in, two-step.challenge, two-step.verify, sign-out]
 5. On your own computer or phone you can tick **Trust this browser** before
    **Continue**. That browser then signs you in by itself, without the
    password or the code. See [Trusted browsers](trusted-browsers.md).
+
+## Sign in with the link in your weekly email
+
+If you review cards, your weekly email has a link that signs you in once:
+
+1. Open the link from the email. A page shows your name and email.
+2. Press **Sign in and review**. You are signed in and **Review** opens, in
+   the company of the email.
+3. If your account uses two-step verification, the next page still asks for
+   your code.
+
+The link works once and for 72 hours, and stops working when a newer weekly
+email arrives, when you set a new password, or when your account or your
+access to the company is disabled. Then the page says "This link no longer
+works": sign in with your email and password as above. CEO accounts get no
+sign-in link. See [The weekly email](weekly-email.md).
+
+### Stop the weekly email
+
+The link **Stop these emails** at the end of the email opens a page with one
+button, **Stop weekly emails**. No sign-in is needed. To get the email again,
+sign in and turn it on under **Weekly email** on your profile.
 
 ## When sign-in fails
 

@@ -8,6 +8,8 @@
     $what = [
         'access.signed_in' => 'signed in',
         'access.signed_out' => 'signed out',
+        'access.link_used' => 'used the sign-in link of a weekly email',
+        'account.weekly_email_changed' => 'changed their weekly email',
         'company.created' => 'added the company',
         'company.updated' => 'changed the company',
         'contract.created' => 'added a contract',
@@ -138,7 +140,8 @@
         'assignee' => 'Given to', 'with_note' => 'With a note', 'cards' => 'Cards', 'gap' => 'Gap', 'families' => 'Families',
         'card' => 'Card', 'session' => 'Session', 'on_behalf' => 'On the company\'s behalf', 'minutes' => 'Minutes', 'ended' => 'Ended',
         'decision' => 'Decision', 'with_reason' => 'With a reason', 'outcome' => 'Outcome',
-        'rating' => 'Rating', 'wrong_or_missing' => 'What is wrong or missing', 'answer' => 'Answer'];
+        'rating' => 'Rating', 'wrong_or_missing' => 'What is wrong or missing', 'answer' => 'Answer',
+        'weekly_email' => 'Weekly email', 'day' => 'Day', 'hour' => 'From', 'timezone' => 'Time zone', 'link' => 'Link'];
     $levels = \App\Models\Membership::LEVELS;
     $show = fn ($value, $field = null) => match (true) {
         $value === null || $value === '' || $value === [] => 'empty',

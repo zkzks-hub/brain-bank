@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Auth\SignIn;
 use App\Auth\TrustedBrowsers;
+use App\Knowledge\WeeklyEmails;
 use App\Mail\PasswordResetLink;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -23,7 +24,7 @@ class User extends Authenticatable
     use HasFactory;
 
     /** Column defaults, so a new instance reads the same before and after it is saved. */
-    protected $attributes = ['status' => 'active', 'is_super_admin' => false];
+    protected $attributes = ['status' => 'active', 'is_super_admin' => false, 'weekly_email' => true, 'weekly_day' => 1, 'weekly_hour' => 8];
 
     private ?bool $needsTwoStep = null;
 
@@ -40,13 +41,17 @@ class User extends Authenticatable
             'two_factor_recovery_codes' => 'array',
             'two_factor_confirmed_at' => 'datetime',
             'two_factor_last_step' => 'integer',
+            'weekly_email' => 'boolean',
+            'weekly_day' => 'integer',
+            'weekly_hour' => 'integer',
         ];
     }
 
     /**
-     * Disable, never delete (system plan 5.7): a disabled account's sessions and
-     * password links end at once. The AccountGuard middleware also signs it
-     * out on its next request, whatever the session store.
+     * Disable, never delete (system plan 5.7): a disabled account's sessions,
+     * password links and weekly email sign-in links end at once. The
+     * AccountGuard middleware also signs it out on its next request, whatever
+     * the session store.
      *
      * Trusted browsers (App\Auth\TrustedBrowsers) are forgotten whenever the
      * password or two-step verification changes, or the account is disabled,
@@ -59,6 +64,10 @@ class User extends Authenticatable
             if ($disabled) {
                 SignIn::endSessions($user);
                 DB::table('password_reset_tokens')->where('email', $user->email)->delete();
+            }
+            // The sign-in links of weekly emails stand for the password: a new one, or a disabled account, ends them.
+            if ($disabled || $user->wasChanged('password')) {
+                WeeklyEmails::endLinks($user);
             }
             if ($disabled || $user->wasChanged(['password', 'two_factor_secret', 'two_factor_confirmed_at'])) {
                 TrustedBrowsers::forgetAll($user);
