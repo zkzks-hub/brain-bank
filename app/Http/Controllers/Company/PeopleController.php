@@ -73,6 +73,11 @@ class PeopleController extends Controller
             'editable' => $person->editableBy($viewer),
             // The person's numbers here (plan 6.1), in their own time zone.
             'numbers' => Numbers::for($person->user, $company),
+            // Points and badges (plan 6.2, 15; docs/REWARDS.md): for the company's CEOs and the Super Admin, like the Points page.
+            'points' => \App\Rewards\Points::canManage($viewer, $company) && ! $person->user->is_super_admin ? [
+                'totals' => \App\Rewards\Points::totals($person->user, $company),
+                'badges' => \App\Rewards\Badges::forPerson($person->user, $company),
+            ] : null,
             'departments' => $company->departments()->inUse()->orderBy('name')->get()
                 ->filter(fn (Department $department) => $viewer->is_super_admin || ! $department->platform_team)->values(),
             'activity' => ActivityEntry::query()

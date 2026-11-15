@@ -577,6 +577,9 @@ class ReviewTestingTest extends TestCase
             fn (TestRun $run) => $run->forceFill(['status' => 'done', 'answered' => false, 'sentences' => [], 'removed' => [], 'sources' => [], 'done_at' => now()])->save());
         $lines = fn () => \App\Models\PointsLine::query()->where('user_id', $ena->id)->orderBy('id')->get()->map(fn ($l) => [$l->rule, $l->points, $l->reason])->all();
 
+        // Gap hunter at one question here (docs/REWARDS.md "Badges"): it comes with the first gap found.
+        \App\Models\PointsRule::query()->create(['tenant_id' => $company->id, 'rule' => 'badge_gap_hunter', 'value' => 1]);
+
         // Rated right: nothing. Rated incomplete: 5, once for this question, however often it is rated or asked again.
         $first = $this->ask($ena, $family);
         $run = $done($first);
@@ -585,6 +588,7 @@ class ReviewTestingTest extends TestCase
         $this->post(route('review.answers.rate', $run->id), ['rating' => 'incomplete', 'note' => 'It should mention the spacer.'])->assertRedirect();
         $this->assertSame([['test', 5, null]], $lines());
         $this->assertSame('test:'.$first->id, \App\Models\PointsLine::query()->sole()->ref);
+        $this->assertSame(['gap_hunter'], \App\Models\UserBadge::query()->where('user_id', $ena->id)->pluck('badge')->all());
         $this->post(route('review.answers.rate', $run->id), ['rating' => 'wrong', 'note' => 'It is wrong about the cold.'])->assertRedirect();
         $this->post(route('review.tests.again', $first->id))->assertRedirect();
         $again = $done($first->refresh());

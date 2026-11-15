@@ -570,6 +570,13 @@ a.stat:hover .stat-note:first-child { text-decoration: underline; }
 .meter-a { fill: var(--color-primary); }
 .meter-b { fill: var(--color-accent); }
 .meter-c { fill: var(--color-border); }
+/* Badges (docs/REWARDS.md "Badges"): a mark in a ring, filled once earned */
+.badge-item .row { justify-content: flex-start; align-items: flex-start; }
+.badge-mark { flex: none; display: inline-grid; place-items: center; inline-size: 2.25rem; block-size: 2.25rem; border-radius: 50%; color: var(--color-text-muted); border: var(--border-width) dashed var(--color-border); }
+.badge-earned .badge-mark { color: var(--color-accent-text); background: var(--color-accent-soft); border-style: solid; border-color: var(--color-accent); }
+.badge-item .row-main { flex: 1; }
+.badge-meter { max-inline-size: 16rem; margin-block-start: var(--space-1); }
+.ranking-place { min-inline-size: 2ch; font-variant-numeric: tabular-nums; color: var(--color-text-muted); }
 .legend { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); padding: 0; list-style: none; font-size: var(--text-sm); color: var(--color-text-muted); }
 .legend li { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; }
 .legend b { color: var(--color-text); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
@@ -649,6 +656,7 @@ a.tile:hover { color: var(--color-text); border-color: var(--color-primary); }
 .order-3 { order: 3; }
 .order-4 { order: 4; }
 .order-5 { order: 5; }
+.order-6 { order: 6; }
 @media (min-width: 75rem) {
     .dash-grid { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
     .dash-col { display: grid; gap: var(--space-5); }

@@ -27,7 +27,7 @@ class DashboardController extends Controller
             $review = Review::canReview($user, $company)
                 ? ['open' => Review::open($user, $company)] + Review::suggestions($user, $company) : null;
             if (Overview::canSee($user, $company)) {
-                return view('desk.overview', ['active' => 'dashboard', 'company' => $company, 'review' => $review, 'overview' => Overview::for($company)]);
+                return view('desk.overview', ['active' => 'dashboard', 'company' => $company, 'review' => $review, 'overview' => Overview::for($company, zone: \App\Knowledge\WeeklyEmails::timezone($user))]);
             }
 
             return view('dashboard', ['active' => 'dashboard', 'sample' => false, 'review' => $review]);

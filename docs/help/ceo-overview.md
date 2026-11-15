@@ -64,5 +64,12 @@ opens.
 The open board and the age of its oldest task, tasks with a department that
 nobody claimed, tasks with a person, and tasks past their due date.
 
+## Points this month
+
+The points of each department this month (from the 1st, in your time zone),
+with its people, its points in all and the badges its people earned.
+**Points** opens the full view with every person. See
+[Points and badges](points.md).
+
 Advisor conversations and handoffs join the overview when the public advisor
 is live.

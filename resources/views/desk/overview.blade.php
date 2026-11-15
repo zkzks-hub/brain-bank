@@ -215,6 +215,24 @@
                 <li class="row"><span>Past their due date</span><span class="row-num">{{ number_format($tasks['overdue']) }}</span></li>
             </ul>
         </section>
+
+        <section class="card stack order-6" aria-labelledby="points">
+            <div class="card-head">
+                <h2 id="points">Points this month</h2>
+                <a class="btn btn-ghost btn-sm" href="{{ route('points') }}">Points</a>
+            </div>
+            @php($pts = $overview['points'])
+            @if ($pts['totals']['total'] === 0 && $pts['totals']['badges'] === 0)
+                <p class="muted">No points yet. They come with checked results: answers, corrections, settled conflicts, statements found true.</p>
+            @else
+                <p class="muted">{{ $plural($pts['totals']['month'], 'point', 'points') }} this month, {{ $plural($pts['totals']['badges'], 'badge', 'badges') }} earned in all. By department, the comparison everyone sees.</p>
+                <ul class="list">
+                    @foreach ($pts['departments'] as $row)
+                        <li class="row"><span class="row-main"><span>{{ $row['name'] }}</span><span class="row-meta">{{ $plural($row['people'], 'person', 'people') }} · {{ number_format($row['total']) }} in all · {{ $plural($row['badges'], 'badge', 'badges') }}</span></span><span class="row-num">{{ number_format($row['month']) }}</span></li>
+                    @endforeach
+                </ul>
+            @endif
+        </section>
     </div>
 </div>
 @endsection

@@ -88,13 +88,19 @@
 
         @if ($points !== null)
             <section class="card stack" aria-labelledby="my-points">
-                <h2 id="my-points">My points</h2>
+                <h2 id="my-points">My points and badges</h2>
                 <dl class="details">
                     <div><dt>This month</dt><dd>{{ number_format($points['month']) }}</dd></div>
                     <div><dt>In all</dt><dd>{{ number_format($points['total']) }}</dd></div>
+                    @if ($badges !== null)
+                        <div><dt>Badges</dt><dd>{{ number_format($badges['earned']) }} of {{ count(\App\Rewards\Badges::BADGES) }}</dd></div>
+                    @endif
                 </dl>
+                @if ($badges !== null)
+                    @include('points._badges', ['badges' => $badges, 'own' => true, 'compact' => true])
+                @endif
                 <p class="muted">Points follow checked results, not clicks. Each one is a line tied to what earned it.</p>
-                <p><a class="btn btn-secondary" href="{{ route('points') }}"><x-icon name="award" />See every line</a></p>
+                <p><a class="btn btn-secondary" href="{{ route('points') }}"><x-icon name="award" />See every line and badge</a></p>
             </section>
         @endif
 

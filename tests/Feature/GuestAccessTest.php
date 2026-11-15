@@ -87,7 +87,7 @@ class GuestAccessTest extends TestCase
                 'platform/companies/{company}/sources', 'platform/companies/{company}/sources/hosts', 'platform/companies/{company}/sources/hosts/{host}',
                 'platform/companies/{company}/sources/{source}', 'platform/companies/{company}/sources/{source}/fetch',
                 'platform/companies/{company}/sources/{source}/snapshots/{snapshot}', 'platform/companies/{company}/trusted-browsers',
-                'points', 'points/values', 'points/{line}/take-back',
+                'points', 'points/badges', 'points/values', 'points/{line}/take-back',
                 'profile', 'profile/boost', 'profile/notifications', 'profile/weekly-email',
                 'publish', 'publish/batches', 'publish/batches/{batch}', 'publish/batches/{batch}/discard', 'publish/batches/{batch}/retry',
                 'publish/batches/{batch}/roll-back', 'publish/batches/{batch}/sign', 'publish/policy', 'publish/policy',

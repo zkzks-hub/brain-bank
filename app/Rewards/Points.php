@@ -172,6 +172,30 @@ final class Points
         return ['lines' => $lines, 'more' => $more];
     }
 
+    /**
+     * Results that still stand, per person and rule: award lines nobody took
+     * back (badges count these, docs/REWARDS.md "Badges"). One grouped query.
+     *
+     * @param  list<int>  $userIds
+     * @param  list<string>  $rules
+     * @return array<int, array<string, int>>
+     */
+    public static function standing(int $tenant, array $userIds, array $rules): array
+    {
+        if ($userIds === [] || $rules === []) {
+            return [];
+        }
+        $rows = self::notTakenBack(PointsLine::query()->where('tenant_id', $tenant)->whereIn('user_id', $userIds)
+            ->whereIn('rule', $rules)->whereNull('reverses_id')->where('points', '>', 0))
+            ->toBase()->selectRaw('user_id, rule, count(*) as n')->groupBy('user_id', 'rule')->get();
+        $out = [];
+        foreach ($rows as $row) {
+            $out[(int) $row->user_id][(string) $row->rule] = (int) $row->n;
+        }
+
+        return $out;
+    }
+
     /** One line a manager may take back: an award of the company that is not taken back yet. */
     public static function reversible(Tenant $company, int $id): ?PointsLine
     {
@@ -354,8 +378,8 @@ final class Points
             ->whereColumn('taken.tenant_id', 'points_ledger.tenant_id')->whereColumn('taken.reverses_id', 'points_ledger.id'));
     }
 
-    /** The person, when they may earn points in the company: an active account with an active membership, not the Super Admin. */
-    private static function eligible(?int $userId, int $tenant): ?User
+    /** The person, when they may earn points and badges in the company: an active account with an active membership, not the Super Admin. */
+    public static function eligible(?int $userId, int $tenant): ?User
     {
         if (! $userId) {
             return null;

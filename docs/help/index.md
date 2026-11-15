@@ -42,7 +42,7 @@ The person who installs the connector plugin on a company's WordPress site
 - [Security page](security-page.md): password, recovery codes, where you are signed in, trusted browsers
 - [My profile](my-profile.md): your details, what waits for you, your numbers, your weekly email, your AI settings, asking for a boost
 - [Notifications](notifications.md): the bell, what you are told about, email right away or in a daily or weekly digest
-- [Points](points.md): what earns points, what does not, and when points come back off
+- [Points and badges](points.md): what earns points and badges, what does not, when points come back off, and points by department
 
 ## Your company (CEO and Super Admin)
 
@@ -53,7 +53,7 @@ The person who installs the connector plugin on a company's WordPress site
 - [Activity log](activity-log.md)
 - [The weekly summary](weekly-summary.md): last week in numbers: sign-ins, sessions, cards by person, lockouts, fast approvals
 - [Boosts](boosts.md)
-- [Points](points.md): what earns points and what does not, every line of the company, taking a line back, and the point values
+- [Points and badges](points.md): what earns points and badges, every line and person of the company, taking a line back, the point values, the badge thresholds and the ranking switch
 - [Tasks for managers](tasks.md): every task, who has it and for how long, what waited too long, and giving a task with a due date
 
 ## Reviewing cards, adding knowledge and testing (people who review, add or test)

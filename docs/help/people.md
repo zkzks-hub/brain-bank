@@ -37,8 +37,10 @@ Admin. See [Inviting people](inviting-people.md).
 Click a name to open it. It shows **About** (level, department, member since,
 last sign-in, two-step verification), the person's **Numbers** here (sessions,
 minutes and cards decided this week, this month and all time, the same as
-[My numbers](my-profile.md#my-numbers) on their profile, in their time zone)
-and their recent **Activity here**.
+[My numbers](my-profile.md#my-numbers) on their profile, in their time zone),
+their **Points and badges** (for CEOs and the Super Admin: points this month
+and in all, the badges earned and the next one within reach; **Every line**
+opens their points list) and their recent **Activity here**.
 
 ### What you can change
 

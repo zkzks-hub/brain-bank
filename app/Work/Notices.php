@@ -78,6 +78,7 @@ final class Notices
         'signoff' => ['A policy table or publish batch waits for my signature', 'signer', true],
         'publish_news' => ['Publish batches I prepared, signed or rolled back: published, failed or rolled back', 'publisher', true],
         'site_batch' => ['A change batch waits to be applied on the company\'s site', 'website', true],
+        'badge' => ['I earn a badge', 'member', true],
     ];
 
     /** Seconds an instant email waits, so events of the same minute travel together. */
@@ -176,7 +177,7 @@ final class Notices
     private static function write(ActivityEntry $entry): void
     {
         $action = (string) $entry->action;
-        if (! preg_match('/^(task|knowledge|ai|access|discussion|publish|sync)\./', $action)) {
+        if (! preg_match('/^(task|knowledge|ai|access|discussion|publish|sync|rewards)\./', $action)) {
             return;
         }
         $company = $entry->tenant_id ? Tenant::query()->find($entry->tenant_id) : null;
@@ -263,6 +264,15 @@ final class Notices
                     $link = route('discussions.show', [$comment->subject_type, $comment->subject_id], false).'#comment-'.$comment->id;
                     self::notify($mentioned, 'mention', $company, $entry, $key, "{$who} mentioned you in a discussion", $body, $link);
                     self::notify($others, 'discussion', $company, $entry, $key, "{$who} wrote in a discussion you take part in", $body, $link);
+                }
+                break;
+
+            case $action === 'rewards.badge_earned':
+                // Badges (docs/REWARDS.md "Badges"): the person who earned it. The system acts, so they are not left out as the actor.
+                if ($company && $entry->subject_type === 'account' && $entry->subject_id) {
+                    $badge = (string) (((array) $entry->after)['badge'] ?? 'a badge');
+                    self::notify([(int) $entry->subject_id], 'badge', $company, $entry, $key, "You earned a badge: {$badge}",
+                        'In '.$company->name, route('points', absolute: false).'#badges');
                 }
                 break;
 
