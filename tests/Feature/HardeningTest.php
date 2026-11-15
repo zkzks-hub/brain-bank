@@ -62,12 +62,4 @@ class HardeningTest extends TestCase
         $this->assertSame('Brain Bank', config('app.name'));
         $this->get('/')->assertSee('<title>Sign in · Brain Bank</title>', false);
     }
-
-    public function test_scheduler_has_the_heartbeat_and_the_queue_worker(): void
-    {
-        $this->artisan('schedule:list')
-            ->expectsOutputToContain('heartbeat')
-            ->expectsOutputToContain('queue-worker')
-            ->assertSuccessful();
-    }
 }

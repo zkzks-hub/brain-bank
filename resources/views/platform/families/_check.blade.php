@@ -9,7 +9,9 @@
     @endif
 @elseif ($family->check_status === 'failed')
     <span class="chip chip-danger"><x-icon name="alert-circle" />Check failed</span>
-@elseif (in_array($family->check_status, ['queued', 'running'], true))
+@elseif ($family->checkIsStuck())
+    <span class="chip chip-warning"><x-icon name="alert-triangle" />Check seems stuck</span>
+@elseif ($family->checkIsBusy())
     <span class="chip chip-info"><x-icon name="clock" />{{ \App\Models\CatalogFamily::CHECK_STATUSES[$family->check_status] }}</span>
 @else
     <span class="chip"><x-icon name="pause" />Not checked</span>

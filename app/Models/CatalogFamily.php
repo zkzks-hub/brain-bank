@@ -16,6 +16,12 @@ class CatalogFamily extends Model
 
     public const SOURCES_STATUSES = ['queued' => 'Waiting to list the sources', 'running' => 'Listing the sources', 'done' => 'Sources listed', 'failed' => 'Listing the sources failed'];
 
+    /**
+     * A check or a listing still queued or running after this many minutes is
+     * taken as stuck (its worker was stopped): it can be started again.
+     */
+    public const STUCK_MINUTES = 10;
+
     protected $guarded = ['id'];
 
     protected function casts(): array
@@ -55,6 +61,41 @@ class CatalogFamily extends Model
             'sources_status' => 'queued', 'sources_error' => null])->save();
 
         return $family;
+    }
+
+    /** The defect check is queued or running and not yet taken as stuck. */
+    public function checkIsBusy(): bool
+    {
+        return self::busy($this->check_status) && ! $this->checkIsStuck();
+    }
+
+    /** The defect check is still queued or running after STUCK_MINUTES. */
+    public function checkIsStuck(): bool
+    {
+        return self::busy($this->check_status) && $this->isStale();
+    }
+
+    /** The sources are being listed and the listing is not yet taken as stuck. */
+    public function sourcesAreBusy(): bool
+    {
+        return self::busy($this->sources_status) && ! $this->sourcesAreStuck();
+    }
+
+    /** The listing of the sources is still queued or running after STUCK_MINUTES. */
+    public function sourcesAreStuck(): bool
+    {
+        return self::busy($this->sources_status) && $this->isStale();
+    }
+
+    private static function busy(?string $status): bool
+    {
+        return in_array($status, ['queued', 'running'], true);
+    }
+
+    /** Both steps write to this row, so its last change is the newest sign of progress. */
+    private function isStale(): bool
+    {
+        return ! $this->updated_at || $this->updated_at->lte(now()->subMinutes(self::STUCK_MINUTES));
     }
 
     /** True when the defect report shown belongs to the current export. */

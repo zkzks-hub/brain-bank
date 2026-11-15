@@ -56,4 +56,6 @@ Product families screen and Sources screen
    again from the new export.
 
 Background work (checks, listing and fetching sources) runs every minute on
-the server, so results usually appear within a minute or two.
+the server, so results usually appear within a minute or two. A step that has
+not moved for 10 minutes is shown as stuck and can be started again
+([Product families](product-families.md#when-a-check-seems-stuck)).

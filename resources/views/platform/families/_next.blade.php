@@ -2,7 +2,9 @@
 @php($latest = $family->latestExport)
 @if (! $family->current_export_id)
     {{ $latest?->status === 'receiving' ? 'Wait for the export to finish' : 'Send the family again from the site' }}
-@elseif (in_array($family->check_status, ['queued', 'running'], true))
+@elseif ($family->checkIsStuck())
+    Start the check again
+@elseif ($family->checkIsBusy())
     Wait for the check
 @elseif (! $family->reportIsCurrent())
     Run the defect check

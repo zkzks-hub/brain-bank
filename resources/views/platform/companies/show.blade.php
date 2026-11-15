@@ -28,9 +28,9 @@
     <section class="card stack" aria-labelledby="invite-link">
         <h2 id="invite-link">Invitation link for {{ $sent['email'] }}</h2>
         @if ($sent['mailed'])
-            <p>The invitation was emailed. If it does not arrive, send this link yourself.</p>
+            <p>The invitation email is on its way and usually arrives within a few minutes. If it does not arrive, send this link yourself.</p>
         @else
-            <p class="alert alert-warning"><x-icon name="alert-triangle" /><span><strong>The email was not sent</strong> (mail is not set up on the server, or the send failed). Send this link to the person yourself.</span></p>
+            <p class="alert alert-warning"><x-icon name="alert-triangle" /><span><strong>The email was not sent</strong> (mail is not set up on the server, or it could not be queued). Send this link to the person yourself.</span></p>
         @endif
         <div class="field">
             <label class="label" for="invite-link-value">Link (works once, for 72 hours)</label>

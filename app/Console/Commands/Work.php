@@ -1,0 +1,61 @@
+<?php
+
+namespace App\Console\Commands;
+
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Cache;
+
+/**
+ * The background worker (docs/SETUP.md, cron line 2, every minute). Works the
+ * database queue in this process for up to MAX_TIME seconds and stops when it
+ * is empty. It runs apart from schedule:run on purpose: when a job passes its
+ * time limit, Laravel ends the process that runs it, and that must never be
+ * the scheduler (quality review H1).
+ *
+ * At most two run at once: a run starts a job until MAX_TIME and a job lasts
+ * at most JOB_TIMEOUT_CEILING, so a run ends before the next-but-one starts.
+ * The database queue hands each job to one worker only.
+ */
+class Work extends Command
+{
+    /** Seconds a run keeps taking new jobs. */
+    public const MAX_TIME = 50;
+
+    /** Time limit for a job that names none (queued mail). */
+    public const TIMEOUT = 45;
+
+    /** No job may name a longer limit (tests/Feature/QueueWorkerTest.php). */
+    public const JOB_TIMEOUT_CEILING = 50;
+
+    public const TRIES = 3;
+
+    /** Cache key of the last run, read by brainbank:check. */
+    public const HEARTBEAT = 'brainbank:worker:last-run';
+
+    protected $signature = 'brainbank:work';
+
+    protected $description = 'Work the background queue for up to 50 seconds (cron, every minute)';
+
+    public function handle(): int
+    {
+        Cache::forever(self::HEARTBEAT, [
+            'at' => now()->toIso8601String(),
+            'php' => PHP_VERSION,
+            'limits' => self::limitsEnforced(),
+        ]);
+
+        return $this->call('queue:work', [
+            'connection' => 'database',
+            '--stop-when-empty' => true,
+            '--max-time' => self::MAX_TIME,
+            '--timeout' => self::TIMEOUT,
+            '--tries' => self::TRIES,
+        ]);
+    }
+
+    /** Laravel enforces job time limits only with these two extensions (SIGALRM). */
+    public static function limitsEnforced(): bool
+    {
+        return extension_loaded('pcntl') && extension_loaded('posix');
+    }
+}

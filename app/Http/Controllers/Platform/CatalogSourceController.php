@@ -148,7 +148,7 @@ class CatalogSourceController extends Controller
         if (! $family->current_export_id) {
             return $back->with('status', 'No complete export of this family yet. Send it from the site first.');
         }
-        if (in_array($family->sources_status, ['queued', 'running'], true) && $family->updated_at->gt(now()->subMinutes(10))) {
+        if ($family->sourcesAreBusy()) {
             return $back->with('status', 'The sources are already being listed.');
         }
         $family->forceFill(['sources_status' => 'queued', 'sources_error' => null])->save();
