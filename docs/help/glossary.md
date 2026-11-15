@@ -12,6 +12,10 @@ screens: []
 **Account**: one person's sign-in (email and password), valid for every
 company they belong to.
 
+**Agreement**: whether the sources of a fact give the same value: one
+source, sources agree, or sources disagree. See
+[Facts and the cross-check](facts.md).
+
 **Allowed hosts**: the list of outside websites Brain Bank may fetch sources
 from for a company. Starts empty.
 
@@ -30,6 +34,9 @@ Bank. Also the name shown in the activity log for what the site did.
 
 **Contract**: the offline agreement that gives a company access for a period.
 
+**Cross-check**: the comparison, without AI, of what each source says about a
+product, after names and units are made comparable.
+
 **Defect report**: the list of problems found in a family's products by fixed
 rules.
 
@@ -42,6 +49,9 @@ Maximum.
 **Export**: one send of one family from the site, kept as a fixed record.
 
 **Fallback**: the model a task uses when its main model fails.
+
+**Fact**: what the sources say about one attribute of one product, with every
+statement behind it and its agreement.
 
 **Family**: a group of products as the site organises them, such as a product
 category.

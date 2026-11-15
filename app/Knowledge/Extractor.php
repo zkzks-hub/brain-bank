@@ -183,6 +183,7 @@ final class Extractor
     {
         if ($text->status === 'empty') {
             $reading->forceFill(['status' => 'skipped', 'error' => $text->error, 'parts' => 0, 'attempts' => 0, 'finished_at' => now()])->save();
+            self::ended($reading);
 
             return 'skipped';
         }
@@ -196,6 +197,7 @@ final class Extractor
             $reading->forceFill(['plan' => $parts, 'parts' => count($parts), 'partial' => $partial])->save();
             if ($parts === []) {
                 $reading->forceFill(['status' => 'skipped', 'error' => 'This file has no readable text.', 'attempts' => 0, 'finished_at' => now()])->save();
+                self::ended($reading);
 
                 return 'skipped';
             }
@@ -210,6 +212,7 @@ final class Extractor
         $part = $reading->plan[$index] ?? null;
         if ($part === null) {
             $reading->forceFill(['status' => 'done', 'attempts' => 0, 'finished_at' => now()])->save();
+            self::ended($reading);
 
             return 'done';
         }
@@ -271,6 +274,9 @@ final class Extractor
                 'status' => $last ? 'done' : 'running', 'finished_at' => $last ? $now : null,
             ])->save();
         });
+        if ($last) {
+            self::ended($reading);
+        }
 
         return $last ? 'done' : 'part';
     }
@@ -293,6 +299,9 @@ final class Extractor
             'last_run' => $run ?? $reading->last_run, 'next_at' => $failed ? null : now()->addMinutes(Extraction::RETRY_MINUTES),
             'finished_at' => $failed ? now() : null,
         ])->save(); // parts already read are kept: the reading goes on from the part that failed
+        if ($failed) {
+            self::ended($reading);
+        }
 
         return $failed ? 'failed' : 'retry';
     }
@@ -300,8 +309,18 @@ final class Extractor
     private static function fail(Extraction $reading, string $error): string
     {
         $reading->forceFill(['status' => 'failed', 'error' => mb_substr($error, 0, 255), 'next_at' => null, 'finished_at' => now()])->save();
+        self::ended($reading);
 
         return 'failed';
+    }
+
+    /**
+     * A reading ended (read, nothing to read, or failed with the parts it read):
+     * the product's facts are built again from what its sources now say.
+     */
+    private static function ended(Extraction $reading): void
+    {
+        CrossCheck::markDue($reading->tenant_id, [$reading->site_id]);
     }
 
     private static function product(Extraction $reading): ?CatalogItem

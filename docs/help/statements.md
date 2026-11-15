@@ -99,5 +99,6 @@ company and the task. The family's total is on its statements page. A shared
 datasheet is read once for each product that links to it, because each
 reading looks for one product's statements.
 
-Nothing on the site changes, and nothing is shown to company staff yet: the
-next steps compare the statements across sources and build the review cards.
+Kept statements then go to the cross-check, which compares them across
+sources: see [Facts and the cross-check](facts.md). Nothing on the site
+changes, and nothing is shown to company staff yet.
