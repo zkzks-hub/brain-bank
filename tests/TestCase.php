@@ -39,6 +39,9 @@ abstract class TestCase extends BaseTestCase
     protected function tearDown(): void
     {
         PublicHost::$resolver = null;
+        // A "Try" button sets a time limit for its page request (App\Ai\TryGuard). In one test
+        // process that limit would count on through every later test and end the run part way.
+        set_time_limit(0);
         parent::tearDown();
     }
 
