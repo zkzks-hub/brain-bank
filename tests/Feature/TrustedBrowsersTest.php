@@ -233,7 +233,8 @@ class TrustedBrowsersTest extends TestCase
         for ($i = 0; $i < SignIn::MAX_FAILURES; $i++) {
             $this->post('/sign-in', ['email' => $user->email, 'password' => 'wrong-password']);
         }
-        $this->assertGreaterThan(0, SignIn::lockedFor($user->email));
+        $this->post('/sign-in', ['email' => $user->email, 'password' => 'password'])->assertSessionHasErrors('email');
+        $this->assertStringStartsWith('Too many failed attempts.', session('errors')->first('email'));
 
         $this->comeBack($cookie);
         $this->get('/')->assertOk()->assertSee('Dashboard');

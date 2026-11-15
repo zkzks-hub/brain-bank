@@ -53,11 +53,13 @@ A browser stops being trusted, and is signed out, when:
 The next visit then asks for your password and code again, and you can tick the
 box again.
 
-A sign-in lock (5 wrong passwords or codes, see
+A sign-in lock (wrong passwords or codes, see
 [Signing in](signing-in.md#when-sign-in-fails)) does not stop a trusted
 browser. The lock is there against guessed passwords; a trusted browser does not
 use one. So nobody can sign you out of your own browser by typing wrong
-passwords for your email.
+passwords for your email. Browsers you signed in with before but did not trust
+are not stopped by others' wrong passwords either; they just ask for the
+password and code as usual.
 
 ## If a copy of the browser's key is used
 

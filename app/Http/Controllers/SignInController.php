@@ -21,7 +21,8 @@ use Illuminate\Support\Timebox;
  *
  * Every failure takes the same time and shows the same text, whether or not
  * the email has an account, and whether or not it is logged against one.
- * Five failures lock the email for 15 minutes (App\Auth\SignIn).
+ * Failures lock sign-in where they come from (App\Auth\SignIn), so strangers
+ * cannot lock the owner out.
  */
 class SignInController extends Controller
 {
@@ -40,15 +41,16 @@ class SignInController extends Controller
     {
         $email = SignIn::normalise($request->input('email'));
         $password = (string) $request->input('password');
-        $addressKey = 'sign-in-ip:'.$request->ip();
+        $addressKey = 'sign-in-ip:'.SignIn::network($request);
 
         if (RateLimiter::tooManyAttempts($addressKey, self::MAX_PER_ADDRESS)) {
             $seconds = RateLimiter::availableIn($addressKey);
 
             return $this->failed($email, "Too many attempts from this network. Wait {$seconds} seconds and try again.");
         }
-        if ($minutes = SignIn::lockedFor($email)) {
-            return $this->failed($email, self::lockedMessage($minutes));
+        SignIn::noteProxy($request);
+        if ($locked = SignIn::lockMessage($request, $email)) {
+            return $this->failed($email, $locked);
         }
 
         $valid = Validator::make(
@@ -57,7 +59,8 @@ class SignInController extends Controller
         )->passes();
 
         // The failure path (hash check, counting, logging) runs inside the timebox.
-        $user = (new Timebox)->call(function (Timebox $timebox) use ($valid, $email, $password, $addressKey) {
+        $locked = null;
+        $user = (new Timebox)->call(function (Timebox $timebox) use ($request, $valid, $email, $password, $addressKey, &$locked) {
             $account = $valid ? User::where('email', $email)->first() : null;
             if ($account && $account->isActive() && Hash::check($password, $account->password)) {
                 $timebox->returnEarly();
@@ -69,19 +72,21 @@ class SignInController extends Controller
             if ($valid) {
                 ActivityEntry::record('access.sign_in_failed', subject: $account,
                     after: $account ? ['account' => $account->email] : [], kind: 'guest');
-                SignIn::failed($email, $account);
+                $locked = SignIn::failed($request, $email, $account);
             }
 
             return null;
         }, (int) config('auth.timebox_duration'));
 
         if (! $user) {
-            return ($minutes = SignIn::lockedFor($email))
-                ? $this->failed($email, self::lockedMessage($minutes))
-                : $this->failed($email, self::FAILED);
+            return $this->failed($email, $locked ?? self::FAILED);
         }
 
         if ($user->hasTwoStep()) {
+            // Only someone with the password gets here, so this tells a stranger nothing.
+            if ($locked = SignIn::codeLockMessage($user)) {
+                return $this->failed($email, $locked);
+            }
             $request->session()->regenerate();
             $request->session()->put(SignIn::PENDING, [$user->id, now()->getTimestamp()]);
 
@@ -107,12 +112,6 @@ class SignInController extends Controller
         TrustedBrowsers::detach($request);
 
         return redirect('/');
-    }
-
-    public static function lockedMessage(int $minutes): string
-    {
-        return 'Too many failed attempts. Sign-in for this account is locked for '
-            .($minutes === 1 ? '1 more minute.' : "{$minutes} more minutes.");
     }
 
     private function failed(string $email, string $message): RedirectResponse
