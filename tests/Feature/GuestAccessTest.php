@@ -90,7 +90,7 @@ class GuestAccessTest extends TestCase
                 'profile', 'profile/boost', 'profile/notifications', 'profile/weekly-email',
                 'publish', 'publish/batches', 'publish/batches/{batch}', 'publish/batches/{batch}/discard', 'publish/batches/{batch}/retry',
                 'publish/batches/{batch}/roll-back', 'publish/batches/{batch}/sign', 'publish/policy', 'publish/policy',
-                'publish/policy/{policy}/discard', 'publish/policy/{policy}/sign',
+                'publish/policy/{policy}/discard', 'publish/policy/{policy}/sign', 'publish/preview', 'publish/preview/internal',
                 'reset-password', 'reset-password/{token}',
                 'review', 'review/added', 'review/added/{addition}', 'review/added/{addition}/again', 'review/added/{addition}/discard', 'review/added/{addition}/send',
                 'review/answers/{run}/rate', 'review/answers/{run}/retry',

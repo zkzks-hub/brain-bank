@@ -55,18 +55,30 @@
 @if ($byPerson->isNotEmpty() || $byDepartment->isNotEmpty())
     <section class="stack" aria-labelledby="who">
         <h2 id="who">Who has what</h2>
-        <div class="table-wrap" tabindex="0" role="region" aria-label="Who has what">
+        @if ($byPerson->isNotEmpty())
+            <div class="table-wrap" tabindex="0" role="region" aria-labelledby="who-people">
+                <table class="table">
+                    <caption id="who-people" class="caption">By person</caption>
+                    <thead>
+                        <tr><th scope="col">Person</th><th scope="col">Department</th><th scope="col" class="num">Has</th><th scope="col" class="num">Past due</th><th scope="col" class="num">Waiting too long</th><th scope="col">Oldest</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($byPerson as $row)
+                            <tr><th scope="row">{{ $row['name'] }}</th><td>{{ $row['department'] ?? 'No department' }}</td><td class="num">{{ number_format($row['n']) }}</td><td class="num">{{ number_format($row['overdue']) }}</td><td class="num">{{ number_format($row['flagged']) }}</td><td>{{ $row['oldest'] ? $ago($row['oldest']) : '' }}</td></tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="who-departments">
             <table class="table">
-                <caption class="visually-hidden">Tasks each person and department has now, with the oldest</caption>
+                <caption id="who-departments" class="caption">By department</caption>
                 <thead>
-                    <tr><th scope="col">Person or department</th><th scope="col" class="num">Tasks</th><th scope="col">Oldest</th></tr>
+                    <tr><th scope="col">Department</th><th scope="col" class="num">Not claimed</th><th scope="col" class="num">Its people have</th><th scope="col" class="num">Past due</th><th scope="col" class="num">Waiting too long</th><th scope="col">Oldest</th></tr>
                 </thead>
                 <tbody>
-                    @foreach ($byPerson as $row)
-                        <tr><th scope="row">{{ $row['name'] }}</th><td class="num">{{ number_format($row['n']) }}</td><td>{{ $ago($row['oldest']) }}</td></tr>
-                    @endforeach
                     @foreach ($byDepartment as $row)
-                        <tr><th scope="row">{{ $row['name'] }} <span class="muted">(department, not claimed)</span></th><td class="num">{{ number_format($row['n']) }}</td><td>{{ $ago($row['oldest']) }}</td></tr>
+                        <tr><th scope="row">{{ $row['name'] }}</th><td class="num">{{ number_format($row['unclaimed']) }}</td><td class="num">{{ number_format($row['held']) }}</td><td class="num">{{ number_format($row['overdue']) }}</td><td class="num">{{ number_format($row['flagged']) }}</td><td>{{ $row['oldest'] ? $ago($row['oldest']) : '' }}</td></tr>
                     @endforeach
                 </tbody>
             </table>

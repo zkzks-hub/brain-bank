@@ -593,6 +593,7 @@ a.stat:hover .stat-note:first-child { text-decoration: underline; }
 }
 .table tbody tr:last-child > * { border-block-end: 0; }
 .table .num { text-align: end; font-variant-numeric: tabular-nums; }
+.table .caption { caption-side: top; padding: var(--space-3) var(--space-4) 0; text-align: start; font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--color-text-muted); }
 
 /* My numbers (profile): rows under "Cards decided" are indented; tight enough for a 320 px phone. */
 .numbers-table th, .numbers-table td { padding: var(--space-2) var(--space-3); }
@@ -647,6 +648,7 @@ a.tile:hover { color: var(--color-text); border-color: var(--color-primary); }
 .order-2 { order: 2; }
 .order-3 { order: 3; }
 .order-4 { order: 4; }
+.order-5 { order: 5; }
 @media (min-width: 75rem) {
     .dash-grid { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
     .dash-col { display: grid; gap: var(--space-5); }
@@ -1035,7 +1037,7 @@ select.input { appearance: auto; }
 .help-sections h3 { font-size: var(--text-xs); font-weight: var(--weight-semibold); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-text-muted); }
 .help-result-title { font-weight: var(--weight-semibold); font-size: var(--text-lg); }
 .help-snippet { margin: 0; font-size: var(--text-sm); color: var(--color-text-muted); overflow-wrap: anywhere; }
-.help-snippet mark, .prose mark { padding-inline: 0.1em; border-radius: 3px; color: var(--color-text); background: var(--color-accent-soft); }
+.help-snippet mark, .prose mark, .preview-mark mark { padding-inline: 0.1em; border-radius: 3px; color: var(--color-text); background: var(--color-accent-soft); }
 .help-result-headings { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; padding: 0; list-style: none; font-size: var(--text-sm); }
 .help-result-headings a { display: inline-flex; align-items: center; gap: var(--space-1); min-block-size: 1.75rem; }
 .help-result-headings .icon { inline-size: 0.875rem; block-size: 0.875rem; }

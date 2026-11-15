@@ -13,6 +13,7 @@ use App\Http\Controllers\Knowledge\FactController as DeskFactController;
 use App\Http\Controllers\Knowledge\FamilyController as DeskFamilyController;
 use App\Http\Controllers\Knowledge\GapController;
 use App\Http\Controllers\Knowledge\QueueController;
+use App\Http\Controllers\Publish\PreviewController;
 use App\Http\Controllers\Publish\PublishController;
 use App\Http\Controllers\Publish\SiteSyncController;
 use App\Http\Controllers\Knowledge\SourceController as DeskSourceController;
@@ -296,6 +297,12 @@ Route::middleware('auth')->controller(PublishController::class)->prefix('publish
     Route::post('/batches/{batch}/roll-back', 'rollBack')->whereNumber('batch')->name('.roll-back');
 });
 
+// The public preview (S9 part 3, CEO desk, docs/DESK.md): what the public advisor may say, from the public copy,
+// for the people who open Publish; one tap keeps a fact internal (anyone who sees it), at most 30 taps a minute.
+Route::middleware('auth')->controller(PreviewController::class)->prefix('publish/preview')->name('publish.preview')->group(function () {
+    Route::get('/', 'index');
+    Route::post('/internal', 'keepInternal')->middleware('throttle:30,1')->name('.internal');
+});
 // Site sync (S9 part 2, docs/SITE-SYNC.md): what the company's site shows, its change batches and their state,
 // for the Super Admin, CEOs and people with W1 or W2; everyone else gets "not found". W1 prepares a full batch.
 Route::middleware('auth')->controller(SiteSyncController::class)->prefix('site-sync')->name('site-sync')->group(function () {
