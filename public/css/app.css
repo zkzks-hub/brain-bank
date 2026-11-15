@@ -800,6 +800,11 @@ select.input { appearance: auto; }
 .input[readonly] { color: var(--color-text-muted); background: var(--color-surface-sunken); }
 .security-block { padding-block-start: var(--space-4); border-block-start: var(--border-width) solid var(--color-border); }
 .security-block h3 { font-size: var(--text-md); }
+/* A list row with an action on the right: the icon stays beside the text. */
+.row-with-action > .cluster { flex: 1; flex-wrap: nowrap; align-items: flex-start; min-inline-size: 0; }
+.row-with-action > .cluster > .icon { flex: none; margin-block-start: 0.125rem; }
+.row-with-action > form { flex: none; }
+.filters .field-number { flex: 0 1 14rem; }
 .change { font-size: var(--text-sm); color: var(--color-text-muted); overflow-wrap: anywhere; }
 .change b { color: var(--color-text); font-weight: var(--weight-semibold); }
 .tiles-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }

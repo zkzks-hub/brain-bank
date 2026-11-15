@@ -38,7 +38,8 @@ The person who installs the connector plugin on a company's WordPress site
 - [Signing in and out](signing-in.md)
 - [Forgotten password](forgotten-password.md)
 - [Two-step verification](two-step-verification.md)
-- [Security page](security-page.md): password, recovery codes, where you are signed in
+- [Trusted browsers](trusted-browsers.md): skip the password and code on your own browser
+- [Security page](security-page.md): password, recovery codes, where you are signed in, trusted browsers
 - [My profile](my-profile.md): your details, your AI settings, asking for a boost
 
 ## Your company (CEO and Super Admin)
@@ -55,6 +56,7 @@ The person who installs the connector plugin on a company's WordPress site
 - [Companies and contracts](companies-and-contracts.md)
 - [Inviting people](inviting-people.md)
 - [Accounts](platform-accounts.md)
+- [Trusted browsers: days and company choice](trusted-browsers.md#for-the-super-admin-how-many-days)
 - [Platform activity log](activity-log.md#the-platform-activity-log)
 
 ## AI (Super Admin)

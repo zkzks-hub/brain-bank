@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Company;
 
 use App\Access\Permissions;
 use App\Auth\SignIn;
+use App\Auth\TrustedBrowsers;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityEntry;
 use App\Models\Department;
@@ -155,8 +156,11 @@ class PeopleController extends Controller
 
         $person->update(['status' => 'disabled']);
         $account = $person->user;
-        $ended = ! $account->is_super_admin && ! $account->memberships()->where('status', 'active')->exists()
-            ? SignIn::endSessions($account) : 0;
+        $last = ! $account->is_super_admin && ! $account->memberships()->where('status', 'active')->exists();
+        $ended = $last ? SignIn::endSessions($account) : 0;
+        if ($last) {
+            TrustedBrowsers::forgetAll($account); // or a trusted browser would sign them in again
+        }
         ActivityEntry::record('membership.disabled', $company, $person, after: array_filter(['account' => $account->email, 'sessions' => $ended]));
 
         return $this->back($person, "{$account->name} can no longer work in {$company->name}.");

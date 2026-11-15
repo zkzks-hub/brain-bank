@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Auth\RecoveryCodes;
 use App\Auth\SignIn;
 use App\Auth\Totp;
+use App\Auth\TrustedBrowsers;
 use App\Models\ActivityEntry;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -16,12 +17,15 @@ use Illuminate\View\View;
  * code from the authenticator app, or one of the recovery codes. The password
  * step leaves [user id, time] in the session; it is good for 5 minutes. Wrong
  * codes count toward the same 15-minute lock as wrong passwords.
+ * "Trust this browser" (App\Auth\TrustedBrowsers) is offered here.
  */
 class TwoStepChallengeController extends Controller
 {
     public function show(Request $request): View|RedirectResponse
     {
-        return $this->pending($request) ? view('auth.two-step') : $this->restart();
+        $user = $this->pending($request);
+
+        return $user ? view('auth.two-step', ['trustDays' => TrustedBrowsers::daysFor($user)]) : $this->restart();
     }
 
     public function store(Request $request): RedirectResponse
@@ -59,6 +63,9 @@ class TwoStepChallengeController extends Controller
         }
 
         SignIn::complete($request, $user, $method);
+        if ($request->boolean('trust')) {
+            TrustedBrowsers::trust($request, $user);
+        }
 
         return redirect()->intended('/');
     }
