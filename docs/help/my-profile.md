@@ -63,9 +63,11 @@ page in [People](people.md).
 ## My points
 
 Your points in this company: **This month** (in your time zone) and **In
-all**. Points follow checked results, not clicks. **See every line** opens
-the list of what earned each point and why a line was taken back. See
-[Points](points.md).
+all**, how many badges you earned, each badge you earned with its date, and
+the **next badge within reach** with how far you are. Points follow checked
+results, not clicks. **See every line and badge** opens every badge with its
+progress, the points by department, and the list of what earned each point
+and why a line was taken back. See [Points and badges](points.md).
 
 ## Weekly email
 

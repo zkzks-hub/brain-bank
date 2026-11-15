@@ -214,11 +214,13 @@ Route::middleware('auth')->group(function () {
     });
 });
 
-// Points (S10 part 1, docs/REWARDS.md): everyone in the company sees their own; the company's CEOs and the
-// Super Admin see every line, change the values and take a line back with a reason.
+// Points and badges (S10, docs/REWARDS.md): everyone in the company sees their own and the department totals; the
+// company's CEOs and the Super Admin see every line and every person, change the values, the badge thresholds and the
+// ranking switch, and take a line back with a reason.
 Route::middleware('auth')->controller(PointsController::class)->prefix('points')->name('points')->group(function () {
     Route::get('/', 'index');
     Route::put('/values', 'values')->name('.values');
+    Route::put('/badges', 'badges')->name('.badges');
     Route::post('/{line}/take-back', 'takeBack')->whereNumber('line')->middleware('throttle:30,1')->name('.take-back');
 });
 

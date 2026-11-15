@@ -1,8 +1,8 @@
-# Points (S10 part 1)
+# Points and badges (S10 parts 1 and 2)
 
-System plan section 15. Points follow checked results, not clicks. Badges, the
-CEO view by person and department and the ranking switch come in part 2; the
-AI chat in part 3.
+System plan sections 6.2 and 15. Points follow checked results, not clicks.
+Part 1 built the points ledger; part 2 the badges, the points by department
+and by person, and the ranking switch. The AI chat follows in part 3.
 
 ## Tables (migration `2026_11_15_001800_create_points_tables`)
 
@@ -57,6 +57,62 @@ entry explicitly (it was the request's user, the same person on every screen).
 - Navigation: **Points** for CEOs and the Super Admin inside a company.
 - Activity log: area **Points** (`rewards.`).
 
+## Badges (part 2, `App\Rewards\Badges`)
+
+Table `user_badges` (migration `2026_11_15_001900_create_user_badges_table`,
+`App\Models\UserBadge`): one row per company, person and badge, unique, so a
+badge is earned once even when two results reach it together. Kept once
+earned; there is no take back for badges (a decision Saad can change).
+
+| Badge | Earned when | Counts |
+|---|---|---|
+| `first_session` First session | `review.session_ended` with `decided > 0`, not on the company's behalf | the session |
+| `family_complete` Family complete (10) | `knowledge.fact_approved` / `_corrected` / `_rejected` on a fact of the family, or `knowledge.facts_bulk_approved` (every family, up to `Badges::FAMILIES`) | the family's current export has facts and none outside approved, corrected or rejected; each person whose name (`facts.reviewed_by`) is on at least `min(threshold, ceil(checked / 4))` of them |
+| `conflict_solver` Conflict solver (25) | an entry that wrote `conflict` points | `Points::standing`: award lines of the rule nobody took back |
+| `gap_hunter` Gap hunter (10) | an entry that wrote `test` points | same, rule `test` |
+| `helper` Helper (20) | an entry that wrote `answered` points | same, rule `answered` |
+| `published` Published 100 | `publish.batch_published`, for the people whose facts the batch published | the person's approved or corrected public facts present in `public_facts` (public database, chunked, stops at the threshold) |
+
+- `Badges::fromEntry` runs from `ActivityEntry::created` after `Points::fromEntry`
+  (three badges count the lines that entry just wrote), in the same
+  transaction. Errors are reported and never stop the action. Only
+  `Points::eligible` people (never the Super Admin).
+- Earning: `insertOrIgnore` the row; only when it was written, the log entry
+  `rewards.badge_earned` (actor `system`, subject the person, `after.badge`
+  and `after.person`), whose id goes into `user_badges.activity_id`. The bell
+  kind `badge` ("I earn a badge", emailed per the person's choice) comes from
+  that entry in `Notices`, link `/points#badges`.
+- A rule set to 0 writes no lines, so its badge cannot be earned; the daily
+  limits slow `gap_hunter` the same way.
+- Settings: thresholds 1 to `Badges::THRESHOLD_MAX` (1,000) and the ranking
+  switch are rows of `points_rules` (`badge_<key>`, `ranking` 0 or 1); PUT
+  `/points/badges` (CEOs and the Super Admin), logged as
+  `rewards.badges_updated` with only what changed. A lower threshold is
+  applied at the next qualifying result (checks use `>=`).
+- `Badges::forPerson`: every badge, earned date or progress (`have`/`need`
+  where it has a count; Published only while not earned, because it reads
+  the public database; `null` when that database is out of reach), and the
+  next within reach (closest to done).
+
+## Team points (part 2, `App\Rewards\Team`)
+
+`Team::for($company, $monthFrom)`: ledger sums per person (this month from
+the viewer's 1st, and in all), memberships active now or with points (people
+who left keep their points in their department), departments (CEOs in the
+group `CEO`), badges per person. Five queries whatever the company's size.
+`Team::ranking` lists active people with points this month, most first,
+equal points share a place, at most `Team::RANKED`.
+
+- `/points`: everyone sees **Points by department**; CEOs and the Super
+  Admin also **By person** (department, then name: not a ranking). The
+  **Ranking this month** only when `ranking` is on, for everyone.
+  **My badges** / **Badges of (person)** when one person is shown.
+- My profile: **My points and badges** with the badges earned and the next
+  within reach. People > person: **Points and badges** for CEOs and the
+  Super Admin. CEO overview (Dashboard): **Points this month** by department
+  (`Overview::for(..., zone:)` takes the viewer's time zone).
+
 ## Tests
 
-`tests/Feature/PointsTest.php` (11) and one in `ReviewTestingTest`.
+`tests/Feature/PointsTest.php` (11), `tests/Feature/BadgesTest.php` (9), and
+one each in `ReviewTestingTest` (points and Gap hunter).

@@ -156,6 +156,8 @@
         'review.test_removed' => 'took a question out of the test set',
         'rewards.values_updated' => 'changed the point values',
         'rewards.points_taken_back' => 'took back points',
+        'rewards.badge_earned' => 'gave a badge',
+        'rewards.badges_updated' => 'changed the badge thresholds or the ranking switch',
     ][$entry->action] ?? $entry->action;
     $labels = ['name' => 'Name', 'slug' => 'Short name', 'plan' => 'Plan', 'starts_on' => 'Starts on', 'ends_on' => 'Ends on',
         'status' => 'Status', 'source' => 'Source', 'contract_ref' => 'Reference', 'notes' => 'Notes',
@@ -185,9 +187,13 @@
         'owner' => 'With', 'why' => 'Why', 'by' => 'By', 'forwards' => 'Forwards', 'asked_for' => 'Asked for', 'due_on' => 'Due',
         'state' => 'State',
         'weekly_email' => 'Weekly email', 'day' => 'Day', 'hour' => 'From', 'timezone' => 'Time zone', 'link' => 'Link',
-        'fast' => 'Decided in under '.\App\Knowledge\Review::FAST_SECONDS.' seconds', 'line' => 'Line', 'rule' => 'For', 'points' => 'Points'];
+        'fast' => 'Decided in under '.\App\Knowledge\Review::FAST_SECONDS.' seconds', 'line' => 'Line', 'rule' => 'For', 'points' => 'Points', 'badge' => 'Badge'];
     if ($entry->action === 'rewards.values_updated') {
         $labels = array_map(fn (array $rule) => $rule[0], \App\Rewards\Points::RULES + \App\Rewards\Points::LIMITS) + $labels;
+    }
+    if ($entry->action === 'rewards.badges_updated') {
+        $labels = array_map(fn (string $key) => \App\Rewards\Badges::name($key, [$key => 'N']).' needs', array_combine(array_keys(\App\Rewards\Badges::BADGES), array_keys(\App\Rewards\Badges::BADGES)))
+            + [\App\Rewards\Badges::RANKING => 'Ranking of people shown to everyone'] + $labels;
     }
     $levels = \App\Models\Membership::LEVELS;
     $show = fn ($value, $field = null) => match (true) {

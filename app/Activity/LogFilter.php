@@ -33,7 +33,7 @@ final class LogFilter
         'review' => ['Review sessions', ['review.']],
         'tasks' => ['Tasks and the open board', ['task.']],
         'discussion' => ['Discussions', ['discussion.']],
-        'rewards' => ['Points', ['rewards.']],
+        'rewards' => ['Points and badges', ['rewards.']],
     ];
 
     private function __construct(

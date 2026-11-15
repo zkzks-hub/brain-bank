@@ -33,7 +33,8 @@ use Illuminate\Support\Collection;
  *
  * Worked out live from the tables in a fixed number of queries, whatever the
  * company's size; nothing is stored. Advisor conversations and handoffs join
- * when the public advisor exists (S11), points with S10.
+ * when the public advisor exists (S11).
+ * - Points by department this month (S10 part 2), with the badges earned.
  */
 final class Overview
 {
@@ -53,10 +54,12 @@ final class Overview
     }
 
     /** @return array<string, mixed> */
-    public static function for(Tenant $company, ?CarbonImmutable $now = null): array
+    public static function for(Tenant $company, ?CarbonImmutable $now = null, string $zone = 'UTC'): array
     {
         $to = $now ?? CarbonImmutable::now();
         $from = $to->subDays(self::DAYS);
+        // Points by department this month (S10 part 2, docs/REWARDS.md "Team points"): the month of the viewer's time zone.
+        $points = \App\Rewards\Team::for($company, $to->setTimezone($zone)->startOfMonth());
 
         return [
             'from' => $from,
@@ -66,6 +69,7 @@ final class Overview
             'waiting' => self::waiting($company),
             'public' => self::published($company, $from, $to),
             'tasks' => Tasks::counts($company),
+            'points' => ['departments' => $points['departments'], 'totals' => $points['totals']],
         ];
     }
 

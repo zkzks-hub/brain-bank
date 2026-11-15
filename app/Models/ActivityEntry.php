@@ -34,6 +34,8 @@ class ActivityEntry extends Model
             \App\Work\Notices::fromEntry($entry);
             // Points are written from the same entries too (docs/REWARDS.md): each one tied to the logged result.
             \App\Rewards\Points::fromEntry($entry);
+            // Badges after the points, since three of them count the points lines this entry wrote.
+            \App\Rewards\Badges::fromEntry($entry);
         });
     }
 
