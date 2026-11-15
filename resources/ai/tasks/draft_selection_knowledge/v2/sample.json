@@ -1,0 +1,6 @@
+{
+  "family": "Mount-On-Metal Tags (sample)",
+  "products": "MT-100 Sample on-metal UHF tag\nMT-200 Sample on-metal UHF tag, long range",
+  "facts": "F1 | MT-100 | Application | Mounting surface: metal | \"Designed for mounting directly on metal surfaces\"\nF2 | MT-100 | Specification | Read range: 6 m | \"Read range up to 6 m on metal (4 W EIRP)\"\nF3 | MT-100 | Specification | Operating temperature: -40 to 85 °C | \"Operating temperature -40 °C to +85 °C\"\nF4 | MT-200 | Specification | IP rating: IP68 | \"IP68 rated housing\"\nF5 | MT-200 | Limit | Not for: autoclave | \"Not suitable for autoclave sterilisation\"",
+  "question": "Where should this family not be offered? (Uses the facts rule out, for example because of a limit, a range or a material.)"
+}

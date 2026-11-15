@@ -85,6 +85,8 @@
         'knowledge.crosscheck_requested' => 'asked to cross-check the facts of a product family again',
         'knowledge.attribute_name_added' => 'added an attribute name to the company\'s list',
         'knowledge.attribute_name_removed' => 'removed an attribute name from the company\'s list',
+        'knowledge.drafting_requested' => 'asked AI to draft the family questions of a product family',
+        'knowledge.cards_built' => 'built the review cards of a product family again',
     ][$entry->action] ?? $entry->action;
     $labels = ['name' => 'Name', 'slug' => 'Short name', 'plan' => 'Plan', 'starts_on' => 'Starts on', 'ends_on' => 'Ends on',
         'status' => 'Status', 'source' => 'Source', 'contract_ref' => 'Reference', 'notes' => 'Notes',
@@ -99,7 +101,8 @@
         'cap' => 'Cap', 'month' => 'Month', 'spent' => 'Spent', 'limit' => $entry->action === 'ai.cap_reached' || $entry->action === 'ai.cap_alert' ? 'Cap' : 'Limit',
         'ceiling' => 'Effort ceiling', 'budget' => 'Monthly budget', 'when_used' => 'When a budget is used', 'until' => 'Until', 'reason' => 'Reason',
         'site_url' => 'Site address', 'secret' => 'Secret', 'family' => 'Family', 'items' => 'Products', 'site_user' => 'Sent by', 'products' => 'Products', 'defects' => 'Defects',
-        'queued' => 'Queued', 'busy' => 'Already in the queue', 'read' => 'Already read', 'sources' => 'Sources', 'same_as' => 'Same as'];
+        'queued' => 'Queued', 'busy' => 'Already in the queue', 'read' => 'Already read', 'sources' => 'Sources', 'same_as' => 'Same as',
+        'questions' => 'Questions', 'changed' => 'Cards changed'];
     $levels = \App\Models\Membership::LEVELS;
     $show = fn ($value, $field = null) => match (true) {
         $value === null || $value === '' || $value === [] => 'empty',

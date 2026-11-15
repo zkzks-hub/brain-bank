@@ -43,7 +43,7 @@ Calls (one line per request, with tokens and cost)
   | Task | What it does | Knowledge |
   |---|---|---|
   | Extract statements | Reads one source, such as a datasheet, and lists what it states about the product, each with its exact quote. | Public |
-  | Draft selection knowledge | Turns approved facts into short guidance on when the product is the right choice and when it is not. | Internal |
+  | Draft selection knowledge | Drafts two to four short answers to one family question (applications, limits, buyers, what customers ask) from the family's facts, each naming the facts it rests on. | Internal |
   | Restate a correction | Rewrites a statement with the correction a reviewer typed, in the same style, without adding anything. | Internal |
   | Split added text | Splits text a reviewer added into separate statements, one fact each. | Internal |
   | Answer a question | Answers a question from the facts it is given only, naming the facts it used, or says what is missing. | Public |

@@ -70,3 +70,21 @@ Schedule::call(fn () => \App\Models\FactCheck::query()->where('status', 'due')
     ->name('crosscheck-resume')
     ->when($ready)
     ->withoutOverlapping(10);
+
+// Family questions waiting for their next try (an AI request failed, the
+// worker stopped) are drafted again every ten minutes (docs/KNOWLEDGE.md, part 3).
+Schedule::call(fn () => \App\Models\Draft::query()->whereIn('status', ['queued', 'running'])
+    ->where(fn ($q) => $q->whereNull('next_at')->orWhere('next_at', '<=', now()))
+    ->distinct()->pluck('tenant_id')->each(fn ($tenant) => \App\Jobs\DraftAnswers::dispatch((int) $tenant)))
+    ->everyTenMinutes()
+    ->name('draft-resume')
+    ->when($ready)
+    ->withoutOverlapping(10);
+
+// Review cards of families whose facts were checked after their cards were
+// last built (the job after a cross-check round was lost) (docs/KNOWLEDGE.md, part 3).
+Schedule::call(fn () => \App\Knowledge\Cards::behind()->each(fn ($tenant) => \App\Jobs\BuildCards::dispatch((int) $tenant)))
+    ->everyTenMinutes()
+    ->name('cards-resume')
+    ->when($ready)
+    ->withoutOverlapping(10);

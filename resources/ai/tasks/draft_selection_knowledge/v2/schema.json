@@ -1,0 +1,21 @@
+{
+  "type": "object",
+  "properties": {
+    "answers": {
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "properties": {
+          "statement": {"type": "string", "minLength": 1, "maxLength": 400},
+          "fact_ids": {"type": "array", "maxItems": 8, "items": {"type": "string"}}
+        },
+        "required": ["statement", "fact_ids"],
+        "additionalProperties": false
+      }
+    },
+    "missing": {"type": ["string", "null"], "maxLength": 300}
+  },
+  "required": ["answers", "missing"],
+  "additionalProperties": false
+}

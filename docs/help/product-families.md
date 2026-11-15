@@ -52,6 +52,10 @@ Three steps, each with its state:
    how many of them have sources that disagree, agree, or only one source.
    **Open the facts** lists them, where sources disagree first. See
    [Facts and the cross-check](facts.md).
+6. **Review cards**: how many cards wait for review (where sources disagree,
+   drafted answers, claims of the product page) and the state of the family
+   questions. **Open the cards** lists them in queue order. See
+   [Review cards and the family questions](review-cards.md).
 
 If a newer export is arriving, a note says so; the page switches to it when it
 is complete. If the latest export failed, the report stays on the last
