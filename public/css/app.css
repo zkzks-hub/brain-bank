@@ -1244,3 +1244,10 @@ select.input { appearance: auto; }
 .ask-sources .source-list { margin-block-start: var(--space-3); }
 .asked-question { overflow-wrap: anywhere; }
 .list.card.ask-list { padding: var(--space-4) var(--space-5); }
+
+/* Website advisor (docs/ADVISOR.md) */
+.field-grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+.advisor-row { flex-wrap: wrap; align-items: flex-start; }
+.advisor-row > .row-main { flex: 1 1 16rem; }
+.advisor-row .row-title { overflow-wrap: anywhere; }
+.advisor-row > .cluster { gap: var(--space-2); }

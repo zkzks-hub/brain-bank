@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Account\SecurityController;
+use App\Http\Controllers\AdvisorController;
 use App\Http\Controllers\AskController;
 use App\Http\Controllers\Account\TwoStepController;
 use App\Http\Controllers\Account\TwoStepMoveController;
@@ -337,6 +338,16 @@ Route::middleware('auth')->controller(SiteSyncController::class)->prefix('site-s
     Route::get('/', 'index');
     Route::get('/batches/{batch}', 'show')->whereNumber('batch')->name('.batch');
     Route::post('/full', 'full')->middleware('throttle:6,1')->name('.full');
+});
+
+// The website advisor (S11 part 1, screen A14, docs/ADVISOR.md): its conversations, the questions it could not
+// answer and its settings, for the Super Admin, CEOs and people with M3; settings: CEOs and the Super Admin.
+Route::middleware('auth')->controller(AdvisorController::class)->prefix('advisor')->name('advisor')->group(function () {
+    Route::get('/', 'index');
+    Route::get('/questions', 'questions')->name('.questions');
+    Route::get('/conversations/{conversation}', 'show')->whereNumber('conversation')->name('.show');
+    Route::get('/settings', 'settings')->name('.settings');
+    Route::put('/settings', 'save')->middleware('throttle:20,1')->name('.save');
 });
 
 // Platform: every account, and the whole activity log. Super Admin only.

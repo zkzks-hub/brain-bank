@@ -161,6 +161,8 @@
         'ask.sent_to_board' => 'sent a question from Ask to the open board',
         'ask.withdrawn' => 'took a question back from the open board',
         'ask.general_changed' => 'changed whether Ask may give answers from outside the knowledge base',
+        'advisor.settings_changed' => 'changed the website advisor\'s settings',
+        'advisor.cap_reached' => 'stopped the website advisor for the rest of the day: a daily limit was reached',
     ][$entry->action] ?? $entry->action;
     $labels = ['name' => 'Name', 'slug' => 'Short name', 'plan' => 'Plan', 'starts_on' => 'Starts on', 'ends_on' => 'Ends on',
         'status' => 'Status', 'source' => 'Source', 'contract_ref' => 'Reference', 'notes' => 'Notes',
@@ -192,6 +194,10 @@
         'weekly_email' => 'Weekly email', 'day' => 'Day', 'hour' => 'From', 'timezone' => 'Time zone', 'link' => 'Link',
         'fast' => 'Decided in under '.\App\Knowledge\Review::FAST_SECONDS.' seconds', 'line' => 'Line', 'rule' => 'For', 'points' => 'Points', 'badge' => 'Badge',
         'general_answers' => 'Answers from outside the knowledge base', 'answers' => 'Answers the question'];
+    if (str_starts_with((string) $entry->action, 'advisor.')) {
+        $labels = ['enabled' => 'Answers on the site'] + array_map(fn (array $limit) => $limit[3], \App\Advisor\Settings::LIMITS)
+            + ['cap' => 'Limit', 'limit' => 'Limit', 'used' => 'Used'] + $labels;
+    }
     if ($entry->action === 'rewards.values_updated') {
         $labels = array_map(fn (array $rule) => $rule[0], \App\Rewards\Points::RULES + \App\Rewards\Points::LIMITS) + $labels;
     }
