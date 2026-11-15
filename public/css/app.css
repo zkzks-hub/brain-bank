@@ -938,6 +938,8 @@ select.input { appearance: auto; }
 .usage-grid { display: grid; gap: var(--space-5); }
 @media (min-width: 72rem) { .usage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
 .cap-input { max-inline-size: 9rem; }
+/* A row header's explanation reads as plain text (point values) */
+.table tbody th .row-meta { font-weight: var(--weight-regular); }
 .cap-state { display: grid; gap: var(--space-1); min-inline-size: 9rem; }
 
 /* Product families and the defect report (S4 part 3) */
