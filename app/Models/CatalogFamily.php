@@ -14,11 +14,13 @@ class CatalogFamily extends Model
 {
     public const CHECK_STATUSES = ['queued' => 'Waiting to be checked', 'running' => 'Being checked', 'done' => 'Checked', 'failed' => 'Check failed'];
 
+    public const SOURCES_STATUSES = ['queued' => 'Waiting to list the sources', 'running' => 'Listing the sources', 'done' => 'Sources listed', 'failed' => 'Listing the sources failed'];
+
     protected $guarded = ['id'];
 
     protected function casts(): array
     {
-        return ['checked_at' => 'datetime', 'defect_counts' => 'array', 'defects' => 'integer', 'products_with_defects' => 'integer'];
+        return ['checked_at' => 'datetime', 'sources_at' => 'datetime', 'defect_counts' => 'array', 'defects' => 'integer', 'products_with_defects' => 'integer'];
     }
 
     public function tenant(): BelongsTo
@@ -49,7 +51,8 @@ class CatalogFamily extends Model
     public static function completed(CatalogExport $export): self
     {
         $family = static::started($export);
-        $family->forceFill(['current_export_id' => $export->id, 'check_status' => 'queued', 'check_error' => null])->save();
+        $family->forceFill(['current_export_id' => $export->id, 'check_status' => 'queued', 'check_error' => null,
+            'sources_status' => 'queued', 'sources_error' => null])->save();
 
         return $family;
     }

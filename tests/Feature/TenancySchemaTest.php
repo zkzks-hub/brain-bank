@@ -14,7 +14,8 @@ class TenancySchemaTest extends TestCase
     public function test_tenant_owned_tables_carry_tenant_id_and_their_indexes_start_with_it(): void
     {
         foreach (['subscriptions', 'memberships', 'departments', 'activity_log', 'site_connectors', 'connector_nonces',
-            'catalog_exports', 'catalog_export_chunks', 'catalog_items', 'catalog_item_bodies', 'catalog_families', 'catalog_defects'] as $table) {
+            'catalog_exports', 'catalog_export_chunks', 'catalog_items', 'catalog_item_bodies', 'catalog_families', 'catalog_defects',
+            'source_hosts', 'catalog_sources', 'catalog_snapshots'] as $table) {
             $this->assertTrue(Schema::hasColumn($table, 'tenant_id'), "{$table}.tenant_id");
 
             foreach (Schema::getIndexes($table) as $index) {

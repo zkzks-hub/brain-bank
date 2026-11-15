@@ -74,9 +74,36 @@
                 @endif
             </span>
         </li>
-        <li>
+        @php
+            $sourcesTotal = array_sum($sources);
+            $listing = in_array($family->sources_status, ['queued', 'running'], true);
+            $listed = $family->sources_status === 'done' && $family->sources_export_id === $family->current_export_id;
+        @endphp
+        <li class="{{ $listed && $sourcesTotal > 0 && ($sources['stored'] ?? 0) === $sourcesTotal - ($sources['blocked'] ?? 0) ? 'step-done' : '' }}">
             <span class="step-title">3. Snapshots of the sources</span>
-            <span class="row-meta">Product page, datasheet and manufacturer page, stored with their date. Not started.</span>
+            <span class="row-meta">
+                @if ($family->sources_status === 'failed')
+                    Listing the sources stopped: {{ $family->sources_error }}
+                @elseif ($listing)
+                    {{ \App\Models\CatalogFamily::SOURCES_STATUSES[$family->sources_status] }}. Product page, datasheets and manufacturer pages appear within a minute or two.
+                @elseif (! $export)
+                    Product page, datasheets and manufacturer pages, stored with their date, once the export is complete.
+                @elseif ($sourcesTotal === 0)
+                    {{ $listed ? 'No sources found in this export.' : 'Not listed yet for this export.' }}
+                @else
+                    {{ number_format($sources['stored'] ?? 0) }} of {{ number_format($sourcesTotal) }} stored{{ ($sources['waiting'] ?? 0) ? ', '.number_format($sources['waiting']).' waiting' : '' }}{{ ($sources['failed'] ?? 0) ? ', '.number_format($sources['failed']).' failed' : '' }}{{ ($sources['blocked'] ?? 0) ? ', '.number_format($sources['blocked']).' not on the allowed list' : '' }}.
+                    @if ($family->sources_at)Listed {{ $family->sources_at->format('j M Y, H:i') }} UTC.@endif
+                @endif
+                @if ($export)
+                    <a href="{{ route('platform.companies.sources', [$company, 'family' => $family->id]) }}">Open the sources</a>
+                @endif
+            </span>
+            @if ($export && ! $listing)
+                <form method="post" action="{{ route('platform.companies.families.sources', [$company, $family->id]) }}">
+                    @csrf
+                    <button type="submit" class="btn btn-sm btn-ghost"><x-icon name="undo" />List again</button>
+                </form>
+            @endif
         </li>
     </ol>
 </section>

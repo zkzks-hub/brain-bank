@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Connector;
 
 use App\Http\Controllers\Controller;
 use App\Jobs\CheckFamily;
+use App\Jobs\FindSources;
 use App\Models\ActivityEntry;
 use App\Models\CatalogExport;
 use App\Models\CatalogExportChunk;
@@ -232,7 +233,10 @@ class ExportController extends Controller
                 'family' => $export->family_name, 'items' => $export->items_received, 'site_user' => $export->site_user,
             ], kind: 'connector');
             // The family now reads this export; its defect report is made by the queue.
-            CheckFamily::dispatch(CatalogFamily::completed($export)->id)->afterCommit();
+            $family = CatalogFamily::completed($export);
+            CheckFamily::dispatch($family->id)->afterCommit();
+            // Then its sources are listed and the outside ones fetched (docs/CATALOG.md).
+            FindSources::dispatch($family->id)->afterCommit();
 
             return response()->json($this->state($export));
         });
