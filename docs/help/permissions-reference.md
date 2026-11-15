@@ -67,7 +67,7 @@ Which review cards reach this person.
 |---|---|:-:|
 | M1 | See my department's activity | ✓ |
 | M2 | See all activity | ✓ |
-| M3 | See advisor conversations and leads | |
+| M3 | See advisor conversations and leads (the [website advisor](website-advisor.md)) | ✓ |
 | M4 | Export data (today: the activity log as CSV) | ✓ |
 
 ## Collaboration

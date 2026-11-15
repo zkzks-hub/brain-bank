@@ -136,7 +136,7 @@ Until then questions wait for AI.
 You can read every test question and answer inside a company, but not ask or
 rate: the questions come from the company's own people.
 
-This task is separate from **Answer a question**, which the public advisor
-will use with public facts only. The test set made here is what the advisor's
-model must pass.
+This task is separate from **Answer on the website**, which the
+[website advisor](website-advisor.md) uses with public facts only. The test
+set made here is what the advisor's model must pass.
 <!-- /only -->

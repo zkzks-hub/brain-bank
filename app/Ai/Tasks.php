@@ -67,6 +67,12 @@ final class Tasks
             'data' => 'internal', 'version' => 'v1', 'inputs' => ['conversation', 'question'], 'max_output_tokens' => 2000, 'effort' => 'light',
             'personal' => true,
         ],
+        // The public advisor (docs/ADVISOR.md): reads the public copy and a visitor's words only, on the system routing.
+        'advisor_answer' => [
+            'label' => 'Answer on the website',
+            'about' => 'Answers a visitor\'s question on the company\'s website from the published product information only, each sentence naming its facts, and says when a colleague should take over.',
+            'data' => 'public', 'version' => 'v1', 'inputs' => ['company', 'families', 'conversation', 'question', 'products', 'facts'], 'max_output_tokens' => 1500, 'effort' => 'light',
+        ],
     ];
 
     public static function exists(string $task): bool

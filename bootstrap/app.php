@@ -25,8 +25,12 @@ $app = Application::configure(basePath: dirname(__DIR__))
         web: __DIR__.'/../routes/web.php',
         api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
-        // The client site's connector: signed requests, no session (docs/CONNECTOR.md).
-        then: fn () => Route::prefix('api/connector')->middleware('connector')->group(__DIR__.'/../routes/connector.php'),
+        // The client site's connector: signed requests, no session (docs/CONNECTOR.md),
+        // and the public advisor the site relays its visitors' questions to (docs/ADVISOR.md).
+        then: function () {
+            Route::prefix('api/connector/advisor')->middleware('advisor')->group(__DIR__.'/../routes/advisor.php');
+            Route::prefix('api/connector')->middleware('connector')->group(__DIR__.'/../routes/connector.php');
+        },
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // Every response, including errors and redirects.
@@ -65,6 +69,8 @@ $app = Application::configure(basePath: dirname(__DIR__))
 
         // Requests from a client site: rate limited per address, then the signature.
         $middleware->group('connector', ['throttle:connector', VerifyConnectorSignature::class, SubstituteBindings::class]);
+        // Visitor questions relayed by a site: their own, larger rate limit, then the same signature.
+        $middleware->group('advisor', ['throttle:advisor', VerifyConnectorSignature::class, SubstituteBindings::class]);
         // Catalog fields are kept exactly as the site sent them: no trimming, '' stays ''.
         $connector = fn (Request $request) => $request->is('api/connector/*');
         $middleware->trimStrings(except: [$connector]);
