@@ -11,6 +11,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['name', 'slug', 'status'])]
 class Tenant extends Model
 {
+    /** Column defaults, so a new instance reads the same before and after it is saved. */
+    protected $attributes = ['trusted_browsers' => true];
+
+    protected function casts(): array
+    {
+        return ['trusted_browsers' => 'boolean'];
+    }
+
     public function subscriptions(): HasMany
     {
         return $this->hasMany(Subscription::class);

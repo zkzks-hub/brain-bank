@@ -85,6 +85,7 @@ class CompanyController extends Controller
             'peopleCount' => $company->memberships()->count(),
             'invitations' => $company->invitations()->open()->orderBy('expires_at')->limit(50)->get(),
             'activity' => ActivityEntry::query()->where('tenant_id', $company->id)->with('user')->orderByDesc('id')->limit(20)->get(),
+            'trustDays' => \App\Auth\TrustedBrowsers::platformDays(),
             'aiProviders' => AiProvider::query()->where('active', true)->orderBy('name')->get(),
             'aiConsents' => AiConsent::query()->where('tenant_id', $company->id)->pluck('ai_provider_id')->map(fn ($id) => (int) $id)->all(),
             'connector' => \App\Models\SiteConnector::query()->where('tenant_id', $company->id)->first(),

@@ -11,6 +11,29 @@
     </div>
 </div>
 
+@php($trustErrors = $errors->getBag('trust'))
+<form class="card stack" method="post" action="{{ route('platform.trusted-browsers') }}" novalidate aria-labelledby="trust-title">
+    @csrf
+    @method('put')
+    <div class="card-head">
+        <h2 id="trust-title">Trusted browsers</h2>
+        <span class="muted">{{ $trustedCount }} trusted now</span>
+    </div>
+    <p class="muted measure">After the two-step code, people can trust their browser: it then signs them in by itself, without the password or a code, for this many days. 0 turns it off and forgets every trusted browser. A shorter limit applies at once. A company can also turn it off on its page.</p>
+    <div class="filters">
+        <div class="field field-number">
+            <label class="label" for="trust-days">Days a browser stays trusted</label>
+            <input class="input" id="trust-days" name="days" type="number" inputmode="numeric" min="0" max="{{ \App\Auth\TrustedBrowsers::MAX_DAYS }}" step="1" required
+                   value="{{ old('days', $trustDays) }}" aria-describedby="trust-days-hint @if ($trustErrors->has('days')) trust-days-error @endif" @if ($trustErrors->has('days')) aria-invalid="true" @endif>
+            <p class="hint" id="trust-days-hint">0 to {{ \App\Auth\TrustedBrowsers::MAX_DAYS }}. Default {{ \App\Auth\TrustedBrowsers::DEFAULT_DAYS }}.</p>
+            @if ($trustErrors->has('days'))
+                <p class="field-error" id="trust-days-error"><x-icon name="alert-circle" />{{ $trustErrors->first('days') }}</p>
+            @endif
+        </div>
+        <div class="form-actions"><button type="submit" class="btn btn-secondary">Save</button></div>
+    </div>
+</form>
+
 <form class="card filters" method="get" action="{{ route('platform.accounts') }}" role="search" aria-label="Find accounts">
     <div class="field field-wide">
         <label class="label" for="f-q">Name or email</label>

@@ -46,6 +46,11 @@ After your password, enter the 6-digit code the app shows for Brain Bank and
 press **Continue**. Codes change every 30 seconds; use the newest one. Each
 code works only once.
 
+On your own computer or phone, tick **Trust this browser** before
+**Continue** and that browser stops asking for the password and code for a
+while. See [Trusted browsers](trusted-browsers.md). Turning two-step
+verification off, or a reset by the Super Admin, forgets every trusted browser.
+
 If codes keep failing, check that your phone sets its date and time
 automatically. Brain Bank accepts a code from 30 seconds before or after, so a
 phone clock that is off by more than that gives wrong codes.

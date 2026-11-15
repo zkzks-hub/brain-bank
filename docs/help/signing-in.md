@@ -18,6 +18,9 @@ screens: [login, sign-in, two-step.challenge, two-step.verify, sign-out]
    code. Open your authenticator app, enter the 6-digit code for Brain Bank and
    press **Continue**. You can enter one of your recovery codes instead. You
    have 5 minutes for this step; after that, sign in again.
+5. On your own computer or phone you can tick **Trust this browser** before
+   **Continue**. That browser then signs you in by itself, without the
+   password or the code. See [Trusted browsers](trusted-browsers.md).
 
 ## When sign-in fails
 
@@ -43,13 +46,23 @@ A session ends on its own, even if you keep working:
 You then see "Your session has ended. Sign in again." The **Security** page
 shows when your current session started.
 
+A [trusted browser](trusted-browsers.md) is the exception: it stays signed in
+while it is trusted, and when its session ends (for example after a long time
+without use) it signs you in again by itself.
+
 Your session also ends at once when:
 
 - you change your password on another device, or reset it;
 - you press **Sign out everywhere else** on another device;
+- the browser was trusted and its trust ended (see
+  [When trust ends](trusted-browsers.md#when-trust-ends));
 - your account is disabled, or your access to your only company is disabled.
 
 ## Sign out
 
 Open the account menu (your initials, top right) and choose **Sign out**. On a
 shared computer, always sign out when you finish.
+
+Signing out on a trusted browser also stops trusting it: the next sign-in on
+that browser asks for your password and code. If you want it to keep signing
+you in, close the tab instead of signing out.

@@ -30,8 +30,8 @@ and the last sign-in.
 
 ## Disable or enable an account
 
-**Disable the account** stops sign-in everywhere and ends open sessions and
-password links at once. Nothing is deleted: history and approvals keep the
+**Disable the account** stops sign-in everywhere and ends open sessions,
+password links and [trusted browsers](trusted-browsers.md) at once. Nothing is deleted: history and approvals keep the
 name. **Enable the account** lets the person sign in again.
 
 To stop someone in **one company only**, use their person page in that company
@@ -40,8 +40,15 @@ instead. See [People](people.md#disable-or-enable-access).
 ## Reset two-step verification
 
 For a person who lost their phone and has no recovery codes left: press
-**Reset two-step verification**. Their two-step verification is turned off. If
+**Reset two-step verification**. Their two-step verification is turned off,
+their sessions end and their trusted browsers are forgotten. If
 their role needs it, they set it up again at their next sign-in. Confirm who is
 asking before you do this, for example by phone.
 
 Your own two-step verification is changed on your own Security page.
+
+## Trusted browsers
+
+The **Trusted browsers** box at the top of Accounts sets how many days a
+browser can stay trusted (0 to 90, 30 by default; 0 turns it off). See
+[Trusted browsers](trusted-browsers.md#for-the-super-admin-how-many-days).

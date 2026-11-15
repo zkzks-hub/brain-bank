@@ -19,7 +19,8 @@ use Illuminate\Support\Facades\RateLimiter;
  *   lockouts email the Super Admin);
  * - a session lasts 12 hours for accounts that need two-step verification and
  *   14 days for members, counted from sign-in;
- * - sessions are rows in the sessions table, so they can be listed and ended.
+ * - sessions are rows in the sessions table, so they can be listed and ended;
+ * - a trusted browser signs in by itself and skips the code (TrustedBrowsers).
  */
 final class SignIn
 {
@@ -80,7 +81,7 @@ final class SignIn
     /** Sign the person in on this request: a new session id, the sign-in time, the log entry. */
     public static function complete(Request $request, User $user, string $method = 'password'): void
     {
-        $request->session()->forget(self::PENDING);
+        $request->session()->forget([self::PENDING, TrustedBrowsers::SESSION]);
         Auth::login($user);
         $request->session()->regenerate();
         $request->session()->put(self::SIGNED_IN_AT, now()->getTimestamp());

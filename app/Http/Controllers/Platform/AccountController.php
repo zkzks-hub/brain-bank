@@ -35,6 +35,8 @@ class AccountController extends Controller
             'active' => 'accounts',
             'accounts' => $accounts,
             'filters' => ['status' => $status, 'q' => $search],
+            'trustDays' => \App\Auth\TrustedBrowsers::platformDays(),
+            'trustedCount' => \App\Models\TrustedBrowser::query()->live()->count(),
         ]);
     }
 

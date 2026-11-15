@@ -96,6 +96,26 @@ system plan.
   The Security page lists them and signs out everywhere else. Disabling an
   account deletes its sessions and password links, and the guard signs it out
   on its next request.
+- **Trusted browsers** (`App\Auth\TrustedBrowsers`, table `trusted_browsers`).
+  After the code, "Trust this browser" stores a row and an httpOnly cookie
+  `brain_bank_trusted` (encrypted with APP_KEY like every cookie, Secure as the
+  session cookie, SameSite=Lax) holding `selector|key`; only sha256(key) is kept.
+  A guest page load (GET/HEAD, not invitation or password links) with a valid
+  cookie is signed in (`TrustedBrowserSignIn` middleware, logged as
+  `access.signed_in` with "trusted browser") and the key is replaced
+  (compare-and-swap; the old key works 60 s for parallel tabs). An older key
+  means a copied cookie: the row is deleted and `access.trusted_browser_reused`
+  logged. The session keeps the row id; `AccountGuard` skips the 12 h / 14 d
+  limit for it but signs it out as soon as the row is gone or expired. Trust
+  is absolute from creation (not sliding), at most 10 per account. Forgotten
+  on: sign-out on that browser, Forget / Forget all, "Sign out everywhere
+  else" (all but this browser), last company access disabled, any change of password or
+  two-step secret and account disabled (`User::booted`), platform days set to 0
+  or lowered (`Setting` `sign_in.trusted_browser_days`, default 30, 0..90),
+  company switch `tenants.trusted_browsers` off. Needs two-step on; a person in
+  several companies needs all of them to allow it. The per-email sign-in lock
+  does not apply to trusted browsers (it guards passwords, and anyone can set
+  it off), so a lockout cannot sign the owner out of their own browser.
 
 ## People, departments and permissions (S2 part 3, built)
 

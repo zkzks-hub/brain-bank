@@ -4,6 +4,7 @@ use App\Http\Middleware\AccountGuard;
 use App\Http\Middleware\EnsureSuperAdmin;
 use App\Http\Middleware\ResolveWorkspace;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\TrustedBrowserSignIn;
 use App\Http\Middleware\VerifyConnectorSignature;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -42,7 +43,10 @@ $app = Application::configure(basePath: dirname(__DIR__))
         // without a running contract are stopped here (docs/TENANCY.md).
         // Before that: disabled accounts and ended sessions are signed out, and
         // accounts that need two-step verification are sent to set it up.
-        $middleware->web(append: [AccountGuard::class, ResolveWorkspace::class]);
+        // First of all, a trusted browser signs its guest in (App\Auth\TrustedBrowsers).
+        $middleware->web(append: [TrustedBrowserSignIn::class, AccountGuard::class, ResolveWorkspace::class]);
+        // ...before the "auth" route middleware, so a link to any page opens that page.
+        $middleware->prependToPriorityList(\Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class, TrustedBrowserSignIn::class);
         $middleware->api(append: [AccountGuard::class, ResolveWorkspace::class]);
 
         $middleware->alias(['super-admin' => EnsureSuperAdmin::class]);
