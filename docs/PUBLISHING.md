@@ -8,7 +8,7 @@ S9 is built in three parts:
 
 1. **This part:** policy table, publish batches, the public database, roll back, withdrawals.
 2. Site sync (docs/SITE-SYNC.md): change batches pulled by the connector, apply and undo on the site (A13, W1, W2).
-3. CEO desk screens: overview, public preview with one-tap keep internal, tasks view (C).
+3. CEO desk screens (docs/DESK.md): overview, public preview with one-tap keep internal, tasks view (C).
 
 Boosts (plan 8.7) were built in S3 part 4.
 

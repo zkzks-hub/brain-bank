@@ -20,6 +20,10 @@ Open **Publish** in the side menu (on a phone: in the account menu). It is
 there for CEOs and for people with the switches "Make a fact public" (K3),
 "Prepare publish batches" (K4) or "Sign publish batches" (K5).
 
+Publish has three parts: **Batches**, the [public preview](public-preview.md)
+(what customers can be told now, with one tap to keep a fact internal) and the
+**Policy table**.
+
 ## When a fact reaches the public copy
 
 All of these must be true:

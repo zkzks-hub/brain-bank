@@ -16,6 +16,8 @@
     </div>
 </div>
 
+@include('publish._subnav', ['here' => 'policy'])
+
 @if ($errors->has('rules'))
     <div class="alert alert-error" role="alert"><x-icon name="alert-circle" /><span>{{ $errors->first('rules') }}</span></div>
 @endif

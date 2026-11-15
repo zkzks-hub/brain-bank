@@ -22,6 +22,8 @@
     @endif
 </div>
 
+@include('publish._subnav', ['here' => 'index'])
+
 @if ($errors->any())
     <div class="alert alert-error" role="alert"><x-icon name="alert-circle" /><span>{{ $errors->first() }}</span></div>
 @endif
