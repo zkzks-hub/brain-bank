@@ -39,6 +39,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\Review\AddController as ReviewAddController;
 use App\Http\Controllers\Review\FamilyController as ReviewFamilyController;
+use App\Http\Controllers\Review\TestController as ReviewTestController;
 use App\Http\Controllers\SignInController;
 use App\Http\Controllers\ThemeController;
 use App\Http\Controllers\TwoStepChallengeController;
@@ -118,6 +119,20 @@ Route::middleware('auth')->prefix('review')->name('review.')->group(function () 
     Route::post('/added/{addition}/send', [ReviewAddController::class, 'send'])->whereNumber('addition')->name('added.send');
     Route::post('/added/{addition}/discard', [ReviewAddController::class, 'discard'])->whereNumber('addition')->name('added.discard');
     Route::post('/added/{addition}/again', [ReviewAddController::class, 'again'])->whereNumber('addition')->name('added.again');
+});
+
+// The review app, part 3 (S7, B6): Test. People with R3 ask a customer question about a family, see the
+// answer from what the company checked, with its sources, and rate it; the Super Admin inside the
+// company looks. Rating and trying again: the person who asked that answer. Anything else: "not found".
+Route::middleware('auth')->prefix('review')->name('review.')->controller(ReviewTestController::class)->group(function () {
+    Route::get('/families/{family}/test', 'create')->whereNumber('family')->name('test');
+    Route::post('/families/{family}/test', 'store')->whereNumber('family')->name('test.store');
+    Route::get('/tests', 'index')->name('tests');
+    Route::get('/tests/{case}', 'show')->whereNumber('case')->name('tests.show');
+    Route::post('/tests/{case}/again', 'again')->whereNumber('case')->name('tests.again');
+    Route::post('/tests/{case}/remove', 'remove')->whereNumber('case')->name('tests.remove');
+    Route::post('/answers/{run}/rate', 'rate')->whereNumber('run')->name('answers.rate');
+    Route::post('/answers/{run}/retry', 'retry')->whereNumber('run')->name('answers.retry');
 });
 
 // Switch the company you work in (members), or open one (Super Admin).

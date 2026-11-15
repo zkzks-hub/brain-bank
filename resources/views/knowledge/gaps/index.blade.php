@@ -12,7 +12,9 @@
         'question' => 'a family question the facts cannot answer yet',
         'no_source' => 'no source says it any more',
         'no_datasheet' => 'no stored datasheet backs the specs',
+        'test' => 'a colleague rated a test answer wrong or incomplete',
     ];
+    $canSeeTests = \App\Knowledge\Testing::canSee(auth()->user(), $company);
 @endphp
 <div class="page-head">
     <div class="stack-sm">
@@ -58,6 +60,7 @@
                         <th scope="col" class="num">Questions</th>
                         <th scope="col" class="num">No source left</th>
                         <th scope="col" class="num">No datasheet</th>
+                        <th scope="col" class="num">Test questions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -67,6 +70,7 @@
                             <td class="num">{{ number_format($row['question'] ?? 0) }}</td>
                             <td class="num">{{ number_format($row['no_source'] ?? 0) }}</td>
                             <td class="num">{{ number_format($row['no_datasheet'] ?? 0) }}</td>
+                            <td class="num">{{ number_format($row['test'] ?? 0) }}</td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -136,6 +140,12 @@
                                     {{ \App\Knowledge\Questions::text((string) $gap->question) }}
                                 @elseif ($gap->kind === 'no_source')
                                     <a href="{{ route('knowledge.facts.show', $gap->fact_id) }}">{{ $gap->detail }}</a>
+                                @elseif ($gap->kind === 'test')
+                                    @if ($canSeeTests && $gap->test_case_id)
+                                        <a href="{{ route('review.tests.show', $gap->test_case_id) }}">{{ $gap->detail }}</a>
+                                    @else
+                                        {{ $gap->detail }}
+                                    @endif
                                 @else
                                     {{ $p?->title ?: '#'.$gap->site_id }}{{ $p?->sku ? ' ('.$p->sku.')' : '' }}
                                 @endif
@@ -145,6 +155,8 @@
                                     <strong>Missing:</strong> {{ $gap->detail }}
                                 @elseif ($gap->kind === 'no_source')
                                     {{ $p?->title ?: '#'.$gap->site_id }}{{ $p?->sku ? ' ('.$p->sku.')' : '' }}
+                                @elseif ($gap->kind === 'test')
+                                    {{ $gap->site_id ? ($p?->title ?: '#'.$gap->site_id).($p?->sku ? ' ('.$p->sku.')' : '') : 'The whole family' }}
                                 @else
                                     {{ $gap->detail }}
                                 @endif
@@ -155,6 +167,8 @@
                                     the drafted answers of <a href="{{ route('knowledge.families.cards', $gap->catalog_family_id) }}">{{ $family }}</a> (topic {{ \App\Knowledge\Questions::topic((string) $gap->question) }})
                                 @elseif ($gap->kind === 'no_source')
                                     the cross-check of <a href="{{ route('knowledge.families.show', $gap->catalog_family_id) }}">{{ $family }}</a>
+                                @elseif ($gap->kind === 'test')
+                                    a test of the advisor on <a href="{{ route('knowledge.families.show', $gap->catalog_family_id) }}">{{ $family }}</a>
                                 @else
                                     the sources of <a href="{{ route('knowledge.sources', ['family' => $gap->catalog_family_id, 'kind' => 'datasheet']) }}">{{ $family }}</a>
                                 @endif

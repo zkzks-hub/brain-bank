@@ -1137,3 +1137,22 @@ select.input { appearance: auto; }
 .char-count { font-variant-numeric: tabular-nums; }
 .split-fieldset { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
 .split-body > .chip { justify-self: start; }
+
+/* Test (review app, part 3): the customer's question, the answer with numbered citations, its sources. */
+.test-question { margin: 0; font-size: var(--text-lg); overflow-wrap: anywhere; }
+.test-answer p { margin: 0; overflow-wrap: anywhere; }
+.test-note { margin: 0; padding: var(--space-2) var(--space-3); background: var(--color-surface-sunken); border-radius: var(--radius-md); overflow-wrap: anywhere; }
+.cite {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-inline-size: 1.5rem; min-block-size: 1.5rem; padding: 0 var(--space-1); margin-inline-start: 0.125rem;
+    font-size: var(--text-sm); font-weight: var(--weight-semibold); line-height: 1; text-decoration: none; vertical-align: 0.1em;
+    color: var(--color-on-primary-soft); background: var(--color-primary-soft); border-radius: 999px;
+}
+.cite:hover { text-decoration: underline; }
+.source-list { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.source-list > li { overflow-wrap: anywhere; scroll-margin-block-start: var(--space-6); }
+.source-list > li:target { border-color: var(--color-primary); }
+.source-number {
+    display: inline-flex; align-items: center; justify-content: center; inline-size: 1.75rem; block-size: 1.75rem;
+    font-weight: var(--weight-semibold); color: var(--color-on-primary-soft); background: var(--color-primary-soft); border-radius: 50%;
+}

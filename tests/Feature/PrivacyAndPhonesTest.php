@@ -131,10 +131,11 @@ class PrivacyAndPhonesTest extends TestCase
         $company = $this->company();
         $html = $this->actingAs($this->ceo($company))->get('/')->assertOk()->getContent();
 
-        $this->assertSame(['Dashboard', 'Families', 'Activity', 'People', 'Facts'], $this->tabs($html));
+        // A CEO holds R3 (test the advisor), so Review is one of the five (review app, part 3).
+        $this->assertSame(['Dashboard', 'Review', 'Families', 'Activity', 'People'], $this->tabs($html));
         $this->assertStringNotContainsString('<span class="tab" aria-disabled="true">', $html, 'no "Soon" places on phones');
         $this->assertContains('Boosts', $this->accountMenu($html));
-        $this->assertStringNotContainsString('<span class="nav-soon">Soon</span>', $html, 'a CEO without R1 has no Review item, not a planned one');
+        $this->assertStringNotContainsString('<span class="nav-soon">Soon</span>', $html, 'no planned items');
     }
 
     public function test_a_member_gets_no_boosts_and_no_planned_tabs(): void

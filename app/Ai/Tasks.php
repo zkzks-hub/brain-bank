@@ -49,6 +49,12 @@ final class Tasks
             'data' => 'public', 'version' => 'v1', 'inputs' => ['question', 'facts'], 'max_output_tokens' => 3000, 'effort' => 'standard',
             'personal' => true,
         ],
+        'test_answer' => [
+            'label' => 'Answer a test question',
+            'about' => 'Answers a customer question a person of the company asks to test what the advisor would say, from the family\'s checked specifications and answers only, each sentence naming its sources.',
+            'data' => 'internal', 'version' => 'v1', 'inputs' => ['family', 'about', 'question', 'sources'], 'max_output_tokens' => 2500, 'effort' => 'standard',
+            'personal' => true,
+        ],
     ];
 
     public static function exists(string $task): bool
