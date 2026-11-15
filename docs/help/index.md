@@ -4,7 +4,7 @@ summary: Start here. Find the pages for your role and for each screen.
 audience: [everyone]
 section: start
 order: 0
-screens: []
+screens: [help, help.show]
 ---
 
 # Brain Bank Help

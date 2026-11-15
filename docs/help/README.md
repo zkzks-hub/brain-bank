@@ -68,50 +68,43 @@ when:
 A pull request that changes what a screen does should update its page in the
 same pull request.
 
-## Wiring it into the app (proposal, not built)
+## How the app shows it
 
-The smallest version that fits the rest of Brain Bank (server-rendered, no
-JavaScript, strict CSP):
+Help is server-rendered, with no scripts, under the strict CSP.
 
-1. **Routes.** `GET /help` (index) and `GET /help/{page}` for signed-in users,
-   in `routes/web.php`. The page name must match `^[a-z0-9-]+$` and an existing
-   file, or 404.
-2. **Controller** `HelpController` reads `docs/help/{page}.md`, splits the
-   header from the body and renders the body with Laravel's own Markdown
-   (`Str::markdown()`, GitHub-flavoured, already installed), with raw HTML
-   stripped (`html_input: strip`, `allow_unsafe_links: false`) and the heading
-   permalink extension so anchors work. Links ending in `.md` are rewritten to
-   `/help/...`. Tables are wrapped in `.table-wrap` so phones do not scroll
-   sideways. The parsed pages are cached and the cache is keyed by the deployed
-   version, so a deploy refreshes it.
-3. **Who sees what.** A page is listed when its audience has `everyone` or the
-   viewer's role in the current workspace (`member` or `ceo`), and always for
-   the Super Admin. A page outside your audience answers 404, like the rest of
-   the app. `site-admin` pages are listed for the Super Admin and can be sent
-   to a site administrator as a file.
-4. **Guests.** The account pages a person needs before signing in
-   (`signing-in`, `forgotten-password`, `two-step-verification`,
-   `joining-by-invitation`) are also open to guests at `/help/{page}`, with a
-   **Help** link under the sign-in form. Nothing else is public.
-5. **Help for this screen.** The app shell builds a map from each page's
-   `screens` to the page (first by section, then order). Every page head gets a
-   small **Help** link (icon `info`) to the page for the current route name,
-   when there is one. When a route appears on two pages (for example the
-   home route, which is the sign-in page for guests and the dashboard when
-   signed in), the guest case picks the `account` page.
-6. **Navigation.** A **Help** item in the account menu, and on the help pages
-   a list of the viewer's pages by section (a side list on wide screens, a
-   `<details>` menu on phones), with `aria-current` on the open page.
-7. **Search.** `GET /help?q=` matches titles, summaries and headings on the
-   server; no script needed.
-8. **Look.** One `.prose` block in `app.css` for headings, lists, tables, code
-   and the arrow diagrams, using the existing tokens (light and dark).
-9. **Tests.** Feature tests for the routes (signed in, guest, audience 404,
-   unknown page 404, `.md` link rewriting, no raw HTML passes through, the
-   contextual link appears on a screen with a page).
+- **Addresses.** `/help` is the help home: search, and the reader's pages by
+  section. `/help/{page}` is one page; the name must match `^[a-z0-9-]+$` and a
+  file here. `/help/index` goes to `/help`.
+- **Who sees what** (`App\Help\Viewer`). A page is shown when its audience has
+  `everyone` or the reader's role in the company they work in now (`member` or
+  `ceo`); the Super Admin sees every page, including the `site-admin` ones. A
+  page outside your audience answers "not found". Guests see only
+  `signing-in`, `forgotten-password`, `two-step-verification` and
+  `joining-by-invitation`; any other help address sends them to sign in. A
+  member whose company is paused can still read Help.
+- **Rendering** (`App\Help\Manual`). CommonMark with GitHub tables, raw HTML
+  stripped and unsafe links dropped. The page's own `# Title` is shown by the
+  screen, not twice. Links to other pages go to `/help/...`; a link to a page
+  the reader cannot open, or to anything outside Help except `https://` and
+  `mailto:`, keeps its words and loses the link. Pictures show their
+  description. Headings get the anchors described above; one that would take
+  an id the screen already uses (`main`) gets `-1`. Tables scroll inside
+  their frame on phones.
+- **Help for this screen.** The top bar of every signed-in screen has a
+  **Help** link to the first page (by section, then order) whose `screens`
+  has the current route and that the reader can open; else the help home. The
+  sign-in screens have one under the form. So `screens` decides where each
+  screen's Help link goes.
+- **Navigation.** **Help** in the rail and in the account menu. On a page: the
+  reader's pages in a side list (a menu on phones), "On this page" for pages
+  with three or more sections, and Previous and Next to read Help in order.
+- **Search.** `/help?q=` on the server. Every word must appear; title, then
+  headings, summary and text count in that order. Up to 100 characters.
+- **Speed.** The headers are read once and kept in
+  `storage/framework/cache/help-index.json`, rebuilt when a page changes.
+  Rendering a page takes a few milliseconds and is not cached.
+- **Tests.** `tests/Feature/HelpScreensTest.php`: who sees what, the screen
+  links, search, unsafe Markdown, the header file.
 
-Later, if wanted: screenshots in `docs/help/images/` served by the same
-controller (always with alt text), and a translated set in `docs/help/ar/` when
-the Arabic interface comes.
-
-Estimated size: one short build thread (controller, views, CSS, tests).
+Later, if wanted: screenshots in `docs/help/images/` (with alt text), and a
+translated set in `docs/help/ar/` when the Arabic interface comes.

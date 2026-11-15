@@ -5,6 +5,7 @@
     No scripts: the account menu is a <details> element.
     Pages pass $active (the navigation key), and may pass $workspace and $sample.
     $healthAlerts (view composer, Super Admin only): background work that stopped (App\Support\Health).
+    $helpPage (view composer): the help page that explains this screen to this reader (App\Help\Manual).
     The workspace (company) comes from App\Tenancy\Workspace: a member with several companies, and the
     Super Admin, get a workspace menu to switch.
 --}}
@@ -32,7 +33,13 @@
             ? ['key' => 'people', 'label' => 'People', 'icon' => 'users', 'url' => route('people'), 'phone' => true] : null,
         $user->managesPeopleIn($company)
             ? ['key' => 'boosts', 'label' => 'Boosts', 'icon' => 'bolt', 'url' => route('boosts'), 'phone' => false] : null,
+        // On phones Help is in the top bar, so the tab bar keeps its five places.
+        ['key' => 'help', 'label' => 'Help', 'icon' => 'book', 'url' => route('help'), 'phone' => false],
     ]));
+    // "Help for this screen" ($helpPage from the view composer): the page for this route, else the help home.
+    // Not while two-step setup is required: every other address leads back to the setup.
+    $helpPage ??= null;
+    $showHelp = $user->hasTwoStep() || ! $user->requiresTwoStep();
     $platformNavigation = $user->is_super_admin ? [
         ['key' => 'companies', 'label' => 'Companies', 'icon' => 'building', 'url' => route('platform.companies')],
         ['key' => 'accounts', 'label' => 'Accounts', 'icon' => 'users', 'url' => route('platform.accounts')],
@@ -105,6 +112,11 @@
                     <span class="workspace-name">{{ $workspace }}@if ($sample) <span class="chip">Sample</span>@endif</span>
                 </div>
             @endif
+            @if ($showHelp)
+                <a class="topbar-help" href="{{ $helpPage ? route('help.show', $helpPage['name']) : route('help') }}"
+                   @if ($helpPage) aria-label="Help for this screen: {{ $helpPage['title'] }}" title="Help for this screen: {{ $helpPage['title'] }}" @endif
+                   @if ($active === 'help') aria-current="page" @endif><x-icon name="help" /><span>Help</span></a>
+            @endif
             <details class="menu account-menu">
                 <summary class="menu-trigger">
                     <span class="avatar" aria-hidden="true">{{ $user->initials() }}</span>
@@ -121,6 +133,9 @@
                     </div>
                     <a class="menu-item" href="{{ route('profile') }}" @if ($active === 'profile') aria-current="page" @endif><x-icon name="award" />My profile</a>
                     <a class="menu-item" href="{{ route('account.security') }}" @if ($active === 'security') aria-current="page" @endif><x-icon name="shield" />Security</a>
+                    @if ($showHelp)
+                        <a class="menu-item" href="{{ route('help') }}" @if ($active === 'help') aria-current="page" @endif><x-icon name="book" />Help</a>
+                    @endif
                     @if ($user->is_super_admin)
                         <a class="menu-item" href="{{ route('platform.companies') }}"><x-icon name="building" />Companies</a>
                         <a class="menu-item" href="{{ route('platform.accounts') }}"><x-icon name="users" />Accounts</a>
