@@ -2,12 +2,14 @@
      Standalone on purpose: no session, no sign-in, no database. No automatic reload: it would interrupt
      someone reading with a screen reader (WCAG 2.2.1); the button reloads instead. --}}
 <!doctype html>
-<html lang="en">
+{{-- The browser's theme from its cookie (App\Support\Theme): no session or account here. --}}
+@php($pageTheme = \App\Support\Theme::fromCookie(request()))
+<html lang="en" @if ($pageTheme !== 'system') data-theme="{{ $pageTheme }}" @endif>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="color-scheme" content="light dark">
+    <meta name="color-scheme" content="{{ $pageTheme === 'system' ? 'light dark' : $pageTheme }}">
     <title>Updating · {{ config('app.name') }}</title>
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="32x32">
     <link rel="icon" href="{{ asset('img/favicon.svg') }}" type="image/svg+xml">
