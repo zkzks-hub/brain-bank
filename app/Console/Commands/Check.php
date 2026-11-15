@@ -4,6 +4,8 @@ namespace App\Console\Commands;
 
 use App\Auth\SignIn;
 use App\Models\User;
+use App\Support\Deploy;
+use App\Support\Health;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +17,7 @@ class Check extends Command
 {
     protected $signature = 'brainbank:check';
 
-    protected $description = 'Check the setup: settings file, databases, folders, scheduler, queue worker, Super Admin';
+    protected $description = 'Check the setup: settings file, databases, folders, migrations, scheduler, queue worker, alerts, Super Admin';
 
     private bool $ok = true;
 
@@ -46,9 +48,11 @@ class Check extends Command
             $migrated = Schema::hasTable('users');
             $this->check('Tables created (php artisan migrate --force)', $migrated);
             $this->check('Super Admin exists (php artisan brainbank:create-admin)', $migrated && User::where('is_super_admin', true)->exists());
-            $last = Cache::get('brainbank:scheduler:last-run');
-            $this->check('Scheduler ran in the last 5 minutes (cron line 1, schedule:run)', $last && now()->diffInMinutes($last, true) <= 5, $last ? "last run {$last}" : 'never');
+            $this->migrations();
+            $last = Health::lastRun('scheduler');
+            $this->check('Scheduler ran in the last 5 minutes (cron line 1, schedule:run)', $last && $last->diffInSeconds(now(), true) <= Health::STALE, $last ? 'last run '.$last->toIso8601String() : 'never');
             $this->worker();
+            $this->alerts();
             $this->addresses();
         } catch (Throwable $e) {
             $this->check('Tables', false, class_basename($e));
@@ -69,12 +73,50 @@ class Check extends Command
         }
 
         // Waiting: not taken, or taken by a worker that ended before retry_after.
-        $queue = config('queue.connections.database');
-        $oldest = DB::connection($queue['connection'] ?? null)->table($queue['table'] ?? 'jobs')
-            ->where(fn ($q) => $q->whereNull('reserved_at')->orWhere('reserved_at', '<=', now()->getTimestamp() - (int) ($queue['retry_after'] ?? 90)))
-            ->where('available_at', '<=', now()->getTimestamp())->min('available_at');
-        $waiting = $oldest ? now()->getTimestamp() - (int) $oldest : 0;
-        $this->check('No job waiting longer than 10 minutes', $waiting <= 600, $oldest ? 'oldest waiting '.intdiv($waiting, 60).' min' : 'queue empty');
+        $waiting = Health::oldestWaitingSeconds();
+        $empty = $waiting === 0 && ! DB::connection(config('queue.connections.database.connection'))->table(config('queue.connections.database.table', 'jobs'))->exists();
+        $this->check('No job waiting longer than 10 minutes', $waiting <= Health::QUEUE_STUCK, $empty ? 'queue empty' : 'oldest waiting '.intdiv($waiting, 60).' min');
+    }
+
+    /** Whether the deployed code has its tables (quality review M1). */
+    private function migrations(): void
+    {
+        $pending = Deploy::pending();
+        $failed = Deploy::failure();
+        $detail = $pending ? count($pending).' waiting: '.implode(', ', array_slice($pending, 0, 3)).(count($pending) > 3 ? ', ...' : '') : '';
+        if ($failed) {
+            $detail .= '; the automatic run failed at '.$failed['at'].': '.$failed['error'].'. Fix the cause, then php artisan migrate --force --isolated';
+        } elseif ($pending) {
+            $detail .= config('brainbank.auto_migrate') ? '; the next cron minute runs them' : '; automatic migration is off: php artisan migrate --force --isolated';
+        }
+        $this->check('Database matches the code (no migration waiting)', $pending === [], $detail);
+    }
+
+    /** Where alert emails go (quality review M2), and the optional outside check. */
+    private function alerts(): void
+    {
+        $admins = User::where('is_super_admin', true)->where('status', 'active')->count();
+        $mailer = (string) config('mail.default');
+        if (in_array($mailer, ['log', 'array'], true)) {
+            $this->line("<comment>NOTE</comment> Alert emails are not sent (MAIL_MAILER={$mailer}): they only reach the log. Set up email (docs/SETUP.md step 8).");
+        } else {
+            $this->check('Alert emails go to the active Super Admins', $admins > 0, "{$admins} by {$mailer}");
+        }
+
+        $state = Cache::get(Health::STATE);
+        $mail = is_array($state) ? ($state['mail'] ?? null) : null;
+        if (is_array($mail)) {
+            $this->line('<info>OK  </info> Last alert email: '.$mail['at'].', "'.$mail['subject'].'"'.(($mail['failed'] ?? 0) > 0 ? ', <error>'.$mail['failed'].' could not be sent</error> (see the log)' : ', sent to '.($mail['sent'] ?? 0)));
+        }
+
+        $url = config('brainbank.ping_url');
+        if (Health::pingUrlValid($url)) {
+            $this->line('<info>OK  </info> Outside check pinged every minute ('.parse_url($url, PHP_URL_HOST).')');
+        } elseif (filled($url)) {
+            $this->check('Outside check address (BRAINBANK_PING_URL)', false, 'must be a full https:// address');
+        } else {
+            $this->line('<comment>NOTE</comment> No outside check: if both cron lines or the whole server stop, nobody is told. Set BRAINBANK_PING_URL (docs/SETUP.md, Alerts).');
+        }
     }
 
     /** Whether visitor addresses (used by the sign-in limits) are read the right way (quality review M7). */

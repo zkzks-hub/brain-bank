@@ -9,7 +9,7 @@ screens: []
 
 # Super Admin checklist
 
-Follow these steps in order the first time, and steps 3 to 9 for every new
+Follow these steps in order the first time, and steps 4 to 10 for every new
 client company.
 
 ## Once, for the platform
@@ -22,26 +22,32 @@ client company.
    task (AI, Task routing) and set at least an overall spending cap (AI, Caps).
    See [Providers and models](ai-providers-and-models.md),
    [Task routing](ai-task-routing.md) and [Spending caps](ai-caps.md).
+3. **Make sure alerts reach you.** Brain Bank emails the Super Admins when
+   background work stops and when it works again, and about errors at most
+   once an hour. This needs real email on the server, and an outside check
+   tells you when the whole server stops (the person who set up the hosting
+   does both; docs/SETUP.md, Alerts). A red "Background work needs attention"
+   line at the top of your pages means the same.
 
 ## For each company
 
-3. **Add the company** with its first contract (Companies, **New company**).
+4. **Add the company** with its first contract (Companies, **New company**).
    See [Companies and contracts](companies-and-contracts.md).
-4. **Record its internal knowledge choice** on the company page (AI and
+5. **Record its internal knowledge choice** on the company page (AI and
    internal knowledge), as the client decided it. See
    [Internal knowledge consent](ai-internal-knowledge.md).
-5. **Invite the CEO** (company page, **Invite**, level CEO). See
+6. **Invite the CEO** (company page, **Invite**, level CEO). See
    [Inviting people](inviting-people.md).
-6. **Invite the members**, with their department, or let the CEO place them
+7. **Invite the members**, with their department, or let the CEO place them
    afterwards on People.
-7. Optionally set **AI defaults per department** and budgets (AI, Per
+8. Optionally set **AI defaults per department** and budgets (AI, Per
    account). See [AI per account](ai-per-account.md).
-8. **Connect the website**: company page, Site connection, **Make the secret**,
+9. **Connect the website**: company page, Site connection, **Make the secret**,
    tick **Accept requests from the site**, Save; then install the WordPress
    connector on the site and send one small family first. See
    [Site connection](site-connection.md) and
    [WordPress connector](wordpress-connector.md).
-9. **Read the defect report** of each family and allow the manufacturer hosts
+10. **Read the defect report** of each family and allow the manufacturer hosts
    on **Sources**. See [Product families](product-families.md) and
    [Sources and allowed hosts](sources.md).
 
