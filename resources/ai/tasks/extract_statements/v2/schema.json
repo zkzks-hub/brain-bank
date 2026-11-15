@@ -1,0 +1,23 @@
+{
+  "type": "object",
+  "properties": {
+    "statements": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {"type": "string", "enum": ["spec", "application", "limitation", "compatibility", "other"]},
+          "attribute": {"type": "string", "minLength": 1, "maxLength": 120},
+          "value": {"type": "string", "minLength": 1, "maxLength": 500},
+          "unit": {"type": ["string", "null"], "maxLength": 40},
+          "quote": {"type": "string", "minLength": 1, "maxLength": 1000}
+        },
+        "required": ["kind", "attribute", "value", "unit", "quote"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["statements"],
+  "additionalProperties": false
+}

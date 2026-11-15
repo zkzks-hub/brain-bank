@@ -113,6 +113,7 @@
                 </form>
             @endif
         </li>
+        @include('platform.families._reading', ['reading' => $reading])
     </ol>
 </section>
 

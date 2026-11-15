@@ -69,7 +69,7 @@ class GuestAccessTest extends TestCase
                 'platform/companies/{company}/contracts/{contract}', 'platform/companies/{company}/contracts/{contract}/edit',
                 'platform/companies/{company}/edit', 'platform/companies/{company}/families', 'platform/companies/{company}/families/{family}',
                 'platform/companies/{company}/families/{family}/check', 'platform/companies/{company}/families/{family}/defects.csv',
-                'platform/companies/{company}/families/{family}/sources', 'platform/companies/{company}/invitations', 'platform/companies/{company}/invitations/new',
+                'platform/companies/{company}/families/{family}/extract', 'platform/companies/{company}/families/{family}/sources', 'platform/companies/{company}/families/{family}/statements', 'platform/companies/{company}/invitations', 'platform/companies/{company}/invitations/new',
                 'platform/companies/{company}/invitations/{invitation}', 'platform/companies/{company}/invitations/{invitation}/resend',
                 'platform/companies/{company}/site', 'platform/companies/{company}/site', 'platform/companies/{company}/site/exports/{export}',
                 'platform/companies/{company}/site/secret',

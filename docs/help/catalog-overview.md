@@ -41,7 +41,8 @@ Product families screen and Sources screen
 - **No open crawling.** Outside pages are fetched only from hosts the Super
   Admin allowed for the company, such as manufacturer sites.
 - **Rules, not AI.** The defect report is made by fixed rules. AI is not used
-  in the intake.
+  in the intake. It is used only when you press **Read the sources**, and every
+  statement it returns must pass the quote check.
 
 ## The steps, and where to read more
 
@@ -52,7 +53,9 @@ Product families screen and Sources screen
    [Defect report reference](defect-report.md).
 4. Allow manufacturer hosts and watch the snapshots:
    [Sources and allowed hosts](sources.md).
-5. Fix the defects on the site and send the family again. The report is made
+5. Read the sources, and see what each one says about each product:
+   [Statements and the quote check](statements.md).
+6. Fix the defects on the site and send the family again. The report is made
    again from the new export.
 
 Background work (checks, listing and fetching sources) runs every minute on

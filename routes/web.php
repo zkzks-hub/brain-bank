@@ -26,6 +26,7 @@ use App\Http\Controllers\Platform\CompanyController;
 use App\Http\Controllers\Platform\ContractController;
 use App\Http\Controllers\Platform\InvitationController as PlatformInvitationController;
 use App\Http\Controllers\Platform\SiteConnectorController;
+use App\Http\Controllers\Platform\StatementController;
 use App\Http\Controllers\Platform\TrustedBrowserPolicyController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReviewSessionController;
@@ -178,6 +179,10 @@ Route::middleware(['auth', 'super-admin'])->prefix('platform/companies')->name('
     Route::post('/{company}/families/{family}/check', [CatalogFamilyController::class, 'check'])->whereNumber(['company', 'family'])->name('companies.families.check');
     Route::get('/{company}/families/{family}/defects.csv', [CatalogFamilyController::class, 'csv'])->whereNumber(['company', 'family'])->name('companies.families.csv');
     Route::post('/{company}/families/{family}/sources', [CatalogSourceController::class, 'find'])->whereNumber(['company', 'family'])->name('companies.families.sources');
+
+    // Statements read from the family's sources, and the quote check (docs/KNOWLEDGE.md).
+    Route::post('/{company}/families/{family}/extract', [StatementController::class, 'extract'])->whereNumber(['company', 'family'])->name('companies.families.extract');
+    Route::get('/{company}/families/{family}/statements', [StatementController::class, 'index'])->whereNumber(['company', 'family'])->name('companies.families.statements');
 
     // Sources, their snapshots and the allowed source list (docs/CATALOG.md "Sources and snapshots").
     Route::get('/{company}/sources', [CatalogSourceController::class, 'index'])->whereNumber('company')->name('companies.sources');

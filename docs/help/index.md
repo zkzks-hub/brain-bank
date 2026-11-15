@@ -78,6 +78,7 @@ The person who installs the connector plugin on a company's WordPress site
 - [Product families](product-families.md)
 - [Defect report reference](defect-report.md)
 - [Sources and allowed hosts](sources.md)
+- [Statements and the quote check](statements.md)
 
 ## Reference
 

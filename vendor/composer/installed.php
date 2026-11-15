@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'brain-bank/app',
-        'pretty_version' => 'dev-a60acfcba99e2e7f6db01afee5781b66fd9d9bae',
-        'version' => 'dev-a60acfcba99e2e7f6db01afee5781b66fd9d9bae',
-        'reference' => 'a60acfcba99e2e7f6db01afee5781b66fd9d9bae',
+        'pretty_version' => 'dev-6bbb3d50e7eaccb40c3ce942f37af5bea30e38fb',
+        'version' => 'dev-6bbb3d50e7eaccb40c3ce942f37af5bea30e38fb',
+        'reference' => '6bbb3d50e7eaccb40c3ce942f37af5bea30e38fb',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -20,9 +20,9 @@
             'dev_requirement' => false,
         ),
         'brain-bank/app' => array(
-            'pretty_version' => 'dev-a60acfcba99e2e7f6db01afee5781b66fd9d9bae',
-            'version' => 'dev-a60acfcba99e2e7f6db01afee5781b66fd9d9bae',
-            'reference' => 'a60acfcba99e2e7f6db01afee5781b66fd9d9bae',
+            'pretty_version' => 'dev-6bbb3d50e7eaccb40c3ce942f37af5bea30e38fb',
+            'version' => 'dev-6bbb3d50e7eaccb40c3ce942f37af5bea30e38fb',
+            'reference' => '6bbb3d50e7eaccb40c3ce942f37af5bea30e38fb',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
@@ -698,6 +698,15 @@
             'replaced' => array(
                 0 => '4.9.4',
             ),
+        ),
+        'smalot/pdfparser' => array(
+            'pretty_version' => 'v2.13.1',
+            'version' => '2.13.1.0',
+            'reference' => 'a71c6dd38e60a995fdb4d36e4433b8b3557c65dc',
+            'type' => 'library',
+            'install_path' => __DIR__ . '/../smalot/pdfparser',
+            'aliases' => array(),
+            'dev_requirement' => false,
         ),
         'spatie/once' => array(
             'dev_requirement' => false,

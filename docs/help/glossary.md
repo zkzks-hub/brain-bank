@@ -71,6 +71,9 @@ inside a company.
 
 **Provider**: an AI service, such as OpenAI, DeepSeek or Anthropic.
 
+**Quote check**: the check, without AI, that a statement's quote is in its
+source word for word and holds its value. Statements that fail it are dropped.
+
 **Recovery code**: a one-time code that replaces the authenticator app code
 when you lose your phone.
 
@@ -83,6 +86,9 @@ Brain Bank.
 
 **Source**: a document a product's facts are read from: product page,
 datasheet or manufacturer page.
+
+**Statement**: one thing a source says about one product, with its exact
+quote. Kept only when it passes the quote check.
 
 **Super Admin**: the platform's administrator.
 
