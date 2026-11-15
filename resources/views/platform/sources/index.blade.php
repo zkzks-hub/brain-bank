@@ -1,4 +1,4 @@
-{{-- Platform: a company's sources, their snapshots and the allowed source list (system plan A9). Super Admin only. --}}
+{{-- A company's sources, their snapshots and the allowed source list (system plan A9). On the platform (Super Admin) and on the knowledge desk; changing the list needs K1 ($canEdit). --}}
 @extends('shell')
 
 @section('title', 'Sources · '.$company->name)
@@ -7,8 +7,9 @@
 @php
     $total = $counts->sum();
     $filters = array_filter(['family' => $family?->id, 'kind' => $kind, 'host' => $host]);
+    $canEdit = auth()->user()->holds('K1', $company);
 @endphp
-<a class="back-link" href="{{ $family ? route('platform.companies.families.show', [$company, $family->id]) : route('platform.companies.families', $company) }}"><x-icon name="arrow-left" />{{ $family ? $family->name : 'Product families' }}</a>
+<a class="back-link" href="{{ $family ? \App\Knowledge\Screens::route('families.show', $company, [$family->id]) : \App\Knowledge\Screens::route('families', $company) }}"><x-icon name="arrow-left" />{{ $family ? $family->name : 'Product families' }}</a>
 <div class="page-head">
     <div class="stack-sm">
         <h1>Sources</h1>
@@ -22,24 +23,33 @@
         <span class="muted">{{ $hosts->count() }} {{ $hosts->count() === 1 ? 'host' : 'hosts' }}</span>
     </div>
     <p class="muted measure">Manufacturer sites, standards bodies and the regulator only. A host also covers its subdomains. Nothing else on the web is fetched.</p>
-    <form class="inline-form" method="post" action="{{ route('platform.companies.sources.allow', $company) }}">
-        @csrf
-        <x-field name="host" label="Host" required maxlength="191" inputmode="url" autocomplete="off" placeholder="impinj.com" />
-        <button type="submit" class="btn btn-secondary"><x-icon name="plus" />Allow</button>
-    </form>
+    @if ($canEdit)
+        <form class="inline-form" method="post" action="{{ \App\Knowledge\Screens::route('sources.allow', $company) }}">
+            @csrf
+            <x-field name="host" label="Host" required maxlength="191" inputmode="url" autocomplete="off" placeholder="impinj.com" />
+            <button type="submit" class="btn btn-secondary"><x-icon name="plus" />Allow</button>
+        </form>
+    @else
+        <p class="muted measure">Changing this list needs the switch "Edit facts and sources" (K1).</p>
+    @endif
+    @if ($hosts->isEmpty() && ! $canEdit)
+        <p class="muted">No host is allowed yet.</p>
+    @endif
     @if ($hosts->isNotEmpty())
         <ul class="list">
             @foreach ($hosts as $entry)
                 <li class="row">
                     <div class="row-main">
                         <span class="row-title">{{ $entry->host }}</span>
-                        <span class="row-meta">Added {{ $entry->created_at->format('j M Y') }} · <a href="{{ route('platform.companies.sources', [$company, 'host' => $entry->host]) }}">Its sources</a></span>
+                        <span class="row-meta">Added {{ $entry->created_at->format('j M Y') }} · <a href="{{ \App\Knowledge\Screens::route('sources', $company, ['host' => $entry->host]) }}">Its sources</a></span>
                     </div>
-                    <form method="post" action="{{ route('platform.companies.sources.disallow', [$company, $entry->id]) }}">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="btn btn-sm btn-ghost"><x-icon name="x" />Remove</button>
-                    </form>
+                    @if ($canEdit)
+                        <form method="post" action="{{ \App\Knowledge\Screens::route('sources.disallow', $company, [$entry->id]) }}">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-sm btn-ghost" aria-label="Remove {{ $entry->host }}"><x-icon name="x" />Remove</button>
+                        </form>
+                    @endif
                 </li>
             @endforeach
         </ul>
@@ -53,13 +63,15 @@
                     <li class="row">
                         <div class="row-main">
                             <span class="row-title">{{ $blockedHost }}</span>
-                            <span class="row-meta"><a href="{{ route('platform.companies.sources', [$company, 'host' => $blockedHost]) }}">{{ number_format($n) }} {{ $n === 1 ? 'link' : 'links' }}</a></span>
+                            <span class="row-meta"><a href="{{ \App\Knowledge\Screens::route('sources', $company, ['host' => $blockedHost]) }}">{{ number_format($n) }} {{ $n === 1 ? 'link' : 'links' }}</a></span>
                         </div>
-                        <form method="post" action="{{ route('platform.companies.sources.allow', $company) }}">
-                            @csrf
-                            <input type="hidden" name="host" value="{{ $blockedHost }}">
-                            <button type="submit" class="btn btn-sm btn-secondary"><x-icon name="plus" />Allow</button>
-                        </form>
+                        @if ($canEdit)
+                            <form method="post" action="{{ \App\Knowledge\Screens::route('sources.allow', $company) }}">
+                                @csrf
+                                <input type="hidden" name="host" value="{{ $blockedHost }}">
+                                <button type="submit" class="btn btn-sm btn-secondary" aria-label="Allow {{ $blockedHost }}"><x-icon name="plus" />Allow</button>
+                            </form>
+                        @endif
                     </li>
                 @endforeach
             </ul>
@@ -69,7 +81,7 @@
 
 <section class="stack" aria-labelledby="list">
     <h2 id="list">Sources</h2>
-    <form class="card filters" method="get" action="{{ route('platform.companies.sources', $company) }}" aria-label="Filter the sources">
+    <form class="card filters" method="get" action="{{ \App\Knowledge\Screens::route('sources', $company) }}" aria-label="Filter the sources">
         <div class="field field-wide">
             <label class="label" for="f-family">Family</label>
             <select class="input" id="f-family" name="family">
@@ -94,7 +106,7 @@
         <div class="cluster">
             <button type="submit" class="btn btn-secondary">Show</button>
             @if ($filters || $status)
-                <a class="btn btn-ghost" href="{{ route('platform.companies.sources', $company) }}">Clear</a>
+                <a class="btn btn-ghost" href="{{ \App\Knowledge\Screens::route('sources', $company) }}">Clear</a>
             @endif
         </div>
     </form>
@@ -104,10 +116,10 @@
 
     @if ($total > 0)
         <nav class="subnav subnav-wrap" aria-label="Show">
-            <a href="{{ route('platform.companies.sources', [$company] + $filters) }}" @if (! $status) aria-current="page" @endif>All {{ number_format($total) }}</a>
+            <a href="{{ \App\Knowledge\Screens::route('sources', $company, $filters) }}" @if (! $status) aria-current="page" @endif>All {{ number_format($total) }}</a>
             @foreach (\App\Models\CatalogSource::STATUSES as $s => $label)
                 @if ($counts[$s] ?? 0)
-                    <a href="{{ route('platform.companies.sources', [$company] + $filters + ['status' => $s]) }}" @if ($status === $s) aria-current="page" @endif>{{ $label }} {{ number_format($counts[$s]) }}</a>
+                    <a href="{{ \App\Knowledge\Screens::route('sources', $company, $filters + ['status' => $s]) }}" @if ($status === $s) aria-current="page" @endif>{{ $label }} {{ number_format($counts[$s]) }}</a>
                 @endif
             @endforeach
         </nav>
@@ -133,7 +145,7 @@
                         @php($snap = $source->latestSnapshot)
                         <tr>
                             <td>
-                                <a href="{{ route('platform.companies.sources.show', [$company, $source->id]) }}">{{ $product?->title ?: '#'.$source->site_id }}</a>
+                                <a href="{{ \App\Knowledge\Screens::route('sources.show', $company, [$source->id]) }}">{{ $product?->title ?: '#'.$source->site_id }}</a>
                                 <span class="row-meta cell-sub">{{ $product?->sku ?? 'No code' }} · #{{ $source->site_id }}</span>
                             </td>
                             <td class="nowrap">{{ \App\Models\CatalogSource::KINDS[$source->kind] ?? $source->kind }}</td>

@@ -20,11 +20,11 @@
             @if ($states['waiting'] ?? 0)
                 <strong>{{ number_format($states['waiting']) }} waiting for AI.</strong> See why on the statements page, fix it, then press Read the sources.
             @endif
-            <a href="{{ route('platform.companies.families.statements', [$company, $family->id]) }}">Open the statements</a>
+            <a href="{{ \App\Knowledge\Screens::route('families.statements', $company, [$family->id]) }}">Open the statements</a>
         @endif
     </span>
-    @if ($export && $reading && $reading['sources'] > 0)
-        <form method="post" action="{{ route('platform.companies.families.extract', [$company, $family->id]) }}">
+    @if ($export && $reading && $reading['sources'] > 0 && ($canRun ?? false))
+        <form method="post" action="{{ \App\Knowledge\Screens::route('families.extract', $company, [$family->id]) }}">
             @csrf
             <button type="submit" class="btn btn-sm {{ $reading['unread'] || ($states['failed'] ?? 0) || ($states['waiting'] ?? 0) ? 'btn-secondary' : 'btn-ghost' }}" @disabled($left > 0 && ! $reading['unread'] && ! ($states['failed'] ?? 0) && ! ($states['waiting'] ?? 0))><x-icon name="facts" />Read the sources</button>
         </form>

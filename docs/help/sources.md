@@ -14,6 +14,10 @@ keeps a dated copy (a **snapshot**) of each one, with a fingerprint (sha256),
 so every fact can later point to the exact document it came from. Open
 **Companies**, the company, **Product families**, **Sources**.
 
+Inside the company the same screen is on the knowledge desk (**Families**,
+**Sources**), where people with K1 can also fetch again and change the allowed
+list. What they read is [Sources on the knowledge desk](knowledge-sources.md).
+
 ## Three kinds of source
 
 | Kind | Where it comes from | Who gets it |

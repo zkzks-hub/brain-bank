@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Platform;
 
 use App\Http\Controllers\Controller;
+use App\Knowledge\Screens;
 use App\Knowledge\Extractor;
 use App\Models\CatalogFamily;
 use App\Models\CatalogItem;
@@ -10,14 +11,14 @@ use App\Models\CatalogSource;
 use App\Models\Extraction;
 use App\Models\Statement;
 use App\Models\Tenant;
-use App\Tenancy\Workspace;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
  * Statements read from a family's sources and the quote check's result
- * (S5 part 1, docs/KNOWLEDGE.md). Super Admin only.
+ * (S5 part 1, docs/KNOWLEDGE.md). On the platform for the Super Admin, and on the
+ * knowledge desk (App\Http\Controllers\Knowledge\FamilyController).
  */
 class StatementController extends Controller
 {
@@ -61,7 +62,7 @@ class StatementController extends Controller
         $siteIds = $statements->pluck('site_id')->merge($attention->pluck('site_id'))->push($product)->filter()->unique()->values()->all();
 
         return view('platform.statements.index', [
-            'active' => Workspace::current()?->tenant?->id === $company->id ? 'families' : 'companies',
+            'active' => Screens::nav($company),
             'company' => $company,
             'family' => $family,
             'export' => $export,
@@ -83,7 +84,7 @@ class StatementController extends Controller
     public function extract(Request $request, Tenant $company, int $family): RedirectResponse
     {
         $family = CatalogFamily::query()->where('tenant_id', $company->id)->findOrFail($family);
-        $back = redirect()->route('platform.companies.families.show', [$company, $family->id]);
+        $back = redirect(Screens::route('families.show', $company, $family->id));
         if (! $family->current_export_id) {
             return $back->with('status', 'No complete export of this family yet. Send it from the site first.');
         }

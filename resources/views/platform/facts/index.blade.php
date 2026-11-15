@@ -11,6 +11,8 @@
     $productRow = $product ? ($products[$product] ?? null) : null;
     $tabs = ['conflict' => 'Sources disagree', 'agree' => 'Sources agree', 'single' => 'One source'] + (($counts['none'] ?? 0) ? ['none' => 'No source left'] : []);
     $chips = ['conflict' => ['chip-danger', 'alert-triangle'], 'agree' => ['chip-success', 'check-circle'], 'single' => ['', 'info'], 'none' => ['chip-warning', 'alert-circle']];
+    // Decisions on a fact are made on the knowledge desk, inside the company (S6).
+    $inCompany = \App\Tenancy\Workspace::current()?->tenant?->id === $company->id;
 @endphp
 <a class="back-link" href="{{ route('platform.companies.families.show', [$company, $family->id]) }}"><x-icon name="arrow-left" />{{ $family->name }}</a>
 <div class="page-head">
@@ -56,6 +58,15 @@
 
     <section class="stack" aria-labelledby="list">
         <h2 id="list">{{ $show === 'all' ? 'Every fact' : ($tabs[$show] ?? 'Facts') }}</h2>
+        @unless ($inCompany)
+            <form class="cluster" method="post" action="{{ route('workspace.switch') }}">
+                @csrf
+                <input type="hidden" name="company" value="{{ $company->id }}">
+                <input type="hidden" name="next" value="/knowledge/families/{{ $family->id }}">
+                <span class="muted">Approving, correcting and rejecting facts happens on the knowledge desk, inside the company.</span>
+                <button type="submit" class="btn btn-sm btn-secondary"><x-icon name="building" />Open {{ $company->name }}</button>
+            </form>
+        @endunless
         <form class="card filters" method="get" action="{{ route('platform.companies.families.facts', [$company, $family->id]) }}" aria-label="Filter the facts">
             <input type="hidden" name="show" value="{{ $show }}">
             <div class="field">
@@ -104,7 +115,11 @@
                     <li class="card stack-sm">
                         <div class="card-head">
                             <div class="stack-sm">
-                                <span class="row-title">{{ $fact->attribute }}: {{ $fact->shown() }}</span>
+                                @if ($inCompany)
+                                    <a class="row-title" href="{{ route('knowledge.facts.show', $fact->id) }}">{{ $fact->attribute }}: {{ $fact->shown() }}</a>
+                                @else
+                                    <span class="row-title">{{ $fact->attribute }}: {{ $fact->shown() }}</span>
+                                @endif
                                 <span class="row-meta">
                                     <a href="{{ route('platform.companies.families.facts', [$company, $family->id, 'product' => $fact->site_id, 'show' => $show]) }}">{{ $p?->title ?: '#'.$fact->site_id }}</a>{{ $p?->sku ? ' · '.$p->sku : '' }}
                                     · {{ \App\Models\Statement::KINDS[$fact->kind] ?? $fact->kind }}

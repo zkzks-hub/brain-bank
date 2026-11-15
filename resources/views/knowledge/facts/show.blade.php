@@ -198,10 +198,8 @@
                         @endphp
                         <tr>
                             <td class="nowrap">
-                                @if ($source && auth()->user()->is_super_admin)
-                                    <a href="{{ route('platform.companies.sources.show', [$company, $source->id]) }}">{{ $where }}</a>
-                                @elseif ($source)
-                                    <a href="{{ $source->url }}" rel="noopener noreferrer nofollow" target="_blank">{{ $where }}<span class="visually-hidden"> (opens in a new tab)</span></a>
+                                @if ($source)
+                                    <a href="{{ route('knowledge.sources.show', $source->id) }}">{{ $where }}</a>
                                 @else
                                     {{ $where }}
                                 @endif

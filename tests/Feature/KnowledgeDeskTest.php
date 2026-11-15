@@ -448,15 +448,15 @@ class KnowledgeDeskTest extends TestCase
             ->assertSee('Read range: 6 m', false)->assertSee('Read range: 8 m', false)->assertSee('maker.example')
             ->assertSee('Corrected')->assertSee('Measured on &lt;b&gt;steel&lt;/b&gt;.', false)->assertSee('Brain Bank')
             ->assertSee('Save the correction')->assertSee('Make public')->assertSee('Send back for review')
-            ->assertSee('rel="noopener noreferrer nofollow"', false)->assertDontSee('/platform/companies', false);
+            ->assertSee('href="'.url('/knowledge/sources/'), false)->assertDontSee('/platform/companies', false);
 
         // The CEO sees it all but decides nothing; the internal switch only shows on a public fact.
         $this->actingAs($this->ceo($company))->get(route('knowledge.facts.show', $range->id))->assertOk()
             ->assertSee('Edit facts and sources')->assertDontSee('Save the correction')->assertDontSee('Make public');
 
-        // The Super Admin in the company gets the source pages.
+        // The Super Admin in the company gets the desk source pages too.
         $this->actingAs(User::factory()->superAdmin()->create())->withSession([Workspace::SESSION_KEY => $company->id])
-            ->get(route('knowledge.facts.show', $range->id))->assertOk()->assertSee('/platform/companies/'.$company->id.'/sources/', false);
+            ->get(route('knowledge.facts.show', $range->id))->assertOk()->assertSee('href="'.url('/knowledge/sources/'), false);
     }
 
     public function test_only_people_with_a_knowledge_switch_or_the_ceo_open_the_desk(): void
