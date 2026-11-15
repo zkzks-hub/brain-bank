@@ -357,6 +357,7 @@ class ReviewAppTest extends TestCase
 
         // The desk warns before anyone makes it public; doing so lifts the hold and says so.
         $desk = $this->deskUser($company);
+        $this->signedPolicy($company);
         $this->actingAs($desk)->get(route('knowledge.facts.show', $fact->id))->assertOk()->assertSee('Ena Engineer asked to keep this internal');
         $this->put(route('knowledge.facts.visibility', $fact->id), ['visibility' => 'public', 'reason' => 'Printed in the catalogue.']);
         $this->assertSame(['public', null], [$fact->refresh()->visibility, $fact->held_internal_by]);

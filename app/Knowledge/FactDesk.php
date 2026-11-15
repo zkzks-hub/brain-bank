@@ -6,8 +6,11 @@ use App\Models\ActivityEntry;
 use App\Models\Card;
 use App\Models\Fact;
 use App\Models\FactEvent;
+use App\Models\Statement;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Publishing\Policy;
+use App\Publishing\PublicCopy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -189,6 +192,12 @@ final class FactDesk
                 if ($reason === null) {
                     self::fail('reason', 'Say why this may be shown to customers.');
                 }
+                // Inside the signed policy only (switch K3): the policy names the kinds that may be public.
+                if (! in_array($fact->kind, Policy::publicKinds($company), true)) {
+                    self::fail('reason', Policy::current($company)
+                        ? 'The signed policy keeps '.mb_strtolower(Statement::KINDS[$fact->kind] ?? $fact->kind).' facts internal.'
+                        : 'The policy table is not signed yet, so no fact can be made public.');
+                }
             }
             $before = self::seen($fact);
             $now = now();
@@ -287,6 +296,9 @@ final class FactDesk
                 FactEvent::query()->insert($chunk);
             }
             self::reopenCards($company->id, $undo, $now);
+            if ($undo !== []) {
+                PublicCopy::recheck($company->id, $undo);
+            }
             $kept = $approvals->count() - count($undo);
             ActivityEntry::record('knowledge.facts_bulk_undone', $company, after: ['facts' => count($undo), 'kept' => $kept, 'batch' => $batch]);
 
@@ -379,6 +391,10 @@ final class FactDesk
         $keep = array_flip(array_merge($changed, ['value']));
         FactEvent::query()->insert(self::row($fact->tenant_id, $fact->id, $action, $actor->id, $batch,
             array_intersect_key($before, $keep), array_intersect_key($after, $keep), $reason, $now));
+        // A public fact that may no longer be shown, or whose value moved, leaves the public copy after this decision.
+        if (($before['visibility'] ?? null) === 'public' || ($after['visibility'] ?? null) === 'public') {
+            PublicCopy::recheck((int) $fact->tenant_id, [(int) $fact->id]);
+        }
     }
 
     private static function row(int $tenant, int $factId, string $action, ?int $user, ?string $batch, ?array $before, ?array $after, ?string $reason, $now): array

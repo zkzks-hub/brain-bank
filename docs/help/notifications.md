@@ -48,6 +48,8 @@ notifications are deleted after 90 days, unread ones after 180 days.
 | The weekly summary | On your weekly day: last week in numbers. See [The weekly summary](weekly-summary.md). | The CEOs, the Super Admin |
 | Someone mentions me in a discussion | A colleague tells you in a comment (ticked you, or wrote @ and your name). See [Discussions](discussions.md). | You |
 | New comments in discussions I wrote in or was mentioned in | Someone writes in a discussion where you wrote or were told before, or about a statement you added | You |
+| A policy table or publish batch waits for my signature | A new version of the policy table, or a publish batch, waits to be signed. See [Publishing](publishing.md). | People with K5 |
+| Publish batches I prepared, signed or rolled back | A batch you worked on is published, rolled back, or could not be | People with K4 or K5 (and the Super Admin when one fails) |
 <!-- only: super-admin -->
 
 The Super Admin is also told about:

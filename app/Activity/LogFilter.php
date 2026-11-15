@@ -28,6 +28,7 @@ final class LogFilter
         'ai' => ['AI providers, routing and caps', ['ai.']],
         'site' => ['Site connection and catalog', ['connector.', 'catalog.']],
         'knowledge' => ['Knowledge desk', ['knowledge.']],
+        'publish' => ['Publishing', ['publish.']],
         'review' => ['Review sessions', ['review.']],
         'tasks' => ['Tasks and the open board', ['task.']],
         'discussion' => ['Discussions', ['discussion.']],

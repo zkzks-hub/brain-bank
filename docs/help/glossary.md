@@ -99,6 +99,15 @@ inside a company.
 
 **Provider**: an AI service, such as OpenAI, DeepSeek or Anthropic.
 
+**Policy table**: the rule your company signs that says which kinds of
+fact may be public. See [Publishing](publishing.md).
+
+**Public copy**: the separate database that holds only the facts customers
+may see, written by signed publish batches.
+
+**Publish batch**: the list of facts the public copy adds, changes and
+removes, prepared by one person and signed by another.
+
 **Quote check**: the check, without AI, that a statement's quote is in its
 source word for word and holds its value. Statements that fail it are dropped.
 

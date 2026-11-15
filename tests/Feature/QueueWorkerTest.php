@@ -59,6 +59,22 @@ class QueueWorkerTest extends TestCase
         $this->assertLessThan(120, Work::MAX_TIME + Work::JOB_TIMEOUT_CEILING);
     }
 
+    public function test_a_run_stops_taking_jobs_before_php_runs_out_of_memory(): void
+    {
+        $used = (int) ceil(memory_get_usage(true) / 1048576);
+        $limit = ini_get('memory_limit');
+        try {
+            // No PHP limit: the run may grow by MEMORY_GROWTH from where it starts.
+            ini_set('memory_limit', '-1');
+            $this->assertEqualsWithDelta($used + Work::MEMORY_GROWTH, Work::memoryCap(), 2);
+            // A PHP limit: the run stops at 90% of it, before PHP would end it inside a job.
+            ini_set('memory_limit', ($used + 50).'M');
+            $this->assertSame((int) floor(($used + 50) * 0.9), Work::memoryCap());
+        } finally {
+            ini_set('memory_limit', $limit);
+        }
+    }
+
     public function test_a_source_fetch_round_ends_before_its_job_limit(): void
     {
         $worst = Sources::FETCH_WINDOW + Fetcher::$pause / 1e6 + Fetcher::DEADLINE + Fetcher::LOOKUP_ALLOWANCE + Sources::STORE_ALLOWANCE;
