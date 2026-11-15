@@ -90,6 +90,12 @@
 		show( cfg.text.starting );
 
 		function next( view, rounds ) {
+			if ( view.status === 'complete' && view.files && view.files.status === 'sending' ) {
+				show( format( cfg.text.files, [ view.files.done, view.files.products ] ) );
+				return withRetry( { op: 'files', term_id: termId }, show ).then( function ( result ) {
+					return result.success ? next( result.data, rounds ) : stop( result.data && result.data.message );
+				} );
+			}
 			if ( view.status === 'complete' ) {
 				row.classList.add( 'is-done' );
 				var send = row.querySelector( '.bbc-send' );
@@ -98,7 +104,7 @@
 				if ( again ) {
 					again.remove();
 				}
-				return stop( view.message, false );
+				return stop( view.files && view.files.text ? view.message + ' ' + view.files.text : view.message, view.files && view.files.status === 'failed' );
 			}
 			if ( view.status === 'failed' ) {
 				return stop( view.message, true );

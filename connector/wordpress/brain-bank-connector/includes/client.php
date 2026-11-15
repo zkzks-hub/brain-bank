@@ -116,6 +116,11 @@ function bbc_error_text( $code, $detail = '' ) {
 		'invalid'            => __( 'Brain Bank refused the data as invalid.', 'brain-bank-connector' ),
 		'item_too_large'     => __( 'A product\'s data is over 512 KB.', 'brain-bank-connector' ),
 		'duplicate_item'     => __( 'A product was sent twice in one export.', 'brain-bank-connector' ),
+		'export_not_complete' => __( 'Brain Bank takes files only for a complete export. Send the family again.', 'brain-bank-connector' ),
+		'not_in_export'      => __( 'Brain Bank says the export does not name this address for this product (the product changed after the send). Send the family again.', 'brain-bank-connector' ),
+		'file_too_large'     => __( 'Brain Bank takes files up to 6 MB.', 'brain-bank-connector' ),
+		'not_a_pdf'          => __( 'Brain Bank says the file is not a PDF.', 'brain-bank-connector' ),
+		'not_a_page'         => __( 'Brain Bank says the page is not a web page.', 'brain-bank-connector' ),
 	);
 	$text = isset( $texts[ $code ] ) ? $texts[ $code ] : sprintf( /* translators: %s: error code */ __( 'Brain Bank answered: %s.', 'brain-bank-connector' ), $code );
 

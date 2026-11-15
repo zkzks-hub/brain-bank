@@ -51,6 +51,8 @@ function bbc_admin_assets() {
 				/* translators: 1: parts sent, 2: all parts */
 				'progress'  => __( 'Sending part %1$s of %2$s…', 'brain-bank-connector' ),
 				'finishing' => __( 'Finishing…', 'brain-bank-connector' ),
+				/* translators: 1: products done, 2: all products */
+				'files'     => __( 'Sending pages and PDFs: %1$s of %2$s products…', 'brain-bank-connector' ),
 				/* translators: %s: seconds */
 				'waiting'   => __( 'Brain Bank is busy; trying again in %s seconds…', 'brain-bank-connector' ),
 				'stopped'   => __( 'Stopped. Press Resume to go on from where it stopped.', 'brain-bank-connector' ),
@@ -159,6 +161,9 @@ function bbc_ajax_step() {
 			break;
 		case 'finish':
 			$result = bbc_job_finish( $term_id );
+			break;
+		case 'files':
+			$result = bbc_job_send_files( $term_id );
 			break;
 		default:
 			$result = new WP_Error( 'bbc_state', __( 'Unknown step.', 'brain-bank-connector' ) );
@@ -336,12 +341,24 @@ function bbc_render_families( $family_tax ) {
 		<?php foreach ( $families as $term ) : ?>
 			<?php
 			$job     = bbc_get_job( $term->term_id );
-			$sending = $job && 'sending' === $job['status'];
+			$sending = ( $job && 'sending' === $job['status'] ) || bbc_files_pending( $job );
 			?>
 			<tr data-term="<?php echo esc_attr( $term->term_id ); ?>">
 				<td><strong><?php echo esc_html( $term->name ); ?></strong> <code><?php echo esc_html( $term->slug ); ?></code></td>
 				<td class="num"><?php echo esc_html( number_format_i18n( count( bbc_family_product_ids( $term ) ) ) ); ?></td>
-				<td class="bbc-state" aria-live="polite"><?php echo esc_html( bbc_job_summary( $job ) ); ?></td>
+				<td>
+					<span class="bbc-state" aria-live="polite"><?php echo esc_html( bbc_job_summary( $job ) ); ?></span>
+					<?php if ( ! empty( $job['files']['notes'] ) ) : ?>
+						<details class="bbc-notes">
+							<summary><?php esc_html_e( 'Files not sent', 'brain-bank-connector' ); ?></summary>
+							<ul>
+								<?php foreach ( $job['files']['notes'] as $note ) : ?>
+									<li><?php echo esc_html( $note ); ?></li>
+								<?php endforeach; ?>
+							</ul>
+						</details>
+					<?php endif; ?>
+				</td>
 				<td class="bbc-actions">
 					<button type="button" class="button bbc-send" data-send-label="<?php esc_attr_e( 'Send', 'brain-bank-connector' ); ?>" <?php disabled( ! $ready ); ?>>
 						<?php echo $sending ? esc_html__( 'Resume', 'brain-bank-connector' ) : esc_html__( 'Send', 'brain-bank-connector' ); ?>
@@ -365,7 +382,13 @@ function bbc_job_summary( $job ) {
 	$when = sprintf( /* translators: %s: time ago */ __( '%s ago', 'brain-bank-connector' ), human_time_diff( (int) $job['updated_at'] ) );
 	if ( 'complete' === $job['status'] ) {
 		/* translators: 1: number of products, 2: time ago */
-		return sprintf( __( 'Received: %1$s products, %2$s', 'brain-bank-connector' ), number_format_i18n( $job['items'] ), $when );
+		$text = sprintf( __( 'Received: %1$s products, %2$s.', 'brain-bank-connector' ), number_format_i18n( $job['items'] ), $when );
+		$more = isset( $job['files'] ) ? bbc_files_text( $job['files'] ) : '';
+		if ( bbc_files_pending( $job ) ) {
+			$more .= ' ' . __( 'Press Resume to send the rest.', 'brain-bank-connector' );
+		}
+
+		return trim( $text . ' ' . $more );
 	}
 	$view = bbc_job_view( $job );
 	if ( 'failed' === $job['status'] ) {

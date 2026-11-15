@@ -7,6 +7,7 @@
  * It uses the connection saved on Tools > Brain Bank. For a scratch site the
  * environment variables BB_URL, BB_CONNECTOR_ID and BB_SECRET save one first.
  * --stop-after=N sends N parts and stops, to try Resume.
+ * After the parts it sends the products' pages and PDFs (files/check, files).
  */
 
 if ( PHP_SAPI !== 'cli' || empty( $argv[2] ) ) {
@@ -84,5 +85,29 @@ foreach ( $families as $term ) {
 	}
 	printf( "%s: %s, %d items in %d parts (%d sent now), %.1fs. %s\n", $term->slug, $view['status'], $view['items'], $view['chunks'], $sent, microtime( true ) - $t, $view['message'] );
 	$failed = $failed || 'complete' !== $view['status'];
+
+	// Then the pages and PDFs, a few products per step, as the browser does.
+	$t     = microtime( true );
+	$tries = 0;
+	while ( ! is_wp_error( $view ) && isset( $view['files']['status'] ) && 'sending' === $view['files']['status'] ) {
+		$step = bbc_job_send_files( $term->term_id );
+		if ( is_wp_error( $step ) && 'bbc_retry' === $step->get_error_code() && $tries++ < 5 ) {
+			echo "{$term->slug}: ", $step->get_error_message(), " Trying again in 10 s.\n";
+			sleep( 10 );
+			continue;
+		}
+		$view = $step;
+	}
+	if ( is_wp_error( $view ) ) {
+		echo "{$term->slug}: files: ", $view->get_error_message(), "\n";
+		$failed = true;
+	} elseif ( ! empty( $view['files'] ) ) {
+		printf( "%s: files %s, %.1fs. %s\n", $term->slug, $view['files']['status'], microtime( true ) - $t, $view['files']['text'] );
+		$job = bbc_get_job( $term->term_id );
+		foreach ( $job['files']['notes'] as $note ) {
+			echo '  - ', $note, "\n";
+		}
+		$failed = $failed || 'done' !== $view['files']['status'];
+	}
 }
 exit( $failed ? 1 : 0 );

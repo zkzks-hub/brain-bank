@@ -12,6 +12,8 @@ brain-bank-connector/
   includes/client.php        signed calls, refusal codes in words, Test connection
   includes/items.php         one item per product: content, meta (ACF too), terms, WooCommerce view, attachments, PDF links
   includes/export.php        start, parts, finish, resume
+  includes/site-files.php    which pages and PDFs a product names (plain PHP, same rule as Brain Bank)
+  includes/files.php         after the parts: reads and sends each product's page and PDFs
   includes/admin.php         Tools > Brain Bank
   assets/admin.js            drives a send one part per request (no long PHP request)
   uninstall.php              removes the plugin's options
@@ -55,6 +57,32 @@ The values can also be set in `wp-config.php` instead of the screen:
   **Start again** drops the send under way.
 - A product's fields stay under Brain Bank's 512 KB limit: very long meta
   values, then the content, are cut and listed under `fields.truncated`.
+
+## Pages and PDFs (0.2.0)
+
+After Brain Bank has received every part, the same row goes on to send each
+product's own files, because Brain Bank never calls the site
+(docs/CONNECTOR.md "Source files"):
+
+- the **product page** as a visitor sees it, for published products only. The
+  plugin asks the site for it (a normal GET to the permalink, no cookies);
+- every **PDF on the site's own host** the product names: PDF attachments, PDF
+  links in the content, short description and text meta. A PDF in the uploads
+  folder is read from disk; any other is asked from the site. PDFs on other
+  hosts are not sent: Brain Bank fetches those itself from its allowed list.
+
+Each request handles up to 5 products (or about 15 seconds): it reads their
+files, computes sha256, asks `files/check` once and sends only the files Brain
+Bank does not have yet (`files`, base64, one file per request). A file Brain
+Bank already has costs nothing. Files over **6 MB**, a `.pdf` that is not a
+PDF, a missing file, or a page that does not answer 200 are skipped and listed
+under **Files not sent** on the row (the last 50). Busy or out of reach: the
+screen waits and tries again, then **Resume** goes on from the same product.
+
+Families sent with 0.1.0: press **Send** again; the new export is followed by
+the files. Filter `bbc_send_files` (return false) turns the files off;
+`bbc_own_request_args` changes the request used to read the site's own pages
+(for example a site behind a password).
 
 ## Requirements
 
