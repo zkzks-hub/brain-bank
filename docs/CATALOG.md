@@ -50,3 +50,78 @@ bookkeeping (builder data, ACF keys, WooCommerce internals).
   kind, products with their defects, Check again, Download the report.
 - Super Admin only. Inside a company's workspace the rail's Families item
   opens the company's families.
+
+## Sources and snapshots
+
+S4 part 4 (system plan A9; architecture doc section 6, step 2 "Snapshot").
+After the defect check, each product of the family's current export gets its
+sources listed, and a copy of each one is kept with its date and sha256. No AI
+is used. Extraction (step 3) reads these copies, so a fact can always point at
+the exact file it came from.
+
+### Which sources
+
+`App\Catalog\Sources::candidates()` reads the export, per product:
+
+| Kind | From | Origin |
+|---|---|---|
+| Product page | the product's address, published products only (the site cannot show a draft) | site |
+| Datasheet | attachments with a PDF type, `pdf_links`, and `.pdf` links in the text | site, or outside when on another host |
+| Manufacturer page | other links in the content, short description and the site's text meta (not `_` keys), up to 20 per product; images, scripts and archives skipped; links to the site's own pages skipped | outside |
+
+**Site** files are sent by the connector after the export (docs/CONNECTOR.md
+"Source files"): Brain Bank never calls the site, and rfid.local is not
+reachable from the server anyway. **Outside** sources are fetched by Brain
+Bank, only from the company's **allowed source list** (manufacturer sites,
+standards bodies, the regulator). A host also allows its subdomains; "www." is
+dropped. A link to any other host is listed as "not on the allowed list", and
+the Sources screen groups those by host with an **Allow** button.
+
+### Tables
+
+- `source_hosts`: the allowed list, per company.
+- `catalog_sources`: one address per product (by the product's id on the
+  site), kept across exports. `status`: waiting, stored, failed (gave up after
+  3 tries, 10 minutes apart), blocked (host not allowed). `checked_at` is when
+  the content was last confirmed.
+- `catalog_snapshots`: one row per different content of a source: sha256,
+  size, type, path, HTTP status and final address after redirects. Same
+  content again only moves `checked_at`; a changed one adds a row (the "stale
+  fact" check of S6 reads this history).
+- Files on the `tenant_files` disk at `<tenant>/sources/<aa>/<sha256>.<ext>`,
+  outside the web root. Named by content, so a datasheet linked from 80
+  products is stored once.
+- `catalog_families.sources_*`: state of the family's last listing.
+
+### Flow
+
+1. Export finished: `FindSources` is queued after `CheckFamily`.
+2. `Sources::find()` lists candidates 100 products a round and writes new
+   sources (existing ones keep their history). An outside source stored more
+   than 30 days ago is due again.
+3. `FetchSources` (one per company at a time) fetches waiting outside sources
+   for about 35 seconds, then queues itself again while more are due. The same
+   address fetched for another product within the hour is copied, not fetched
+   again. An hourly schedule picks up anything left waiting.
+4. The site sends its page and PDFs (connector, part 5).
+
+### Fetch rules (`App\Catalog\Fetcher`)
+
+http(s) only; the host and every redirect (at most 3) must be on the allowed
+list; every address of the host must be public (no private, local or reserved
+ranges) and the connection is pinned to the address checked; 5 s to connect,
+20 s in all; at most 8 MB; only web pages, PDFs (also when sent as
+`octet-stream`) and plain text are kept. User agent `BrainBankSnapshot/1.0`.
+
+### Screens
+
+- `/platform/companies/{id}/sources` (A9): allowed list (add, remove, allow a
+  linked host), filters by family, type and state, every source with its last
+  copy.
+- `/platform/companies/{id}/sources/{source}`: address, origin, every stored
+  copy with its fingerprint, **Download** (always as a file, never shown inside
+  Brain Bank), **Fetch again** for outside sources.
+- Family screen, step 3: counts and **List again**.
+- Log actions: `catalog.sources_requested`, `catalog.source_refetch_requested`,
+  `catalog.snapshot_downloaded`, `catalog.source_host_added`,
+  `catalog.source_host_removed`.

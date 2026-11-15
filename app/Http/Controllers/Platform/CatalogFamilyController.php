@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Platform;
 
+use App\Catalog\Sources;
 use App\Http\Controllers\Controller;
 use App\Jobs\CheckFamily;
 use App\Models\ActivityEntry;
@@ -68,6 +69,7 @@ class CatalogFamilyController extends Controller
             'items' => $items,
             'defects' => $defects,
             'statuses' => $statuses,
+            'sources' => $export ? Sources::summary($company->id, $export->id) : [],
             'kind' => $kind,
             'only' => $only,
         ]);

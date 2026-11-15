@@ -19,6 +19,7 @@ use App\Http\Controllers\Platform\AiProviderController;
 use App\Http\Controllers\Platform\AiTaskController;
 use App\Http\Controllers\Platform\AiUsageController;
 use App\Http\Controllers\Platform\CatalogFamilyController;
+use App\Http\Controllers\Platform\CatalogSourceController;
 use App\Http\Controllers\Platform\CompanyController;
 use App\Http\Controllers\Platform\ContractController;
 use App\Http\Controllers\Platform\InvitationController as PlatformInvitationController;
@@ -156,6 +157,15 @@ Route::middleware(['auth', 'super-admin'])->prefix('platform/companies')->name('
     Route::get('/{company}/families/{family}', [CatalogFamilyController::class, 'show'])->whereNumber(['company', 'family'])->name('companies.families.show');
     Route::post('/{company}/families/{family}/check', [CatalogFamilyController::class, 'check'])->whereNumber(['company', 'family'])->name('companies.families.check');
     Route::get('/{company}/families/{family}/defects.csv', [CatalogFamilyController::class, 'csv'])->whereNumber(['company', 'family'])->name('companies.families.csv');
+    Route::post('/{company}/families/{family}/sources', [CatalogSourceController::class, 'find'])->whereNumber(['company', 'family'])->name('companies.families.sources');
+
+    // Sources, their snapshots and the allowed source list (docs/CATALOG.md "Sources and snapshots").
+    Route::get('/{company}/sources', [CatalogSourceController::class, 'index'])->whereNumber('company')->name('companies.sources');
+    Route::post('/{company}/sources/hosts', [CatalogSourceController::class, 'allow'])->whereNumber('company')->name('companies.sources.allow');
+    Route::delete('/{company}/sources/hosts/{host}', [CatalogSourceController::class, 'disallow'])->whereNumber(['company', 'host'])->name('companies.sources.disallow');
+    Route::get('/{company}/sources/{source}', [CatalogSourceController::class, 'show'])->whereNumber(['company', 'source'])->name('companies.sources.show');
+    Route::post('/{company}/sources/{source}/fetch', [CatalogSourceController::class, 'fetch'])->whereNumber(['company', 'source'])->name('companies.sources.fetch');
+    Route::get('/{company}/sources/{source}/snapshots/{snapshot}', [CatalogSourceController::class, 'download'])->whereNumber(['company', 'source', 'snapshot'])->name('companies.sources.download');
 });
 
 // Platform: AI providers and their models (system plan 8.5). Super Admin only.
