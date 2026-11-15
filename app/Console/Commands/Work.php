@@ -37,6 +37,9 @@ class Work extends Command
 
     public const TRIES = 3;
 
+    /** Megabytes a run may grow by before it stops taking new jobs. */
+    public const MEMORY_GROWTH = 128;
+
     /** Cache key of the last run, read by brainbank:check. */
     public const HEARTBEAT = 'brainbank:worker:last-run';
 
@@ -80,7 +83,22 @@ class Work extends Command
             '--max-time' => self::MAX_TIME,
             '--timeout' => self::TIMEOUT,
             '--tries' => self::TRIES,
+            '--memory' => self::memoryCap(),
         ]);
+    }
+
+    /**
+     * The memory (MB) at which the run stops taking jobs, for Laravel's --memory:
+     * MEMORY_GROWTH above what the run already uses, and under PHP's own
+     * memory_limit, so a run that grows stops between jobs instead of PHP
+     * ending it inside one.
+     */
+    public static function memoryCap(): int
+    {
+        $cap = (int) ceil(memory_get_usage(true) / 1048576) + self::MEMORY_GROWTH;
+        $limit = ini_parse_quantity((string) ini_get('memory_limit'));
+
+        return $limit > 0 ? max(1, min($cap, (int) floor($limit / 1048576 * 0.9))) : $cap;
     }
 
     /** Laravel enforces job time limits only with these two extensions (SIGALRM). */
