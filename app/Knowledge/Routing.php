@@ -22,6 +22,9 @@ use Illuminate\Database\Eloquent\Builder;
  * that person only, whatever its topic. When that person can no longer review
  * cards (left, paused, lost R1), the card goes back to its topic's people.
  *
+ * A card that a department or the open board holds (a task, docs/WORK.md)
+ * reaches nobody's queue until someone claims it; then it is given to them.
+ *
  * A statement a person added (kind "added") never reaches its author, even
  * when it is given to them: someone else checks what goes in. When the author
  * is the only one who holds its topic, it goes to every other reviewer.
@@ -95,13 +98,23 @@ final class Routing
         $orphans = array_filter($sole, fn (int $holder) => $holder !== $userId);
 
         return $query->where(fn ($q) => $q->where('assignee_id', $userId)
-            ->orWhere(fn ($q) => $q->whereIn('topic', $topics === [] ? ['--'] : $topics)->where(fn ($q) => self::unheld($q, $holders)))
+            ->orWhere(fn ($q) => $q->whereIn('topic', $topics === [] ? ['--'] : $topics)->where(fn ($q) => self::unheld($q, $holders))->tap(self::notPooled(...)))
             ->when($orphans !== [], fn ($q) => $q->orWhere(fn ($q) => $q->where('kind', 'added')->where(function ($q) use ($orphans) {
                 foreach ($orphans as $topic => $holder) {
                     $q->orWhere(fn ($q) => $q->where('topic', $topic)->where('added_by', $holder));
                 }
-            })->where(fn ($q) => self::unheld($q, $holders)))))
+            })->where(fn ($q) => self::unheld($q, $holders))->tap(self::notPooled(...)))))
             ->where(fn ($q) => self::notOwn($q, $userId));
+    }
+
+    /**
+     * Not a card that a department or the open board holds until someone
+     * claims it (work routing, docs/WORK.md): it is on the board, not in a queue.
+     */
+    public static function notPooled($query)
+    {
+        return $query->whereNotExists(fn ($e) => $e->from('tasks')->whereColumn('tasks.tenant_id', 'cards.tenant_id')
+            ->whereColumn('tasks.card_id', 'cards.id')->where('tasks.state', 'open'));
     }
 
     /**

@@ -44,6 +44,7 @@ use App\Http\Controllers\SignInController;
 use App\Http\Controllers\ThemeController;
 use App\Http\Controllers\TwoStepChallengeController;
 use App\Http\Controllers\WeeklyEmailController;
+use App\Http\Controllers\Work\TaskController;
 use App\Http\Controllers\WorkspaceController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -234,6 +235,18 @@ Route::middleware('auth')->controller(GapController::class)->prefix('knowledge/g
     Route::post('/refresh', 'refresh')->name('.refresh');
     Route::post('/{gap}/dismiss', 'dismiss')->whereNumber('gap')->name('.dismiss');
     Route::post('/{gap}/reopen', 'reopen')->whereNumber('gap')->name('.reopen');
+});
+
+// Work routing (S8 part 1, docs/WORK.md): the open board for people who review cards (R1) or add
+// knowledge (R2); the task desk for the Super Admin, CEOs and C4; a task's page for whoever may see it.
+Route::middleware('auth')->controller(TaskController::class)->group(function () {
+    Route::get('/board', 'board')->name('board');
+    Route::get('/tasks', 'index')->name('tasks');
+    Route::get('/tasks/{task}', 'show')->whereNumber('task')->name('tasks.show');
+    Route::post('/tasks/{task}/claim', 'claim')->whereNumber('task')->name('tasks.claim');
+    Route::post('/tasks/{task}/give-back', 'giveBack')->whereNumber('task')->name('tasks.give-back');
+    Route::post('/tasks/{task}/forward', 'forward')->whereNumber('task')->name('tasks.forward');
+    Route::post('/tasks/{task}/assign', 'assign')->whereNumber('task')->name('tasks.assign');
 });
 
 // Platform: every account, and the whole activity log. Super Admin only.

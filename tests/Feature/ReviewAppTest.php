@@ -198,7 +198,7 @@ class ReviewAppTest extends TestCase
             ->assertSee('Card 1 of 4')->assertSee('Read range: 8 m')->assertSee('Sources disagree')
             ->assertSee('Says 6 m')->assertSee('Says 8 m')->assertSee('Disagrees')->assertSee('Datasheet · maker.example')
             ->assertSee('It reaches you for topic T1')->assertSee('value="approve"', false)->assertSee('step=correct', false)
-            ->assertSee('Forward to someone')->assertSee('True, keep internal')->assertSee('Not true')
+            ->assertSee('Forward or send to the board')->assertSee('True, keep internal')->assertSee('Not true')
             ->assertDontSee('<script', false)->assertDontSee('style="', false);
         $this->assertSame($cards['conflict']->id, $session->refresh()->card_id);
 
@@ -392,8 +392,9 @@ class ReviewAppTest extends TestCase
         $this->assertSame(['open', $seller->id, $engineer->id, 'You sold this tag.'], [$card->status, (int) $card->assignee_id, (int) $card->assigned_by, $card->assign_note]);
         $this->assertContains($card->id, Routing::queue($this->membershipOf($seller, $company))->pluck('id')->all());
         $this->assertNotContains($card->id, Routing::queue($this->membershipOf($engineer, $company))->pluck('id')->all());
-        $this->assertSame(['assignee' => 'Sam Sales', 'with_note' => true, 'card' => $card->id, 'session' => $session->id],
-            ActivityEntry::query()->where('action', 'knowledge.card_forwarded')->sole()->after);
+        // A forwarded card is a task now, held by the seller (docs/WORK.md).
+        $this->assertSame(['owner' => 'Sam Sales', 'kind' => 'Review card', 'card' => $card->id, 'with_note' => true, 'session' => $session->id],
+            ActivityEntry::query()->where('action', 'task.forwarded')->sole()->after);
 
         // Skip the drafted answer: it stays waiting and in the queue, not again in this session.
         $this->onScreen($session);

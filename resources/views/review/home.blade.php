@@ -115,6 +115,14 @@
     @endif
 @endif
 
+@if ($work && ($work['mine'] > 0 || $work['open'] > 0))
+    <section class="card stack-sm" aria-labelledby="work">
+        <h2 id="work">Tasks</h2>
+        <p class="muted">{{ $work['mine'] > 0 ? number_format($work['mine']).' with you' : 'Nothing with you' }} · {{ number_format($work['open']) }} on the open board for you to claim.</p>
+        <div><a class="btn btn-secondary" href="{{ route('board') }}"><x-icon name="board" />Open the board<x-icon name="arrow-right" /></a></div>
+    </section>
+@endif
+
 <section class="stack" aria-labelledby="families">
     <div class="row">
         <h2 id="families">Families</h2>

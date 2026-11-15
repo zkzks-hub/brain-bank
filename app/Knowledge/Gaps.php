@@ -13,6 +13,7 @@ use App\Models\Gap;
 use App\Models\Tenant;
 use App\Models\TestQuestion;
 use App\Models\User;
+use App\Work\Tasks;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -70,7 +71,7 @@ final class Gaps
         $wanted = $family->current_export_id ? self::wanted($family) : [];
         $tenant = $family->tenant_id;
 
-        return DB::transaction(function () use ($family, $tenant, $wanted) {
+        $written = DB::transaction(function () use ($family, $tenant, $wanted) {
             $now = now();
             $written = 0;
             $existing = Gap::query()->where('tenant_id', $tenant)->where('catalog_family_id', $family->id)->lockForUpdate()->get()->keyBy('gap_key');
@@ -105,6 +106,10 @@ final class Gaps
 
             return $written;
         });
+        // Open questions go on the open board, and leave it when they close (docs/WORK.md).
+        Tasks::syncQuestions($family);
+
+        return $written;
     }
 
     /**
@@ -206,6 +211,7 @@ final class Gaps
             }
             $gap->forceFill(['status' => 'dismissed', 'dismissed_by' => $user->id, 'dismissed_at' => now(), 'reason' => mb_substr($reason, 0, Gap::REASON_MAX)])->save();
             ActivityEntry::record('knowledge.gap_dismissed', $company, $gap, before: ['status' => 'open'], after: ['status' => 'dismissed', 'gap' => Gap::KINDS[$gap->kind] ?? $gap->kind]);
+            self::syncTasks($gap);
 
             return 'Marked as not a gap. It stays that way while it holds; it closes by itself when it goes away.';
         });
@@ -221,9 +227,18 @@ final class Gaps
             }
             $gap->forceFill(['status' => 'open', 'dismissed_by' => null, 'dismissed_at' => null, 'reason' => null])->save();
             ActivityEntry::record('knowledge.gap_reopened', $company, $gap, before: ['status' => 'dismissed'], after: ['status' => 'open', 'gap' => Gap::KINDS[$gap->kind] ?? $gap->kind]);
+            self::syncTasks($gap);
 
             return 'The gap is open again.';
         });
+    }
+
+    /** An open question marked as not a gap leaves the open board; opened again, it goes back. */
+    private static function syncTasks(Gap $gap): void
+    {
+        if (in_array($gap->kind, Tasks::QUESTION_GAPS, true) && ($family = CatalogFamily::query()->where('tenant_id', $gap->tenant_id)->find($gap->catalog_family_id))) {
+            Tasks::syncQuestions($family);
+        }
     }
 
     public static function key(string $kind, int $familyId, int|string $about): string

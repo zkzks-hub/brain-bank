@@ -36,6 +36,11 @@
             ['key' => 'queue', 'label' => 'Queue', 'icon' => 'queue', 'url' => $company ? route('knowledge.queue') : null, 'phone' => 'spare'],
             ['key' => 'gaps', 'label' => 'Gaps', 'icon' => 'gap', 'url' => $company ? route('knowledge.gaps') : null, 'phone' => 'spare'],
         ] : []),
+        // Work routing (docs/WORK.md): the open board for people who review cards or add knowledge; the task desk for the Super Admin, CEOs and C4.
+        ! $sample && \App\Work\Tasks::canBoard($user, $company)
+            ? ['key' => 'board', 'label' => 'Board', 'icon' => 'board', 'url' => route('board'), 'phone' => $user->managesPeopleIn($company) ? 'spare' : true] : null,
+        ! $sample && \App\Work\Tasks::canManage($user, $company)
+            ? ['key' => 'tasks', 'label' => 'Tasks', 'icon' => 'tasks', 'url' => route('tasks'), 'phone' => 'spare'] : null,
         $company || ! $user->is_super_admin
             ? ['key' => 'activity', 'label' => 'Activity', 'icon' => 'activity', 'url' => $company ? route('activity') : null, 'phone' => true] : null,
         $user->managesPeopleIn($company)

@@ -29,6 +29,7 @@ final class LogFilter
         'site' => ['Site connection and catalog', ['connector.', 'catalog.']],
         'knowledge' => ['Knowledge desk', ['knowledge.']],
         'review' => ['Review sessions', ['review.']],
+        'tasks' => ['Tasks and the open board', ['task.']],
     ];
 
     private function __construct(
