@@ -163,6 +163,14 @@
         'ask.general_changed' => 'changed whether Ask may give answers from outside the knowledge base',
         'advisor.settings_changed' => 'changed the website advisor\'s settings',
         'advisor.cap_reached' => 'stopped the website advisor for the rest of the day: a daily limit was reached',
+        'advisor.case_added' => 'added a question to the advisor\'s test set',
+        'advisor.case_changed' => 'changed a question of the advisor\'s test set',
+        'advisor.case_removed' => 'took a question out of the advisor\'s test set',
+        'advisor.cases_imported' => 'added questions to the advisor\'s test set',
+        'advisor.test_started' => 'started a test run of the website advisor',
+        'advisor.test_stopped' => 'stopped a test run of the website advisor',
+        'advisor.test_finished' => 'finished a test run of the website advisor',
+        'advisor.test_failed' => 'stopped a test run of the website advisor: it could not go on',
     ][$entry->action] ?? $entry->action;
     $labels = ['name' => 'Name', 'slug' => 'Short name', 'plan' => 'Plan', 'starts_on' => 'Starts on', 'ends_on' => 'Ends on',
         'status' => 'Status', 'source' => 'Source', 'contract_ref' => 'Reference', 'notes' => 'Notes',
@@ -193,10 +201,13 @@
         'state' => 'State',
         'weekly_email' => 'Weekly email', 'day' => 'Day', 'hour' => 'From', 'timezone' => 'Time zone', 'link' => 'Link',
         'fast' => 'Decided in under '.\App\Knowledge\Review::FAST_SECONDS.' seconds', 'line' => 'Line', 'rule' => 'For', 'points' => 'Points', 'badge' => 'Badge',
-        'general_answers' => 'Answers from outside the knowledge base', 'answers' => 'Answers the question'];
+        'general_answers' => 'Answers from outside the knowledge base', 'answers' => 'Answers the question',
+        'test runs' => 'Test runs', 'override' => 'Override, because', 'without a passing run' => 'Without a passing run'];
     if (str_starts_with((string) $entry->action, 'advisor.')) {
         $labels = ['enabled' => 'Answers on the site'] + array_map(fn (array $limit) => $limit[3], \App\Advisor\Settings::LIMITS)
-            + ['cap' => 'Limit', 'limit' => 'Limit', 'used' => 'Used'] + $labels;
+            + ['cap' => 'Limit', 'limit' => 'Limit', 'used' => 'Used', 'test runs' => 'Test runs', 'override' => 'Override, because',
+                'without a passing run' => 'Without a passing run', 'run' => 'Run', 'result' => 'Result', 'products' => 'Right products',
+                'must hand over' => 'Must be handed over', 'questions' => 'Questions', 'model' => 'Setup'] + $labels;
     }
     if ($entry->action === 'rewards.values_updated') {
         $labels = array_map(fn (array $rule) => $rule[0], \App\Rewards\Points::RULES + \App\Rewards\Points::LIMITS) + $labels;

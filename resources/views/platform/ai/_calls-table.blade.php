@@ -1,5 +1,5 @@
 {{-- Ledger rows as a table. $calls: AiCall rows with aiModel.provider and tenant loaded. $showTask adds the task column. --}}
-<div class="table-wrap">
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table of AI calls">
     <table class="table">
         <caption class="visually-hidden">AI calls</caption>
         <thead>
