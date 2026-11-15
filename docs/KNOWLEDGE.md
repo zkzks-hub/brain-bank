@@ -425,7 +425,82 @@ reviewers and the Super Admin outside the company get 404, the rail item,
 tenant isolation of families, sources, snapshots and hosts, the sources
 screen's query count, platform facts linking to the desk.
 
-### Next (S6 part 3)
+## Knowledge desk, part 3: review queue and gaps (S6)
 
-Review queue (A10: by family, topic and person, grouping, reassign) and gaps
-(A11, first from `drafts.notes[*].missing`).
+System plan screens A10 (review queue) and A11 (gaps), inside the current
+company. Help pages: `docs/help/knowledge-queue.md`, `docs/help/knowledge-gaps.md`.
+
+### Tables (migration `2026_11_15_000700_create_queue_and_gap_tables`)
+
+- `cards` gains `assignee_id` (users.id), `assigned_by`, `assigned_at`,
+  `assign_note`, index `(tenant_id, assignee_id, status)`. Empty assignee: the
+  card reaches everyone who holds its topic.
+- `gaps`: one row per gap and family, `gap_key` = sha256 of kind, family and
+  what it is about (question key, fact id or product site id), unique per
+  tenant. `kind` question / no_source / no_datasheet, `detail` (what is missing,
+  300 chars), `status` open / dismissed / closed, `found_at`, `closed_at`,
+  `dismissed_by`, `dismissed_at`, `reason`.
+
+### Who a card reaches (`App\Knowledge\Routing`)
+
+- A card given to a person reaches only them, whatever its topic.
+- A card not given to anyone, or given to someone who can no longer review
+  (not an active member with R1), reaches the people who hold its topic, with
+  the "outside department" fallback as before. Worked out live
+  (`Routing::holderIds`, `Routing::unheld`), so pausing a person or taking R1
+  away hands their cards back at once, without a job.
+- `Routing::queue($membership)` (for the review app, S7) applies both rules;
+  `Routing::reaching()` is the same filter for any card query.
+- The cards build keeps the assignee when a card changes or re-opens.
+
+### Giving cards (`App\Knowledge\Queue`)
+
+- Who: `Queue::canAssign` = Super Admin, CEO (managesPeopleIn) or C4.
+- To whom: `Queue::reviewers($tenant)`: active members with R1 (with their own
+  topics and the orphan topics that reach them). Anyone else is refused.
+- `Queue::assign()`: waiting cards only (open, changed), locked, at most 500
+  per press (ticked: 200 per page), one transaction, one log entry:
+  `knowledge.card_assigned` (one card, with before/after) or
+  `knowledge.cards_assigned` (count, scope). The note is kept on the card,
+  the log only records that there was one. Giving back clears the note.
+- `Queue::workload()`: per reviewer, the cards given to them plus the unheld
+  cards of their topics (two grouped queries, whatever the size).
+
+### Gaps (`App\Knowledge\Gaps`, no AI)
+
+- question: a drafted question whose `drafts.notes[q].missing` says what is
+  missing, or with no drafted card left (no answer passed the gate). Only for
+  questions already drafted.
+- no_source: facts of the family's products with `agreement = none` and not
+  rejected. The detail says when the team relied on it (approved/corrected).
+- no_datasheet: products of the current export with no datasheet source
+  stored or waiting (failed and blocked ones are gaps, with the host).
+- `Gaps::family()` runs after every `Cards::family()` and after every drafted
+  question (`Drafter::save`): new gaps open, gone ones close, a closed one that
+  comes back opens again with a new `found_at`, a dismissed one stays dismissed
+  while it holds. A family without a current export closes all its gaps.
+  `Gaps::tenant()` (button "Look again now", K1, under a cache lock).
+- A product in two families has a gap in each: each family's coverage lacks it.
+- Dismiss (reason required) and reopen: K1, locked, logged
+  (`knowledge.gap_dismissed`, `knowledge.gap_reopened`); "Look again now" logs
+  `knowledge.gaps_checked`.
+
+### Screens (inside the current company)
+
+- `/knowledge/queue`: groups (by person, family, topic) with waiting and changed
+  counts; filters family, topic, kind, waiting for (person or not given to
+  anyone), order (queue order or oldest first); tabs waiting / changed; the
+  "Give cards to" form for CEO, Super Admin and C4.
+- `/knowledge/gaps`: open counts by kind and by family, filters family and
+  kind, tabs open / not a gap / closed, where each gap came from (links to the
+  family's cards, the family, the family's datasheet sources, the fact).
+- Rail: Queue and Gaps for desk people; on phones they are in the account menu
+  (the tab bar keeps its five places).
+
+### Tests
+
+`tests/Feature/KnowledgeDeskQueueTest.php` (9): groups and filters, giving and
+giving back (and the hand-back when the assignee is paused), refusals, who may
+see and give, tenant isolation of cards and gaps, the queue's query count, the
+three kinds of gaps closing and re-opening, dismiss/reopen, K1 only.
+`CardsTest` checks the question gap after drafting.

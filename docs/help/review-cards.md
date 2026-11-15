@@ -127,6 +127,11 @@ has nobody in Sales yet), its cards go to **every reviewer** of the company
 and are marked "outside department". A small team never blocks the queue.
 When nobody at all has R1, the page says so and the cards wait.
 
+**Given to one person**: on the [review queue](knowledge-queue.md) the CEO, or
+anyone with C4, can give a card to one reviewer. It then reaches only them,
+whatever its topic, until it is given back, or until they can no longer review
+cards.
+
 ## When a fact changes
 
 - A card about a fact that is settled (the sources now agree, or a datasheet
