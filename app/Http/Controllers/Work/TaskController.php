@@ -9,6 +9,7 @@ use App\Models\Department;
 use App\Models\Task;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Work\Discussions;
 use App\Work\Tasks;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -142,6 +143,7 @@ class TaskController extends Controller
             'assignTargets' => $manage && $task->isActive() ? Tasks::targets($task) : null,
             'history' => $history,
             'step' => in_array($request->query('step'), ['forward', 'assign'], true) ? $request->query('step') : null,
+            'discussion' => Discussions::linkFor($user, $company, $task->kind === 'card' ? $task->card : $task->gap),
         ]);
     }
 

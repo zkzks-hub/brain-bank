@@ -44,6 +44,7 @@ class User extends Authenticatable
             'weekly_email' => 'boolean',
             'weekly_day' => 'integer',
             'weekly_hour' => 'integer',
+            'notify_off' => 'array',
         ];
     }
 

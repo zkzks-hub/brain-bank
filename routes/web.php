@@ -40,10 +40,13 @@ use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\Review\AddController as ReviewAddController;
 use App\Http\Controllers\Review\FamilyController as ReviewFamilyController;
 use App\Http\Controllers\Review\TestController as ReviewTestController;
+use App\Http\Controllers\NoticeController;
 use App\Http\Controllers\SignInController;
+use App\Http\Controllers\SummaryController;
 use App\Http\Controllers\ThemeController;
 use App\Http\Controllers\TwoStepChallengeController;
 use App\Http\Controllers\WeeklyEmailController;
+use App\Http\Controllers\Work\DiscussionController;
 use App\Http\Controllers\Work\TaskController;
 use App\Http\Controllers\WorkspaceController;
 use Illuminate\Http\Request;
@@ -74,6 +77,21 @@ Route::middleware('throttle:20,1')->group(function () {
     Route::post('/sign-in/link/{token}', [WeeklyEmailController::class, 'signIn'])->name('weekly-link.use');
     Route::get('/weekly-email/stop/{user}', [WeeklyEmailController::class, 'stopPage'])->whereNumber('user')->middleware('signed:relative')->name('weekly-email.stop');
     Route::post('/weekly-email/stop/{user}', [WeeklyEmailController::class, 'stop'])->whereNumber('user')->middleware('signed:relative')->name('weekly-email.stop.confirm');
+});
+
+// Notifications (S8 part 2, docs/WORK.md "Part 2"). Stopping the emails from their link: a signed
+// address, no sign-in, which also takes mail apps' one-click POST (so it has no CSRF token).
+Route::middleware('throttle:20,1')->group(function () {
+    Route::get('/notifications/email/stop/{user}', [NoticeController::class, 'stopPage'])->whereNumber('user')->middleware('signed:relative')->name('notices.stop');
+    Route::post('/notifications/email/stop/{user}', [NoticeController::class, 'stop'])->whereNumber('user')->middleware('signed:relative')->name('notices.stop.confirm');
+});
+
+// The bell: my notifications, across my companies. Opening one opens its company, then its object.
+Route::middleware('auth')->group(function () {
+    Route::get('/notifications', [NoticeController::class, 'index'])->name('notices');
+    Route::post('/notifications/read', [NoticeController::class, 'readAll'])->name('notices.read');
+    Route::get('/notifications/{notice}/open', [NoticeController::class, 'open'])->whereNumber('notice')->name('notices.open');
+    Route::put('/profile/notifications', [NoticeController::class, 'update'])->name('profile.notifications');
 });
 
 // Your own account: password, two-step verification, open sessions.
@@ -177,6 +195,8 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::get('/activity', [ActivityController::class, 'index'])->name('activity');
+    // The weekly summary (plan 7): the company's CEOs and the Super Admin.
+    Route::get('/activity/summary', [SummaryController::class, 'forCompany'])->name('activity.summary');
     Route::get('/activity/export', [ActivityController::class, 'export'])->name('activity.export');
 
     // AI effort boosts (plan 8.7): a person asks; the company's CEOs and the Super Admin answer.
@@ -249,6 +269,14 @@ Route::middleware('auth')->controller(TaskController::class)->group(function () 
     Route::post('/tasks/{task}/assign', 'assign')->whereNumber('task')->name('tasks.assign');
 });
 
+// Discussion (S8 part 3, docs/WORK.md "Part 3"): the comment thread of a review card, a fact or a gap,
+// with mentions, for whoever sees the object.
+Route::middleware('auth')->controller(DiscussionController::class)->prefix('discussions')->name('discussions.')->group(function () {
+    Route::get('/{type}/{id}', 'show')->where('type', 'card|fact|gap')->whereNumber('id')->name('show');
+    Route::post('/{type}/{id}', 'store')->where('type', 'card|fact|gap')->whereNumber('id')->middleware('throttle:20,1')->name('store');
+    Route::post('/comments/{comment}/remove', 'remove')->whereNumber('comment')->name('remove');
+});
+
 // Platform: every account, and the whole activity log. Super Admin only.
 Route::middleware(['auth', 'super-admin'])->prefix('platform')->name('platform.')->group(function () {
     Route::get('/accounts', [AccountController::class, 'index'])->name('accounts');
@@ -258,6 +286,7 @@ Route::middleware(['auth', 'super-admin'])->prefix('platform')->name('platform.'
     Route::put('/accounts/trusted-browsers', [TrustedBrowserPolicyController::class, 'forPlatform'])->name('trusted-browsers');
     Route::post('/accounts/{account}/reset-two-step', [AccountController::class, 'resetTwoStep'])->whereNumber('account')->name('accounts.reset-two-step');
     Route::get('/activity', [PlatformActivityController::class, 'index'])->name('activity');
+    Route::get('/activity/summary', [SummaryController::class, 'forPlatform'])->name('activity.summary');
     Route::get('/activity/export', [PlatformActivityController::class, 'export'])->name('activity.export');
 });
 

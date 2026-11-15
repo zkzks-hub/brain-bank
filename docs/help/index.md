@@ -41,6 +41,7 @@ The person who installs the connector plugin on a company's WordPress site
 - [Trusted browsers](trusted-browsers.md): skip the password and code on your own browser
 - [Security page](security-page.md): password, recovery codes, where you are signed in, trusted browsers
 - [My profile](my-profile.md): your details, what waits for you, your numbers, your weekly email, your AI settings, asking for a boost
+- [Notifications](notifications.md): the bell, what you are told about, email right away or in a daily or weekly digest
 
 ## Your company (CEO and Super Admin)
 
@@ -48,6 +49,7 @@ The person who installs the connector plugin on a company's WordPress site
 - [Departments](departments.md)
 - [Permissions reference](permissions-reference.md)
 - [Activity log](activity-log.md)
+- [The weekly summary](weekly-summary.md): last week in numbers: sign-ins, sessions, cards by person, lockouts, fast approvals
 - [Boosts](boosts.md)
 - [Tasks for managers](tasks.md): every task, who has it and for how long, what waited too long, and giving a task with a due date
 
@@ -55,6 +57,7 @@ The person who installs the connector plugin on a company's WordPress site
 
 - [Reviewing cards](reviewing-cards.md): what waits for you, short sessions on your phone, each decision, and undo
 - [The open board and your tasks](open-board.md): claim a card or a question nobody answered, pass it on, and the 3 day rule
+- [Discussions](discussions.md): talk about a card, a fact or an open question next to it, mention colleagues, and add a useful comment to the knowledge
 - [The weekly email](weekly-email.md): your waiting cards once a week, a link that signs you in once, the day and hour, turning it off
 - [Family summaries](family-summary.md): what is known about each family, its questions, what waits and the gaps
 - [Adding what you know](adding-knowledge.md): write it in your own words, check the statements, send them to a colleague

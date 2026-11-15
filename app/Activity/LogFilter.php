@@ -30,6 +30,7 @@ final class LogFilter
         'knowledge' => ['Knowledge desk', ['knowledge.']],
         'review' => ['Review sessions', ['review.']],
         'tasks' => ['Tasks and the open board', ['task.']],
+        'discussion' => ['Discussions', ['discussion.']],
     ];
 
     private function __construct(

@@ -19,6 +19,10 @@
 
 <form class="card stack" method="post" action="{{ route('review.add.store', $family) }}" novalidate>
     @csrf
+    @if ($comment)
+        <input type="hidden" name="comment" value="{{ $comment->id }}">
+        <p class="alert alert-info"><x-icon name="chat" /><span>This starts from your comment in a discussion. Change it as you like: once you send it, the discussion shows that it was added to the knowledge.</span></p>
+    @endif
     <div class="field">
         <label class="label" for="f-question">Which question does it answer <span class="muted">(optional)</span></label>
         <select class="input" id="f-question" name="question" @error('question') aria-invalid="true" aria-describedby="f-question-error" @enderror>
@@ -47,7 +51,7 @@
 
     <div class="field">
         <label class="label" for="f-text">What you know</label>
-        <textarea class="input" id="f-text" name="text" rows="9" maxlength="{{ \App\Knowledge\Adding::TEXT_MAX }}" aria-describedby="f-text-hint{{ $errors->has('text') ? ' f-text-error' : '' }}" @error('text') aria-invalid="true" @enderror>{{ old('text') }}</textarea>
+        <textarea class="input" id="f-text" name="text" rows="9" maxlength="{{ \App\Knowledge\Adding::TEXT_MAX }}" aria-describedby="f-text-hint{{ $errors->has('text') ? ' f-text-error' : '' }}" @error('text') aria-invalid="true" @enderror>{{ old('text', $comment?->body) }}</textarea>
         <p class="hint" id="f-text-hint">Facts, tips and limits from your own work: where the products work, where they do not, what customers ask. Up to {{ number_format(\App\Knowledge\Adding::TEXT_MAX) }} characters. Leave out prices, a customer's settings and system designs: they are not collected.</p>
         @error('text')
             <p class="field-error" id="f-text-error"><x-icon name="alert-circle" />{{ $message }}</p>

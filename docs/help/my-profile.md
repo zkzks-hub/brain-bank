@@ -1,6 +1,6 @@
 ---
 title: My profile
-summary: Your details, light or dark theme, the cards waiting for you, your numbers, your weekly email, your AI settings and monthly budget, asking for a boost, what you can do, and your own activity.
+summary: Your details, light or dark theme, the cards waiting for you, your numbers, your weekly email, your notifications, your AI settings and monthly budget, asking for a boost, what you can do, and your own activity.
 audience: [member, ceo, super-admin]
 section: account
 order: 60
@@ -72,6 +72,14 @@ long they take, and a link that signs you in once. Here you choose:
 
 Press **Save**. The card shows when the next one is due and what happened to
 the last one. See [The weekly email](weekly-email.md).
+
+## Notifications
+
+How you are told about what concerns you: **Email** right away, in a
+**Daily digest** (the default), in a **Weekly digest**, or **No email, only
+the bell**; and under **Tell me about**, the kinds you want. Press **Save**.
+Digests come at the day and hour of your weekly email. See
+[Notifications](notifications.md).
 
 ## My AI
 

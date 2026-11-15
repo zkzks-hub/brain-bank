@@ -57,6 +57,8 @@ class GapController extends Controller
             'gaps' => $gaps,
             'products' => $this->products($company, $gaps->pluck('site_id')->filter()->unique()->all()),
             'canEdit' => $request->user()->holds('K1', $company),
+            // The desk people see every gap's discussion (Discussions::sees).
+            'discussions' => \App\Work\Discussions::counts($company->id, 'gap', $gaps->pluck('id')->map(fn ($id) => (int) $id)->all()),
         ]);
     }
 

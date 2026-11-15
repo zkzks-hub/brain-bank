@@ -74,6 +74,8 @@
         @endif
     </div>
 
+    @include('work._discussion-link')
+
     @if ($task->isActive())
         <div class="cluster">
             @if ($canClaim)

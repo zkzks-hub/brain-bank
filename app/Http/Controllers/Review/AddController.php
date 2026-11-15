@@ -13,6 +13,7 @@ use App\Models\CatalogFamily;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Tenancy\Workspace;
+use App\Work\Discussions;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -38,6 +39,8 @@ class AddController extends Controller
         [, $company] = $this->author($request);
         $family = $this->family($company, $family);
         $question = $request->query('question');
+        // Started from a comment of theirs in a discussion (docs/WORK.md "Part 3"): the text starts as the comment.
+        $comment = Discussions::forAdding($company, $request->user(), $request->query('comment'), $family);
 
         return view('review.add.create', [
             'active' => 'review',
@@ -46,6 +49,7 @@ class AddController extends Controller
             'products' => Adding::products($family),
             'question' => is_string($question) && Questions::exists($question) ? $question : '',
             'product' => ctype_digit((string) $request->query('product')) ? (int) $request->query('product') : null,
+            'comment' => $comment,
         ]);
     }
 
@@ -57,9 +61,13 @@ class AddController extends Controller
             'text' => ['required', 'string', 'max:'.(Adding::TEXT_MAX + 500)],
             'question' => ['nullable', 'string', 'max:32'],
             'product' => ['nullable', 'integer'],
+            'comment' => ['nullable', 'integer'],
         ], ['text.required' => 'Write what you know, in your own words.', 'text.max' => 'The text can have at most '.number_format(Adding::TEXT_MAX).' characters.']);
         $addition = Adding::create($user, $company, $family, isset($data['product']) ? (int) $data['product'] : null,
             ($data['question'] ?? '') === '' ? null : $data['question'], $data['text']);
+        if (isset($data['comment']) && Discussions::forAdding($company, $user, $data['comment'], $family)) {
+            Discussions::addedAsKnowledge($company, $user, (int) $data['comment'], $addition->id);
+        }
 
         return redirect()->route('review.added.show', $addition);
     }

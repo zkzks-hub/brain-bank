@@ -48,6 +48,9 @@ rules.
 **Department**: a group of people in a company. It decides which review cards
 reach them and their starting permissions and AI defaults.
 
+**Discussion**: the comment thread of a review card, a fact or an open
+question, for everyone who may work on it. See [Discussions](discussions.md).
+
 **Effort**: how hard the AI works on an answer: Light, Standard, Deep or
 Maximum.
 
@@ -72,6 +75,9 @@ with the same fingerprint are identical.
 providers the company allowed may receive it.
 
 **Level**: CEO or Member, per company.
+
+**Mention**: telling a colleague in a comment, by ticking them or writing @
+and their full name. They get a notification.
 
 **Member**: the level that works with the permissions their CEO sets.
 

@@ -183,6 +183,7 @@
                         </div>
                         <span class="chip {{ $gap->status === 'open' ? 'chip-warning' : ($gap->status === 'closed' ? 'chip-success' : '') }}">{{ \App\Models\Gap::KINDS[$gap->kind] ?? $gap->kind }}</span>
                     </div>
+                    <p>@include('work._discussion-link', ['plain' => true, 'discussion' => ['type' => 'gap', 'id' => $gap->id, 'count' => $discussions[$gap->id] ?? 0]])</p>
                     @if ($canEdit && $gap->status === 'open')
                         <details class="disclosure">
                             <summary>Not a gap?</summary>

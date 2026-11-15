@@ -5,6 +5,9 @@
     @case('alert-circle')
         <circle cx="12" cy="12" r="9"/><path d="M12 7.5V13M12 16.5v.01"/>
         @break
+    @case('bell')
+        <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>
+        @break
     @case('board')
         <rect x="3.5" y="4" width="17" height="12.5" rx="2"/><path d="m8 20.5 4-4 4 4M7.5 8.5h4M7.5 12h7"/>
         @break

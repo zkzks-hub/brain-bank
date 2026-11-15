@@ -21,8 +21,16 @@
         <h1>{{ $title }}</h1>
         <p class="muted measure">{{ $intro }}</p>
     </div>
-    @if ($canExport)
-        <a class="btn btn-secondary" href="{{ route($route.'.export', $exportQuery) }}"><x-icon name="draft" />Export CSV</a>
+    @php($summary = $scope === 'platform' || ($company && auth()->user()->managesPeopleIn($company)))
+    @if ($canExport || $summary)
+        <div class="page-head-actions">
+            @if ($summary)
+                <a class="btn btn-ghost" href="{{ route($route.'.summary') }}"><x-icon name="activity" />Weekly summary</a>
+            @endif
+            @if ($canExport)
+                <a class="btn btn-secondary" href="{{ route($route.'.export', $exportQuery) }}"><x-icon name="draft" />Export CSV</a>
+            @endif
+        </div>
     @endif
 </div>
 
