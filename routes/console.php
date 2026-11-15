@@ -113,6 +113,17 @@ Schedule::call(fn () => \App\Models\TestRun::query()->whereIn('status', \App\Mod
     ->when($ready)
     ->withoutOverlapping(10);
 
+// Ask (docs/ASK.md): questions whose answer waits for its next try, or whose job was lost, are picked
+// up every minute, as Test's are: a person waits for them.
+Schedule::call(fn () => \App\Models\AiChatMessage::query()->whereIn('status', \App\Models\AiChatMessage::BUSY)
+    ->where(fn ($q) => $q->whereNull('next_at')->orWhere('next_at', '<=', now()))
+    ->where('updated_at', '<=', now()->subSeconds(50))
+    ->distinct()->pluck('tenant_id')->each(fn ($tenant) => \App\Jobs\AnswerAsk::dispatch((int) $tenant)))
+    ->everyMinute()
+    ->name('ask-resume')
+    ->when($ready)
+    ->withoutOverlapping(10);
+
 // The weekly email of the review app: every 15 minutes, the people whose day and hour came (in their
 // own time zone) get a row for this week and a queued email; the queue sends it (docs/KNOWLEDGE.md,
 // "Review app, part 4"). A missed run is caught up later the same local day.

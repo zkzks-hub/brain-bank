@@ -1227,3 +1227,20 @@ select.input { appearance: auto; }
 .comment-author { color: var(--color-text); }
 .choice-grid { display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }
 .discussion-link { display: inline-flex; align-items: center; gap: var(--space-2); }
+
+/* Ask (S10 part 3): a conversation with the company's knowledge, question on the right, answer below it. */
+.ask-title { overflow-wrap: anywhere; }
+.ask-thread { display: grid; gap: var(--space-6); margin: 0; padding: 0; list-style: none; }
+.ask-turn { display: grid; gap: var(--space-3); scroll-margin-block-start: var(--space-6); min-inline-size: 0; }
+.ask-question {
+    justify-self: end; max-inline-size: min(36rem, 92%); margin: 0; padding: var(--space-3) var(--space-4);
+    color: var(--color-on-primary-soft); background: var(--color-primary-soft);
+    border-radius: var(--radius-lg) var(--radius-lg) var(--radius-sm) var(--radius-lg); overflow-wrap: anywhere;
+}
+.ask-answer { display: grid; gap: var(--space-3); max-inline-size: 46rem; }
+.ask-answer p { margin: 0; overflow-wrap: anywhere; }
+.ask-general { border-inline-start: 4px solid var(--color-accent); }
+.ask-working { display: flex; align-items: center; gap: var(--space-2); color: var(--color-text-muted); }
+.ask-sources .source-list { margin-block-start: var(--space-3); }
+.asked-question { overflow-wrap: anywhere; }
+.list.card.ask-list { padding: var(--space-4) var(--space-5); }

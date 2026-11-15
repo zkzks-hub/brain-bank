@@ -9,6 +9,7 @@ use App\Access\Permissions;
 use App\Models\ActivityEntry;
 use App\Models\Addition;
 use App\Models\AdditionStatement;
+use App\Models\AskedQuestion;
 use App\Models\Card;
 use App\Models\CatalogFamily;
 use App\Models\CatalogItem;
@@ -107,7 +108,8 @@ final class Adding
      *
      * @throws ValidationException
      */
-    public static function create(User $user, Tenant $company, CatalogFamily $family, ?int $siteId, ?string $question, string $text): Addition
+    public static function create(User $user, Tenant $company, CatalogFamily $family, ?int $siteId, ?string $question, string $text,
+        ?AskedQuestion $asked = null): Addition
     {
         $membership = $user->membershipIn($company);
         if (! $membership?->allows('R2') || $family->tenant_id !== $company->id) {
@@ -129,8 +131,15 @@ final class Adding
         if ($siteId !== null && ! self::products($family)->has($siteId)) {
             self::fail('product', 'Choose a product of '.$family->name.', or the whole family.');
         }
+        // An answer to a question a colleague sent from Ask (docs/ASK.md): that question, not a family question.
+        if ($asked !== null && ($asked->tenant_id !== $company->id || $asked->catalog_family_id !== $family->id || $asked->withdrawn())) {
+            self::fail('text', 'That question is no longer waiting for an answer in '.$family->name.'.');
+        }
+        if ($asked !== null) {
+            $question = null;
+        }
 
-        $addition = DB::transaction(function () use ($user, $company, $family, $siteId, $question, $text) {
+        $addition = DB::transaction(function () use ($user, $company, $family, $siteId, $question, $text, $asked) {
             // One person's texts at a time, so two quick presses cannot pass the limits together.
             User::query()->whereKey($user->id)->lockForUpdate()->first();
             $mine = Addition::query()->where('tenant_id', $company->id)->where('user_id', $user->id);
@@ -142,18 +151,30 @@ final class Adding
             }
             $addition = Addition::query()->create([
                 'tenant_id' => $company->id, 'user_id' => $user->id, 'catalog_family_id' => $family->id, 'site_id' => $siteId,
-                'question' => $question, 'text' => $text, 'status' => 'queued', 'prompt_version' => Tasks::get('split_added_text')['version'],
+                'question' => $question, 'asked_question_id' => $asked?->id, 'text' => $text, 'status' => 'queued', 'prompt_version' => Tasks::get('split_added_text')['version'],
             ]);
             ActivityEntry::record('knowledge.text_added', $company, $addition, after: [
                 'family' => $family->name, 'characters' => mb_strlen($text),
-            ] + ($question ? ['question' => Questions::text($question)] : []), actor: $user);
-            \App\Work\Tasks::answered($company, $user, $family, $question);
+            ] + ($question ? ['question' => Questions::text($question)] : []) + ($asked ? ['answers' => mb_substr($asked->question, 0, 200)] : []), actor: $user);
+            \App\Work\Tasks::answered($company, $user, $family, $question, $asked);
 
             return $addition;
         });
         self::dispatch($company->id);
 
         return $addition;
+    }
+
+    /** What the text answers, for the split: a family question, a question a colleague asked, or anything about the family. */
+    private static function questionInput(Addition $addition): string
+    {
+        if ($addition->question) {
+            return Questions::text($addition->question).' ('.Questions::hint($addition->question).')';
+        }
+        $asked = $addition->asked_question_id
+            ? AskedQuestion::query()->where('tenant_id', $addition->tenant_id)->whereKey($addition->asked_question_id)->value('question') : null;
+
+        return $asked ? 'A colleague asked: '.$asked : 'Anything about the family';
     }
 
     /** Start the background split of a company's waiting texts. */
@@ -223,7 +244,7 @@ final class Adding
             $run = app(TaskRunner::class)->personal($membership, 'split_added_text', [
                 'family' => $family->name,
                 'about' => $focus ? self::cell(trim($focus->sku.' '.$focus->title)) : 'The whole family',
-                'question' => $addition->question ? Questions::text($addition->question).' ('.Questions::hint($addition->question).')' : 'Anything about the family',
+                'question' => self::questionInput($addition),
                 'products' => self::productLines($products),
                 'topics' => implode("\n", array_map(fn ($key, $label) => $key.' '.$label, array_keys(self::topics()), self::topics())),
                 'text' => $addition->text,

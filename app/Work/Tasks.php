@@ -2,10 +2,13 @@
 
 namespace App\Work;
 
+use App\Knowledge\Gaps;
 use App\Knowledge\Questions;
 use App\Knowledge\Queue;
 use App\Knowledge\Routing;
 use App\Models\ActivityEntry;
+use App\Models\Addition;
+use App\Models\AskedQuestion;
 use App\Models\Card;
 use App\Models\CatalogFamily;
 use App\Models\Department;
@@ -52,11 +55,14 @@ final class Tasks
 
     public const NOTE_MAX = 255;
 
-    /** Gaps that are open questions: a family question, a test question answered wrong. */
-    public const QUESTION_GAPS = ['question', 'test'];
+    /** Gaps that are open questions: a family question, a test question answered wrong, a question sent from Ask. */
+    public const QUESTION_GAPS = ['question', 'test', 'asked'];
 
     /** A test question is a question customers ask (T5). */
     public const TEST_TOPIC = 'T5';
+
+    /** A question sent from Ask (docs/ASK.md) is one too: it goes to the people who hold T5, or to everyone who adds knowledge when nobody does. */
+    public const ASKED_TOPIC = 'T5';
 
     /** The time estimate shown on the board, in minutes. */
     public const MINUTES = ['card' => 1, 'question' => 5];
@@ -466,7 +472,7 @@ final class Tasks
         }
         DB::transaction(function () use ($family, $tenant, $company) {
             $gaps = Gap::query()->where('tenant_id', $tenant)->where('catalog_family_id', $family->id)->whereIn('kind', self::QUESTION_GAPS)
-                ->lockForUpdate()->get(['id', 'tenant_id', 'catalog_family_id', 'kind', 'question', 'status', 'test_case_id'])->keyBy('id');
+                ->lockForUpdate()->get(['id', 'tenant_id', 'catalog_family_id', 'kind', 'question', 'detail', 'status', 'test_case_id', 'asked_question_id'])->keyBy('id');
             $live = Task::query()->where('tenant_id', $tenant)->where('kind', 'question')->where('catalog_family_id', $family->id)->active()
                 ->lockForUpdate()->get()->keyBy('gap_id');
             $now = now();
@@ -477,7 +483,11 @@ final class Tasks
                 }
                 $task = Task::query()->forceCreate([
                     'tenant_id' => $tenant, 'kind' => 'question', 'gap_id' => $gap->id, 'catalog_family_id' => $family->id,
-                    'topic' => $gap->kind === 'question' ? Questions::topic((string) $gap->question) : self::TEST_TOPIC,
+                    'topic' => match ($gap->kind) {
+                        'question' => Questions::topic((string) $gap->question),
+                        'asked' => self::ASKED_TOPIC,
+                        default => self::TEST_TOPIC,
+                    },
                     'state' => 'open', 'owner_type' => 'board', 'owned_at' => $now, 'active_key' => Task::key('gap', $gap->id),
                 ]);
                 ActivityEntry::record('task.opened', $company, $task, after: ['owner' => 'The open board', 'kind' => Task::KINDS['question'],
@@ -489,10 +499,22 @@ final class Tasks
                 if ($gap && $gap->status === 'open') {
                     continue;
                 }
-                if ($gap && $gap->status === 'closed') {
-                    $by = $gap->kind === 'question' ? Card::query()->where('tenant_id', $tenant)->where('catalog_family_id', $family->id)
-                        ->where('kind', 'added')->where('question', $gap->question)->where('status', 'done')
-                        ->whereIn('outcome', ['approved', 'corrected', 'internal'])->latest('reviewed_at')->value('added_by') : null;
+                $asked = $gap?->kind === 'asked' && $gap->asked_question_id
+                    ? AskedQuestion::query()->where('tenant_id', $tenant)->find($gap->asked_question_id) : null;
+                if ($gap && $gap->status === 'closed' && $asked?->withdrawn()) {
+                    // The person who asked took it back (docs/ASK.md): nobody answered it.
+                    self::end($company, $task, 'cancelled', 'withdrawn', null, 'task.cancelled', null);
+                } elseif ($gap && $gap->status === 'closed') {
+                    $by = match ($gap->kind) {
+                        'question' => Card::query()->where('tenant_id', $tenant)->where('catalog_family_id', $family->id)
+                            ->where('kind', 'added')->where('question', $gap->question)->where('status', 'done')
+                            ->whereIn('outcome', Gaps::ANSWERED)->latest('reviewed_at')->value('added_by'),
+                        'asked' => Card::query()->where('cards.tenant_id', $tenant)->where('cards.kind', 'added')->where('cards.status', 'done')
+                            ->whereIn('cards.outcome', Gaps::ANSWERED)
+                            ->whereIn('cards.addition_id', Addition::query()->select('id')->where('tenant_id', $tenant)->where('asked_question_id', (int) $gap->asked_question_id))
+                            ->latest('cards.reviewed_at')->value('cards.added_by'),
+                        default => null,
+                    };
                     $by ??= $task->state === 'held' ? $task->owner_user_id : null;
                     self::end($company, $task, 'done', 'gap_closed', $by ? (int) $by : null, 'task.done', null);
                 } else {
@@ -502,14 +524,15 @@ final class Tasks
         });
     }
 
-    /** Someone added an answer to a family question: the question they claimed counts as worked on (its 3 days start again). */
-    public static function answered(Tenant $company, User $user, CatalogFamily $family, ?string $question): void
+    /** Someone added an answer to a family question, or to a question sent from Ask: the question they claimed counts as worked on (its 3 days start again). */
+    public static function answered(Tenant $company, User $user, CatalogFamily $family, ?string $question, ?AskedQuestion $asked = null): void
     {
-        if ($question === null) {
+        if ($question === null && $asked === null) {
             return;
         }
         $gaps = Gap::query()->select('id')->where('tenant_id', $company->id)->where('catalog_family_id', $family->id)
-            ->where('kind', 'question')->where('question', $question);
+            ->when($asked, fn ($q) => $q->where('kind', 'asked')->where('asked_question_id', $asked->id),
+                fn ($q) => $q->where('kind', 'question')->where('question', $question));
         Task::query()->where('tenant_id', $company->id)->where('kind', 'question')->where('state', 'held')
             ->where('owner_user_id', $user->id)->whereIn('gap_id', $gaps)->update(['owned_at' => now(), 'flagged_at' => null, 'updated_at' => now()]);
     }

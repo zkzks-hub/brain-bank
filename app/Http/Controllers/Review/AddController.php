@@ -9,6 +9,7 @@ use App\Knowledge\Questions;
 use App\Knowledge\Routing;
 use App\Models\Addition;
 use App\Models\AdditionStatement;
+use App\Models\AskedQuestion;
 use App\Models\CatalogFamily;
 use App\Models\Tenant;
 use App\Models\User;
@@ -41,6 +42,8 @@ class AddController extends Controller
         $question = $request->query('question');
         // Started from a comment of theirs in a discussion (docs/WORK.md "Part 3"): the text starts as the comment.
         $comment = Discussions::forAdding($company, $request->user(), $request->query('comment'), $family);
+        // Opened from a question sent from Ask (docs/ASK.md): the text answers it.
+        $asked = $this->asked($company, $family, $request->query('asked'));
 
         return view('review.add.create', [
             'active' => 'review',
@@ -50,6 +53,7 @@ class AddController extends Controller
             'question' => is_string($question) && Questions::exists($question) ? $question : '',
             'product' => ctype_digit((string) $request->query('product')) ? (int) $request->query('product') : null,
             'comment' => $comment,
+            'asked' => $asked,
         ]);
     }
 
@@ -62,9 +66,14 @@ class AddController extends Controller
             'question' => ['nullable', 'string', 'max:32'],
             'product' => ['nullable', 'integer'],
             'comment' => ['nullable', 'integer'],
+            'asked' => ['nullable', 'integer'],
         ], ['text.required' => 'Write what you know, in your own words.', 'text.max' => 'The text can have at most '.number_format(Adding::TEXT_MAX).' characters.']);
+        $asked = isset($data['asked']) ? AskedQuestion::query()->where('tenant_id', $company->id)->find((int) $data['asked']) : null;
+        if (isset($data['asked']) && ! $asked) {
+            abort(404);
+        }
         $addition = Adding::create($user, $company, $family, isset($data['product']) ? (int) $data['product'] : null,
-            ($data['question'] ?? '') === '' ? null : $data['question'], $data['text']);
+            ($data['question'] ?? '') === '' ? null : $data['question'], $data['text'], $asked);
         if (isset($data['comment']) && Discussions::forAdding($company, $user, $data['comment'], $family)) {
             Discussions::addedAsKnowledge($company, $user, (int) $data['comment'], $addition->id);
         }
@@ -186,5 +195,12 @@ class AddController extends Controller
     private function addition(Tenant $company, User $user, int $id): Addition
     {
         return Addition::query()->where('tenant_id', $company->id)->where('user_id', $user->id)->findOrFail($id);
+    }
+
+    /** A question sent from Ask of this family that still waits for an answer, from the address; else none. */
+    private function asked(Tenant $company, CatalogFamily $family, mixed $id): ?AskedQuestion
+    {
+        return ctype_digit((string) $id) ? AskedQuestion::query()->where('tenant_id', $company->id)->where('catalog_family_id', $family->id)
+            ->whereNull('withdrawn_at')->find((int) $id) : null;
     }
 }

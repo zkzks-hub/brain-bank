@@ -47,6 +47,7 @@ class Task extends Model
         'card_gone' => 'The card is no longer needed',
         'gap_closed' => 'The question was answered',
         'gap_dismissed' => 'Marked as not a gap',
+        'withdrawn' => 'The person who asked took it back',
         'given_back' => 'Given back to the topic\'s people',
         'undone' => 'The decision that made it was undone',
     ];

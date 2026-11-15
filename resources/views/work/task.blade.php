@@ -17,6 +17,9 @@
     $gap = $task->gap;
     $card = $task->card;
     $escalateNext = $task->forwards + 1 >= \App\Work\Tasks::ESCALATE_AT;
+    // A question a colleague sent from Ask (docs/ASK.md): its whole text and who asked it.
+    $asked = $gap?->kind === 'asked' && $gap->asked_question_id
+        ? \App\Models\AskedQuestion::query()->where('tenant_id', $task->tenant_id)->with('asker:id,name')->find($gap->asked_question_id) : null;
 @endphp
 <div class="page-head">
     <div class="stack-sm">
@@ -34,7 +37,10 @@
     @if ($card?->kind === 'draft' && $card->question)
         <p class="muted">{{ \App\Knowledge\Questions::text((string) $card->question) }}</p>
     @endif
-    <p class="task-title">{{ $title }}</p>
+    <p class="task-title">{{ $asked ? $asked->question : $title }}</p>
+    @if ($asked)
+        <p class="muted">Asked in Ask by {{ $asked->asker?->name ?? 'a former colleague' }}, <time datetime="{{ $asked->created_at->toIso8601String() }}">{{ $asked->created_at->format('j M Y') }}</time>. The knowledge had no answer to it.</p>
+    @endif
     @if ($task->kind === 'question' && $gap?->kind === 'question' && $gap->detail)
         <p><strong>Missing:</strong> {{ $gap->detail }}</p>
     @endif
@@ -91,7 +97,7 @@
                     <button type="submit" class="btn"><x-icon name="cards" />Review it now<x-icon name="arrow-right" /></button>
                 </form>
             @elseif ($holds && $task->kind === 'question' && $task->catalog_family_id)
-                <a class="btn" href="{{ route('review.add', array_filter(['family' => $task->catalog_family_id, 'question' => $gap?->kind === 'question' ? $gap->question : null, 'product' => $gap?->site_id])) }}"><x-icon name="pencil" />Answer it in your words<x-icon name="arrow-right" /></a>
+                <a class="btn" href="{{ route('review.add', array_filter(['family' => $task->catalog_family_id, 'question' => $gap?->kind === 'question' ? $gap->question : null, 'asked' => $asked?->id, 'product' => $gap?->site_id])) }}"><x-icon name="pencil" />Answer it in your words<x-icon name="arrow-right" /></a>
             @endif
             @if ($holds)
                 <a class="btn btn-secondary" href="{{ $here('forward').'#step' }}"><x-icon name="forward" />Pass it on</a>

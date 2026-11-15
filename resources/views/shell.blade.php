@@ -29,6 +29,9 @@
         // The review app: the people of the company who review cards (R1), add knowledge (R2) or test the advisor (R3), and the Super Admin inside a company (App\Knowledge\Review::canOpen).
         ! $sample && \App\Knowledge\Review::canOpen($user, $company)
             ? ['key' => 'review', 'label' => 'Review', 'icon' => 'cards', 'url' => route('review'), 'phone' => true] : null,
+        // Ask (docs/ASK.md): the company's people with C1; CEOs and the Super Admin also open it for its setting.
+        ! $sample && (\App\Knowledge\Ask::canUse($user, $company) || \App\Knowledge\Ask::canSetGeneral($user, $company))
+            ? ['key' => 'ask', 'label' => 'Ask', 'icon' => 'chat', 'url' => route('ask'), 'phone' => 'spare'] : null,
         // The knowledge desk (families, their sources, facts, the review queue, gaps): only for people who may open it (App\Knowledge\FactDesk::canSee).
         ...(! $company || \App\Knowledge\FactDesk::canSee($user, $company) ? [
             ['key' => 'families', 'label' => 'Families', 'icon' => 'drawers', 'url' => $company ? route('knowledge.families') : null, 'phone' => true],

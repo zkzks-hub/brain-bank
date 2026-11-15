@@ -20,7 +20,7 @@ Help pages: `docs/help/open-board.md` (people who review or add),
 `tasks`: one unit of work with an owner.
 
 - `kind`: `card` (a review card) or `question` (an open question: a gap of kind
-  `question` or `test`). Sign-offs and change batches come with S9.
+  `question`, `test` or `asked`, a question sent from Ask, docs/ASK.md). Sign-offs and change batches come with S9.
 - `card_id` or `gap_id`, `catalog_family_id`, `topic` (who may claim it).
 - `state`: `open` (a department or the board has it), `held` (a person has it),
   `done`, `cancelled`. `owner_type` person / department / board, with
@@ -50,7 +50,9 @@ task page reads its history from there.
   question or test gap without a live task gets one (owner board, topic from
   `Questions::topic`, `T5` for test questions, logged `task.opened` as the
   system). A task whose gap closed is done (credit: the author of the added
-  answer someone found true, else who held it); dismissed: cancelled.
+  answer someone found true, else who held it); dismissed: cancelled. An
+  `asked` gap (topic `T5`) closed because its asker withdrew it is cancelled
+  with reason `withdrawn`, no credit.
 - **Who may answer** (`Tasks::people`): R1 for a card, R2 for a question; the
   people who hold its topic, or all of them when nobody does; never the author
   of an added statement. A department-owned task: only that department's people

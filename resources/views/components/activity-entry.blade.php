@@ -158,6 +158,9 @@
         'rewards.points_taken_back' => 'took back points',
         'rewards.badge_earned' => 'gave a badge',
         'rewards.badges_updated' => 'changed the badge thresholds or the ranking switch',
+        'ask.sent_to_board' => 'sent a question from Ask to the open board',
+        'ask.withdrawn' => 'took a question back from the open board',
+        'ask.general_changed' => 'changed whether Ask may give answers from outside the knowledge base',
     ][$entry->action] ?? $entry->action;
     $labels = ['name' => 'Name', 'slug' => 'Short name', 'plan' => 'Plan', 'starts_on' => 'Starts on', 'ends_on' => 'Ends on',
         'status' => 'Status', 'source' => 'Source', 'contract_ref' => 'Reference', 'notes' => 'Notes',
@@ -187,7 +190,8 @@
         'owner' => 'With', 'why' => 'Why', 'by' => 'By', 'forwards' => 'Forwards', 'asked_for' => 'Asked for', 'due_on' => 'Due',
         'state' => 'State',
         'weekly_email' => 'Weekly email', 'day' => 'Day', 'hour' => 'From', 'timezone' => 'Time zone', 'link' => 'Link',
-        'fast' => 'Decided in under '.\App\Knowledge\Review::FAST_SECONDS.' seconds', 'line' => 'Line', 'rule' => 'For', 'points' => 'Points', 'badge' => 'Badge'];
+        'fast' => 'Decided in under '.\App\Knowledge\Review::FAST_SECONDS.' seconds', 'line' => 'Line', 'rule' => 'For', 'points' => 'Points', 'badge' => 'Badge',
+        'general_answers' => 'Answers from outside the knowledge base', 'answers' => 'Answers the question'];
     if ($entry->action === 'rewards.values_updated') {
         $labels = array_map(fn (array $rule) => $rule[0], \App\Rewards\Points::RULES + \App\Rewards\Points::LIMITS) + $labels;
     }
