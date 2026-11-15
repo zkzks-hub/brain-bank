@@ -1,6 +1,6 @@
 ---
 title: WordPress connector
-summary: Install or update the Brain Bank Connector plugin, enter the connection, test it, see what is sent, send families, and fix send errors.
+summary: Install or update the Brain Bank Connector plugin, enter the connection, test it, see what is sent, send families, apply and undo change batches, and fix errors.
 audience: [site-admin, super-admin]
 section: catalog
 order: 20
@@ -11,8 +11,9 @@ screens: []
 
 The **Brain Bank Connector** plugin runs on the company's WordPress site. It
 sends the product catalog to Brain Bank, one family at a time, and then each
-product's page and the site's own PDFs. It only reads products: it never
-changes them.
+product's page and the site's own PDFs; sending only reads products. From
+version 0.4.0 it also shows your public facts on the product pages, when
+someone applies a change batch (see [Change batches](wordpress-connector.md#change-batches)).
 
 ## Requirements
 
@@ -47,6 +48,9 @@ After updating, press **Send** again on each family:
 - to 0.3.0: so Brain Bank keeps the new, smaller copy (0.3.0 no longer sends
   other plugins' settings, see [What is sent](wordpress-connector.md#what-is-sent)). Let a send that
   is under way finish before you update, or press **Start again** after.
+
+From 0.4.0 the plugin also applies change batches (below). Nothing changes on
+the site until someone presses **Apply**.
 
 The saved connection is kept by every update.
 
@@ -174,6 +178,37 @@ Brain Bank shows these files as "Waiting for the site" until they arrive.
 | This family has more products than Brain Bank accepts in one export. | A family can hold up to 20,000 products. Split it into smaller families. |
 | A product's data is over 512 KB. | Very long values are cut automatically; if this still shows, shorten that product's content. |
 | Brain Bank takes files only for a complete export. Send the family again. | Press **Send** again. |
+| A newer change batch replaced this one. Check for changes again. | Press **Check for changes**, then apply the newer batch. |
+| Only the latest applied change batch, or the one being applied, can be undone. | Nothing to do: an earlier batch can no longer be undone. |
+| Some products of this change batch were not fetched yet. Press Resume. | Press **Resume**. |
+
+## Change batches
+
+From version 0.4.0, the plugin shows your company's public facts on the
+product pages. Brain Bank prepares a **change batch** whenever they change
+(see [Site sync](site-sync.md)); the site never changes until you apply it.
+
+Under **Tools, Brain Bank, Change batches**:
+
+1. Press **Check for changes**. A waiting batch shows its numbers. When it
+   says facts leave the site or have a new value, apply it soon.
+2. Press **See the list** to read each product with what it shows now and
+   what it shows after. Nothing is written.
+3. Press **Apply** and keep the page open. It writes 25 products per step and
+   says when it is done. If it stops, press **Resume**.
+
+**Undo** takes back the latest applied batch (or the one being applied, with
+**Undo instead**): each product shows what it showed before, without facts
+that are no longer public.
+
+The facts show in a **Technical details** tab on each product page that has
+some. Under **Connection, Public facts on product pages** you can change the
+tab title, or not show the tab and place the `[brain_bank_details]` shortcode
+yourself. Only the plugin's own data changes: product text, attributes,
+prices and pictures stay as they are.
+
+If a page cache plugin keeps showing old facts, clear its cache after
+applying a batch.
 
 ## Industry auto-assignment
 
@@ -186,5 +221,7 @@ that plugin active and up to date.
 
 ## Remove the plugin
 
-Deactivate and delete it in Plugins. Deleting removes its saved settings.
-Data already sent stays in Brain Bank.
+Deactivate and delete it in Plugins. Deleting removes its saved settings and
+the facts it wrote on products, so the Technical details tabs go away. Data
+already sent stays in Brain Bank. If you install it again later, ask for a
+full batch on Brain Bank's Site sync screen.

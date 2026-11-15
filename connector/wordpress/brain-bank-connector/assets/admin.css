@@ -15,7 +15,18 @@
 .bbc-preview-json { max-height: 420px; overflow: auto; padding: 12px; background: #f6f7f7; border: 1px solid #dcdcde; font-size: 12px; white-space: pre-wrap; word-break: break-word; }
 .bbc-preview-json:focus { outline: 2px solid #2271b1; }
 .bbc-notes ul { margin: 4px 0 0 18px; list-style: disc; font-size: 12px; }
+.bbc-sync { max-width: 1100px; }
+.bbc-sync-check { margin: 12px 0 8px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.bbc-sync-state:empty { display: none; }
+.bbc-sync-state { font-weight: 600; }
+.bbc-sync-box { padding: 4px 16px; background: #fff; border: 1px solid #c3c4c7; border-left: 4px solid #2271b1; }
+.bbc-sync-box.is-working { border-left-color: #dba617; }
+.bbc-sync-list th, .bbc-sync-list td { vertical-align: top; }
+.bbc-fact-list { margin: 0; }
+.bbc-fact-list li { margin: 0 0 2px; }
 @media (max-width: 782px) {
+	.bbc-sync-list thead { display: none; }
+	.bbc-sync-list th, .bbc-sync-list td { display: block; width: auto; }
 	.bbc-families .num { width: auto; }
 	.bbc-families td, .bbc-families td.num, .bbc-families th { display: block; width: auto; text-align: left; }
 	.bbc-families thead { display: none; }

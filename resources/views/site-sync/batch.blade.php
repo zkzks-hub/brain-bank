@@ -58,9 +58,9 @@
                 <p class="muted">{{ number_format($batch->more) }} more products wait for the next batch: a batch holds at most {{ number_format(\App\Publishing\SiteSync::MAX_PRODUCTS) }}.</p>
             @endif
             @if ($batch->status === 'applied')
-                <p class="muted">The site wrote {{ number_format($batch->written) }} facts.@if ($batch->missing > 0) {{ number_format($batch->missing) }} {{ $batch->missing === 1 ? 'product is' : 'products are' }} no longer on the site and {{ $batch->missing === 1 ? 'was' : 'were' }} skipped.@endif</p>
+                <p class="muted">The site wrote {{ number_format($batch->written) }} {{ \Illuminate\Support\Str::plural('fact', $batch->written) }}.@if ($batch->missing > 0) {{ number_format($batch->missing) }} {{ $batch->missing === 1 ? 'product is' : 'products are' }} no longer on the site and {{ $batch->missing === 1 ? 'was' : 'were' }} skipped.@endif</p>
             @elseif ($batch->status === 'undone')
-                <p class="muted">The undo put back {{ number_format($batch->restored) }} facts the site showed before. {{ number_format($batch->left_out) }} could not be put back: no longer public. The next batch shows what the public copy holds now.</p>
+                <p class="muted">The undo put back {{ number_format($batch->restored) }} {{ \Illuminate\Support\Str::plural('fact', $batch->restored) }} the site showed before. {{ number_format($batch->left_out) }} could not be put back: no longer public. The next batch shows what the public copy holds now.</p>
             @elseif ($batch->status === 'replaced')
                 <p class="muted">A newer change of the public copy replaced this batch before the site applied it. Nothing of it reached the site.</p>
             @endif
@@ -76,7 +76,7 @@
             @if ($items->isEmpty())
                 <div class="card empty"><p class="muted">Nothing in this view.</p></div>
             @else
-                <ul class="list card">
+                <div class="card"><ul class="list">
                     @foreach ($items as $item)
                         @php
                             $p = $products[$item->site_id] ?? null;
@@ -90,7 +90,7 @@
                                 </span>
                                 <span class="row-meta">
                                     @if ($p?->sku){{ $p->sku }} · @endif
-                                    {{ $item->action === 'set' ? 'Updated' : 'Cleared' }}: {{ number_format(count((array) $item->before)) }} → {{ number_format(count($after)) }} facts
+                                    {{ $item->action === 'set' ? 'Updated' : 'Cleared' }}: {{ number_format(count((array) $item->before)) }} → {{ number_format(count($after)) }} {{ \Illuminate\Support\Str::plural('fact', count($after)) }}
                                 </span>
                                 @if ($after !== [] || $leaving !== [])
                                     <details>
@@ -117,7 +117,7 @@
                             @endif
                         </li>
                     @endforeach
-                </ul>
+                </ul></div>
                 {{ $items->links('pagination') }}
             @endif
         </section>

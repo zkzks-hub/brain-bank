@@ -397,6 +397,15 @@ class SiteSyncTest extends TestCase
         $this->assertNotNull($family);
     }
 
+    public function test_a_product_page_is_never_read_back_with_the_facts_the_site_got_from_brain_bank(): void
+    {
+        $page = '<html><body><main><h1>MT-100 tag</h1><p>'.str_repeat('A rugged on-metal tag for racks. ', 8).'</p>'
+            .'<div class="bbc-details" data-brain-bank-details="1"><table><tr><th>Read range</th><td>6 m</td></tr></table></div></main></body></html>';
+        $text = \App\Knowledge\Text::html($page);
+        $this->assertStringContainsString('A rugged on-metal tag', $text);
+        $this->assertStringNotContainsString('Read range', $text);
+    }
+
     public function test_a_company_without_a_site_connection_sees_how_to_start(): void
     {
         $company = $this->company();

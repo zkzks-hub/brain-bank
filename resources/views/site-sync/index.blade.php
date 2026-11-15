@@ -39,17 +39,17 @@
         <div class="tile">
             <span class="tile-label"><x-icon name="globe" />On the site</span>
             <span class="stat-value">{{ number_format($shown['facts']) }}</span>
-            <span class="row-meta">public facts on {{ number_format($shown['products']) }} products</span>
+            <span class="row-meta">public {{ \Illuminate\Support\Str::plural('fact', $shown['facts']) }} on {{ number_format($shown['products']) }} {{ \Illuminate\Support\Str::plural('product', $shown['products']) }}</span>
         </div>
         <div class="tile">
             <span class="tile-label"><x-icon name="check-circle" />In the public copy</span>
             <span class="stat-value">{{ $stats ? number_format($stats->facts) : '0' }}</span>
-            <span class="row-meta">facts on {{ $stats ? number_format($stats->entities) : '0' }} products</span>
+            <span class="row-meta">{{ \Illuminate\Support\Str::plural('fact', $stats ? (int) $stats->facts : 0) }} on {{ $stats ? number_format($stats->entities) : '0' }} {{ \Illuminate\Support\Str::plural('product', $stats ? (int) $stats->entities : 0) }}</span>
         </div>
         <div class="tile">
             <span class="tile-label"><x-icon name="clock" />Waiting for the site</span>
             <span class="stat-value">{{ $ready ? number_format($ready->products()) : '0' }}</span>
-            <span class="row-meta">products to update or clear</span>
+            <span class="row-meta">{{ \Illuminate\Support\Str::plural('product', $ready ? $ready->products() : 0) }} to update or clear</span>
         </div>
         <div class="tile">
             <span class="tile-label"><x-icon name="plug" />Site connection</span>
@@ -84,7 +84,7 @@
                     <span class="row-title"><a href="{{ route('site-sync.batch', $ready->id) }}">Change batch {{ $ready->number }}</a></span>
                     @include('site-sync._chip', ['batch' => $ready])
                 </div>
-                <p class="row-meta">{{ number_format($ready->products_set) }} products updated · {{ number_format($ready->products_cleared) }} cleared · {{ number_format($ready->facts) }} facts · prepared <time datetime="{{ $ready->created_at->toIso8601String() }}">{{ $when($ready->created_at) }}</time>{{ $ready->preparer ? ' by '.$ready->preparer->name : '' }}</p>
+                <p class="row-meta">{{ number_format($ready->products_set) }} {{ \Illuminate\Support\Str::plural('product', $ready->products_set) }} updated · {{ number_format($ready->products_cleared) }} cleared · {{ number_format($ready->facts) }} {{ \Illuminate\Support\Str::plural('fact', $ready->facts) }} · prepared <time datetime="{{ $ready->created_at->toIso8601String() }}">{{ $when($ready->created_at) }}</time>{{ $ready->preparer ? ' by '.$ready->preparer->name : '' }}</p>
                 @if ($ready->facts_removed > 0)
                     <p class="alert alert-warning" role="status"><x-icon name="alert-triangle" /><span>{{ number_format($ready->facts_removed) }} {{ $ready->facts_removed === 1 ? 'fact the site shows is' : 'facts the site shows are' }} no longer public, or no longer the company's value. Apply this batch soon, so the site stops showing {{ $ready->facts_removed === 1 ? 'it' : 'them' }} as {{ $ready->facts_removed === 1 ? 'it is' : 'they are' }}.</span></p>
                 @endif
