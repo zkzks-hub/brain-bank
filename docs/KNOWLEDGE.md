@@ -1,4 +1,4 @@
-# Knowledge pipeline
+# Knowledge pipeline and knowledge desk
 
 Stage S5 (system plan module 7; architecture doc section 6, steps 3 to 7).
 The catalog intake (docs/CATALOG.md) stores a dated copy of every source of
@@ -309,3 +309,79 @@ families, the drafting gate (each drop reason, conflicts never sent, quotes
 sent), drafting again keeps reviewed answers, draft cards marked changed and
 removed without evidence, waiting for AI / consent, retries and going on,
 jobs and the schedule query, screens, tenant isolation and access.
+
+## Knowledge desk, part 1: facts, history and bulk approval (S6)
+
+System plan screens A7 (facts) and A8 (fact detail), switches K1 to K3. Help
+page: `docs/help/knowledge-facts.md`. Acceptance: bulk approval works and every
+change shows in the fact history.
+
+### Tables (migration `2026_11_15_000600_create_fact_review_tables`)
+
+- `facts` gains `visibility` (internal / public, default internal),
+  `own_value` / `own_unit` (a person's correction; the built `value` stays what
+  the sources say), `reviewed_by`, `reviewed_at`, indexes
+  (tenant, status, id) and (tenant, visibility, id). `status`: draft,
+  approved, corrected, rejected, changed (`Fact::STATUSES`; `SETTLED` =
+  approved, corrected; `REVIEWED` adds rejected). `Fact::current()` is the
+  correction, else `shown()`.
+- `fact_events`: the history, never edited. `action` (`FactEvent::ACTIONS`:
+  found, sources_changed, sources_gone, approved, bulk_approved, bulk_undone,
+  corrected, rejected, back_to_draft, made_public, made_internal), `user_id`
+  (null = Brain Bank), `batch` (uuid of a bulk approval), `before` / `after`
+  (value, own, agreement, sources, status, visibility: only what changed plus
+  the value), `reason`. The migration writes a `found` event for every
+  existing fact.
+
+### Code
+
+- `CrossCheck::save()` writes `found` for new facts and `sources_changed`
+  when what the history shows (value with unit, agreement, number of sources)
+  moved; statement ids alone changing (a source read again) writes nothing. A
+  reviewed fact whose value or unit moves, or whose sources start to disagree,
+  becomes `changed` and `internal` (a rejected one only on a value change).
+  Reviewed facts with no source left: `sources_gone`; approved or corrected
+  ones become `changed`, rejected ones stay. Deleted drafts lose their events.
+- `FactDesk` (`app/Knowledge`): `canSee()` (Super Admin, CEO, any of K1 to
+  K5), `decide()` (approve / correct / reject / draft, K1; reason required to
+  correct and reject; approve refused when no source is left), `visibility()`
+  (public needs K3, a settled fact and a reason; internal anyone who sees it),
+  `bulkScope()` (spec, draft, single or agree, `top_rank >= 2`),
+  `bulkApprove()` (up to `BULK_MAX` 2,000 per press, one batch id, one log
+  entry), `undoBulk()` (only facts whose last event is still that approval).
+  Each decision: one transaction on the locked fact, a history line, the
+  fact's card (`Cards::key`) done or re-opened, an activity entry
+  (`knowledge.fact_*`, `knowledge.facts_bulk_*`). Reasons stay in the
+  history, not the activity log.
+- `Drafter::facts()` never sends a rejected fact; it sends approved
+  conflicts, and corrections as the person's value with "Corrected by the
+  company" in place of the quote.
+
+### Screens (inside the current company)
+
+- `/knowledge/facts` (`knowledge.facts`): tabs to review / changed / approved
+  / corrected / rejected / all, filters family, kind, agreement, visibility,
+  attribute, product; keyset 50; a fixed number of queries per page. With K2:
+  "Manufacturer specs ready to approve" and `?view=bulk` with tick boxes,
+  **Approve ticked** (at most `PICK_MAX` 200) and **Approve all**
+  (POST `knowledge.facts.bulk`), then **Undo** (POST
+  `knowledge.facts.undo`).
+- `/knowledge/facts/{fact}`: decision, visibility, sources with quotes (the
+  Super Admin links to the platform source page, others to the source's
+  address), history (keyset 30) with the bulk undo.
+- Shell: **Facts** for people who may open the desk (tab bar when it has
+  room), hidden for everyone else in a company.
+
+### Tests
+
+`tests/Feature/KnowledgeDeskTest.php`: history from the cross-check, reviewed
+facts re-opened and made internal, each decision with who, why and values,
+refused decisions, visibility rules, bulk approval scope and filters, undo,
+what drafting may use, the screens and their query count, access, tenant
+isolation.
+
+### Next (S6 parts 2 and 3)
+
+Part 2: families (A5, A6) and sources (A9) on the desk for K1. Part 3: review
+queue (A10: by family, topic and person, grouping, reassign) and gaps (A11,
+first from `drafts.notes[*].missing`).

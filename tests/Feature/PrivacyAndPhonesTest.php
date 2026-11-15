@@ -131,7 +131,7 @@ class PrivacyAndPhonesTest extends TestCase
         $company = $this->company();
         $html = $this->actingAs($this->ceo($company))->get('/')->assertOk()->getContent();
 
-        $this->assertSame(['Dashboard', 'Activity', 'People', 'Boosts'], $this->tabs($html));
+        $this->assertSame(['Dashboard', 'Activity', 'People', 'Facts', 'Boosts'], $this->tabs($html));
         $this->assertStringNotContainsString('<span class="tab" aria-disabled="true">', $html, 'no "Soon" places on phones');
         $this->assertContains('Boosts', $this->accountMenu($html));
         $this->assertStringContainsString('<span class="nav-soon">Soon</span>', $html, 'the side rail still shows what is planned');

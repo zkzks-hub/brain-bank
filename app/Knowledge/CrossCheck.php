@@ -8,6 +8,7 @@ use App\Models\CatalogItem;
 use App\Models\CatalogSource;
 use App\Models\Fact;
 use App\Models\FactCheck;
+use App\Models\FactEvent;
 use App\Models\FactSource;
 use App\Models\Statement;
 use Illuminate\Support\Facades\Cache;
@@ -35,6 +36,9 @@ use Throwable;
  * A product is built again whenever a reading of it ends (Extractor), the
  * company's names change, or the Super Admin presses "Check again". A build
  * replaces the product's draft facts; one that changes nothing writes nothing.
+ * What it finds and changes goes into each fact's history (FactEvent); a
+ * reviewed fact whose value moves, or whose sources start to disagree, is
+ * "changed" and internal again until a person looks at it (FactDesk).
  */
 final class CrossCheck
 {
@@ -300,6 +304,7 @@ final class CrossCheck
             $now = now();
             $replace = [];
             $sourceRows = [];
+            $events = [];
             $written = 0;
 
             foreach ($built as $key => $b) {
@@ -309,11 +314,25 @@ final class CrossCheck
                 }
                 if ($old) {
                     $moved = $old->value !== $b['fact']['value'] || $old->unit !== $b['fact']['unit'] || $old->agreement !== $b['fact']['agreement'];
-                    $old->forceFill($b['fact'] + ($moved ? ['changed_at' => $now] : []))->save();
+                    $was = self::seen($old->getAttributes());
+                    $is = self::seen($b['fact']);
+                    $review = [];
+                    if ($was !== $is) {
+                        // A reviewed fact waits for a person again when what it says moved, or its sources now disagree.
+                        $valueMoved = $old->value !== $b['fact']['value'] || $old->unit !== $b['fact']['unit'];
+                        $doubt = $old->agreement !== $b['fact']['agreement'] && $b['fact']['agreement'] === 'conflict';
+                        if (in_array($old->status, Fact::REVIEWED, true) && ($valueMoved || ($doubt && $old->status !== 'rejected'))) {
+                            $review = ['status' => 'changed', 'visibility' => 'internal'];
+                        }
+                        $events[] = self::event($tenant, $old->id, 'sources_changed', $was + self::review($old->getAttributes(), $review),
+                            $is + $review, $now);
+                    }
+                    $old->forceFill($b['fact'] + $review + ($moved ? ['changed_at' => $now] : []))->save();
                     $replace[] = $old->id;
                     $id = $old->id;
                 } else {
                     $id = Fact::query()->forceCreate($b['fact'] + ['tenant_id' => $tenant, 'site_id' => $siteId, 'fact_key' => $key, 'status' => 'draft', 'changed_at' => $now])->id;
+                    $events[] = self::event($tenant, $id, 'found', null, self::seen($b['fact']), $now);
                 }
                 foreach ($b['sources'] as $source) {
                     $sourceRows[] = $source + ['tenant_id' => $tenant, 'fact_id' => $id, 'created_at' => $now];
@@ -329,17 +348,45 @@ final class CrossCheck
                 FactSource::query()->where('tenant_id', $tenant)->whereIn('fact_id', $clear)->delete();
             }
             if ($drafts !== []) {
+                // A draft no source supports any more is gone, with its history: nobody decided anything about it.
+                FactEvent::query()->where('tenant_id', $tenant)->whereIn('fact_id', $drafts)->delete();
                 Fact::query()->where('tenant_id', $tenant)->whereIn('id', $drafts)->delete();
             }
             foreach ($orphaned as $fact) {
-                $fact->forceFill(['agreement' => 'none', 'basis' => 'none', 'sources' => 0, 'changed_at' => $now, 'signature' => hash('sha256', 'none')])->save();
+                // Approved or corrected and no source left: a person looks again. A rejected one stays rejected.
+                $review = in_array($fact->status, Fact::SETTLED, true) ? ['status' => 'changed', 'visibility' => 'internal'] : [];
+                $events[] = self::event($tenant, $fact->id, 'sources_gone', self::seen($fact->getAttributes()) + self::review($fact->getAttributes(), $review),
+                    ['agreement' => 'none', 'sources' => 0] + $review, $now);
+                $fact->forceFill(['agreement' => 'none', 'basis' => 'none', 'sources' => 0, 'changed_at' => $now, 'signature' => hash('sha256', 'none')] + $review)->save();
             }
             foreach (array_chunk($sourceRows, 500) as $chunk) {
                 FactSource::query()->insert($chunk);
             }
+            foreach (array_chunk($events, 500) as $chunk) {
+                FactEvent::query()->insert($chunk);
+            }
 
             return $written + count($drafts) + $orphaned->count();
         });
+    }
+
+    /** What the history shows of a fact as built: the value with its unit, the agreement, the number of sources. */
+    private static function seen(array $fact): array
+    {
+        return ['value' => Fact::join($fact['value'] ?? null, $fact['unit'] ?? null), 'agreement' => $fact['agreement'] ?? null, 'sources' => (int) ($fact['sources'] ?? 0)];
+    }
+
+    /** The review fields as they were, when the build changes them. */
+    private static function review(array $fact, array $change): array
+    {
+        return $change === [] ? [] : ['status' => $fact['status'] ?? null, 'visibility' => $fact['visibility'] ?? null];
+    }
+
+    private static function event(int $tenant, int $factId, string $action, ?array $before, ?array $after, $now): array
+    {
+        return ['tenant_id' => $tenant, 'fact_id' => $factId, 'action' => $action, 'user_id' => null, 'batch' => null,
+            'before' => $before === null ? null : json_encode($before), 'after' => $after === null ? null : json_encode($after),
+            'reason' => null, 'created_at' => $now];
     }
 
     /**

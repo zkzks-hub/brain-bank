@@ -32,6 +32,7 @@ final class Manual
         'start' => 'Start here',
         'account' => 'Your account',
         'company' => 'Your company',
+        'knowledge' => 'Knowledge desk',
         'platform' => 'Platform',
         'ai' => 'AI',
         'catalog' => 'Catalog',
