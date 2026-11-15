@@ -86,6 +86,9 @@ wp core install --url="http://127.0.0.1:$WP_PORT" --title="Connector test" --adm
 wp option update home "http://127.0.0.1:$WP_PORT" --quiet
 wp option update siteurl "http://127.0.0.1:$WP_PORT" --quiet
 wp plugin install "$WORK/woocommerce.zip" --activate --force --quiet
+# A new store starts in "coming soon" mode: visitors (and the product pages the plugin reads) would get that page.
+wp option update woocommerce_coming_soon no --quiet
+wp theme activate twentytwentyfive --quiet
 mkdir -p "$WP/wp-content/mu-plugins"
 cp "$TESTS/mu-scratch-site.php" "$WP/wp-content/mu-plugins/"
 rm -rf "$WP/wp-content/plugins/brain-bank-connector"
@@ -127,6 +130,24 @@ php "$TESTS/send-family.php" "$WP" fixed-readers
 
 step "What Brain Bank received"
 php "$TESTS/brain-bank.php" verify
+
+step "Change batches: publish, apply on the site, see the product pages"
+php "$TESTS/brain-bank.php" publish
+php "$TESTS/sync.php" "$WP" apply --expect='{"MOM-2": ["Read range: 6 m", "Mounting surface: metal containers"], "MOM-3": ["Response time: <5 ms"], "MOM-4": ["IP rating: IP67"]}'
+php "$TESTS/brain-bank.php" verify-sync applied '["Read range: 6, Mounting surface: metal containers", "Response time: <5", "IP rating: IP67"]'
+
+step "Change batches: a fact withdrawn, a value corrected"
+php "$TESTS/brain-bank.php" change
+php "$TESTS/sync.php" "$WP" apply --expect='{"MOM-2": ["Read range: 6 m", "Mounting surface: metal containers"], "MOM-3": [], "MOM-4": ["IP rating: IP68"]}'
+php "$TESTS/brain-bank.php" verify-sync applied '["Read range: 6, Mounting surface: metal containers", "IP rating: IP68"]'
+
+step "Change batches: undo puts back only what is still public, then apply again"
+php "$TESTS/sync.php" "$WP" undo --expect='{"MOM-2": ["Read range: 6 m", "Mounting surface: metal containers"], "MOM-3": [], "MOM-4": []}'
+php "$TESTS/brain-bank.php" verify-sync undone '["Read range: 6, Mounting surface: metal containers"]'
+# The RFID Canada site has a classic theme: the tab must show there as well as in the block theme above.
+wp theme activate twentynineteen --quiet
+php "$TESTS/sync.php" "$WP" apply --expect='{"MOM-2": ["Read range: 6 m", "Mounting surface: metal containers"], "MOM-4": ["IP rating: IP68"]}'
+php "$TESTS/brain-bank.php" verify-sync applied '["Read range: 6, Mounting surface: metal containers", "IP rating: IP68"]'
 
 echo
 echo "Connector end-to-end test passed."

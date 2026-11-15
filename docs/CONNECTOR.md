@@ -1,8 +1,9 @@
 # Site connector
 
 The client's website sends its catalog to Brain Bank, one family at a time
-(system plan 12, build step S4). The site always starts the call. Brain Bank
-never calls the site and never changes it in this step.
+(system plan 12, build step S4), and pulls its change batches (S9 part 2,
+docs/SITE-SYNC.md). The site always starts the call. Brain Bank never calls
+the site; the site changes only when a person there applies a batch.
 
 S4 part 1 built the receiving end: this protocol, the tables, and the
 connection screen. S4 part 2 built the plugin on the site,
@@ -163,6 +164,58 @@ the export does not name is 422 `not_in_export`; an export not complete is 409
 An export with no chunk for 24 hours is marked failed by the hourly clean-up,
 which also forgets nonces older than 10 minutes (`App\Connector\Housekeeping`).
 
+### Change batches
+
+The public facts Brain Bank prepares for the site (docs/SITE-SYNC.md). Every
+parameter is in the signed body: the query string is not signed, so these
+routes read none.
+
+**`GET /site-batches`**: what waits, what the site is working on, and what it
+can undo:
+
+```json
+{"ready": {…state…} | null, "working": {…} | null, "undoable": {…} | null,
+ "recent": [{…}], "shown": {"products": 3, "facts": 4}, "page_max": 50}
+```
+
+A state: `number`, `status` (ready, applying, applied, undoing, undone,
+replaced), `full`, `products_set`, `products_cleared`, `facts`,
+`facts_removed` (facts the site shows that leave or change value), `more`,
+`prepared_at`, `applied_by`, `applied_at`, `undone_by`, `undone_at`,
+`undoable`. **`GET /site-batches/{number}`** answers one state.
+
+**`POST /site-batches/{number}/start`**, body
+`{"mode": "apply" | "undo", "site_user": "…", "plugin_version": "0.4.0"}`:
+apply takes a `ready` batch (`applying`); undo takes the latest applied batch
+or the one being applied (`undoing`) and replaces the waiting one. Starting
+the same again answers 200 (resume). Refusals: 409 `replaced` (a newer batch
+replaced it: check again), 409 `not_ready`, 409 `not_undoable`, 404
+`unknown_batch`.
+
+**`POST /site-batches/{number}/items`**, body
+`{"for": "apply" | "undo" | "preview", "after": 0, "limit": 50}`: one page of
+products in site id order after `after`, and `next` (the `after` of the next
+page, or null on the last):
+
+```json
+{"items": [{"site_id": 4001, "action": "set", "facts": [
+  {"id": 77, "kind": "spec", "attribute": "Read range", "value": "6", "unit": "m"}]},
+  {"site_id": 4002, "action": "clear", "facts": []}], "next": 4002}
+```
+
+`set` is the product's whole list (replace what it shows), `clear` removes
+it. Each list is checked against the public copy at that moment: facts no
+longer public are left out (a product left with none is `clear`). For apply
+and undo, what was sent is stored, so the finish knows what the site shows;
+fetching a page again sends it again. `preview` also gives `before` and
+stores nothing. 409 `wrong_state` when the batch is not in the step asked for.
+
+**`POST /site-batches/{number}/finish`**, body
+`{"mode": "apply" | "undo", "site_user": "…", "missing": [4003]}`:
+`applied` or `undone`. `missing`: products the site does not have (at most
+2,000); Brain Bank sends them again only when their facts change. 422
+`not_finished` while a page was never fetched. Finishing twice is harmless.
+
 ## Where the data goes
 
 | Table | Holds |
@@ -173,6 +226,7 @@ which also forgets nonces older than 10 minutes (`App\Connector\Housekeeping`).
 | `catalog_export_chunks` | which chunks arrived, with the sha256 of each body |
 | `catalog_items` | one row per product per export: site id, code, title, status, address, sha256 of its fields |
 | `catalog_item_bodies` | the fields JSON (big text in its own table) |
+| `site_batches`, `site_batch_items`, `site_products` | change batches and what the site shows (docs/SITE-SYNC.md) |
 
 Every table carries `tenant_id` and its indexes start with it. An export is a
 fixed record of what the site said at that time; the defect report (S4 part 3)

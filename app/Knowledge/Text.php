@@ -146,6 +146,8 @@ final class Text
         $style = 'translate(@style, "ABCDEFGHIJKLMNOPQRSTUVWXYZ ", "abcdefghijklmnopqrstuvwxyz")'; // lower case, spaces out
         $drop = implode(' | ', array_map(fn ($tag) => '//'.$tag, self::DROP))
             .' | //*[@hidden] | //*[@aria-hidden="true"]'
+            // The site's own copy of Brain Bank's public facts (docs/SITE-SYNC.md): never read back as a source of them.
+            .' | //*[@data-brain-bank-details]'
             ." | //*[contains({$style}, \"display:none\")] | //*[contains({$style}, \"visibility:hidden\")]";
         foreach (iterator_to_array($xpath->query($drop) ?: []) as $node) {
             $node->parentNode?->removeChild($node);

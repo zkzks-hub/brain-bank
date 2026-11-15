@@ -45,6 +45,7 @@ The person who installs the connector plugin on a company's WordPress site
 
 ## Your company (CEO and Super Admin)
 
+- [The CEO overview](ceo-overview.md): your dashboard: coverage by family, activity by department and person, cards waiting per person, what went public, tasks
 - [People](people.md)
 - [Departments](departments.md)
 - [Permissions reference](permissions-reference.md)
@@ -71,6 +72,8 @@ The person who installs the connector plugin on a company's WordPress site
 - [The review queue](knowledge-queue.md): every waiting card by person, family and topic, and giving cards to one person
 - [Gaps in the knowledge](knowledge-gaps.md): what the knowledge does not cover yet, where it came from, and marking one as not a gap
 - [Publishing](publishing.md): the policy table your company signs, preparing, signing and rolling back publish batches, and facts that leave the public copy at once
+- [The public preview](public-preview.md): everything the public advisor may say, searchable, and one tap to keep a fact internal
+- [Site sync](site-sync.md): your public facts on your own product pages, change batches, applying and undoing them on the site, and full batches
 
 ## Platform (Super Admin)
 

@@ -9,6 +9,10 @@
  *   php brain-bank.php hold      makes the site answer "updating" (as right after a deploy)
  *   php brain-bank.php release   ends it again
  *   php brain-bank.php verify    checks what arrived from the site
+ *   php brain-bank.php publish   puts facts of three received products in the public copy (as a
+ *                                signed publish batch would); a change batch is prepared
+ *   php brain-bank.php change    withdraws one of them and corrects another
+ *   php brain-bank.php verify-sync <applied|undone>  checks the latest change batch and the record
  */
 
 use App\Models\Department;
@@ -17,7 +21,7 @@ use App\Models\Tenant;
 use Illuminate\Support\Facades\DB;
 
 if ( PHP_SAPI !== 'cli' || empty( $argv[1] ) ) {
-	exit( "Usage: php brain-bank.php company|hold|release|verify\n" );
+	exit( "Usage: php brain-bank.php company|hold|release|verify|publish|change|verify-sync\n" );
 }
 $root = dirname( __DIR__, 3 );
 require $root . '/vendor/autoload.php';
@@ -77,7 +81,7 @@ switch ( $argv[1] ) {
 		$want    = array( 'mount-on-metal-tags' => 225, 'high-temperature-tags' => 18, 'fixed-readers' => 1 );
 		foreach ( $want as $family => $count ) {
 			$export = $latest->get( $family );
-			$check( $export && (int) $export->items_received === $count && '0.3.0' === $export->plugin_version, "$family: $count products received from plugin 0.3.0", $export ? $export->items_received . ' from ' . $export->plugin_version : 'no complete export' );
+			$check( $export && (int) $export->items_received === $count && '0.4.0' === $export->plugin_version, "$family: $count products received from plugin 0.4.0", $export ? $export->items_received . ' from ' . $export->plugin_version : 'no complete export' );
 		}
 		$ids      = $latest->pluck( 'id' )->all();
 		$statuses = DB::table( 'catalog_items' )->where( 'tenant_id', $company->id )->whereIn( 'catalog_export_id', $ids )->distinct()->pluck( 'status' )->all();
@@ -89,6 +93,56 @@ switch ( $argv[1] ) {
 		$pages = DB::table( 'catalog_sources' )->where( 'tenant_id', $company->id )->where( 'origin', 'site' )->where( 'kind', 'page' )->where( 'status', 'stored' )->count();
 		$check( $pages >= 225, 'product pages sent by the site are stored', "$pages pages" );
 		echo $failures ? "$failures check(s) failed.\n" : "Brain Bank received what it should.\n";
+		exit( $failures ? 1 : 0 );
+
+	case 'publish':
+	case 'change':
+		$company = Tenant::where( 'slug', $slug )->firstOrFail();
+		$sites   = DB::table( 'catalog_items' )->where( 'tenant_id', $company->id )->whereIn( 'sku', array( 'MOM-2', 'MOM-3', 'MOM-4' ) )
+			->orderBy( 'sku' )->distinct()->pluck( 'site_id', 'sku' )->all();
+		if ( 3 !== count( $sites ) ) {
+			fwrite( STDERR, "The products MOM-2, MOM-3 and MOM-4 have not arrived.\n" );
+			exit( 1 );
+		}
+		$row = function ( $site, $kind, $attribute, $value, $unit = null ) {
+			return array( 'site_id' => (int) $site, 'kind' => $kind, 'attribute' => $attribute, 'value' => $value, 'unit' => $unit,
+				'batch_number' => 1, 'published_at' => now() );
+		};
+		if ( 'publish' === $argv[1] ) {
+			\App\Publishing\PublicCopy::apply( $company->id, array(
+				900001 => $row( $sites['MOM-2'], 'spec', 'Read range', '6', 'm' ),
+				900002 => $row( $sites['MOM-2'], 'application', 'Mounting surface', 'metal containers' ),
+				900003 => $row( $sites['MOM-3'], 'spec', 'Response time', '<5', 'ms' ),
+				900004 => $row( $sites['MOM-4'], 'spec', 'IP rating', 'IP67' ),
+			), array(), array( 'batch_number' => 1, 'policy_version' => 1, 'published_at' => now() ) );
+		} else {
+			// MOM-3 loses its only fact; MOM-4 gets a corrected value.
+			\App\Publishing\PublicCopy::apply( $company->id, array( 900004 => $row( $sites['MOM-4'], 'spec', 'IP rating', 'IP68' ) ), array( 900003 ) );
+		}
+		$ready = \App\Publishing\SiteSync::ready( $company->id );
+		echo $ready ? "Change batch {$ready->number} is ready ({$ready->products_set} updated, {$ready->products_cleared} cleared).\n" : "No change batch is ready.\n";
+		echo json_encode( $sites ), "\n";
+		exit( $ready ? 0 : 1 );
+
+	case 'verify-sync':
+		$failures = 0;
+		$check    = function ( $ok, $label, $detail = '' ) use ( &$failures ) {
+			echo ( $ok ? '  ok   ' : '  FAIL ' ), $label, ( ! $ok && '' !== $detail ? ' (' . $detail . ')' : '' ), "\n";
+			$failures += $ok ? 0 : 1;
+		};
+		$company = Tenant::where( 'slug', $slug )->firstOrFail();
+		$want    = isset( $argv[2] ) ? $argv[2] : 'applied';
+		$batch   = \App\Models\SiteBatch::where( 'tenant_id', $company->id )->whereIn( 'status', array( 'applied', 'undone' ) )->orderByDesc( 'updated_at' )->orderByDesc( 'id' )->first();
+		$check( $batch && $want === $batch->status && 'admin' === ( 'undone' === $want ? $batch->undo_user : $batch->site_user ) && '0.4.0' === $batch->plugin_version,
+			"the latest change batch is $want on the site by admin with plugin 0.4.0", $batch ? "{$batch->number} {$batch->status} {$batch->site_user} {$batch->plugin_version}" : 'none' );
+		$record = DB::table( 'site_products' )->where( 'tenant_id', $company->id )->where( 'missing', false )->orderBy( 'site_id' )->get()
+			->map( fn ( $p ) => implode( ', ', array_map( fn ( $f ) => $f['attribute'] . ': ' . $f['value'], json_decode( $p->facts, true ) ) ) )->all();
+		echo '  record: ', json_encode( $record ), "\n";
+		$expect = isset( $argv[3] ) ? json_decode( $argv[3], true ) : null;
+		if ( is_array( $expect ) ) {
+			$check( array_values( $expect ) === array_values( $record ), 'Brain Bank records what the site shows', json_encode( $record ) );
+		}
+		echo $failures ? "$failures check(s) failed.\n" : "Brain Bank's record matches.\n";
 		exit( $failures ? 1 : 0 );
 
 	default:

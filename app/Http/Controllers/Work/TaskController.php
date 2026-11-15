@@ -100,12 +100,7 @@ class TaskController extends Controller
         $query = $filter['show'] === 'active' ? $query->orderBy('owned_at')->orderBy('id') : $query->orderByDesc('ended_at')->orderByDesc('id');
         $tasks = $this->withSubjects($query)->with('finisher:id,name')->cursorPaginate(self::PER_PAGE)->withQueryString();
 
-        $people = Task::query()->where('tenant_id', $company->id)->where('state', 'held')
-            ->selectRaw('owner_user_id, count(*) as n, min(owned_at) as oldest')->groupBy('owner_user_id')->toBase()->get();
-        $names = User::query()->whereIn('id', $people->pluck('owner_user_id'))->pluck('name', 'id');
-        $departments = Task::query()->where('tenant_id', $company->id)->where('state', 'open')->where('owner_type', 'department')
-            ->selectRaw('owner_department_id, count(*) as n, min(owned_at) as oldest')->groupBy('owner_department_id')->toBase()->get();
-        $departmentNames = Department::query()->where('tenant_id', $company->id)->whereIn('id', $departments->pluck('owner_department_id'))->pluck('name', 'id');
+        $who = $this->whoHasWhat($company);
 
         return view('work.tasks', [
             'active' => 'tasks',
@@ -114,10 +109,8 @@ class TaskController extends Controller
             'families' => $families,
             'tasks' => $tasks,
             'counts' => Tasks::counts($company),
-            'byPerson' => $people->map(fn ($r) => ['name' => $names[$r->owner_user_id] ?? 'Person #'.$r->owner_user_id, 'n' => (int) $r->n,
-                'oldest' => \Carbon\CarbonImmutable::parse($r->oldest)])->sortBy(fn ($r) => mb_strtolower($r['name']))->values(),
-            'byDepartment' => $departments->map(fn ($r) => ['name' => $departmentNames[$r->owner_department_id] ?? 'Department #'.$r->owner_department_id,
-                'n' => (int) $r->n, 'oldest' => \Carbon\CarbonImmutable::parse($r->oldest)])->sortBy(fn ($r) => mb_strtolower($r['name']))->values(),
+            'byPerson' => $who['people'],
+            'byDepartment' => $who['departments'],
         ]);
     }
 
@@ -207,6 +200,61 @@ class TaskController extends Controller
             : (Tasks::canBoard($user, $company) ? route('board') : route('tasks'));
 
         return redirect($to)->with('status', $status);
+    }
+
+    /**
+     * Who has what (the CEO desk's Tasks, system plan 6.2): the tasks each
+     * person holds, and by department what waits unclaimed with it plus what
+     * its people hold; with how many are past due or waited too long, and the
+     * oldest. Four queries, whatever the number of tasks.
+     *
+     * @return array{people: Collection, departments: Collection}
+     */
+    private function whoHasWhat(Tenant $company): array
+    {
+        $today = today()->toDateString();
+        $sums = "count(*) as n, min(owned_at) as oldest,
+            sum(case when due_on is not null and due_on < ? then 1 else 0 end) as overdue,
+            sum(case when flagged_at is not null then 1 else 0 end) as flagged";
+        $held = Task::query()->where('tenant_id', $company->id)->where('state', 'held')
+            ->selectRaw('owner_user_id, '.$sums, [$today])->groupBy('owner_user_id')->toBase()->get();
+        $unclaimed = Task::query()->where('tenant_id', $company->id)->where('state', 'open')->where('owner_type', 'department')
+            ->selectRaw('owner_department_id, '.$sums, [$today])->groupBy('owner_department_id')->toBase()->get();
+        $names = User::query()->whereIn('id', $held->pluck('owner_user_id'))->pluck('name', 'id');
+        $homes = \App\Models\Membership::query()->where('tenant_id', $company->id)->whereIn('user_id', $held->pluck('owner_user_id'))
+            ->pluck('department_id', 'user_id');
+        $departmentNames = Department::query()->where('tenant_id', $company->id)
+            ->whereIn('id', $unclaimed->pluck('owner_department_id')->merge($homes->values())->filter()->unique())->pluck('name', 'id');
+        $date = fn ($value) => $value ? \Carbon\CarbonImmutable::parse($value) : null;
+
+        $people = $held->map(fn ($r) => [
+            'name' => $names[$r->owner_user_id] ?? 'Person #'.$r->owner_user_id,
+            'department' => isset($homes[$r->owner_user_id]) ? ($departmentNames[$homes[$r->owner_user_id]] ?? null) : null,
+            'n' => (int) $r->n, 'overdue' => (int) $r->overdue, 'flagged' => (int) $r->flagged, 'oldest' => $date($r->oldest),
+        ])->sortBy(fn ($r) => mb_strtolower($r['name']))->values();
+
+        $departments = [];
+        $add = function (?int $id, string $part, object $r) use (&$departments, $departmentNames, $date) {
+            $key = $id ?? 0;
+            $departments[$key] ??= ['name' => $id ? ($departmentNames[$id] ?? 'Department #'.$id) : 'No department',
+                'unclaimed' => 0, 'held' => 0, 'overdue' => 0, 'flagged' => 0, 'oldest' => null];
+            $departments[$key][$part] += (int) $r->n;
+            $departments[$key]['overdue'] += (int) $r->overdue;
+            $departments[$key]['flagged'] += (int) $r->flagged;
+            $oldest = $date($r->oldest);
+            if ($oldest && (! $departments[$key]['oldest'] || $oldest->lt($departments[$key]['oldest']))) {
+                $departments[$key]['oldest'] = $oldest;
+            }
+        };
+        foreach ($unclaimed as $r) {
+            $add((int) $r->owner_department_id, 'unclaimed', $r);
+        }
+        foreach ($held as $r) {
+            $home = $homes[$r->owner_user_id] ?? null;
+            $add($home !== null ? (int) $home : null, 'held', $r);
+        }
+
+        return ['people' => $people, 'departments' => collect($departments)->sortBy(fn ($r) => [$r['name'] === 'No department' ? 1 : 0, mb_strtolower($r['name'])])->values()];
     }
 
     /** With what each task is about: the card and its fact, or the question, and the family. A fixed number of queries. */

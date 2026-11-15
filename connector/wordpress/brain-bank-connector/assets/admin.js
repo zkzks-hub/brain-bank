@@ -1,4 +1,4 @@
-/* Brain Bank Connector: sends a family one part per request, so no request runs long. */
+/* Brain Bank Connector: sends a family one part per request, and applies a change batch a page of products per request, so no request runs long. */
 ( function () {
 	'use strict';
 
@@ -140,9 +140,70 @@
 		} );
 	}
 
+	/*
+	 * A change batch: start (or resume), then one page of products per request,
+	 * the clean-up of a full batch, and the report to Brain Bank.
+	 */
+	function sync( button ) {
+		var number = button.getAttribute( 'data-number' );
+		var mode = button.getAttribute( 'data-mode' );
+		var state = document.getElementById( 'bbc-sync-state' );
+		var buttons = document.querySelectorAll( '.bbc-sync-run, .bbc-send, .bbc-restart' );
+		var show = function ( text ) {
+			state.textContent = text;
+		};
+		var stop = function ( message, failed ) {
+			show( message || cfg.text.syncStopped );
+			state.classList.toggle( 'bbc-bad', !! failed );
+			busy = false;
+			buttons.forEach( function ( b ) {
+				b.disabled = false;
+			} );
+		};
+		var after = function ( result ) {
+			return result.success ? next( result.data ) : stop( result.data && result.data.message, true );
+		};
+
+		function next( view ) {
+			if ( view.step === 'pages' ) {
+				show( format( view.mode === 'undo' ? cfg.text.undoing : cfg.text.applying, [ view.done, view.total ] ) );
+				return withRetry( { op: 'sync_page' }, show ).then( after );
+			}
+			if ( view.step === 'cleanup' ) {
+				show( cfg.text.clearing );
+				return withRetry( { op: 'sync_cleanup' }, show ).then( after );
+			}
+			if ( view.step === 'finish' ) {
+				show( cfg.text.reporting );
+				return withRetry( { op: 'sync_finish' }, show ).then( after );
+			}
+			busy = false;
+			show( view.message );
+			// The screen shows the new state of the batches.
+			window.setTimeout( function () {
+				window.location.reload();
+			}, 2500 );
+		}
+
+		busy = true;
+		state.classList.remove( 'bbc-bad' );
+		buttons.forEach( function ( b ) {
+			b.disabled = true;
+		} );
+		show( cfg.text.starting );
+		withRetry( { op: 'sync_start', number: number, mode: mode }, show ).then( after );
+	}
+
 	document.addEventListener( 'click', function ( event ) {
 		var target = event.target;
 		if ( ! target.closest || busy ) {
+			return;
+		}
+		var run = target.closest( '.bbc-sync-run' );
+		if ( run ) {
+			if ( run.getAttribute( 'data-mode' ) !== 'undo' || window.confirm( format( cfg.text.confirmUndo, [ run.getAttribute( 'data-number' ) ] ) ) ) {
+				sync( run );
+			}
 			return;
 		}
 		var row = target.closest( '.bbc-families tr[data-term]' );

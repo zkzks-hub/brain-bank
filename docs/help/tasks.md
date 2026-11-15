@@ -27,8 +27,15 @@ Assign tasks to other people.
 | **Waiting too long** | Tasks that waited **7 days** with one owner, or passed their due date. |
 | **Forwarded twice** | Tasks forwarded twice without an answer, which then went to the open board. |
 
-Each number opens its list. **Who has what** shows how many tasks each person
-and each department has, and how long the oldest has waited.
+Each number opens its list. **Who has what** has two tables:
+
+- **By person**: the tasks each person has, their department, how many are
+  past their due date or waited too long, and how long the oldest has waited.
+- **By department**: the tasks that wait for one of its people to claim, the
+  tasks its people have, how many are past due or waited too long, and the
+  oldest. People with no department are counted under **No department**.
+
+The [CEO overview](ceo-overview.md) shows the same numbers in short.
 
 The lists can be filtered by owner, kind, product family and what needs a look
 (flagged, past due date, forwarded twice). The tabs show open and held tasks,

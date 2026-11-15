@@ -12,6 +12,7 @@ const BBC_PAGE = 'brain-bank-connector';
 add_action( 'admin_menu', 'bbc_admin_menu' );
 add_action( 'admin_post_bbc_save', 'bbc_handle_save' );
 add_action( 'admin_post_bbc_ping', 'bbc_handle_ping' );
+add_action( 'admin_post_bbc_sync_check', 'bbc_handle_sync_check' );
 add_action( 'wp_ajax_bbc_step', 'bbc_ajax_step' );
 add_filter( 'plugin_action_links_' . plugin_basename( BBC_FILE ), 'bbc_action_links' );
 
@@ -59,6 +60,15 @@ function bbc_admin_assets() {
 				'updating'  => __( 'Brain Bank is being updated; trying again in %s seconds…', 'brain-bank-connector' ),
 				'stopped'   => __( 'Stopped. Press Resume to go on from where it stopped.', 'brain-bank-connector' ),
 				'restart'   => __( 'Start this family again from the beginning? The send under way is dropped.', 'brain-bank-connector' ),
+				/* translators: 1: products done, 2: all products */
+				'applying'  => __( 'Applying: %1$s of %2$s products…', 'brain-bank-connector' ),
+				/* translators: 1: products done, 2: all products */
+				'undoing'   => __( 'Undoing: %1$s of %2$s products…', 'brain-bank-connector' ),
+				'clearing'  => __( 'Clearing products the batch does not name…', 'brain-bank-connector' ),
+				'reporting' => __( 'Telling Brain Bank…', 'brain-bank-connector' ),
+				/* translators: %s: batch number */
+				'confirmUndo' => __( 'Undo change batch %s? Each product gets back what it showed before, without facts that are no longer public.', 'brain-bank-connector' ),
+				'syncStopped' => __( 'Stopped. Press Resume to go on from where it stopped.', 'brain-bank-connector' ),
 			),
 		)
 	);
@@ -119,6 +129,12 @@ function bbc_handle_save() {
 		}
 	}
 	$values['send_hidden'] = ! empty( $post['send_hidden'] );
+	if ( isset( $post['display'] ) ) {
+		$values['display'] = 'none' === $post['display'] ? 'none' : 'tab';
+	}
+	if ( isset( $post['tab_title'] ) ) {
+		$values['tab_title'] = bbc_plain( sanitize_text_field( $post['tab_title'] ), 60 );
+	}
 	if ( isset( $post['family_taxonomy'] ) ) {
 		$tax = sanitize_key( $post['family_taxonomy'] );
 		if ( '' === $tax || ( taxonomy_exists( $tax ) && is_object_in_taxonomy( 'product', $tax ) ) ) {
@@ -135,6 +151,16 @@ function bbc_handle_save() {
 		bbc_flash( 'success', __( 'Saved. Press Test connection.', 'brain-bank-connector' ) );
 	}
 	wp_safe_redirect( bbc_page_url() );
+	exit;
+}
+
+function bbc_handle_sync_check() {
+	bbc_check_access( 'bbc_sync_check' );
+	$status = bbc_sync_status( true, 20 );
+	if ( ! $status['ok'] ) {
+		bbc_flash( 'error', bbc_error_text( $status['error'] ) );
+	}
+	wp_safe_redirect( bbc_page_url() . '#bbc-sync' );
 	exit;
 }
 
@@ -168,6 +194,18 @@ function bbc_ajax_step() {
 			break;
 		case 'files':
 			$result = bbc_job_send_files( $term_id );
+			break;
+		case 'sync_start':
+			$result = bbc_sync_start( isset( $_POST['number'] ) ? absint( $_POST['number'] ) : 0, isset( $_POST['mode'] ) ? sanitize_key( wp_unslash( $_POST['mode'] ) ) : '' );
+			break;
+		case 'sync_page':
+			$result = bbc_sync_page();
+			break;
+		case 'sync_cleanup':
+			$result = bbc_sync_cleanup();
+			break;
+		case 'sync_finish':
+			$result = bbc_sync_finish();
 			break;
 		default:
 			$result = new WP_Error( 'bbc_state', __( 'Unknown step.', 'brain-bank-connector' ) );
@@ -257,7 +295,7 @@ function bbc_render_page() {
 	?>
 	<div class="wrap bbc-wrap">
 		<h1><?php esc_html_e( 'Brain Bank', 'brain-bank-connector' ); ?></h1>
-		<p class="description"><?php esc_html_e( 'Sends this site\'s products to Brain Bank, one family at a time. It only reads products; nothing on the site is changed.', 'brain-bank-connector' ); ?></p>
+		<p class="description"><?php esc_html_e( 'Sends this site\'s products to Brain Bank, one family at a time; sending only reads them. Change batches show the public facts Brain Bank prepares on product pages, only when you apply them, and the latest one can be undone.', 'brain-bank-connector' ); ?></p>
 
 		<?php if ( $flash ) : ?>
 			<div class="notice notice-<?php echo 'success' === $flash['type'] ? 'success' : 'error'; ?> is-dismissible"><p><?php echo esc_html( $flash['message'] ); ?></p></div>
@@ -330,6 +368,19 @@ function bbc_render_page() {
 						</fieldset>
 					</td>
 				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Public facts on product pages', 'brain-bank-connector' ); ?></th>
+					<td>
+						<fieldset>
+							<legend class="screen-reader-text"><?php esc_html_e( 'Public facts on product pages', 'brain-bank-connector' ); ?></legend>
+							<label for="bbc-display-tab"><input type="radio" id="bbc-display-tab" name="display" value="tab" <?php checked( 'none' !== $raw['display'] ); ?>> <?php esc_html_e( 'Show them in a product tab', 'brain-bank-connector' ); ?></label><br>
+							<label for="bbc-display-none"><input type="radio" id="bbc-display-none" name="display" value="none" <?php checked( 'none', $raw['display'] ); ?>> <?php esc_html_e( 'Do not show them (keep them for the [brain_bank_details] shortcode)', 'brain-bank-connector' ); ?></label>
+							<p><label for="bbc-tab-title"><?php esc_html_e( 'Tab title', 'brain-bank-connector' ); ?></label>
+							<input type="text" id="bbc-tab-title" name="tab_title" class="regular-text" maxlength="60" value="<?php echo esc_attr( $raw['tab_title'] ); ?>" placeholder="<?php esc_attr_e( 'Technical details', 'brain-bank-connector' ); ?>" aria-describedby="bbc-display-help"></p>
+							<p class="description" id="bbc-display-help"><?php esc_html_e( 'Only facts from change batches you applied are shown, and only on products that have some.', 'brain-bank-connector' ); ?></p>
+						</fieldset>
+					</td>
+				</tr>
 			</table>
 			<?php submit_button( __( 'Save', 'brain-bank-connector' ), 'primary', 'submit', false ); ?>
 		</form>
@@ -355,6 +406,8 @@ function bbc_render_page() {
 		</form>
 
 		<?php bbc_render_industry_switch(); ?>
+
+		<?php bbc_render_sync(); ?>
 
 		<h2 id="bbc-families"><?php esc_html_e( 'Families', 'brain-bank-connector' ); ?></h2>
 		<?php bbc_render_preview(); ?>
