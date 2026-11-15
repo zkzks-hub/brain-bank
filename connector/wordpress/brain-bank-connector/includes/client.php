@@ -15,18 +15,19 @@ const BBC_API_PREFIX = '/api/connector';
  * @param string     $method GET, POST or PUT.
  * @param string     $path   Under /api/connector, for example '/ping'.
  * @param array|null $body   Encoded as JSON; null sends an empty body.
- * @return array{code:int, data:array|null, error:string, detail:string}
- *         code 0 means the request did not reach Brain Bank.
+ * @return array{code:int, data:array|null, error:string, detail:string, retry_after:int}
+ *         code 0 means the request did not reach Brain Bank. retry_after is
+ *         the wait Brain Bank asked for (Retry-After, seconds, at most 120), or 0.
  */
 function bbc_api( $method, $path, $body = null ) {
 	if ( ! bbc_is_configured() ) {
-		return array( 'code' => 0, 'data' => null, 'error' => 'not_configured', 'detail' => '' );
+		return array( 'code' => 0, 'data' => null, 'error' => 'not_configured', 'detail' => '', 'retry_after' => 0 );
 	}
 
 	$path    = BBC_API_PREFIX . '/' . ltrim( $path, '/' );
 	$payload = null === $body ? '' : bbc_json( $body );
 	if ( false === $payload ) {
-		return array( 'code' => 0, 'data' => null, 'error' => 'encode', 'detail' => json_last_error_msg() );
+		return array( 'code' => 0, 'data' => null, 'error' => 'encode', 'detail' => json_last_error_msg(), 'retry_after' => 0 );
 	}
 
 	$headers = bbc_signature_headers( bbc_setting( 'connector_id' ), bbc_setting( 'secret' ), $method, $path, $payload );
@@ -52,7 +53,7 @@ function bbc_api( $method, $path, $body = null ) {
 	);
 
 	if ( is_wp_error( $response ) ) {
-		return array( 'code' => 0, 'data' => null, 'error' => 'network', 'detail' => $response->get_error_message() );
+		return array( 'code' => 0, 'data' => null, 'error' => 'network', 'detail' => $response->get_error_message(), 'retry_after' => 0 );
 	}
 
 	$code = (int) wp_remote_retrieve_response_code( $response );
@@ -72,11 +73,62 @@ function bbc_api( $method, $path, $body = null ) {
 		}
 	}
 
+	$wait = (string) wp_remote_retrieve_header( $response, 'retry-after' );
+
 	return array(
-		'code'   => $code,
-		'data'   => $data,
-		'error'  => $error,
-		'detail' => isset( $data['detail'] ) && is_string( $data['detail'] ) ? $data['detail'] : '',
+		'code'        => $code,
+		'data'        => $data,
+		'error'       => $error,
+		'detail'      => isset( $data['detail'] ) && is_string( $data['detail'] ) ? $data['detail'] : '',
+		'retry_after' => ctype_digit( $wait ) ? min( 120, (int) $wait ) : 0,
+	);
+}
+
+/**
+ * Whether a refusal is passing: out of reach, too many requests, a repeat, an
+ * update under way or a server error. The step keeps its place and runs again.
+ */
+function bbc_is_retryable( array $result ) {
+	return 0 === $result['code']
+		|| in_array( $result['error'], array( 'rate_limited', 'replayed', 'updating' ), true )
+		|| $result['code'] >= 500;
+}
+
+/**
+ * Whether a refusal is about the connection, not the send: wrong secret,
+ * switched off, paused contract, clock. Waiting does not help, but the send
+ * is not broken either: it stops, keeps its place, and Resume goes on once
+ * the connection is fixed.
+ */
+function bbc_is_connection_error( array $result ) {
+	return in_array(
+		$result['error'],
+		array( 'not_configured', 'site_password', 'redirect', 'unknown_connector', 'bad_headers', 'clock', 'signature', 'connector_off', 'no_secret', 'paused' ),
+		true
+	);
+}
+
+/** Stop the step and keep the send's place (bbc_is_connection_error). */
+function bbc_stopped_error( array $result ) {
+	return new WP_Error( 'bbc_stopped', bbc_error_text( $result['error'], $result['detail'] ) . ' ' . __( 'Then press Resume.', 'brain-bank-connector' ) );
+}
+
+/**
+ * A "try the same step again later" answer for the browser, with the wait
+ * Brain Bank asked for.
+ */
+function bbc_retry_error( array $result, $message = null ) {
+	if ( null === $message ) {
+		$message = bbc_error_text( $result['error'], 'network' === $result['error'] ? $result['detail'] : '' );
+	}
+
+	return new WP_Error(
+		'bbc_retry',
+		$message,
+		array(
+			'error'       => (string) $result['error'],
+			'retry_after' => isset( $result['retry_after'] ) ? (int) $result['retry_after'] : 0,
+		)
 	);
 }
 
@@ -106,7 +158,8 @@ function bbc_error_text( $code, $detail = '' ) {
 		'no_secret'          => __( 'Brain Bank has no readable secret for this connector. Make a new secret there.', 'brain-bank-connector' ),
 		'paused'             => __( 'The company has no running contract in Brain Bank.', 'brain-bank-connector' ),
 		'too_large'          => __( 'A request was larger than 8 MB.', 'brain-bank-connector' ),
-		'rate_limited'       => __( 'Too many requests a minute. Wait a minute and resume.', 'brain-bank-connector' ),
+		'rate_limited'       => __( 'Brain Bank got too many requests this minute. The send waits and goes on by itself; if it stops, press Resume.', 'brain-bank-connector' ),
+		'updating'           => __( 'Brain Bank is being updated, which usually takes under a minute. The send waits and goes on by itself; if it stops, press Resume.', 'brain-bank-connector' ),
 		'export_key_taken'   => __( 'This export id was used with other numbers. Start the family again.', 'brain-bank-connector' ),
 		'export_failed'      => __( 'Brain Bank marked this export failed (a newer send of the family, or no chunk for 24 hours). Start the family again.', 'brain-bank-connector' ),
 		'unknown_export'     => __( 'Brain Bank does not know this export.', 'brain-bank-connector' ),
@@ -136,6 +189,7 @@ function bbc_ping() {
 	$sent   = time();
 	$result = bbc_api( 'POST', '/ping', array() );
 	$ok     = 200 === $result['code'] && ! empty( $result['data']['ok'] );
+	$before = bbc_settings_raw()['last_ping'];
 
 	$ping = array(
 		'at'      => $sent,
@@ -143,8 +197,9 @@ function bbc_ping() {
 		'error'   => $ok ? '' : $result['error'],
 		'company' => $ok && isset( $result['data']['company'] ) ? (string) $result['data']['company'] : '',
 		'skew'    => $ok && isset( $result['data']['server_time'] ) ? (int) $result['data']['server_time'] - $sent : 0,
-		'max_chunk_items' => $ok && isset( $result['data']['max_chunk_items'] ) ? (int) $result['data']['max_chunk_items'] : 100,
-		'max_items'       => $ok && isset( $result['data']['max_items'] ) ? (int) $result['data']['max_items'] : 20000,
+		// A failed test keeps the limits Brain Bank gave last time.
+		'max_chunk_items' => $ok && isset( $result['data']['max_chunk_items'] ) ? (int) $result['data']['max_chunk_items'] : ( ! empty( $before['max_chunk_items'] ) ? (int) $before['max_chunk_items'] : 100 ),
+		'max_items'       => $ok && isset( $result['data']['max_items'] ) ? (int) $result['data']['max_items'] : ( ! empty( $before['max_items'] ) ? (int) $before['max_items'] : 20000 ),
 	);
 	bbc_save_settings( array( 'last_ping' => $ping ) );
 

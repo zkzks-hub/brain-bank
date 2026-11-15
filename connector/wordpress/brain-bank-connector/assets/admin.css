@@ -8,10 +8,17 @@
 .bbc-families .bbc-restart { margin-left: 8px; }
 .bbc-families tr.is-done .bbc-state { color: #00702b; }
 .bbc-families tr.is-failed .bbc-state { color: #b32d2e; }
+.bbc-families .bbc-preview-link { margin-left: 12px; }
 .bbc-notes { margin-top: 6px; }
+.bbc-preview { max-width: 1100px; margin: 0 0 16px; padding: 12px 16px; background: #fff; border: 1px solid #c3c4c7; }
+.bbc-preview:focus { outline: 2px solid #2271b1; outline-offset: 2px; }
+.bbc-preview-json { max-height: 420px; overflow: auto; padding: 12px; background: #f6f7f7; border: 1px solid #dcdcde; font-size: 12px; white-space: pre-wrap; word-break: break-word; }
+.bbc-preview-json:focus { outline: 2px solid #2271b1; }
 .bbc-notes ul { margin: 4px 0 0 18px; list-style: disc; font-size: 12px; }
 @media (max-width: 782px) {
 	.bbc-families .num { width: auto; }
 	.bbc-families td, .bbc-families td.num, .bbc-families th { display: block; width: auto; text-align: left; }
 	.bbc-families thead { display: none; }
+	.bbc-families .bbc-actions { white-space: normal; width: auto; }
+	.bbc-families .bbc-preview-link { display: inline-block; margin: 8px 0 0 12px; }
 }

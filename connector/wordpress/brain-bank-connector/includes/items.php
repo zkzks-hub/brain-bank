@@ -3,8 +3,9 @@
  * What the site says about each product: one item per product, built the
  * same way every time so a chunk sent again has the same bytes.
  *
- * fields holds the content, every meta value (ACF included), the terms of
- * every product taxonomy, the WooCommerce view of the product (type, prices,
+ * fields holds the content, the product's own meta (ACF included; other
+ * plugins' "_" bookkeeping and anything that looks like a credential are left
+ * out, see bbc_meta_key_sent), the terms of every product taxonomy, the WooCommerce view of the product (type, prices,
  * attributes, variations), attachments and PDF links. Brain Bank keeps it as
  * sent; the defect report and snapshots read it later.
  */
@@ -24,9 +25,60 @@ function bbc_skipped_meta_keys() {
 	);
 }
 
-/** Product statuses a family export includes. */
+/**
+ * Meta keys that start with "_" and still describe the product: the
+ * WooCommerce product fields and the SEO plugins' title and description.
+ * Every other "_" key is a plugin's own bookkeeping and is not sent
+ * (quality review M5). ACF's "_name" keys are read for acf_fields only.
+ */
+function bbc_allowed_hidden_meta_keys() {
+	return apply_filters(
+		'bbc_allowed_hidden_meta_keys',
+		array(
+			'_sku', '_global_unique_id', '_regular_price', '_sale_price', '_price', '_sale_price_dates_from', '_sale_price_dates_to',
+			'_stock', '_stock_status', '_manage_stock', '_backorders', '_low_stock_amount', '_sold_individually',
+			'_weight', '_length', '_width', '_height', '_virtual', '_downloadable', '_tax_status', '_tax_class',
+			'_thumbnail_id', '_product_image_gallery', '_product_attributes', '_default_attributes', '_product_version',
+			'_upsell_ids', '_crosssell_ids', '_product_url', '_button_text', '_wc_average_rating', '_wc_review_count',
+			'_yoast_wpseo_title', '_yoast_wpseo_metadesc', '_yoast_wpseo_focuskw',
+		)
+	);
+}
+
+/**
+ * Keys that may hold credentials or session data, whatever plugin wrote them.
+ * Matched on the key name, never sent, not even when allowed above.
+ */
+function bbc_secret_meta_pattern() {
+	return (string) apply_filters( 'bbc_secret_meta_pattern', '/(pass(word|wd)?|token|secret|api_?key|access_?key|private_?key|credential|nonce|session|_transient|oauth|auth_?code)/i' );
+}
+
+/** Whether a meta key goes to Brain Bank. */
+function bbc_meta_key_sent( $key ) {
+	$key = (string) $key;
+	if ( '' === $key || in_array( $key, bbc_skipped_meta_keys(), true ) || preg_match( bbc_secret_meta_pattern(), $key ) ) {
+		return false;
+	}
+
+	return '_' !== $key[0] || in_array( $key, bbc_allowed_hidden_meta_keys(), true );
+}
+
+/** Whether products that visitors cannot see (draft, pending, private) are sent too. */
+function bbc_send_hidden_products() {
+	return (bool) bbc_settings_raw()['send_hidden'];
+}
+
+/**
+ * Product statuses a family export includes: published and scheduled, plus
+ * draft, pending and private only when the setting says so (quality review M5).
+ */
 function bbc_item_statuses() {
-	return apply_filters( 'bbc_item_statuses', array( 'publish', 'future', 'draft', 'pending', 'private' ) );
+	$statuses = array( 'publish', 'future' );
+	if ( bbc_send_hidden_products() ) {
+		$statuses = array_merge( $statuses, array( 'draft', 'pending', 'private' ) );
+	}
+
+	return apply_filters( 'bbc_item_statuses', $statuses );
 }
 
 /**
@@ -65,7 +117,8 @@ function bbc_build_items( array $ids ) {
  * @return array
  */
 function bbc_build_item( $post, array $terms, array $attached ) {
-	$meta = bbc_post_meta( $post->ID );
+	$all  = bbc_post_meta( $post->ID );
+	$meta = bbc_sent_meta( $all );
 	$woo  = bbc_woo_view( $post->ID );
 
 	$attachment_ids = $attached;
@@ -75,7 +128,7 @@ function bbc_build_item( $post, array $terms, array $attached ) {
 	if ( ! empty( $meta['_product_image_gallery'] ) && is_string( $meta['_product_image_gallery'] ) ) {
 		$attachment_ids = array_merge( $attachment_ids, array_map( 'intval', explode( ',', $meta['_product_image_gallery'] ) ) );
 	}
-	$acf = bbc_acf_map( $meta );
+	$acf = array_intersect_key( bbc_acf_map( $all ), $meta );
 	foreach ( $acf as $name => $field ) {
 		if ( in_array( $field['type'], array( 'file', 'image', 'gallery' ), true ) && isset( $meta[ $name ] ) ) {
 			foreach ( (array) $meta[ $name ] as $value ) {
@@ -101,7 +154,7 @@ function bbc_build_item( $post, array $terms, array $attached ) {
 		'terms'        => $terms,
 		'woocommerce'  => $woo,
 		'attachments'  => bbc_attachments( $attachment_ids ),
-		'pdf_links'    => bbc_pdf_links( $post->post_content, $meta ),
+		'pdf_links'    => bbc_pdf_links( $post->post_content, bbc_pdf_meta( $all ) ),
 	);
 	$fields = apply_filters( 'bbc_item_fields', $fields, $post );
 	$fields = bbc_fit_fields( $fields );
@@ -142,6 +195,33 @@ function bbc_post_meta( $post_id ) {
 		}
 		$values      = array_map( 'maybe_unserialize', (array) $values );
 		$out[ $key ] = 1 === count( $values ) ? $values[0] : array_values( $values );
+	}
+
+	return $out;
+}
+
+/**
+ * Meta read for PDF addresses: also "_" keys (a datasheet field may be one),
+ * never a key that looks like a credential. Only the addresses are sent.
+ */
+function bbc_pdf_meta( array $meta ) {
+	$out = array();
+	foreach ( $meta as $key => $value ) {
+		if ( ! in_array( (string) $key, bbc_skipped_meta_keys(), true ) && ! preg_match( bbc_secret_meta_pattern(), (string) $key ) ) {
+			$out[ $key ] = $value;
+		}
+	}
+
+	return $out;
+}
+
+/** The part of the meta that is sent (bbc_meta_key_sent). */
+function bbc_sent_meta( array $meta ) {
+	$out = array();
+	foreach ( $meta as $key => $value ) {
+		if ( bbc_meta_key_sent( $key ) ) {
+			$out[ $key ] = $value;
+		}
 	}
 
 	return $out;

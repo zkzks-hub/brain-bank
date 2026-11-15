@@ -44,6 +44,12 @@ for ( $i = 1; $i <= 230; $i++ ) {
 	if ( 3 === $i ) {
 		update_post_meta( $id, 'huge_meta', str_repeat( 'x', 700000 ) );
 	}
+	if ( 0 === $i % 25 ) {
+		// What other plugins leave in product meta: never sent (quality review M5).
+		update_post_meta( $id, 'api_key', 'seed-secret-value' );
+		update_post_meta( $id, 'stripe_access_token', 'seed-secret-value' );
+		update_post_meta( $id, '_some_plugin_state', 'seed-secret-value' );
+	}
 }
 
 // A variable reader with a global attribute.
