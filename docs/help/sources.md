@@ -78,5 +78,5 @@ If the last try failed, the page says why and whether it will be tried again.
 ## Limits
 
 Outside fetches follow at most 3 redirects, each on an allowed host, and only
-public addresses. A fetch gives up after 20 seconds or 8 MB. Only web pages,
+public addresses. A fetch gives up after 15 seconds (redirects included) or 8 MB. Only web pages,
 PDFs and plain text are kept. Files from the site may be up to 6 MB.

@@ -32,10 +32,11 @@ The person gets an email with a link to set a password. The link works
 
 After sending, the company page shows the link once:
 
-- If the email was sent, you can also send the link yourself if it does not
-  arrive.
+- Normally it says the email is on its way. The email is sent in the
+  background and usually arrives within a few minutes. If it does not arrive,
+  send the link yourself.
 - If it says **The email was not sent** (mail is not set up on the server, or
-  the send failed), copy the link and send it to the person yourself.
+  it could not be queued), copy the link and send it to the person yourself.
 
 The link is shown only then. To get a link again, use **Send again**.
 

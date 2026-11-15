@@ -85,6 +85,12 @@ details.
 ## When a check seems stuck
 
 A check normally finishes within a minute or two. If a family still shows
-**Waiting to be checked** or **Being checked** after 10 minutes, the server's
-background work is probably not running. Ask the person who looks after the
-server to check the scheduled task, then reload the page.
+**Waiting to be checked** or **Being checked** after 10 minutes, the page says
+**The last check seems stuck** (the list shows **Check seems stuck**) and
+**Check again** works again: press it to start the check once more. The same
+goes for listing the sources: after 10 minutes the step says it seems stuck
+and **List again** comes back.
+
+If it gets stuck again, the server's background work is not running. Ask the
+person who looks after the server to run `php artisan brainbank:check` and to
+check both scheduled tasks (see [Troubleshooting](troubleshooting.md)).

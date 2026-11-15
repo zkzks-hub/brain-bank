@@ -131,11 +131,15 @@ class InvitationController extends Controller
             ->with('invitation_link', ['email' => $invitation->email, 'link' => $link, 'mailed' => $mailed]);
     }
 
-    /** Sends now, so a failure shows here. False when the send failed or mail only goes to the log. */
+    /**
+     * Queued: the background worker sends it within a minute or two, so a slow
+     * mail server never holds this page (quality review L10). False when it
+     * could not be queued or mail only goes to the log; the link is shown either way.
+     */
     private function mail(string $to, $mailable): bool
     {
         try {
-            Mail::to($to)->send($mailable);
+            Mail::to($to)->queue($mailable);
         } catch (Throwable $e) {
             report($e);
 

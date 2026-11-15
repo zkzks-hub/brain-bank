@@ -23,8 +23,11 @@ report with plain rules. No AI is used, nothing on the site changes.
    queues `App\Jobs\CheckFamily` (after the commit).
 3. The job runs `App\Catalog\Reconcile::run()`: 50 products at a time through
    `App\Catalog\Checks::item()`, then duplicate codes across the company.
-4. Family screen: "Check again" queues the job again (a stuck check can be
-   restarted after 10 minutes). The report downloads as CSV.
+4. Family screen: "Check again" queues the job again. A check or a listing
+   still queued or running after `CatalogFamily::STUCK_MINUTES` (10) is shown
+   as stuck and can be started again (`checkIsStuck()`, `sourcesAreStuck()`;
+   the screens and the controllers use the same methods). The report
+   downloads as CSV.
 
 ## Checks (`App\Catalog\Checks`, `App\Catalog\Html`)
 
@@ -99,8 +102,11 @@ the Sources screen groups those by host with an **Allow** button.
 2. `Sources::find()` lists candidates 100 products a round and writes new
    sources (existing ones keep their history). An outside source stored more
    than 30 days ago is due again.
-3. `FetchSources` (one per company at a time) fetches waiting outside sources
-   for about 35 seconds, then queues itself again while more are due. The same
+3. `FetchSources` (one per company at a time) starts fetches of waiting
+   outside sources for `Sources::FETCH_WINDOW` (15 s), then queues itself
+   again while more are due. Its limit is 50 s: the last fetch may take the
+   fetch deadline (15 s) plus one slow address lookup (10 s) plus storing
+   (5 s); `tests/Feature/QueueWorkerTest.php` keeps the sum under the limit. The same
    address fetched for another product within the hour is copied, not fetched
    again. An hourly schedule picks up anything left waiting.
 4. The site sends its page and PDFs (connector 0.2.0, `connector/wordpress/README.md`
@@ -112,7 +118,8 @@ the Sources screen groups those by host with an **Allow** button.
 http(s) only; the host and every redirect (at most 3) must be on the allowed
 list; every address of the host must be public (no private, local or reserved
 ranges) and the connection is pinned to the address checked; 5 s to connect,
-20 s in all; at most 8 MB; only web pages, PDFs (also when sent as
+15 s for the whole fetch, every redirect included (`Fetcher::DEADLINE`); at
+most 8 MB; only web pages, PDFs (also when sent as
 `octet-stream`) and plain text are kept. User agent `BrainBankSnapshot/1.0`.
 
 ### Screens

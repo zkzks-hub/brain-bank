@@ -55,7 +55,8 @@ screens: []
 | "This computer's clock is more than 5 minutes off" | Correct the date and time on the site's server or computer. |
 | A send stopped | Press **Resume**. If the message says to start again, press **Start again**. |
 | An export shows **Failed** | Send the family again from the site. |
-| No defect report yet | It is made within a minute or two of an export finishing. If it says **Check failed**, press **Check again**. |
+| No defect report yet | It is made within a minute or two of an export finishing. If it says **Check failed** or **Check seems stuck**, press **Check again**. |
+| Nothing happens in the background (no reports, no snapshots, invitation emails do not arrive) | The server runs two scheduled tasks every minute: the scheduler and the queue worker. Ask the person who looks after the server to run `php artisan brainbank:check`; it says which one has not run. |
 | Site files stay "Waiting for the site" | The connector version must be 0.2.0 or newer, and the family must be sent again. Look at **Files not sent** on the site. |
 | Outside sources are "Not allowed" | Allow the manufacturer's host on [Sources](sources.md#allowed-sources). |
 | A source "Failed" | Open it to see why, then **Fetch again** once the cause is fixed. |

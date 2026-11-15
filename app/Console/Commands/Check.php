@@ -14,7 +14,7 @@ class Check extends Command
 {
     protected $signature = 'brainbank:check';
 
-    protected $description = 'Check the setup: settings file, databases, folders, scheduler, Super Admin';
+    protected $description = 'Check the setup: settings file, databases, folders, scheduler, queue worker, Super Admin';
 
     private bool $ok = true;
 
@@ -46,12 +46,33 @@ class Check extends Command
             $this->check('Tables created (php artisan migrate --force)', $migrated);
             $this->check('Super Admin exists (php artisan brainbank:create-admin)', $migrated && User::where('is_super_admin', true)->exists());
             $last = Cache::get('brainbank:scheduler:last-run');
-            $this->check('Scheduler ran in the last 5 minutes (cron)', $last && now()->diffInMinutes($last, true) <= 5, $last ? "last run {$last}" : 'never');
+            $this->check('Scheduler ran in the last 5 minutes (cron line 1, schedule:run)', $last && now()->diffInMinutes($last, true) <= 5, $last ? "last run {$last}" : 'never');
+            $this->worker();
         } catch (Throwable $e) {
             $this->check('Tables', false, class_basename($e));
         }
 
         return $this->ok ? self::SUCCESS : self::FAILURE;
+    }
+
+    /** The queue worker's own cron line, its time limits, and the oldest job still waiting. */
+    private function worker(): void
+    {
+        $run = Cache::get(Work::HEARTBEAT);
+        $at = is_array($run) ? ($run['at'] ?? null) : null;
+        $this->check('Queue worker ran in the last 5 minutes (cron line 2, brainbank:work)', $at && now()->diffInMinutes($at, true) <= 5, $at ? "last run {$at}" : 'never');
+        if (is_array($run)) {
+            $this->check('Job time limits enforced (PHP pcntl and posix in the cron PHP)', (bool) ($run['limits'] ?? false),
+                ($run['limits'] ?? false) ? 'PHP '.($run['php'] ?? '?') : 'PHP '.($run['php'] ?? '?').' lacks pcntl or posix: a hung job blocks the queue');
+        }
+
+        // Waiting: not taken, or taken by a worker that ended before retry_after.
+        $queue = config('queue.connections.database');
+        $oldest = DB::connection($queue['connection'] ?? null)->table($queue['table'] ?? 'jobs')
+            ->where(fn ($q) => $q->whereNull('reserved_at')->orWhere('reserved_at', '<=', now()->getTimestamp() - (int) ($queue['retry_after'] ?? 90)))
+            ->where('available_at', '<=', now()->getTimestamp())->min('available_at');
+        $waiting = $oldest ? now()->getTimestamp() - (int) $oldest : 0;
+        $this->check('No job waiting longer than 10 minutes', $waiting <= 600, $oldest ? 'oldest waiting '.intdiv($waiting, 60).' min' : 'queue empty');
     }
 
     private function check(string $label, bool $passed, string $detail = ''): void
