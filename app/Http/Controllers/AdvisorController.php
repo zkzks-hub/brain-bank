@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Advisor\Advisor;
+use App\Advisor\Gates;
 use App\Advisor\Records;
 use App\Advisor\Settings;
 use App\Knowledge\FactDesk;
@@ -104,6 +105,7 @@ class AdvisorController extends Controller
 
         return view('advisor.settings', [
             'active' => 'advisor', 'company' => $company, 'settings' => $settings, 'updatedBy' => $updatedBy,
+            'ready' => $settings && ! $settings['enabled'] ? Gates::ready($company) : null,
             'stats' => rescue(fn () => PublicCopy::stats($company->id), null, false),
         ]);
     }
@@ -118,13 +120,32 @@ class AdvisorController extends Controller
             $range = is_float($default) ? '$'.number_format($min, 2).' to $'.number_format($max, 2) : number_format($min).' to '.number_format($max);
             $messages[$field.'.*'] = "{$label}: enter ".(is_float($default) ? 'an amount' : 'a whole number')." from {$range}.";
         }
+        $rules['override_reason'] = ['nullable', 'string', 'max:500'];
         $data = $request->validate($rules, $messages);
+        $user = $request->user();
 
         try {
-            $changed = Settings::save($company, $request->user(), [
+            // The switch gate (plan 8.6): switched on only on a setup whose latest test run passed; the Super Admin may override with a reason.
+            $note = [];
+            if ($data['enabled'] === '1' && ! Settings::for($company->id)['enabled']) {
+                $ready = Gates::ready($company);
+                if ($ready['ok']) {
+                    $note['test runs'] = collect($ready['runs'])->map(fn ($run) => '#'.$run->id.' ('.$run->setup().') passed')->implode('; ');
+                } else {
+                    $reason = trim((string) ($data['override_reason'] ?? ''));
+                    if (! $user->is_super_admin || mb_strlen($reason) < Gates::OVERRIDE_MIN) {
+                        return back()->withInput()->withErrors(['enabled' => 'The advisor can be switched on only when the setup visitors get passed its test run. '.implode(' ', $ready['problems'])]
+                            + ($user->is_super_admin && $reason !== '' ? ['override_reason' => 'Give a reason of at least '.Gates::OVERRIDE_MIN.' characters.'] : []))
+                            ->with('gate_problems', $ready['problems']);
+                    }
+                    $note['without a passing run'] = implode(' ', $ready['problems']);
+                    $note['override'] = $reason;
+                }
+            }
+            $changed = Settings::save($company, $user, [
                 'enabled' => $data['enabled'] === '1', 'conversation_turns' => (int) $data['conversation_turns'], 'daily_turns' => (int) $data['daily_turns'],
                 'daily_spend' => (float) $data['daily_spend'], 'retention_days' => (int) $data['retention_days'],
-            ]);
+            ], $note);
         } catch (Throwable $e) {
             report($e);
 

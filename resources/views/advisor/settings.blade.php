@@ -37,6 +37,28 @@
             <label class="choice"><input type="radio" name="enabled" value="0" @checked(! $enabled)>Off: the site does not show the advisor</label>
             <label class="choice"><input type="radio" name="enabled" value="1" @checked($enabled)>On: visitors can ask about the products in the public copy</label>
         </fieldset>
+        @if ($ready && ! $ready['ok'])
+            <div class="alert alert-warning"><x-icon name="alert-triangle" /><div class="stack-sm">
+                <p>Switching on needs a passing run of the <a href="{{ route('advisor.tests') }}">test set</a> on the setup visitors get:</p>
+                <ul>
+                    @foreach ($ready['problems'] as $problem)
+                        <li>{{ $problem }}</li>
+                    @endforeach
+                </ul>
+            </div></div>
+            @if (auth()->user()->is_super_admin)
+                <div class="field">
+                    <label class="label" for="f-override-reason">Switch on anyway: your reason <span class="muted">(Super Admin, optional)</span></label>
+                    <textarea class="input" id="f-override-reason" name="override_reason" rows="2" maxlength="500" aria-describedby="f-override-reason-hint{{ $errors->has('override_reason') ? ' f-override-reason-error' : '' }}" @error('override_reason') aria-invalid="true" @enderror>{{ old('override_reason') }}</textarea>
+                    <p class="hint" id="f-override-reason-hint">Only to switch on without a passing run, for example a short pilot. At least {{ \App\Advisor\Gates::OVERRIDE_MIN }} characters; it goes into the activity log with the problems above.</p>
+                    @error('override_reason')
+                        <p class="field-error" id="f-override-reason-error"><x-icon name="alert-circle" />{{ $message }}</p>
+                    @enderror
+                </div>
+            @endif
+        @elseif ($ready && $ready['ok'])
+            <p class="alert alert-success"><x-icon name="check-circle" /><span>The setup visitors get passed its latest test run, so the advisor can be switched on.</span></p>
+        @endif
         @if (! $stats || (int) $stats->facts === 0)
             <p class="alert alert-warning"><x-icon name="alert-triangle" /><span>Nothing is in the public copy yet. Switched on now, the advisor would answer every question with "the published product information does not cover that yet".</span></p>
         @endif

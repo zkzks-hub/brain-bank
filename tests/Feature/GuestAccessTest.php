@@ -49,6 +49,8 @@ class GuestAccessTest extends TestCase
                 'account/two-step/recovery-codes', 'account/two-step/recovery-codes',
                 'activity', 'activity/export', 'activity/summary',
                 'advisor', 'advisor/conversations/{conversation}', 'advisor/questions', 'advisor/settings', 'advisor/settings',
+                'advisor/tests', 'advisor/tests/questions', 'advisor/tests/questions', 'advisor/tests/questions/from-review', 'advisor/tests/questions/standard',
+                'advisor/tests/questions/{case}', 'advisor/tests/questions/{case}', 'advisor/tests/questions/{case}/edit', 'advisor/tests/runs', 'advisor/tests/runs/{run}', 'advisor/tests/runs/{run}/stop',
                 'api', 'api/connector/advisor/conversations', 'api/connector/advisor/conversations/{handle}/brief', 'api/connector/advisor/conversations/{handle}/feedback',
                 'api/connector/advisor/conversations/{handle}/lead',
                 'api/connector/advisor/conversations/{handle}/messages', 'api/connector/advisor/status', 'api/connector/exports', 'api/connector/exports/{key}', 'api/connector/exports/{key}/chunks/{number}',

@@ -77,6 +77,7 @@ The person who installs the connector plugin on a company's WordPress site
 - [Publishing](publishing.md): the policy table your company signs, preparing, signing and rolling back publish batches, and facts that leave the public copy at once
 - [The public preview](public-preview.md): everything the public advisor may say, searchable, and one tap to keep a fact internal
 - [The website advisor](website-advisor.md): what it answers from the public copy, when it hands a visitor to your team, its conversations, unanswered questions and settings
+- [The advisor test set and its gates](advisor-test-set.md): the questions it must pass, test runs on any model, the four gates, and why switching on or changing the model needs a passing run
 - [Site sync](site-sync.md): your public facts on your own product pages, change batches, applying and undoing them on the site, and full batches
 
 ## Platform (Super Admin)

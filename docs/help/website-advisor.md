@@ -29,6 +29,8 @@ the switch "See advisor conversations and leads" (M3).
   environment or the reading distance.
 - **"The published product information does not cover that yet"** when no
   published fact answers it. The question is listed under **Not answered**.
+  When such a question asks for a design, an integration, settings or
+  compliance, your team is offered as well.
 - **Your team instead** when a colleague should answer: a price, a quote,
   stock or delivery times, a system design, integration, settings or tuning,
   compliance or certification, a request for a person, two questions in a row
@@ -135,6 +137,8 @@ CEOs and the Super Admin open **Settings**:
 
 - **The advisor on the website**: off until you switch it on. When it is off,
   or a daily limit is reached, the site shows its contact form instead.
+  Switching it on needs a passing run of the
+  [test set](advisor-test-set.md) on the model that answers.
 - **Questions in one conversation**: 3 to 30, default 12. Then the visitor is
   offered your team.
 - **Questions a day, for the whole site**: 10 to 5,000, default 300.

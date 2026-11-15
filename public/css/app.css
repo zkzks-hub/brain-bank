@@ -1251,3 +1251,24 @@ select.input { appearance: auto; }
 .advisor-row > .row-main { flex: 1 1 16rem; }
 .advisor-row .row-title { overflow-wrap: anywhere; }
 .advisor-row > .cluster { gap: var(--space-2); }
+
+/* Advisor test set (S11 part 3, docs/ADVISOR.md "Test set and gates") */
+.tiles-3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+.tile .row-meta .icon { color: var(--color-success); vertical-align: -0.15em; }
+.gate-grid { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.gate-grid .tile { align-content: start; }
+.gate-grid .tile p { margin: 0; }
+.gate-table td, .gate-table th { vertical-align: top; }
+.gate-table td .row-meta { display: block; margin-block-start: var(--space-1); max-inline-size: 16rem; }
+.result-row { flex-wrap: wrap; align-items: flex-start; }
+.result-row > .row-main { flex: 1 1 20rem; display: grid; gap: var(--space-2); min-inline-size: 0; }
+.result-row .row-title { overflow-wrap: anywhere; }
+.result-row .answer-list { margin: 0; }
+.result-why { margin: 0; color: var(--color-danger); overflow-wrap: anywhere; }
+.case-row { flex-wrap: wrap; align-items: flex-start; }
+.case-row > .row-main { flex: 1 1 18rem; }
+.case-row .row-title { overflow-wrap: anywhere; }
+.alert .stack-sm p, .alert ul { margin: 0; }
+.alert ul { padding-inline-start: var(--space-5); }
+.list.card.test-list { padding: var(--space-4) var(--space-5); }
+.gate-table tbody th[scope="row"] { min-inline-size: 12rem; }

@@ -83,6 +83,10 @@ after your colleagues approved more specifications or added an answer.
 Anyone with R3 can ask again; the earlier answers stay under **All answers to
 this question**.
 
+Your questions can also join the website advisor's own test set, which every
+model must pass before it answers visitors: see
+[The advisor test set and its gates](advisor-test-set.md).
+
 **Take it out of the test set** is for a question asked by mistake. Only the
 person who asked it can. It is no longer answered, rated or counted; its
 answers stay for the record.

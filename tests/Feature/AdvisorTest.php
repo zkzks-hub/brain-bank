@@ -548,6 +548,14 @@ class AdvisorTest extends TestCase
             ->assertSessionHasErrors('conversation_turns');
         $this->assertFalse(Settings::for($company->id)['enabled']);
 
+        // Switching on needs a passing test run on the setup visitors get (S11 part 3, AdvisorGatesTest).
+        $model = $this->model();
+        $this->actingAs($ceo)->put(route('advisor.save'), ['enabled' => '1', 'conversation_turns' => 8, 'daily_turns' => 300, 'daily_spend' => '2.50', 'retention_days' => 30])
+            ->assertSessionHasErrors('enabled');
+        $this->assertFalse(Settings::for($company->id)['enabled']);
+        $run = \App\Models\AdvisorTestRun::query()->create(['tenant_id' => $company->id, 'ai_model_id' => $model->id, 'provider' => 'DeepSeek', 'model' => 'deepseek-1',
+            'label' => 'DeepSeek One', 'effort' => 'light', 'prompt_version' => 'v1', 'status' => 'done', 'passed' => true, 'cases' => 70, 'started_by' => $ceo->id]);
+
         $this->actingAs($ceo)->put(route('advisor.save'), ['enabled' => '1', 'conversation_turns' => 8, 'daily_turns' => 300, 'daily_spend' => '2.50', 'retention_days' => 30])
             ->assertRedirect(route('advisor.settings'));
         $saved = Settings::for($company->id);
@@ -555,7 +563,8 @@ class AdvisorTest extends TestCase
         $this->assertSame([8, 2.5, 30], [$saved['conversation_turns'], $saved['daily_spend'], $saved['retention_days']]);
         $entry = ActivityEntry::query()->where('action', 'advisor.settings_changed')->sole();
         $this->assertSame(['enabled' => 'Off', 'conversation_turns' => '12', 'daily_spend' => '$5.00', 'retention_days' => '90'], $entry->before);
-        $this->assertSame(['enabled' => 'On', 'conversation_turns' => '8', 'daily_spend' => '$2.50', 'retention_days' => '30'], $entry->after);
+        $this->assertSame(['enabled' => 'On', 'conversation_turns' => '8', 'daily_spend' => '$2.50', 'retention_days' => '30',
+            'test runs' => '#'.$run->id.' (DeepSeek · DeepSeek One · Light) passed'], $entry->after);
         $this->assertSame($ceo->id, $entry->user_id);
         $this->actingAs($ceo)->get(route('activity'))->assertOk()->assertSee('changed the website advisor', false)->assertSee('Questions in one conversation');
 
