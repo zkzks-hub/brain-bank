@@ -4,7 +4,7 @@ summary: Super Admin, CEO, member and platform team; what each can do; when acce
 audience: [everyone]
 section: start
 order: 20
-screens: [profile]
+screens: []
 ---
 
 # Roles and access

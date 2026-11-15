@@ -6,6 +6,7 @@ use App\Http\Controllers\Company\ActivityController;
 use App\Http\Controllers\Company\BoostController;
 use App\Http\Controllers\Company\DepartmentController;
 use App\Http\Controllers\Company\PeopleController;
+use App\Http\Controllers\HelpController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\Platform\AccountController;
@@ -67,6 +68,11 @@ Route::middleware('auth')->prefix('account')->name('account.')->group(function (
 // The design system reference: Super Admin only; anyone else gets "not found".
 Route::get('/design', fn (Request $request) => $request->user()->is_super_admin ? view('design') : abort(404))
     ->middleware('auth')->name('design');
+
+// Help: the user manual (docs/help). Signed in: the pages for your role. Guests: the
+// sign-in pages only; any other help address sends them to sign in (HelpController).
+Route::get('/help', [HelpController::class, 'index'])->name('help');
+Route::get('/help/{page}', [HelpController::class, 'show'])->where('page', \App\Help\Manual::NAME)->name('help.show');
 
 Route::post('/sign-out', [SignInController::class, 'destroy'])->middleware('auth')->name('sign-out');
 

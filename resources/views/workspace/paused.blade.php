@@ -31,9 +31,12 @@
         </div>
     @endif
 
-    <form method="post" action="{{ route('sign-out') }}">
-        @csrf
-        <button type="submit" class="btn btn-ghost"><x-icon name="sign-out" />Sign out</button>
-    </form>
+    <div class="cluster">
+        <a class="btn btn-secondary" href="{{ route('help.show', 'roles-and-access') }}#when-access-is-paused"><x-icon name="help" />Help</a>
+        <form method="post" action="{{ route('sign-out') }}">
+            @csrf
+            <button type="submit" class="btn btn-ghost"><x-icon name="sign-out" />Sign out</button>
+        </form>
+    </div>
 </section>
 @endsection
