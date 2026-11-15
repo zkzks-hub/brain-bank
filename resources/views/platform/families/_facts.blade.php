@@ -16,7 +16,14 @@
             @if ($due)
                 {{ number_format($due) }} {{ $due === 1 ? 'product is' : 'products are' }} being checked.
             @endif
-            <a href="{{ route('platform.companies.families.facts', [$company, $family->id]) }}">Open the facts</a>
+            @if (\App\Knowledge\Screens::onDesk())
+                <a href="{{ route('knowledge.facts', ['family' => $family->id, 'show' => 'all']) }}">Open the facts</a>
+                @if (auth()->user()->is_super_admin)
+                    · <a href="{{ route('platform.companies.families.facts', [$company, $family->id]) }}">Cross-check details</a>
+                @endif
+            @else
+                <a href="{{ route('platform.companies.families.facts', [$company, $family->id]) }}">Open the facts</a>
+            @endif
         @endif
     </span>
 </li>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Platform;
 
 use App\Http\Controllers\Controller;
+use App\Knowledge\Screens;
 use App\Knowledge\Cards;
 use App\Knowledge\Drafter;
 use App\Knowledge\Questions;
@@ -18,7 +19,6 @@ use App\Models\Fact;
 use App\Models\FactSource;
 use App\Models\Statement;
 use App\Models\Tenant;
-use App\Tenancy\Workspace;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -26,7 +26,9 @@ use Illuminate\View\View;
 /**
  * A family's review cards in queue order, where each topic's cards go, and
  * the drafting of the family questions (S5 part 3, docs/KNOWLEDGE.md).
- * Super Admin only; the people who review cards get them in the review app.
+ * On the platform for the Super Admin, and on the knowledge desk
+ * (App\Http\Controllers\Knowledge\FamilyController); the people who review
+ * cards get them in the review app.
  */
 class CardController extends Controller
 {
@@ -62,7 +64,7 @@ class CardController extends Controller
         $siteIds = $cards->pluck('site_id')->merge($facts->pluck('site_id'))->filter()->unique()->values();
 
         return view('platform.cards.index', [
-            'active' => Workspace::current()?->tenant?->id === $company->id ? 'families' : 'companies',
+            'active' => Screens::nav($company),
             'company' => $company,
             'family' => $family,
             'export' => $family->currentExport,
@@ -90,7 +92,7 @@ class CardController extends Controller
     public function draft(Request $request, Tenant $company, int $family): RedirectResponse
     {
         $family = CatalogFamily::query()->where('tenant_id', $company->id)->findOrFail($family);
-        $back = redirect()->route('platform.companies.families.cards', [$company, $family->id]);
+        $back = redirect(Screens::route('families.cards', $company, $family->id));
         $result = Drafter::queue($family, $request->user());
         if ($result === 'no_export') {
             return $back->with('status', 'No complete export of this family yet. Send it from the site first.');
@@ -109,7 +111,7 @@ class CardController extends Controller
     public function build(Request $request, Tenant $company, int $family): RedirectResponse
     {
         $family = CatalogFamily::query()->where('tenant_id', $company->id)->findOrFail($family);
-        $back = redirect()->route('platform.companies.families.cards', [$company, $family->id]);
+        $back = redirect(Screens::route('families.cards', $company, $family->id));
         if (! $family->current_export_id) {
             return $back->with('status', 'No complete export of this family yet. Send it from the site first.');
         }

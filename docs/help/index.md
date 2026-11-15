@@ -53,6 +53,8 @@ The person who installs the connector plugin on a company's WordPress site
 ## Knowledge desk (people with a knowledge switch, CEO and Super Admin)
 
 - [Facts on the knowledge desk](knowledge-facts.md): approve, correct, reject, make public, bulk-approve manufacturer specs, and each fact's history
+- [Product families on the knowledge desk](knowledge-families.md): the pipeline of each family, its products and defect report, statements and review cards
+- [Sources on the knowledge desk](knowledge-sources.md): stored copies, fetching again, and the allowed source list
 
 ## Platform (Super Admin)
 

@@ -366,9 +366,9 @@ change shows in the fact history.
   **Approve ticked** (at most `PICK_MAX` 200) and **Approve all**
   (POST `knowledge.facts.bulk`), then **Undo** (POST
   `knowledge.facts.undo`).
-- `/knowledge/facts/{fact}`: decision, visibility, sources with quotes (the
-  Super Admin links to the platform source page, others to the source's
-  address), history (keyset 30) with the bulk undo.
+- `/knowledge/facts/{fact}`: decision, visibility, sources with quotes (each
+  links to the desk source page since part 2), history (keyset 30) with the
+  bulk undo.
 - Shell: **Facts** for people who may open the desk (tab bar when it has
   room), hidden for everyone else in a company.
 
@@ -380,8 +380,52 @@ refused decisions, visibility rules, bulk approval scope and filters, undo,
 what drafting may use, the screens and their query count, access, tenant
 isolation.
 
-### Next (S6 parts 2 and 3)
+## Knowledge desk, part 2: families and sources (S6)
 
-Part 2: families (A5, A6) and sources (A9) on the desk for K1. Part 3: review
-queue (A10: by family, topic and person, grouping, reassign) and gaps (A11,
-first from `drafts.notes[*].missing`).
+System plan screens A5 (families), A6 (family detail) and A9 (sources), inside
+the current company. Help pages: `docs/help/knowledge-families.md`,
+`docs/help/knowledge-sources.md`. No new table.
+
+### One set of screens, two addresses
+
+The platform screens of S4 and S5 (families, family, statements, cards,
+sources, source) now also answer on the desk:
+
+| Desk route (`knowledge.`) | Platform route (`platform.companies.`) |
+|---|---|
+| `families`, `families.show`, `.check`, `.csv`, `.sources`, `.extract`, `.statements`, `.cards`, `.cards.draft`, `.cards.build` | the same names, with `{company}` first |
+| `sources`, `sources.show`, `.fetch`, `.download`, `.allow`, `.disallow` | the same names, with `{company}` first |
+
+- `App\Knowledge\Screens::route($name, $company, $params)` gives the address
+  where the request is (`onDesk()`: the route name starts with `knowledge.`),
+  so links and redirects of the shared controllers and views stay on the desk
+  or on the platform. `Screens::nav()` lights the rail item.
+- `App\Http\Controllers\Knowledge\FamilyController` and `SourceController`
+  take the company from the workspace, check access, and call the platform
+  controller. Who: seeing needs `FactDesk::canSee` (Super Admin with the
+  company open, CEO, any of K1 to K5); every change needs K1 (check, list
+  sources, read sources, draft, build cards, fetch again, allow and remove a
+  host); the defect CSV needs K1 or M4. Otherwise 404, as everywhere.
+- Views show buttons only to K1 holders (`$canRun`, `$canEdit`) and say what
+  is missing otherwise. Platform-only links (company page, site connection,
+  export, cross-check details, AI routing hints) only for the Super Admin.
+- The step 5 link opens desk facts filtered by the family. The platform family
+  facts page (cross-check details, attribute names) stays Super Admin only;
+  with the company open each fact links to its desk page, otherwise one button
+  opens the company (`workspace.switch` with `next`).
+- Shell: **Families** (tab bar) and **Facts** for people who may open the
+  desk, hidden for everyone else in a company.
+- The cross-check page and the company's attribute names stay on the platform.
+
+### Tests
+
+`tests/Feature/KnowledgeDeskFamiliesTest.php`: K1 runs every step and stays on
+the desk, CEO and K2/K3 see everything but change nothing (CSV with M4 only),
+reviewers and the Super Admin outside the company get 404, the rail item,
+tenant isolation of families, sources, snapshots and hosts, the sources
+screen's query count, platform facts linking to the desk.
+
+### Next (S6 part 3)
+
+Review queue (A10: by family, topic and person, grouping, reassign) and gaps
+(A11, first from `drafts.notes[*].missing`).

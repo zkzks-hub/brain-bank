@@ -4,13 +4,13 @@ namespace App\Http\Controllers\Platform;
 
 use App\Catalog\Sources;
 use App\Http\Controllers\Controller;
+use App\Knowledge\Screens;
 use App\Jobs\CheckFamily;
 use App\Models\ActivityEntry;
 use App\Models\CatalogDefect;
 use App\Models\CatalogFamily;
 use App\Models\CatalogItem;
 use App\Models\Tenant;
-use App\Tenancy\Workspace;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -19,14 +19,16 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * The company's product families (system plan A5) and one family with its
- * products and defect report (A6). docs/CATALOG.md. Super Admin only.
+ * products and defect report (A6). docs/CATALOG.md. On the platform for the Super Admin, and on
+ * the knowledge desk inside the company (App\Http\Controllers\Knowledge\FamilyController
+ * says who may do what there; App\Knowledge\Screens keeps links where the page is).
  */
 class CatalogFamilyController extends Controller
 {
     public function index(Tenant $company): View
     {
         return view('platform.families.index', [
-            'active' => self::nav($company),
+            'active' => Screens::nav($company),
             'company' => $company,
             'families' => CatalogFamily::query()->where('tenant_id', $company->id)->with(['currentExport', 'latestExport'])
                 ->orderBy('name')->orderBy('id')->get(),
@@ -61,7 +63,7 @@ class CatalogFamilyController extends Controller
         }
 
         return view('platform.families.show', [
-            'active' => self::nav($company),
+            'active' => Screens::nav($company),
             'company' => $company,
             'family' => $family,
             'export' => $export,
@@ -79,28 +81,22 @@ class CatalogFamilyController extends Controller
         ]);
     }
 
-    /** Inside the company's workspace the rail's Families item is lit; from the platform, Companies. */
-    private static function nav(Tenant $company): string
-    {
-        return Workspace::current()?->tenant?->id === $company->id ? 'families' : 'companies';
-    }
-
     /** Make the defect report again (or for the first time) from the current export. */
     public function check(Tenant $company, int $family): RedirectResponse
     {
         $family = CatalogFamily::query()->where('tenant_id', $company->id)->findOrFail($family);
         if (! $family->current_export_id) {
-            return redirect()->route('platform.companies.families.show', [$company, $family->id])
+            return redirect(Screens::route('families.show', $company, $family->id))
                 ->with('status', 'No complete export of this family yet. Send it from the site first.');
         }
         if ($family->checkIsBusy()) {
-            return redirect()->route('platform.companies.families.show', [$company, $family->id])->with('status', 'The check is already waiting or running.');
+            return redirect(Screens::route('families.show', $company, $family->id))->with('status', 'The check is already waiting or running.');
         }
         $family->forceFill(['check_status' => 'queued', 'check_error' => null])->save();
         ActivityEntry::record('catalog.check_requested', $company, $family, after: ['family' => $family->name]);
         CheckFamily::dispatch($family->id);
 
-        return redirect()->route('platform.companies.families.show', [$company, $family->id])
+        return redirect(Screens::route('families.show', $company, $family->id))
             ->with('status', 'Check started. The report appears here within a minute or two.');
     }
 
