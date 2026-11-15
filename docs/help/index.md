@@ -1,0 +1,82 @@
+---
+title: Brain Bank Help
+summary: Start here. Find the pages for your role and for each screen.
+audience: [everyone]
+section: start
+order: 0
+screens: []
+---
+
+# Brain Bank Help
+
+Brain Bank keeps your team's product knowledge in one place, checked and with
+its sources. This help explains every screen that is available today, what each
+button does, and what to do when something does not work.
+
+## Which pages are for me?
+
+Brain Bank has three kinds of user. Your kind is shown in the account menu
+(top right) and on **My profile**.
+
+| You are | You can | Start with |
+|---|---|---|
+| **Member** | Work in your company with the permissions your CEO gives you. | [Getting started](getting-started.md), [Joining by invitation](joining-by-invitation.md), [My profile](my-profile.md) |
+| **CEO** | Everything a member can, plus manage your company's people, departments and AI boosts, and see its whole activity log. | [People](people.md), [Departments](departments.md), [Boosts](boosts.md), [Activity log](activity-log.md) |
+| **Super Admin** | Run the whole platform: companies, contracts, accounts, AI providers and costs, and the catalog that each company's website sends. | [Super Admin checklist](super-admin-checklist.md) |
+
+The person who installs the connector plugin on a company's WordPress site
+(the **site administrator**) needs only [WordPress connector](wordpress-connector.md).
+
+## Start here
+
+- [Getting started](getting-started.md): the screen layout, workspaces, and what "Soon" means.
+- [Roles and access](roles-and-access.md): who can do what, and when access is paused.
+
+## Your account (everyone)
+
+- [Joining by invitation](joining-by-invitation.md)
+- [Signing in and out](signing-in.md)
+- [Forgotten password](forgotten-password.md)
+- [Two-step verification](two-step-verification.md)
+- [Security page](security-page.md): password, recovery codes, where you are signed in
+- [My profile](my-profile.md): your details, your AI settings, asking for a boost
+
+## Your company (CEO and Super Admin)
+
+- [People](people.md)
+- [Departments](departments.md)
+- [Permissions reference](permissions-reference.md)
+- [Activity log](activity-log.md)
+- [Boosts](boosts.md)
+
+## Platform (Super Admin)
+
+- [Super Admin checklist](super-admin-checklist.md)
+- [Companies and contracts](companies-and-contracts.md)
+- [Inviting people](inviting-people.md)
+- [Accounts](platform-accounts.md)
+- [Platform activity log](activity-log.md#the-platform-activity-log)
+
+## AI (Super Admin)
+
+- [How the AI layer works](ai-overview.md)
+- [Providers and models](ai-providers-and-models.md)
+- [Task routing](ai-task-routing.md)
+- [Calls, usage and cost](ai-calls-and-usage.md)
+- [Spending caps](ai-caps.md)
+- [AI per account](ai-per-account.md)
+- [Internal knowledge consent](ai-internal-knowledge.md)
+
+## Catalog (Super Admin and site administrator)
+
+- [How the catalog intake works](catalog-overview.md)
+- [Site connection](site-connection.md)
+- [WordPress connector](wordpress-connector.md)
+- [Product families](product-families.md)
+- [Defect report reference](defect-report.md)
+- [Sources and allowed hosts](sources.md)
+
+## Reference
+
+- [Troubleshooting](troubleshooting.md)
+- [Glossary](glossary.md)

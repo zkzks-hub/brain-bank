@@ -1,0 +1,159 @@
+---
+title: WordPress connector
+summary: Install or update the Brain Bank Connector plugin, enter the connection, test it, send families, and fix send errors.
+audience: [site-admin, super-admin]
+section: catalog
+order: 20
+screens: []
+---
+
+# WordPress connector
+
+The **Brain Bank Connector** plugin runs on the company's WordPress site. It
+sends the product catalog to Brain Bank, one family at a time, and then each
+product's page and the site's own PDFs. It only reads products: it never
+changes them.
+
+## Requirements
+
+- WordPress 6.4 or newer, PHP 7.4 or newer (with the standard sodium extension).
+- WooCommerce for the product details (prices, stock, attributes). Without it
+  the rest of the product is still sent.
+- A WordPress **administrator** account (the plugin needs the "manage
+  options" capability).
+- The Brain Bank address must start with https:// (a local address such as
+  localhost is the only exception).
+- The site's clock must be right to within 5 minutes.
+
+## Install
+
+1. In WordPress, go to **Plugins, Add New, Upload Plugin**.
+2. Choose the connector zip you were given and press **Install Now**.
+3. Press **Activate**.
+
+The plugin appears under **Tools, Brain Bank**.
+
+## Update to a new version
+
+Upload the new zip the same way. WordPress says the plugin is already
+installed: choose **Replace current with uploaded**.
+
+> **Do not delete the old version first.** Deleting the plugin removes its
+> saved connection, and you would need a new secret from Brain Bank.
+
+After updating from 0.1.0 to 0.2.0, press **Send** again on each family so its
+pages and PDFs are sent too.
+
+## Connect
+
+You need the three values the Super Admin got from Brain Bank (Companies, the
+company, Site connection, **Make the secret**).
+
+1. Open **Tools, Brain Bank**.
+2. Under **Connection**, enter:
+   - **Brain Bank address**: the address only, without `?` or `#`.
+   - **Connector id**: starts with `bbc_`.
+   - **Secret**: the long value shown once in Brain Bank. Once saved, only its
+     last characters are shown; leave the field empty to keep it.
+   - **Site password: user** and **password**: only while Brain Bank's address
+     has a site password (your browser asks for one before the Brain Bank
+     sign-in page). Leave empty to keep the saved one. **Remove** clears it.
+   - **Families are**: the product taxonomy whose terms are your families
+     (for example product categories).
+3. Press **Save**, then **Test connection**.
+
+A good test says **Connected to Brain Bank as (company)**. If the site's clock
+differs from Brain Bank by more than a minute, the test also warns you; above 5
+minutes requests fail.
+
+Instead of the screen, the values can be set in `wp-config.php` with the
+constants `BRAIN_BANK_URL`, `BRAIN_BANK_CONNECTOR_ID`, `BRAIN_BANK_SECRET`,
+`BRAIN_BANK_SITE_USER` and `BRAIN_BANK_SITE_PASSWORD`. Fields set there show
+"Set in wp-config.php" and cannot be changed on the screen.
+
+The secret and the site password are stored encrypted with the site's own
+security keys. If those keys change, the screen asks you to paste the secret
+again.
+
+## Send a family
+
+The **Families** table lists every family with the number of **Products to
+send** and the **Last send**.
+
+1. Press **Send** on a family. Start with a small one.
+2. Keep the page open. The row shows each step: "Sending part N of M",
+   "Finishing", then "Sending pages and PDFs: N of M products".
+3. It ends with "Received: N products" and "Files: N sent, N already in Brain
+   Bank, N not sent".
+
+What is sent:
+
+- every product of the family, including its sub-families, in all states
+  (published, scheduled, draft, pending, private), in parts of up to 100
+  products;
+- each product's content, short description, all its fields (custom fields
+  too), its terms, its WooCommerce details, attachments and PDF links;
+- then, for published products, the product page as a visitor sees it, and
+  every PDF on the site's own address that the product names. PDFs on other
+  websites are fetched by Brain Bank itself from its allowed list.
+
+A file Brain Bank already has is not sent again.
+
+## Resume and Start again
+
+- If Brain Bank is busy or cannot be reached, the screen waits and tries again
+  (5 times). Then it says "Stopped. Press Resume to go on from where it
+  stopped." Press **Resume**: it goes on from the same part or product.
+- **Start again** drops the send under way and starts the family from the
+  beginning.
+- If products change during a send, the send stops with "Products changed
+  while the family was being sent. Start the family again."
+
+## Files not sent
+
+Files that could not be sent are listed under **Files not sent** on the row
+(the last 50), with the reason:
+
+| Reason | What to do |
+|---|---|
+| over 6 MB, not sent | Brain Bank takes files up to 6 MB. Make the PDF smaller or link a smaller version. |
+| the file is not a PDF / the address does not give a PDF | The link ends in .pdf but is not a PDF. Fix the link. |
+| the site answered HTTP N / did not answer | The page or file does not open. Check the link and that the site is up. |
+| the site answered with nothing | The page is empty. Check the product page. |
+| the file could not be read | Check the file in the uploads folder. |
+
+Brain Bank shows these files as "Waiting for the site" until they arrive.
+
+## Error messages
+
+| Message | What to do |
+|---|---|
+| Enter the Brain Bank address, connector id and secret first. | Fill in the connection and Save. |
+| Brain Bank could not be reached. | Check the address and the site's internet access, then Resume. |
+| Brain Bank refused the site password (user or password wrong). | Enter the site password again. |
+| Brain Bank answered with a redirect. Check the address (https, with or without www). | Use the exact address from Brain Bank. |
+| Brain Bank does not know this connector id. | Copy the connector id again. |
+| This computer's clock is more than 5 minutes off. | Correct the server's or computer's date and time. |
+| The secret does not match. | Paste the secret shown on Brain Bank's Site connection screen. If it was lost, ask for a new one. |
+| The connection is switched off in Brain Bank (Accept requests from the site). | Ask the Super Admin to switch it on. |
+| Brain Bank has no readable secret for this connector. | Ask the Super Admin to make a new secret. |
+| The company has no running contract in Brain Bank. | Ask the Super Admin. |
+| Too many requests a minute. Wait a minute and resume. | Wait, then **Resume**. |
+| Brain Bank marked this export failed (a newer send of the family, or no chunk for 24 hours). Start the family again. | Press **Start again**. |
+| Products changed while the family was being sent. Start the family again. | Press **Start again** when nobody is editing products. |
+| This family has more products than Brain Bank accepts in one export. | A family can hold up to 20,000 products. Split it into smaller families. |
+| A product's data is over 512 KB. | Very long values are cut automatically; if this still shows, shorten that product's content. |
+| Brain Bank takes files only for a complete export. Send the family again. | Press **Send** again. |
+
+## Industry auto-assignment
+
+This section of the screen is for sites that use the **RFID Knowledge Review**
+plugin, which stops the site from assigning every industry to every product.
+"Switched off by the RFID Knowledge Review plugin, as it should be" is the
+good state. If it says the switch is not running, keep that plugin active.
+Sites that never used that plugin can ignore this section.
+
+## Remove the plugin
+
+Deactivate and delete it in Plugins. Deleting removes its saved settings.
+Data already sent stays in Brain Bank.

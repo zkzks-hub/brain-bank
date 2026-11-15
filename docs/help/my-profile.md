@@ -1,0 +1,74 @@
+---
+title: My profile
+summary: Your details, your AI settings and monthly budget, asking for a boost, what you can do, and your own activity.
+audience: [member, ceo, super-admin]
+section: account
+order: 60
+screens: [profile, boosts.ask]
+---
+
+# My profile
+
+Open it from the account menu (your initials, top right), **My profile**. It
+shows your information in the company you are working in now (the workspace in
+the top bar).
+
+## About
+
+Your company, your level (CEO or Member), your department, when you joined,
+your last sign-in and whether two-step verification is on. Your department and
+level are set by your CEO or the Super Admin.
+
+## My work
+
+This part will show the review cards waiting for you, your numbers, the facts
+that carry your name and your points, once reviewing starts in your company.
+
+## My AI
+
+How Brain Bank's AI features work for you in this company:
+
+- **Model:** the model your own AI features use first, or "Chosen per task".
+- **Effort:** your default effort and the highest effort you may pick (your
+  ceiling). Effort goes Light, Standard, Deep, Maximum. More effort gives more
+  careful answers and costs more.
+- **Budget:** what you have spent of your monthly budget, or "No monthly
+  budget". Budgets follow calendar months in UTC.
+
+These settings come from your department, unless the Super Admin gave you your
+own. They apply to the AI features you use yourself (such as the AI chat,
+testing the advisor, restating a correction, splitting added text), not to the
+company's background work.
+
+### When your budget is used
+
+The profile says so, in orange. Depending on the platform setting, your AI
+features either **pause until next month** or **keep going at Light effort**
+until next month. A [boost](boosts.md) lets you go on.
+
+### Ask for more effort (a boost)
+
+When you need more effort than your ceiling allows, or your budget is used:
+
+1. Open **Ask for more effort**.
+2. Under **For**, choose one AI feature or **All my AI features**.
+3. Choose the **Effort** you need.
+4. Under **What is it for**, explain why (your CEO and the Super Admin see this).
+5. Press **Ask**.
+
+You can have one request waiting at a time. Your CEO or the Super Admin
+answers it on their Boosts screen. Your boosts (asked, granted, declined or
+ended) are listed on your profile with their limits and time left.
+
+## What I can do in (company)
+
+The permissions you hold in this company, grouped as on your person page. If
+the list is empty, your CEO has not set your department or permissions yet. A
+CEO also sees "Manage people and departments, and:" above their list. See the
+[Permissions reference](permissions-reference.md) for what each one means.
+
+## My activity
+
+Your latest actions in this company. **All** opens the activity log filtered
+to you. Your sign-ins and security changes also appear here, even though they
+are not part of the company log.
