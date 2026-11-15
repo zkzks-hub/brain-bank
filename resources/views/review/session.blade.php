@@ -253,32 +253,21 @@
                 @csrf
                 <input type="hidden" name="action" value="forward">
                 <h2>Forward this card</h2>
-                @if ($reviewers->isEmpty())
-                    <p class="muted">Nobody else in {{ $company->name }} reviews cards yet. Skip it instead.</p>
-                @else
-                    <fieldset class="choice-list" @error('to') aria-describedby="to-error" @enderror>
-                        <legend class="label">Who should decide it</legend>
-                        @foreach ($reviewers as $id => $person)
-                            <label class="choice"><input type="radio" name="to" value="{{ $id }}" @checked((string) old('to') === (string) $id)>
-                                <span>{{ $person['name'] }} <span class="muted">{{ $person['department'] ? '· '.$person['department'] : '' }}{{ in_array($card->topic, $person['own'], true) ? ' · holds '.$card->topic : '' }}</span></span></label>
-                        @endforeach
-                    </fieldset>
-                    @error('to')
-                        <p class="field-error" id="to-error"><x-icon name="alert-circle" />{{ $message }}</p>
-                    @enderror
-                    <div class="field">
-                        <label class="label" for="note-input">A note for them <span class="muted">(optional)</span></label>
-                        <textarea class="input" id="note-input" name="note" rows="2" maxlength="{{ \App\Knowledge\Queue::NOTE_MAX }}" @error('note') aria-invalid="true" aria-describedby="note-error" @enderror>{{ old('note') }}</textarea>
-                        @error('note')
-                            <p class="field-error" id="note-error"><x-icon name="alert-circle" />{{ $message }}</p>
-                        @enderror
-                    </div>
+                <p class="muted measure">To a person, to a department (the first of its people who may decide it claims it), or to the open board, where anyone who holds topic {{ $card->topic }} can claim it.</p>
+                @if ($task && $task->forwards + 1 >= \App\Work\Tasks::ESCALATE_AT)
+                    <p class="alert alert-warning"><x-icon name="alert-triangle" /><span>This card was forwarded once already without an answer. Forwarding it to a person or a department now sends it to the open board instead, and the CEO sees it.</span></p>
                 @endif
+                @include('work._targets', ['targets' => $targets, 'topic' => $card->topic, 'legend' => 'Who should decide it'])
+                <div class="field">
+                    <label class="label" for="note-input">A note for them <span class="muted">(optional)</span></label>
+                    <textarea class="input" id="note-input" name="note" rows="2" maxlength="{{ \App\Work\Tasks::NOTE_MAX }}" @error('note') aria-invalid="true" aria-describedby="note-error" @enderror>{{ old('note') }}</textarea>
+                    @error('note')
+                        <p class="field-error" id="note-error"><x-icon name="alert-circle" />{{ $message }}</p>
+                    @enderror
+                </div>
                 <div class="sheet-actions">
                     <a class="btn btn-ghost" href="{{ $here(null) }}">Cancel</a>
-                    @if ($reviewers->isNotEmpty())
-                        <button type="submit" class="btn"><x-icon name="forward" />Forward</button>
-                    @endif
+                    <button type="submit" class="btn"><x-icon name="forward" />Forward</button>
                 </div>
             </form>
         @elseif ($gone)
@@ -298,7 +287,7 @@
                 <details class="menu more-menu">
                     <summary class="btn btn-secondary">More<x-icon name="chevron-down" /></summary>
                     <div class="menu-panel">
-                        <a class="menu-item" href="{{ $here('forward').'#step' }}"><x-icon name="forward" />Forward to someone</a>
+                        <a class="menu-item" href="{{ $here('forward').'#step' }}"><x-icon name="forward" />Forward or send to the board</a>
                         <a class="menu-item" href="{{ $here('internal').'#step' }}"><x-icon name="lock" />True, keep internal</a>
                         <a class="menu-item" href="{{ $here('reject').'#step' }}"><x-icon name="x" />Not true</a>
                     </div>

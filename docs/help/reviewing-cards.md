@@ -26,7 +26,7 @@ phone it is in the tab bar at the bottom.
 
 - their topic is one of yours (T1 to T7, set by your department or your CEO);
 - nobody in the company holds their topic, so every reviewer gets them; or
-- someone gave or forwarded the card to you.
+- someone gave or forwarded the card to you, or you claimed it on the [open board](open-board.md).
 
 **Start with the first cards** takes them in queue order: sources that
 disagree first, then drafted answers, then what only the product page says.
@@ -76,7 +76,7 @@ Each card shows:
 | **Correct** | Something is wrong, and you know the right value or words. | For sources that disagree, pick the value that is true, or type another one. For a drafted answer or a colleague's statement, write it as it should read. Say what was wrong (needed when you type a value yourself). |
 | **More**, **Not true** | It is not true for this product or family. | Say why. The fact or the answer is not used. |
 | **More**, **True, keep internal** | It is true, but only for the staff. | Pick why (prices, a customer, a competitor, or another reason). It is approved and kept from customers and the public advisor. |
-| **More**, **Forward to someone** | Someone else should decide it. | Pick a person who reviews cards, and add a note if you like. The card waits for them only. |
+| **More**, **Forward or send to the board** | Someone else should decide it. | Pick a person who reviews cards, a department, or the open board, and add a note if you like. A person has it at once; a department's people or anyone on the board can claim it (see [The open board and your tasks](open-board.md)). |
 | **Skip** | Not now. | Nothing changes. The card stays in your queue for another session. |
 
 None of these makes anything public. Making a fact public is a separate step

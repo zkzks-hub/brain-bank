@@ -124,6 +124,9 @@ final class Queue
                 'assign_note' => $note, 'updated_at' => now(),
             ]);
 
+            // Cards that were tasks (forwarded, on the board) follow: given to the person, or back to the topic's people (docs/WORK.md).
+            \App\Work\Tasks::cardsGiven($company, $ids, $to, $actor);
+
             $after = ['assignee' => $to === null ? 'The topic\'s people' : $reviewers[$to]['name']] + ($note !== null ? ['with_note' => true] : []);
             if ($first) {
                 ActivityEntry::record('knowledge.card_assigned', $company, $first, before: ['assignee' => $before ?? 'The topic\'s people'], after: $after);

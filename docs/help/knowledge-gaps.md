@@ -53,6 +53,11 @@ cards are built:
 
 **Look again now** (K1) checks every family at once, without waiting.
 
+Questions and test questions also go on the [open board](open-board.md) by
+themselves, so a colleague who knows the answer can claim one and answer it in
+their own words. They leave the board when the gap closes or is marked as not
+a gap.
+
 ## Not a gap
 
 Some gaps are not worth closing: the maker publishes no datasheet, or a

@@ -50,7 +50,7 @@ class GuestAccessTest extends TestCase
                 'activity', 'activity/export',
                 'api', 'api/connector/exports', 'api/connector/exports/{key}', 'api/connector/exports/{key}/chunks/{number}',
                 'api/connector/exports/{key}/files', 'api/connector/exports/{key}/files/check',
-                'api/connector/exports/{key}/finish', 'api/connector/ping', 'api/me', 'api/{fallbackPlaceholder}', 'boosts', 'boosts', 'boosts/{boost}/decline', 'boosts/{boost}/grant', 'boosts/{boost}/revoke', 'departments', 'departments', 'departments/new', 'departments/{department}',
+                'api/connector/exports/{key}/finish', 'api/connector/ping', 'api/me', 'api/{fallbackPlaceholder}', 'board', 'boosts', 'boosts', 'boosts/{boost}/decline', 'boosts/{boost}/grant', 'boosts/{boost}/revoke', 'departments', 'departments', 'departments/new', 'departments/{department}',
                 'departments/{department}/edit', 'departments/{department}/restore', 'departments/{department}/retire',
                 'design', 'forgot-password', 'forgot-password', 'help', 'help/{page}',
                 'invitation/{token}', 'invitation/{token}',
@@ -91,7 +91,7 @@ class GuestAccessTest extends TestCase
                 'review/families', 'review/families/{family}', 'review/families/{family}/add', 'review/families/{family}/add', 'review/families/{family}/test', 'review/families/{family}/test',
                 'review/sessions', 'review/sessions/{session}', 'review/sessions/{session}/cards/{card}', 'review/sessions/{session}/decisions/{review}/undo', 'review/sessions/{session}/end',
                 'review/tests', 'review/tests/{case}', 'review/tests/{case}/again', 'review/tests/{case}/remove', 'sign-in', 'sign-in/code', 'sign-in/code',
-                'sign-in/link/{token}', 'sign-in/link/{token}', 'sign-out', 'theme', 'weekly-email/stop/{user}', 'weekly-email/stop/{user}', 'workspace', '{fallbackPlaceholder}'],
+                'sign-in/link/{token}', 'sign-in/link/{token}', 'sign-out', 'tasks', 'tasks/{task}', 'tasks/{task}/assign', 'tasks/{task}/claim', 'tasks/{task}/forward', 'tasks/{task}/give-back', 'theme', 'weekly-email/stop/{user}', 'weekly-email/stop/{user}', 'workspace', '{fallbackPlaceholder}'],
             $uris->sort()->values()->all(),
         );
     }

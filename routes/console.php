@@ -121,3 +121,12 @@ Schedule::call(fn () => \App\Jobs\PlanWeeklyEmails::dispatch())
     ->name('weekly-emails')
     ->when($ready)
     ->withoutOverlapping(10);
+
+// Work routing (docs/WORK.md): every 15 minutes, tasks whose card was decided elsewhere end, claims
+// with no answer for 3 days go back to the open board, and tasks waiting 7 days or past their due
+// date are flagged for the CEO.
+Schedule::call(fn () => \App\Jobs\SweepTasks::dispatch())
+    ->everyFifteenMinutes()
+    ->name('task-sweep')
+    ->when($ready)
+    ->withoutOverlapping(10);

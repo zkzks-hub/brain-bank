@@ -147,6 +147,7 @@ final class Adding
             ActivityEntry::record('knowledge.text_added', $company, $addition, after: [
                 'family' => $family->name, 'characters' => mb_strlen($text),
             ] + ($question ? ['question' => Questions::text($question)] : []), actor: $user);
+            \App\Work\Tasks::answered($company, $user, $family, $question);
 
             return $addition;
         });
