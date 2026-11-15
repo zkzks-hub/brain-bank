@@ -9,6 +9,8 @@ use LogicException;
 /**
  * One line of the activity log: who did what to which object, when, from where.
  * Append only. record() is the only way in; updates and deletes are refused.
+ * One exception: App\Support\Retention blanks ip_address and device after
+ * Retention::MONTHS (privacy), through the query builder.
  */
 class ActivityEntry extends Model
 {
@@ -71,8 +73,9 @@ class ActivityEntry extends Model
                 continue;
             }
             $redacted = in_array($field, $redact, true);
-            $before[$field] = $redacted ? '…' : self::plain($model->getOriginal($field));
-            $after[$field] = $redacted ? '(changed)' : self::plain($model->getAttribute($field));
+            $dateOnly = in_array($model->getCasts()[$field] ?? null, ['date', 'immutable_date'], true);
+            $before[$field] = $redacted ? '…' : self::plain($model->getOriginal($field), $dateOnly);
+            $after[$field] = $redacted ? '(changed)' : self::plain($model->getAttribute($field), $dateOnly);
         }
 
         return [$before, $after];
@@ -107,8 +110,9 @@ class ActivityEntry extends Model
         };
     }
 
-    private static function plain(mixed $value): mixed
+    /** Dates as Y-m-d, date-times with their time (UTC, as everywhere in the app; quality review L12). */
+    private static function plain(mixed $value, bool $dateOnly = false): mixed
     {
-        return $value instanceof \DateTimeInterface ? $value->format('Y-m-d') : $value;
+        return $value instanceof \DateTimeInterface ? $value->format($dateOnly ? 'Y-m-d' : 'Y-m-d H:i') : $value;
     }
 }

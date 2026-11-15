@@ -268,6 +268,15 @@ final class Manual
                 : '<section class="only-part"><p class="only-label">'.e(self::onlyLabel($segment['only'])).'</p>'."\n".$part.'</section>'."\n";
         }
 
+        // Each table scrolls in its own labelled region; with several on a page the labels must differ.
+        $tables = substr_count($html, 'aria-label="Table"');
+        if ($tables > 1) {
+            $n = 0;
+            $html = preg_replace_callback('/aria-label="Table"/', function () use (&$n, $tables) {
+                return 'aria-label="Table '.++$n.' of '.$tables.'"';
+            }, $html);
+        }
+
         return ['html' => $html, 'headings' => $headings];
     }
 

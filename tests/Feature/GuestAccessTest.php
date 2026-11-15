@@ -45,7 +45,8 @@ class GuestAccessTest extends TestCase
 
         $this->assertSame(
             ['/', 'account/password', 'account/security', 'account/sessions/end-others', 'account/trusted-browsers', 'account/trusted-browsers/{browser}', 'account/two-step', 'account/two-step',
-                'account/two-step', 'account/two-step/recovery-codes', 'account/two-step/recovery-codes',
+                'account/two-step', 'account/two-step/move', 'account/two-step/move', 'account/two-step/move', 'account/two-step/move',
+                'account/two-step/recovery-codes', 'account/two-step/recovery-codes',
                 'activity', 'activity/export',
                 'api', 'api/connector/exports', 'api/connector/exports/{key}', 'api/connector/exports/{key}/chunks/{number}',
                 'api/connector/exports/{key}/files', 'api/connector/exports/{key}/files/check',

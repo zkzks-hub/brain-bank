@@ -8,8 +8,10 @@ use Illuminate\Support\Facades\DB;
 /**
  * Hourly (routes/console.php): expired rows of the database cache (sign-in and
  * connector rate limits, old locks), which Laravel only deletes when the same
- * key is read again, and failed jobs older than FAILED_JOB_HOURS (quality
- * review M3). Deletes in batches so no single statement holds a table long.
+ * key is read again, failed jobs older than FAILED_JOB_HOURS (quality
+ * review M3), and network addresses and browsers in the activity log older
+ * than the privacy limit (App\Support\Retention, review M6). Works in batches
+ * so no single statement holds a table long.
  */
 final class Cleanup
 {
@@ -19,7 +21,7 @@ final class Cleanup
 
     private const MAX_BATCHES = 20;
 
-    /** @return array{cache: int, locks: int} */
+    /** @return array{cache: int, locks: int, addresses: int} */
     public static function run(): array
     {
         $store = config('cache.stores.database');
@@ -29,7 +31,7 @@ final class Cleanup
 
         Artisan::call('queue:prune-failed', ['--hours' => self::FAILED_JOB_HOURS]);
 
-        return ['cache' => $cache, 'locks' => $locks];
+        return ['cache' => $cache, 'locks' => $locks, 'addresses' => Retention::run()];
     }
 
     private static function expired($table, int $now): int

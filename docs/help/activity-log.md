@@ -10,7 +10,8 @@ screens: [activity, activity.export, platform.activity, platform.activity.export
 # Activity log
 
 Brain Bank records every important action: who did it, when, in which company,
-and what changed. Entries are **never changed or deleted**. Open **Activity**
+and what changed. Entries are **never changed or deleted**; only their network
+address and browser are removed after 12 months. Open **Activity**
 from the rail or the phone tab bar.
 
 ## What you see
@@ -52,8 +53,10 @@ the log.
 
 ## Personal data
 
-The log keeps network addresses for security. They are personal data and are
-shown only to people who can see more than their own actions.
+The log keeps the network address and browser of each entry for security.
+They are personal data: they are shown only to people who can see more than
+their own actions, and they are removed after **12 months**. The entry itself
+stays. See [Privacy](privacy.md).
 
 Times are in UTC.
 

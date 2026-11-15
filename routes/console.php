@@ -26,7 +26,8 @@ $ready = fn () => rescue(fn () => Deploy::isCurrent(), false, false);
 // (app/Console/Commands/Work.php). Never here: a job past its time limit ends
 // the process that runs it, and that must not be the scheduler.
 
-// Expired cache rows and failed jobs older than 30 days (app/Support/Cleanup.php).
+// Expired cache rows, failed jobs older than 30 days, and activity log addresses
+// and browsers older than the privacy limit (app/Support/Cleanup.php).
 Schedule::call(fn () => \App\Support\Cleanup::run())
     ->hourly()
     ->name('cleanup')
