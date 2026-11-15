@@ -6,6 +6,7 @@ use App\Access\Permissions;
 use App\Auth\SignIn;
 use App\Auth\TrustedBrowsers;
 use App\Http\Controllers\Controller;
+use App\Knowledge\Numbers;
 use App\Models\ActivityEntry;
 use App\Models\Department;
 use App\Models\Membership;
@@ -70,6 +71,8 @@ class PeopleController extends Controller
             'company' => $company,
             'person' => $person,
             'editable' => $person->editableBy($viewer),
+            // The person's numbers here (plan 6.1), in their own time zone.
+            'numbers' => Numbers::for($person->user, $company),
             'departments' => $company->departments()->inUse()->orderBy('name')->get()
                 ->filter(fn (Department $department) => $viewer->is_super_admin || ! $department->platform_team)->values(),
             'activity' => ActivityEntry::query()

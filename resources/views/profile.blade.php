@@ -50,10 +50,45 @@
             <p class="muted">System follows the light or dark setting of the device you are using. Your choice is kept with your account, on every device.</p>
         </section>
 
-        <section class="card stack" aria-labelledby="numbers">
-            <h2 id="numbers">My work</h2>
-            <p class="muted">Cards waiting for you, your numbers, the facts that carry your name and points appear here once reviewing starts.</p>
-        </section>
+        @if ($waiting !== null)
+            <section class="card stack" aria-labelledby="waiting">
+                <h2 id="waiting">Waiting for me</h2>
+                @if ($waiting['total'] === 0)
+                    <p class="muted">No cards wait for you in {{ $company->name }} now.</p>
+                @else
+                    <div class="stat">
+                        <div class="stat-row"><span class="stat-value">{{ number_format($waiting['total']) }}</span><span class="stat-note">{{ $waiting['total'] === 1 ? 'card' : 'cards' }}, about {{ $waiting['minutes'] }} min</span></div>
+                    </div>
+                    @if ($waiting['families']->isNotEmpty())
+                        <ul class="list">
+                            @foreach ($waiting['families'] as $row)
+                                <li class="row"><span class="row-main"><span class="row-title">{{ $row['family']->name }}</span>
+                                    <span class="row-meta">{{ $row['cards'] === 1 ? '1 card' : $row['cards'].' cards' }}@if ($row['conflicts'] > 0), {{ $row['conflicts'] }} where sources disagree @endif</span></span></li>
+                            @endforeach
+                        </ul>
+                    @endif
+                    @if ($behalf)
+                        <div class="form-actions"><a class="btn" href="{{ route('review') }}"><x-icon name="arrow-right" />Open Review</a></div>
+                    @else
+                        <form class="form-actions" method="post" action="{{ route('review.start') }}">
+                            @csrf
+                            <button type="submit" class="btn"><x-icon name="arrow-right" />Start a session</button>
+                        </form>
+                    @endif
+                @endif
+            </section>
+        @endif
+
+        @if ($numbers !== null)
+            <section class="card stack" aria-labelledby="numbers">
+                <h2 id="numbers">My numbers</h2>
+                @include('review._numbers', ['numbers' => $numbers, 'who' => 'you'])
+            </section>
+        @endif
+
+        @if ($weekly !== null)
+            @include('profile._weekly', ['weekly' => $weekly])
+        @endif
 
         @if ($membership)
             @php($steps = \App\Ai\Providers::EFFORT)

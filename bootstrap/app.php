@@ -59,6 +59,10 @@ $app = Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias(['super-admin' => EnsureSuperAdmin::class]);
 
+        // Stopping the weekly email from its link: mail apps post there with no session
+        // (RFC 8058 one-click unsubscribe). The signed address is the proof instead.
+        $middleware->validateCsrfTokens(except: ['weekly-email/stop/*']);
+
         // Requests from a client site: rate limited per address, then the signature.
         $middleware->group('connector', ['throttle:connector', VerifyConnectorSignature::class, SubstituteBindings::class]);
         // Catalog fields are kept exactly as the site sent them: no trimming, '' stays ''.

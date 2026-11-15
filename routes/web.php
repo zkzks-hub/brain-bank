@@ -43,6 +43,7 @@ use App\Http\Controllers\Review\TestController as ReviewTestController;
 use App\Http\Controllers\SignInController;
 use App\Http\Controllers\ThemeController;
 use App\Http\Controllers\TwoStepChallengeController;
+use App\Http\Controllers\WeeklyEmailController;
 use App\Http\Controllers\WorkspaceController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -62,6 +63,16 @@ Route::middleware('guest')->group(function () {
     Route::post('/reset-password', [PasswordResetController::class, 'update'])->name('password.update');
     Route::get('/invitation/{token}', [InvitationController::class, 'show'])->name('invitation.show');
     Route::post('/invitation/{token}', [InvitationController::class, 'accept'])->name('invitation.accept');
+});
+
+// The weekly email (S7 part 4, docs/KNOWLEDGE.md "Review app, part 4"). The sign-in link: opening it
+// shows a button, pressing it signs in once (App\Knowledge\WeeklyEmails). Stopping the email: a signed
+// address, no sign-in, which also takes mail apps' one-click POST (so it has no CSRF token).
+Route::middleware('throttle:20,1')->group(function () {
+    Route::get('/sign-in/link/{token}', [WeeklyEmailController::class, 'link'])->name('weekly-link.show');
+    Route::post('/sign-in/link/{token}', [WeeklyEmailController::class, 'signIn'])->name('weekly-link.use');
+    Route::get('/weekly-email/stop/{user}', [WeeklyEmailController::class, 'stopPage'])->whereNumber('user')->middleware('signed:relative')->name('weekly-email.stop');
+    Route::post('/weekly-email/stop/{user}', [WeeklyEmailController::class, 'stop'])->whereNumber('user')->middleware('signed:relative')->name('weekly-email.stop.confirm');
 });
 
 // Your own account: password, two-step verification, open sessions.
@@ -142,6 +153,7 @@ Route::post('/workspace', [WorkspaceController::class, 'switch'])->middleware('a
 // the activity log (scoped by permission switches) and my profile.
 Route::middleware('auth')->group(function () {
     Route::get('/profile', ProfileController::class)->name('profile');
+    Route::put('/profile/weekly-email', [WeeklyEmailController::class, 'update'])->name('profile.weekly');
 
     Route::controller(PeopleController::class)->prefix('people')->name('people')->group(function () {
         Route::get('/', 'index');

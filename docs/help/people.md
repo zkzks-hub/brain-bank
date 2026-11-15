@@ -35,7 +35,10 @@ Admin. See [Inviting people](inviting-people.md).
 ## A person's page
 
 Click a name to open it. It shows **About** (level, department, member since,
-last sign-in, two-step verification) and the person's recent **Activity here**.
+last sign-in, two-step verification), the person's **Numbers** here (sessions,
+minutes and cards decided this week, this month and all time, the same as
+[My numbers](my-profile.md#my-numbers) on their profile, in their time zone)
+and their recent **Activity here**.
 
 ### What you can change
 

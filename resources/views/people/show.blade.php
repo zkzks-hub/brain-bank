@@ -143,6 +143,11 @@
             </section>
         @endif
 
+        <section class="card stack" aria-labelledby="numbers">
+            <h2 id="numbers">Numbers</h2>
+            @include('review._numbers', ['numbers' => $numbers, 'who' => $account->name])
+        </section>
+
         <section class="card stack" aria-labelledby="timeline">
             <div class="card-head">
                 <h2 id="timeline">Activity here</h2>

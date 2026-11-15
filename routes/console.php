@@ -112,3 +112,12 @@ Schedule::call(fn () => \App\Models\TestRun::query()->whereIn('status', \App\Mod
     ->name('testing-resume')
     ->when($ready)
     ->withoutOverlapping(10);
+
+// The weekly email of the review app: every 15 minutes, the people whose day and hour came (in their
+// own time zone) get a row for this week and a queued email; the queue sends it (docs/KNOWLEDGE.md,
+// "Review app, part 4"). A missed run is caught up later the same local day.
+Schedule::call(fn () => \App\Jobs\PlanWeeklyEmails::dispatch())
+    ->everyFifteenMinutes()
+    ->name('weekly-emails')
+    ->when($ready)
+    ->withoutOverlapping(10);
