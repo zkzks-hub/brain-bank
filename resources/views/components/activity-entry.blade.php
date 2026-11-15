@@ -95,6 +95,11 @@
         'knowledge.fact_made_internal' => 'kept a fact internal',
         'knowledge.facts_bulk_approved' => 'approved manufacturer specs in bulk',
         'knowledge.facts_bulk_undone' => 'undid a bulk approval of manufacturer specs',
+        'knowledge.card_assigned' => 'gave a review card to a person',
+        'knowledge.cards_assigned' => 'gave review cards to a person',
+        'knowledge.gap_dismissed' => 'marked a gap as not a gap',
+        'knowledge.gap_reopened' => 'opened a gap again',
+        'knowledge.gaps_checked' => 'looked for gaps again',
     ][$entry->action] ?? $entry->action;
     $labels = ['name' => 'Name', 'slug' => 'Short name', 'plan' => 'Plan', 'starts_on' => 'Starts on', 'ends_on' => 'Ends on',
         'status' => 'Status', 'source' => 'Source', 'contract_ref' => 'Reference', 'notes' => 'Notes',
@@ -110,7 +115,8 @@
         'ceiling' => 'Effort ceiling', 'budget' => 'Monthly budget', 'when_used' => 'When a budget is used', 'until' => 'Until', 'reason' => 'Reason',
         'site_url' => 'Site address', 'secret' => 'Secret', 'family' => 'Family', 'items' => 'Products', 'site_user' => 'Sent by', 'products' => 'Products', 'defects' => 'Defects',
         'queued' => 'Queued', 'busy' => 'Already in the queue', 'read' => 'Already read', 'sources' => 'Sources', 'same_as' => 'Same as',
-        'questions' => 'Questions', 'changed' => 'Cards changed'];
+        'questions' => 'Questions', 'changed' => $entry->action === 'knowledge.gaps_checked' ? 'Gaps changed' : 'Cards changed',
+        'assignee' => 'Given to', 'with_note' => 'With a note', 'cards' => 'Cards', 'gap' => 'Gap', 'families' => 'Families'];
     $levels = \App\Models\Membership::LEVELS;
     $show = fn ($value, $field = null) => match (true) {
         $value === null || $value === '' || $value === [] => 'empty',

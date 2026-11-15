@@ -160,6 +160,7 @@ final class Cards
         });
 
         $family->forceFill(['cards_at' => now()])->save();
+        Gaps::family($family); // the gaps follow the cards (part 3)
 
         return $written;
     }

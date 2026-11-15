@@ -323,6 +323,9 @@ class CardsTest extends TestCase
         $this->assertSame('v2', $draft->prompt_version);
         $this->assertSame('Which chemicals the housing resists.', $draft->notes['not_for']['missing']);
         $this->assertSame(['no_fact', 'number_missing', 'unknown_fact', 'repeat'], array_column($draft->notes['not_for']['dropped'], 'reason'));
+        // What the facts cannot answer is a gap (S6 part 3), found as each question is drafted.
+        $this->assertSame(['not_for' => 'Which chemicals the housing resists.'],
+            \App\Models\Gap::query()->where('kind', 'question')->where('status', 'open')->pluck('detail', 'question')->all());
 
         // Facts whose sources disagree are never sent; each fact goes with its verified quote.
         $this->assertStringNotContainsString($conflict.' ', $prompts[0]);

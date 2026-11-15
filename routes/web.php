@@ -11,6 +11,8 @@ use App\Http\Controllers\HelpController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\Knowledge\FactController as DeskFactController;
 use App\Http\Controllers\Knowledge\FamilyController as DeskFamilyController;
+use App\Http\Controllers\Knowledge\GapController;
+use App\Http\Controllers\Knowledge\QueueController;
 use App\Http\Controllers\Knowledge\SourceController as DeskSourceController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\Platform\AccountController;
@@ -173,6 +175,19 @@ Route::middleware('auth')->controller(DeskSourceController::class)->prefix('know
     Route::get('/{source}', 'show')->whereNumber('source')->name('.show');
     Route::post('/{source}/fetch', 'fetch')->whereNumber('source')->name('.fetch');
     Route::get('/{source}/snapshots/{snapshot}', 'download')->whereNumber(['source', 'snapshot'])->name('.download');
+});
+
+// The review queue and gaps (S6 part 3). Seeing: as the facts above. Giving cards to a person:
+// the Super Admin, CEOs and C4. Looking for gaps again, dismissing and reopening one: K1.
+Route::middleware('auth')->controller(QueueController::class)->prefix('knowledge/queue')->name('knowledge.queue')->group(function () {
+    Route::get('/', 'index');
+    Route::post('/assign', 'assign')->name('.assign');
+});
+Route::middleware('auth')->controller(GapController::class)->prefix('knowledge/gaps')->name('knowledge.gaps')->group(function () {
+    Route::get('/', 'index');
+    Route::post('/refresh', 'refresh')->name('.refresh');
+    Route::post('/{gap}/dismiss', 'dismiss')->whereNumber('gap')->name('.dismiss');
+    Route::post('/{gap}/reopen', 'reopen')->whereNumber('gap')->name('.reopen');
 });
 
 // Platform: every account, and the whole activity log. Super Admin only.

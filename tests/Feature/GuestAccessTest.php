@@ -59,6 +59,8 @@ class GuestAccessTest extends TestCase
                 'knowledge/families', 'knowledge/families/{family}', 'knowledge/families/{family}/cards', 'knowledge/families/{family}/cards/build',
                 'knowledge/families/{family}/cards/draft', 'knowledge/families/{family}/check', 'knowledge/families/{family}/defects.csv',
                 'knowledge/families/{family}/extract', 'knowledge/families/{family}/sources', 'knowledge/families/{family}/statements',
+                'knowledge/gaps', 'knowledge/gaps/refresh', 'knowledge/gaps/{gap}/dismiss', 'knowledge/gaps/{gap}/reopen',
+                'knowledge/queue', 'knowledge/queue/assign',
                 'knowledge/sources', 'knowledge/sources/hosts', 'knowledge/sources/hosts/{host}', 'knowledge/sources/{source}',
                 'knowledge/sources/{source}/fetch', 'knowledge/sources/{source}/snapshots/{snapshot}',
                 'people', 'people/{membership}', 'people/{membership}/department', 'people/{membership}/disable',

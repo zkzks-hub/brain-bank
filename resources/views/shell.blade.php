@@ -27,10 +27,12 @@
     $navigation = array_values(array_filter([
         ['key' => 'dashboard', 'label' => 'Dashboard', 'icon' => 'home', 'url' => url('/'), 'phone' => true],
         ['key' => 'review', 'label' => 'Review', 'icon' => 'cards', 'url' => $user->is_super_admin ? route('review') : null, 'phone' => true],
-        // The knowledge desk (families, their sources, facts): only for people who may open it (App\Knowledge\FactDesk::canSee).
+        // The knowledge desk (families, their sources, facts, the review queue, gaps): only for people who may open it (App\Knowledge\FactDesk::canSee).
         ...(! $company || \App\Knowledge\FactDesk::canSee($user, $company) ? [
             ['key' => 'families', 'label' => 'Families', 'icon' => 'drawers', 'url' => $company ? route('knowledge.families') : null, 'phone' => true],
             ['key' => 'facts', 'label' => 'Facts', 'icon' => 'facts', 'url' => $company ? route('knowledge.facts') : null, 'phone' => 'spare'],
+            ['key' => 'queue', 'label' => 'Queue', 'icon' => 'queue', 'url' => $company ? route('knowledge.queue') : null, 'phone' => 'spare'],
+            ['key' => 'gaps', 'label' => 'Gaps', 'icon' => 'gap', 'url' => $company ? route('knowledge.gaps') : null, 'phone' => 'spare'],
         ] : []),
         $company || ! $user->is_super_admin
             ? ['key' => 'activity', 'label' => 'Activity', 'icon' => 'activity', 'url' => $company ? route('activity') : null, 'phone' => true] : null,
