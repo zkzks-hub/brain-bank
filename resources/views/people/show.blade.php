@@ -148,6 +148,21 @@
             @include('review._numbers', ['numbers' => $numbers, 'who' => $account->name])
         </section>
 
+        @if ($points !== null)
+            <section class="card stack" aria-labelledby="points">
+                <div class="card-head">
+                    <h2 id="points">Points and badges</h2>
+                    <a class="btn btn-ghost btn-sm" href="{{ route('points', ['person' => $account->id]) }}">Every line</a>
+                </div>
+                <dl class="details">
+                    <div><dt>This month</dt><dd>{{ number_format($points['totals']['month']) }} <span class="row-meta">in their time zone</span></dd></div>
+                    <div><dt>In all</dt><dd>{{ number_format($points['totals']['total']) }}</dd></div>
+                    <div><dt>Badges</dt><dd>{{ number_format($points['badges']['earned']) }} of {{ count(\App\Rewards\Badges::BADGES) }}</dd></div>
+                </dl>
+                @include('points._badges', ['badges' => $points['badges'], 'own' => false, 'compact' => true])
+            </section>
+        @endif
+
         <section class="card stack" aria-labelledby="timeline">
             <div class="card-head">
                 <h2 id="timeline">Activity here</h2>
