@@ -40,6 +40,7 @@ use App\Http\Controllers\Platform\StatementController;
 use App\Http\Controllers\Platform\TrustedBrowserPolicyController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\Rewards\PointsController;
 use App\Http\Controllers\Review\AddController as ReviewAddController;
 use App\Http\Controllers\Review\FamilyController as ReviewFamilyController;
 use App\Http\Controllers\Review\TestController as ReviewTestController;
@@ -211,6 +212,14 @@ Route::middleware('auth')->group(function () {
         Route::post('/{boost}/decline', 'decline')->whereNumber('boost')->name('.decline');
         Route::post('/{boost}/revoke', 'revoke')->whereNumber('boost')->name('.revoke');
     });
+});
+
+// Points (S10 part 1, docs/REWARDS.md): everyone in the company sees their own; the company's CEOs and the
+// Super Admin see every line, change the values and take a line back with a reason.
+Route::middleware('auth')->controller(PointsController::class)->prefix('points')->name('points')->group(function () {
+    Route::get('/', 'index');
+    Route::put('/values', 'values')->name('.values');
+    Route::post('/{line}/take-back', 'takeBack')->whereNumber('line')->middleware('throttle:30,1')->name('.take-back');
 });
 
 // The knowledge desk inside the current company (S6, docs/KNOWLEDGE.md "Knowledge desk"): the

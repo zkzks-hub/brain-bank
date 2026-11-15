@@ -566,4 +566,40 @@ class ReviewTestingTest extends TestCase
             $this->assertLessThan(30, $n);
         }
     }
+
+    public function test_a_test_question_that_finds_a_gap_earns_points_once_within_the_daily_limit(): void
+    {
+        $company = $this->company();
+        $family = $this->catalog($company);
+        $ena = $this->engineer($company);
+        Queue::fake();
+        $done = fn (TestQuestion $case) => tap(TestRun::query()->where('test_case_id', $case->id)->latest('id')->firstOrFail(),
+            fn (TestRun $run) => $run->forceFill(['status' => 'done', 'answered' => false, 'sentences' => [], 'removed' => [], 'sources' => [], 'done_at' => now()])->save());
+        $lines = fn () => \App\Models\PointsLine::query()->where('user_id', $ena->id)->orderBy('id')->get()->map(fn ($l) => [$l->rule, $l->points, $l->reason])->all();
+
+        // Rated right: nothing. Rated incomplete: 5, once for this question, however often it is rated or asked again.
+        $first = $this->ask($ena, $family);
+        $run = $done($first);
+        $this->post(route('review.answers.rate', $run->id), ['rating' => 'right'])->assertRedirect();
+        $this->assertSame([], $lines());
+        $this->post(route('review.answers.rate', $run->id), ['rating' => 'incomplete', 'note' => 'It should mention the spacer.'])->assertRedirect();
+        $this->assertSame([['test', 5, null]], $lines());
+        $this->assertSame('test:'.$first->id, \App\Models\PointsLine::query()->sole()->ref);
+        $this->post(route('review.answers.rate', $run->id), ['rating' => 'wrong', 'note' => 'It is wrong about the cold.'])->assertRedirect();
+        $this->post(route('review.tests.again', $first->id))->assertRedirect();
+        $again = $done($first->refresh());
+        $this->post(route('review.answers.rate', $again->id), ['rating' => 'wrong', 'note' => 'Still wrong.'])->assertRedirect();
+        $this->assertCount(1, $lines());
+
+        // The daily limit (a setting): a second question the same day earns nothing at a limit of 5.
+        \App\Models\PointsRule::query()->create(['tenant_id' => $company->id, 'rule' => 'test_daily', 'value' => 5]);
+        $second = $this->ask($ena, $family, ['question' => 'Does the MT-200 work on curved steel pipes?']);
+        $this->post(route('review.answers.rate', $done($second)->id), ['rating' => 'wrong', 'note' => 'It says yes; it does not.'])->assertRedirect();
+        $this->assertCount(1, $lines());
+
+        // Taking the first question out of the test set takes its points back.
+        $this->post(route('review.tests.remove', $first->id))->assertRedirect();
+        $this->assertSame([['test', 5, null], ['test', -5, 'removed']], $lines());
+        $this->assertSame(0, \App\Rewards\Points::totals($ena, $company)['total']);
+    }
 }

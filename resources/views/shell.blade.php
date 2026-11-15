@@ -53,6 +53,9 @@
             ? ['key' => 'people', 'label' => 'People', 'icon' => 'users', 'url' => route('people'), 'phone' => true] : null,
         $user->managesPeopleIn($company)
             ? ['key' => 'boosts', 'label' => 'Boosts', 'icon' => 'bolt', 'url' => route('boosts'), 'phone' => 'spare'] : null,
+        // Points (docs/REWARDS.md): every line of the company for its CEOs and the Super Admin; members open theirs from My profile.
+        $user->managesPeopleIn($company)
+            ? ['key' => 'points', 'label' => 'Points', 'icon' => 'award', 'url' => route('points'), 'phone' => 'spare'] : null,
         // On phones Help is in the top bar, so the tab bar keeps its five places.
         ['key' => 'help', 'label' => 'Help', 'icon' => 'book', 'url' => route('help'), 'phone' => false],
     ]));

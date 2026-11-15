@@ -154,6 +154,8 @@
         'review.test_asked' => 'asked a test question',
         'review.test_rated' => 'rated a test answer',
         'review.test_removed' => 'took a question out of the test set',
+        'rewards.values_updated' => 'changed the point values',
+        'rewards.points_taken_back' => 'took back points',
     ][$entry->action] ?? $entry->action;
     $labels = ['name' => 'Name', 'slug' => 'Short name', 'plan' => 'Plan', 'starts_on' => 'Starts on', 'ends_on' => 'Ends on',
         'status' => 'Status', 'source' => 'Source', 'contract_ref' => 'Reference', 'notes' => 'Notes',
@@ -182,7 +184,11 @@
         'rating' => 'Rating', 'wrong_or_missing' => 'What is wrong or missing', 'answer' => 'Answer',
         'owner' => 'With', 'why' => 'Why', 'by' => 'By', 'forwards' => 'Forwards', 'asked_for' => 'Asked for', 'due_on' => 'Due',
         'state' => 'State',
-        'weekly_email' => 'Weekly email', 'day' => 'Day', 'hour' => 'From', 'timezone' => 'Time zone', 'link' => 'Link'];
+        'weekly_email' => 'Weekly email', 'day' => 'Day', 'hour' => 'From', 'timezone' => 'Time zone', 'link' => 'Link',
+        'fast' => 'Decided in under '.\App\Knowledge\Review::FAST_SECONDS.' seconds', 'line' => 'Line', 'rule' => 'For', 'points' => 'Points'];
+    if ($entry->action === 'rewards.values_updated') {
+        $labels = array_map(fn (array $rule) => $rule[0], \App\Rewards\Points::RULES + \App\Rewards\Points::LIMITS) + $labels;
+    }
     $levels = \App\Models\Membership::LEVELS;
     $show = fn ($value, $field = null) => match (true) {
         $value === null || $value === '' || $value === [] => 'empty',

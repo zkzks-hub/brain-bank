@@ -298,7 +298,9 @@ final class Review
             $task = WorkTasks::forCard($card, true);
             $taskBefore = WorkTasks::snapshot($task);
             $behalf = $session->on_behalf ? 'On the company\'s behalf: '.$session->on_behalf_reason : null;
-            $context = ['card' => $card->id, 'session' => $session->id] + ($session->on_behalf ? ['on_behalf' => true] : []);
+            // "fast": an approval made in under FAST_SECONDS, which earns no points (docs/REWARDS.md).
+            $context = ['card' => $card->id, 'session' => $session->id] + ($session->on_behalf ? ['on_behalf' => true] : [])
+                + ($action === 'approve' && $seconds < self::FAST_SECONDS ? ['fast' => true] : []);
             $factDecided = false;
             $statement = null;
             $reason = null;

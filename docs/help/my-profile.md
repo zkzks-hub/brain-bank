@@ -60,6 +60,13 @@ A decision you undid does not count. Weeks start on Monday and months on the
 week began. Your CEO and the Super Admin see the same numbers on your person
 page in [People](people.md).
 
+## My points
+
+Your points in this company: **This month** (in your time zone) and **In
+all**. Points follow checked results, not clicks. **See every line** opens
+the list of what earned each point and why a line was taken back. See
+[Points](points.md).
+
 ## Weekly email
 
 Once a week, when cards wait for you, Brain Bank emails how many, about how

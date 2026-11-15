@@ -44,6 +44,8 @@ class ProfileController extends Controller
             'waiting' => $reviews ? Review::suggestions($user, $company) : null,
             'behalf' => $reviews && Review::onBehalf($user, $company),
             'numbers' => $company && ($membership || $user->is_super_admin) ? Numbers::for($user, $company) : null,
+            // My points (plan 6.1, 15; docs/REWARDS.md): people of the company; the Super Admin earns none.
+            'points' => $membership && ! $user->is_super_admin ? \App\Rewards\Points::totals($user, $company) : null,
             // The weekly email: the person's own choice; the Super Admin gets none.
             'weekly' => $user->is_super_admin ? null : [
                 'receives' => WeeklyEmails::memberships($user)->pluck('tenant.name')->all(),
