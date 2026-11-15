@@ -141,6 +141,7 @@ function bbc_handle_save() {
 			$values['family_taxonomy'] = $tax;
 		}
 	}
+	$values = array_merge( $values, bbc_advisor_values( $post, $errors ) );
 	// phpcs:enable
 
 	if ( $errors ) {
@@ -148,7 +149,13 @@ function bbc_handle_save() {
 	} else {
 		bbc_save_settings( $values );
 		delete_transient( 'bbc_family_counts' );
-		bbc_flash( 'success', __( 'Saved. Press Test connection.', 'brain-bank-connector' ) );
+		bbc_advisor_schedule();
+		$message = __( 'Saved. Press Test connection.', 'brain-bank-connector' );
+		if ( $values['advisor_show'] && bbc_is_configured() ) {
+			// Ask Brain Bank now, so the chat box shows (or says why not) without waiting for WP-Cron.
+			$message .= ' ' . bbc_advisor_status_text( bbc_advisor_refresh_status( 8 ) );
+		}
+		bbc_flash( 'success', $message );
 	}
 	wp_safe_redirect( bbc_page_url() );
 	exit;
@@ -295,7 +302,7 @@ function bbc_render_page() {
 	?>
 	<div class="wrap bbc-wrap">
 		<h1><?php esc_html_e( 'Brain Bank', 'brain-bank-connector' ); ?></h1>
-		<p class="description"><?php esc_html_e( 'Sends this site\'s products to Brain Bank, one family at a time; sending only reads them. Change batches show the public facts Brain Bank prepares on product pages, only when you apply them, and the latest one can be undone.', 'brain-bank-connector' ); ?></p>
+		<p class="description"><?php esc_html_e( 'Sends this site\'s products to Brain Bank, one family at a time; sending only reads them. Change batches show the public facts Brain Bank prepares on product pages, only when you apply them, and the latest one can be undone. The website chat box answers visitors from those public facts.', 'brain-bank-connector' ); ?></p>
 
 		<?php if ( $flash ) : ?>
 			<div class="notice notice-<?php echo 'success' === $flash['type'] ? 'success' : 'error'; ?> is-dismissible"><p><?php echo esc_html( $flash['message'] ); ?></p></div>
@@ -382,6 +389,7 @@ function bbc_render_page() {
 					</td>
 				</tr>
 			</table>
+			<?php bbc_render_advisor_fields(); ?>
 			<?php submit_button( __( 'Save', 'brain-bank-connector' ), 'primary', 'submit', false ); ?>
 		</form>
 
@@ -404,6 +412,8 @@ function bbc_render_page() {
 				</span>
 			<?php endif; ?>
 		</form>
+
+		<?php bbc_render_advisor_state(); ?>
 
 		<?php bbc_render_industry_switch(); ?>
 

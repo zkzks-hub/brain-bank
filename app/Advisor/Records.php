@@ -21,7 +21,7 @@ final class Records
     public const DAYS = 30;
 
     /** Conversation lists: filter => label. */
-    public const FILTERS = ['all' => 'All', 'handoff' => 'Handed to a colleague', 'down' => 'Rated not helpful'];
+    public const FILTERS = ['all' => 'All', 'handoff' => 'Handed to a colleague', 'lead' => 'Sent an enquiry', 'down' => 'Rated not helpful'];
 
     private const BATCH = 500;
 
@@ -39,7 +39,7 @@ final class Records
     /**
      * Today and the last DAYS days, for the company.
      *
-     * @return array{today: array{conversations: int, turns: int, spend: float}, conversations: int, questions: int, answered: int, unanswered: int, handoffs: int, failed: int, up: int, down: int}
+     * @return array{today: array{conversations: int, turns: int, spend: float}, conversations: int, leads: int, questions: int, answered: int, unanswered: int, handoffs: int, failed: int, up: int, down: int}
      */
     public static function numbers(int $tenant): array
     {
@@ -55,11 +55,12 @@ final class Records
             ->selectRaw("sum(case when rating = 'down' then 1 else 0 end) as down")
             ->first();
         $c = $db->table('advisor_conversations')->where('tenant_id', $tenant)->where('started_at', '>=', $since)
-            ->selectRaw('count(*) as total')->selectRaw('sum(case when handoff_at is not null then 1 else 0 end) as handoffs')->first();
+            ->selectRaw('count(*) as total')->selectRaw('sum(case when handoff_at is not null then 1 else 0 end) as handoffs')
+            ->selectRaw('sum(case when lead_at is not null then 1 else 0 end) as leads')->first();
 
         return [
             'today' => ['conversations' => (int) ($today->conversations ?? 0), 'turns' => (int) ($today->turns ?? 0), 'spend' => (float) ($today->spend ?? 0)],
-            'conversations' => (int) ($c->total ?? 0), 'handoffs' => (int) ($c->handoffs ?? 0),
+            'conversations' => (int) ($c->total ?? 0), 'handoffs' => (int) ($c->handoffs ?? 0), 'leads' => (int) ($c->leads ?? 0),
             'questions' => (int) ($m->total ?? 0), 'answered' => (int) ($m->answered ?? 0), 'unanswered' => (int) ($m->unanswered ?? 0),
             'failed' => (int) ($m->failed ?? 0), 'up' => (int) ($m->up ?? 0), 'down' => (int) ($m->down ?? 0),
         ];
@@ -70,6 +71,7 @@ final class Records
     {
         return AdvisorConversation::query()->where('tenant_id', $tenant)->where('turns', '>', 0)
             ->when($filter === 'handoff', fn (Builder $q) => $q->whereNotNull('handoff_at'))
+            ->when($filter === 'lead', fn (Builder $q) => $q->whereNotNull('lead_at'))
             ->when($filter === 'down', fn (Builder $q) => $q->whereExists(fn ($e) => $e->selectRaw('1')->from('advisor_messages as m')
                 ->whereColumn('m.tenant_id', 'advisor_conversations.tenant_id')->whereColumn('m.conversation_id', 'advisor_conversations.id')->where('m.rating', 'down')))
             ->orderByDesc('id');

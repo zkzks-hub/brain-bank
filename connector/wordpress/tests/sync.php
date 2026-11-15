@@ -18,7 +18,7 @@ $_SERVER['HTTP_HOST'] = '127.0.0.1';
 require rtrim( $argv[1], '/' ) . '/wp-load.php';
 
 if ( ! function_exists( 'bbc_sync_start' ) ) {
-	exit( "The Brain Bank Connector plugin 0.4.0 is not active on this site.\n" );
+	exit( "The Brain Bank Connector plugin 0.5.0 is not active on this site.\n" );
 }
 $admins = get_users( array( 'role' => 'administrator', 'number' => 1 ) );
 wp_set_current_user( $admins ? $admins[0]->ID : 0 );

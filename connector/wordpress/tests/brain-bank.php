@@ -13,6 +13,8 @@
  *                                signed publish batch would); a change batch is prepared
  *   php brain-bank.php change    withdraws one of them and corrects another
  *   php brain-bank.php verify-sync <applied|undone>  checks the latest change batch and the record
+ *   php brain-bank.php advisor <on|off>  switches the website advisor on or off for the company
+ *   php brain-bank.php verify-advisor    checks the conversation the site relayed (page, turns, enquiry)
  */
 
 use App\Models\Department;
@@ -21,7 +23,7 @@ use App\Models\Tenant;
 use Illuminate\Support\Facades\DB;
 
 if ( PHP_SAPI !== 'cli' || empty( $argv[1] ) ) {
-	exit( "Usage: php brain-bank.php company|hold|release|verify|publish|change|verify-sync\n" );
+	exit( "Usage: php brain-bank.php company|hold|release|verify|publish|change|verify-sync|advisor|verify-advisor\n" );
 }
 $root = dirname( __DIR__, 3 );
 require $root . '/vendor/autoload.php';
@@ -81,7 +83,7 @@ switch ( $argv[1] ) {
 		$want    = array( 'mount-on-metal-tags' => 225, 'high-temperature-tags' => 18, 'fixed-readers' => 1 );
 		foreach ( $want as $family => $count ) {
 			$export = $latest->get( $family );
-			$check( $export && (int) $export->items_received === $count && '0.4.0' === $export->plugin_version, "$family: $count products received from plugin 0.4.0", $export ? $export->items_received . ' from ' . $export->plugin_version : 'no complete export' );
+			$check( $export && (int) $export->items_received === $count && '0.5.0' === $export->plugin_version, "$family: $count products received from plugin 0.5.0", $export ? $export->items_received . ' from ' . $export->plugin_version : 'no complete export' );
 		}
 		$ids      = $latest->pluck( 'id' )->all();
 		$statuses = DB::table( 'catalog_items' )->where( 'tenant_id', $company->id )->whereIn( 'catalog_export_id', $ids )->distinct()->pluck( 'status' )->all();
@@ -133,8 +135,8 @@ switch ( $argv[1] ) {
 		$company = Tenant::where( 'slug', $slug )->firstOrFail();
 		$want    = isset( $argv[2] ) ? $argv[2] : 'applied';
 		$batch   = \App\Models\SiteBatch::where( 'tenant_id', $company->id )->whereIn( 'status', array( 'applied', 'undone' ) )->orderByDesc( 'updated_at' )->orderByDesc( 'id' )->first();
-		$check( $batch && $want === $batch->status && 'admin' === ( 'undone' === $want ? $batch->undo_user : $batch->site_user ) && '0.4.0' === $batch->plugin_version,
-			"the latest change batch is $want on the site by admin with plugin 0.4.0", $batch ? "{$batch->number} {$batch->status} {$batch->site_user} {$batch->plugin_version}" : 'none' );
+		$check( $batch && $want === $batch->status && 'admin' === ( 'undone' === $want ? $batch->undo_user : $batch->site_user ) && '0.5.0' === $batch->plugin_version,
+			"the latest change batch is $want on the site by admin with plugin 0.5.0", $batch ? "{$batch->number} {$batch->status} {$batch->site_user} {$batch->plugin_version}" : 'none' );
 		$record = DB::table( 'site_products' )->where( 'tenant_id', $company->id )->where( 'missing', false )->orderBy( 'site_id' )->get()
 			->map( fn ( $p ) => implode( ', ', array_map( fn ( $f ) => $f['attribute'] . ': ' . $f['value'], json_decode( $p->facts, true ) ) ) )->all();
 		echo '  record: ', json_encode( $record ), "\n";
@@ -143,6 +145,37 @@ switch ( $argv[1] ) {
 			$check( array_values( $expect ) === array_values( $record ), 'Brain Bank records what the site shows', json_encode( $record ) );
 		}
 		echo $failures ? "$failures check(s) failed.\n" : "Brain Bank's record matches.\n";
+		exit( $failures ? 1 : 0 );
+
+	case 'advisor':
+		$company = Tenant::where( 'slug', $slug )->firstOrFail();
+		\App\Publishing\PublicCopy::db()->table( 'advisor_settings' )->updateOrInsert(
+			array( 'tenant_id' => $company->id ),
+			array( 'enabled' => 'on' === ( isset( $argv[2] ) ? $argv[2] : 'on' ), 'conversation_turns' => 12, 'daily_turns' => 300, 'daily_spend' => 5, 'retention_days' => 90, 'created_at' => now(), 'updated_at' => now() )
+		);
+		echo 'Advisor ', isset( $argv[2] ) ? $argv[2] : 'on', ".\n";
+		break;
+
+	case 'verify-advisor':
+		$failures = 0;
+		$check    = function ( $ok, $label, $detail = '' ) use ( &$failures ) {
+			echo ( $ok ? '  ok   ' : '  FAIL ' ), $label, ( ! $ok && '' !== $detail ? ' (' . $detail . ')' : '' ), "\n";
+			$failures += $ok ? 0 : 1;
+		};
+		$company = Tenant::where( 'slug', $slug )->firstOrFail();
+		$c       = \App\Models\AdvisorConversation::where( 'tenant_id', $company->id )->orderByDesc( 'id' )->first();
+		$check( null !== $c, 'the site relayed a conversation' );
+		if ( $c ) {
+			$questions = \App\Models\AdvisorMessage::where( 'conversation_id', $c->id )->orderBy( 'turn' )->pluck( 'question' )->all();
+			$check( 2 === $c->turns && 2 === count( $questions ), 'two questions, both stored', json_encode( $questions ) );
+			$check( null !== $c->page && false === strpos( $c->page, '?' ) && false !== strpos( $c->page, '/tags/' ), 'the page is stored without its query', (string) $c->page );
+			$check( 1 === preg_match( '/^[a-f0-9]{64}$/', $c->visitor ), 'the visitor is a keyed hash' );
+			$check( null !== $c->lead_at, 'the site\'s sent form made it an enquiry' );
+			$check( 'price' === $c->handoff_reason, 'a price question offered the team', (string) $c->handoff_reason );
+			$rated = \App\Models\AdvisorMessage::where( 'conversation_id', $c->id )->where( 'turn', 1 )->value( 'rating' );
+			$check( 'down' === $rated, 'the rating arrived', (string) $rated );
+		}
+		echo $failures ? "$failures check(s) failed.\n" : "Brain Bank's advisor record matches.\n";
 		exit( $failures ? 1 : 0 );
 
 	default:

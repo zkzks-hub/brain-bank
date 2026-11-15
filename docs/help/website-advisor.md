@@ -1,6 +1,6 @@
 ---
 title: The website advisor
-summary: What the advisor on your website answers, from the public copy only, when it hands a visitor to your team, its conversations, the questions it could not answer, and its settings and daily limits.
+summary: What the advisor on your website answers, from the public copy only, how visitors use the chat box, when it hands a visitor to your team through your enquiry form, enquiries and references, its conversations, the questions it could not answer, and its settings and daily limits.
 audience: [ceo, super-admin, member]
 section: knowledge
 order: 66
@@ -36,6 +36,63 @@ the switch "See advisor conversations and leads" (M3).
   are not available. Prices, quotes and stock are told from the question
   itself, whatever the answer says.
 
+## On your website
+
+The advisor appears on your site as a chat box, in your site's font and main
+colour, at the bottom right (or left) of every page except the cart, checkout
+and account pages. It is set up on the site, in the connector plugin (version
+0.5.0 or later: see [WordPress connector](wordpress-connector.md#website-chat-box)).
+It shows only while the advisor is **on** here and the site has an **enquiry
+form page**.
+
+1. A visitor opens the box and reads the consent line, then presses
+   **Start**. Nothing is kept before that.
+2. They ask; each answer shows its sources, the products with their links,
+   and "Was this helpful?".
+3. When your team should answer, the box offers **Send my questions to our
+   team**. The visitor goes to your enquiry form, where their questions are
+   already in the message box, under the reference of the conversation. They
+   add their name and email, may change the message, and send the form the
+   usual way: your emails, CRM and campaign tracking work as before.
+4. When the advisor is off, a daily limit is reached, an answer takes longer
+   than 25 seconds or Brain Bank cannot be reached, the box offers the
+   enquiry form instead. Your site's pages never wait for Brain Bank.
+
+Visitors never read that answers are prepared by software: the box says
+"Answers from our published product information" and "our team".
+
+## Enquiries
+
+When a visitor sends your enquiry form from the chat, the conversation
+becomes an **enquiry**: the list shows **Enquiry sent**, the filter **Sent an
+enquiry** lists them, and the tile counts them. Enquiries are kept for two
+years (730 days) from their last question; other conversations for the days
+set below.
+
+The message your team receives starts like this:
+
+```
+Website chat W-1042
+Asked on: https://www.example.com/products/tags/
+
+What they need
+Industry: Logistics
+Application: Steel containers
+
+Products they were shown
+MT-100 tag (MT-100): https://www.example.com/p/mt-100/
+
+Their questions
+1. Which tag reads far on steel containers?
+2. What is the price of 500 tags?
+
+Passed to the team for: Price
+```
+
+**Find a reference** on the Advisor screen opens the conversation of a
+reference such as W-1042, with every answer and its sources. Brain Bank never
+sees the visitor's name or email: they stay in your own form.
+
 ## The check
 
 Before a visitor sees an answer, Brain Bank checks it:
@@ -52,8 +109,10 @@ was removed is under **Left out by the check** on the conversation's page.
 
 **Conversations** lists them newest first, with the first question, the time,
 the number of questions, the product families and the page. **Handed to a
-colleague** shows those where the visitor was offered your team, and **Rated
-not helpful** those with an answer the visitor marked so.
+colleague** shows those where the visitor was offered your team, **Sent an
+enquiry** those that became an enquiry through your form, and **Rated not
+helpful** those with an answer the visitor marked so. Each conversation's page
+shows its reference.
 
 A conversation's page shows each question, the answer with its published
 facts (people who open the knowledge desk can open each fact's page), the
@@ -91,9 +150,14 @@ Every change of the settings is in the [activity log](activity-log.md) too.
 
 The advisor does not ask visitors who they are. It keeps their questions, the
 answers, the page address without its query, and a coded form of the browser
-id your site sends, which cannot be turned back into that id. Visitors accept
-a line about this before their first question. Conversations are deleted
-after the days set above; the [Privacy](privacy.md) page has the rest.
+id your site sends, which cannot be turned back into that id. The site sets
+that id in its own cookie only when the visitor presses Start. Visitors accept
+a line about this before their first question; it names the days set below,
+and your site's privacy policy is linked under it. Conversations are deleted
+after those days; the [Privacy](privacy.md) page has the rest.
+
+The consent line's wording can be changed on the site. Have your privacy
+adviser check it for your country (in Canada, PIPEDA and provincial law).
 
 ## Limits against abuse
 
@@ -112,5 +176,6 @@ available right now". An answer may take up to 20 seconds.
 
 The company's site relays its visitors' questions through the Brain Bank
 connector, signed like its other requests; visitors never reach Brain Bank
-directly. The widget on the site comes with the next connector version.
+directly. The chat box is in connector plugin 0.5.0 (Tools, Brain Bank,
+Website chat box on the site).
 <!-- /only -->
