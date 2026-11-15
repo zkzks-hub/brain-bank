@@ -68,7 +68,7 @@ class GuestAccessTest extends TestCase
                 'platform/companies/{company}', 'platform/companies/{company}/ai-consent', 'platform/companies/{company}/attribute-names', 'platform/companies/{company}/attribute-names/{name}', 'platform/companies/{company}/contracts', 'platform/companies/{company}/contracts/new',
                 'platform/companies/{company}/contracts/{contract}', 'platform/companies/{company}/contracts/{contract}/edit',
                 'platform/companies/{company}/edit', 'platform/companies/{company}/families', 'platform/companies/{company}/families/{family}',
-                'platform/companies/{company}/families/{family}/check', 'platform/companies/{company}/families/{family}/defects.csv',
+                'platform/companies/{company}/families/{family}/cards', 'platform/companies/{company}/families/{family}/cards/build', 'platform/companies/{company}/families/{family}/cards/draft', 'platform/companies/{company}/families/{family}/check', 'platform/companies/{company}/families/{family}/defects.csv',
                 'platform/companies/{company}/families/{family}/extract', 'platform/companies/{company}/families/{family}/facts', 'platform/companies/{company}/families/{family}/facts/check', 'platform/companies/{company}/families/{family}/sources', 'platform/companies/{company}/families/{family}/statements', 'platform/companies/{company}/invitations', 'platform/companies/{company}/invitations/new',
                 'platform/companies/{company}/invitations/{invitation}', 'platform/companies/{company}/invitations/{invitation}/resend',
                 'platform/companies/{company}/site', 'platform/companies/{company}/site', 'platform/companies/{company}/site/exports/{export}',

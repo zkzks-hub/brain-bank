@@ -51,6 +51,10 @@ client company.
 10. **Read the defect report** of each family and allow the manufacturer hosts
    on **Sources**. See [Product families](product-families.md) and
    [Sources and allowed hosts](sources.md).
+11. **Read the sources**, check the facts, then **Draft the answers** to the
+   family questions on the family's Review cards page, and check that every
+   topic has a department in "Where cards go". See
+   [Review cards and the family questions](review-cards.md).
 
 ## Regularly
 

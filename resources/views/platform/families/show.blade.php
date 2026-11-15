@@ -115,6 +115,7 @@
         </li>
         @include('platform.families._reading', ['reading' => $reading])
         @include('platform.families._facts', ['facts' => $facts])
+        @include('platform.families._cards', ['cards' => $cards, 'draftState' => $draftState])
     </ol>
 </section>
 

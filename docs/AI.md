@@ -64,7 +64,8 @@ JSON; `reasoning_effort` none/low/high/max). Plan 8.2's assumption holds.
   `budget:` (seconds for the whole run; default `config('ai.run_budget')` = 120),
   `user:`. Pass `$company` as null only for platform work on sample input.
 - **Tasks** (`App\Ai\Tasks`): extract statements and answer (public); draft
-  selection knowledge, restate a correction, split added text (internal). Each
+  selection knowledge (prompt v2: one family question per run, docs/KNOWLEDGE.md
+  part 3), restate a correction, split added text (internal). Each
   has versioned files in `resources/ai/tasks/<task>/<version>/`: `system.md`,
   `prompt.md` (inputs as `{{name}}`, filled in one pass), `schema.json`,
   `sample.json`. The prompt always ends with the schema, so providers without

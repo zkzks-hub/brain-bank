@@ -13,7 +13,8 @@ use Illuminate\Queue\InteractsWithQueue;
  * Build the facts of a company's due products (CrossCheck::work: new products
  * start for CrossCheck::WINDOW seconds), then queue itself again while more
  * are due. One waiting job per company at a time; a schedule every ten
- * minutes picks up anything left (docs/KNOWLEDGE.md, part 2).
+ * minutes picks up anything left (docs/KNOWLEDGE.md, part 2). When nothing
+ * is due any more, the company's review cards are built (BuildCards).
  */
 class CrossCheckFacts implements ShouldBeUniqueUntilProcessing, ShouldQueue
 {
@@ -36,6 +37,8 @@ class CrossCheckFacts implements ShouldBeUniqueUntilProcessing, ShouldQueue
     {
         if (CrossCheck::work($this->tenantId)) {
             self::dispatch($this->tenantId);
+        } elseif (! CrossCheck::due($this->tenantId)) {
+            BuildCards::dispatch($this->tenantId); // every due product is built: the cards follow the facts
         }
     }
 }
