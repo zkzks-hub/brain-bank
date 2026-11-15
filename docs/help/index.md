@@ -40,7 +40,7 @@ The person who installs the connector plugin on a company's WordPress site
 - [Two-step verification](two-step-verification.md)
 - [Trusted browsers](trusted-browsers.md): skip the password and code on your own browser
 - [Security page](security-page.md): password, recovery codes, where you are signed in, trusted browsers
-- [My profile](my-profile.md): your details, your AI settings, asking for a boost
+- [My profile](my-profile.md): your details, what waits for you, your numbers, your weekly email, your AI settings, asking for a boost
 
 ## Your company (CEO and Super Admin)
 
@@ -53,6 +53,7 @@ The person who installs the connector plugin on a company's WordPress site
 ## Reviewing cards, adding knowledge and testing (people who review, add or test)
 
 - [Reviewing cards](reviewing-cards.md): what waits for you, short sessions on your phone, each decision, and undo
+- [The weekly email](weekly-email.md): your waiting cards once a week, a link that signs you in once, the day and hour, turning it off
 - [Family summaries](family-summary.md): what is known about each family, its questions, what waits and the gaps
 - [Adding what you know](adding-knowledge.md): write it in your own words, check the statements, send them to a colleague
 - [Testing the advisor](testing-the-advisor.md): ask a real customer question, see the answer with its sources, and rate it

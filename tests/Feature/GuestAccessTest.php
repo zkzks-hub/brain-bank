@@ -85,13 +85,13 @@ class GuestAccessTest extends TestCase
                 'platform/companies/{company}/sources', 'platform/companies/{company}/sources/hosts', 'platform/companies/{company}/sources/hosts/{host}',
                 'platform/companies/{company}/sources/{source}', 'platform/companies/{company}/sources/{source}/fetch',
                 'platform/companies/{company}/sources/{source}/snapshots/{snapshot}', 'platform/companies/{company}/trusted-browsers',
-                'profile', 'profile/boost', 'reset-password', 'reset-password/{token}',
+                'profile', 'profile/boost', 'profile/weekly-email', 'reset-password', 'reset-password/{token}',
                 'review', 'review/added', 'review/added/{addition}', 'review/added/{addition}/again', 'review/added/{addition}/discard', 'review/added/{addition}/send',
                 'review/answers/{run}/rate', 'review/answers/{run}/retry',
                 'review/families', 'review/families/{family}', 'review/families/{family}/add', 'review/families/{family}/add', 'review/families/{family}/test', 'review/families/{family}/test',
                 'review/sessions', 'review/sessions/{session}', 'review/sessions/{session}/cards/{card}', 'review/sessions/{session}/decisions/{review}/undo', 'review/sessions/{session}/end',
                 'review/tests', 'review/tests/{case}', 'review/tests/{case}/again', 'review/tests/{case}/remove', 'sign-in', 'sign-in/code', 'sign-in/code',
-                'sign-out', 'theme', 'workspace', '{fallbackPlaceholder}'],
+                'sign-in/link/{token}', 'sign-in/link/{token}', 'sign-out', 'theme', 'weekly-email/stop/{user}', 'weekly-email/stop/{user}', 'workspace', '{fallbackPlaceholder}'],
             $uris->sort()->values()->all(),
         );
     }

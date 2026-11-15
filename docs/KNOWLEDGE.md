@@ -817,3 +817,104 @@ without AI, rating and the gap it opens and closes, asking again by someone
 else, taking out, waiting for AI, retries, failure, limits, losing R3, the
 resume schedule, retrieval bounds, and fixed query counts. Screens:
 `/mnt/project-files/design/s7-part3-screens/`.
+
+## Review app, part 4: weekly email and profile numbers (S7)
+
+System plan 5.7 ("the single-use link in their weekly email"), 6.1 ("Waiting
+for me", "My numbers") and the S7 row of the build order. Help pages:
+`docs/help/weekly-email.md`, `my-profile.md`, `signing-in.md`, `people.md`.
+
+### Tables (migration `2026_11_15_001100_create_weekly_email_tables`)
+
+- `users` gains `timezone` (IANA name, empty: `config('brainbank.timezone')`,
+  env `BRAINBANK_TIMEZONE`, default `America/Toronto`; an unknown name means
+  UTC), `weekly_email` (default on), `weekly_day` (ISO 1 Monday to 7 Sunday,
+  default 1) and `weekly_hour` (0 to 23, default 8).
+- `weekly_emails` (model `App\Models\WeeklyEmail`): one row per company,
+  person and `week` (`2026-W47`, the ISO week in the person's time zone;
+  unique), made before sending so a week is mailed once. `status`
+  (`WeeklyEmail::STATUSES`: queued, sent, nothing, stopped, failed, late),
+  `cards` and `minutes` as sent, `token_hash` (sha256 of the link token,
+  unique, null once used, replaced or ended), `link_expires_at`,
+  `link_used_at`, `attempts`, `error`, `sent_at`. Rollback drops it and the
+  four user columns.
+
+### Weekly email (`App\Knowledge\WeeklyEmails`)
+
+- Who: active accounts, not the Super Admin, with `weekly_email` on, for each
+  active membership with R1 in a company whose contract covers today
+  (`memberships()`).
+- `plan()`: for each such person whose local day is `weekly_day` and local
+  hour is at least `weekly_hour`, an `insertOrIgnore` row per company not
+  yet done this week, then `SendWeeklyEmail` for it. A missed run is caught
+  up the same local day only. Job `PlanWeeklyEmails` (unique for 15 min, 50 s
+  limit); schedule `weekly-emails` every 15 minutes.
+- `send()`: a row queued over `LATE_HOURS` (12) is `late`. The person and the
+  membership are checked again (`stopped`), then `Review::suggestions()`
+  counts what waits now; zero is `nothing`. A link token (48 characters,
+  `LINK_HOURS` 72) is made for accounts that do not require two-step
+  verification (`requiresTwoStep()`: Super Admin, CEO, platform team get the
+  Review address instead); older links of the same person and company end.
+  The mail is sent synchronously inside the job, so the link is never in the
+  queue. Job `SendWeeklyEmail`: 3 tries, backoff 60 s and 300 s; `failed()`
+  marks the row failed with the error and ends its link.
+- Mail `App\Mail\WeeklyReminder` (text, `mail/weekly-reminder`): subject
+  "N cards wait for you in Company (about M min)", up to 3 families with
+  conflict counts, the link (with "You will still be asked for your two-step
+  code" when two-step is on), the schedule, the profile address and the stop
+  address. Headers `List-Unsubscribe` and `List-Unsubscribe-Post:
+  List-Unsubscribe=One-Click` (RFC 8058) and `Auto-Submitted`.
+- `User::booted()` ends a person's links when the password changes or the
+  account is disabled (`endLinks()`).
+
+### Link sign-in and stopping (`WeeklyEmailController`)
+
+- GET `/sign-in/link/{token}` (throttle 20 a minute): a page with one button,
+  so mail scanners use nothing up. Same person already signed in: Review in
+  that company. Someone else signed in: 409 with Sign out. A link that does
+  not work (unknown, used, replaced, expired, account or membership not
+  active, two-step required but not set up): 410, one answer for all.
+- POST it: the row locked, the link used (`link_used_at`, hash cleared), log
+  `access.link_used`, the workspace set to the email's company. With two-step
+  on: the code step (`SignIn::PENDING`, intended URL Review). Otherwise
+  `SignIn::complete(..., 'weekly email link')`, so the session rules of
+  members apply (14 days).
+- `/weekly-email/stop/{user}`: `signed:relative` (`URL::signedRoute(...,
+  absolute: false)`, so a host or scheme change behind the proxy does not
+  break it), no sign-in, no expiry. GET shows a button; POST turns
+  `weekly_email` off and logs `account.weekly_email_changed` (from: the link
+  in the email). A POST with `List-Unsubscribe=One-Click` answers 204. The
+  path is excluded from CSRF in `bootstrap/app.php`; the signature is the
+  proof.
+- PUT `/profile/weekly-email`: on or off, day, hour, time zone (one of
+  `DateTimeZone::listIdentifiers()`); logs `account.weekly_email_changed`
+  with what changed.
+
+### Profile numbers (`App\Knowledge\Numbers`)
+
+- `for($user, $company)`: this week (from Monday 00:00), this month and all
+  time in the person's time zone, as UTC bounds. Five queries with
+  conditional sums, each on an index that starts with the company and the
+  person: `review_sessions` (sessions with `decided > 0`, minutes from
+  `seconds`), `reviews` joined to `cards` grouped by action and conflict
+  (undone ones out; skip apart from cards decided; conflicts resolved =
+  settling decisions on conflict cards), `addition_statements` sent for
+  review (with a card) of the person's additions, and `test_cases` asked.
+- My profile: **Waiting for me** (R1 or the Super Admin inside the company:
+  `Review::suggestions()`, **Start a session**, or **Open Review** for
+  accounts that review on the company's behalf), **My numbers** (every
+  membership, and the Super Admin inside a company), **Weekly email** (not
+  for the Super Admin). The person page (`people.show`) shows the person's
+  numbers.
+
+### Tests
+
+`tests/Feature/WeeklyEmailTest.php` (13): day, hour, time zone and summer
+time, once a week, who gets none (nothing waiting, turned off, no R1, other
+topics, no contract, disabled, Super Admin), one email per company with only
+its cards, the link (button, once, workspace, two-step, CEO without link,
+someone else signed in, expired, replaced, new password, disabled), stopping
+from the email and by one-click, signatures, profile settings and their log,
+a failing mail server, late rows. `tests/Feature/ProfileNumbersTest.php`
+(4): every number by period and time zone, undone and skipped, one person in
+one company, the profile and person page.

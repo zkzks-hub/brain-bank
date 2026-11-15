@@ -35,7 +35,10 @@ disagreeing sources first, each with its own **Start** button; the family's
 name opens its summary (see [Family summaries](family-summary.md)).
 **All families** lists every family.
 
-The dashboard shows the same count, with **Start reviewing**.
+The dashboard shows the same count, with **Start reviewing**, and so does
+**Waiting for me** on your profile. Once a week, when cards wait for you,
+[the weekly email](weekly-email.md) says so too, with a link that signs you in
+once.
 
 ## A session
 

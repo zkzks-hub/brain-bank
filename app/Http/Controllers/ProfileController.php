@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Access\Permissions;
 use App\Ai\AccountAi;
+use App\Knowledge\Numbers;
+use App\Knowledge\Review;
+use App\Knowledge\WeeklyEmails;
 use App\Models\AiBoost;
 use App\Models\ActivityEntry;
 use App\Tenancy\Workspace;
@@ -14,7 +17,8 @@ use Illuminate\View\View;
  * My profile (system plan 6.1), the shell: who I am in this company, what my
  * switches let me do, my own recent activity, and the way to Security.
  * My AI shows the model, effort and budget set for me, and asks for a boost.
- * Numbers, results and points fill in as those parts are built.
+ * Waiting for me, My numbers and the weekly email: docs/KNOWLEDGE.md
+ * "Review app, part 4". Results and points fill in as those parts are built.
  */
 class ProfileController extends Controller
 {
@@ -28,6 +32,7 @@ class ProfileController extends Controller
             ->filter(fn (array $group) => $group[1] !== []);
 
         $ai = $membership ? AccountAi::settings($membership) : null;
+        $reviews = Review::canReview($user, $company);
 
         return view('profile', [
             'active' => 'profile',
@@ -35,6 +40,17 @@ class ProfileController extends Controller
             'company' => $company,
             'membership' => $membership,
             'switches' => $switches,
+            // Waiting for me and My numbers (plan 6.1): live, for the company worked in now.
+            'waiting' => $reviews ? Review::suggestions($user, $company) : null,
+            'behalf' => $reviews && Review::onBehalf($user, $company),
+            'numbers' => $company && ($membership || $user->is_super_admin) ? Numbers::for($user, $company) : null,
+            // The weekly email: the person's own choice; the Super Admin gets none.
+            'weekly' => $user->is_super_admin ? null : [
+                'receives' => WeeklyEmails::memberships($user)->pluck('tenant.name')->all(),
+                'next' => WeeklyEmails::next($user),
+                'zone' => WeeklyEmails::timezone($user),
+                'latest' => $company ? WeeklyEmails::latest($user, $company->id) : null,
+            ],
             // My AI (plan 6.1, 8.7): my model and effort, my budget this month, my boosts and requests.
             'ai' => $ai,
             'aiBudget' => $membership ? AccountAi::budget($membership, $ai) : null,
