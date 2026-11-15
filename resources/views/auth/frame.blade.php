@@ -26,6 +26,7 @@
         <div class="auth-top"><x-brand /></div>
         @yield('form')
         <p class="auth-help"><a href="{{ ($helpPage ?? null) ? route('help.show', $helpPage['name']) : route('help') }}"><x-icon name="help" />{{ ($helpPage ?? null) ? 'Help: '.$helpPage['title'] : 'Help' }}</a></p>
+        <x-theme-switch class="auth-theme" />
     </main>
 </div>
 @endsection

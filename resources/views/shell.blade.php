@@ -38,6 +38,7 @@
     ]));
     // "Help for this screen" ($helpPage from the view composer): the page for this route, else the help home.
     // Not while two-step setup is required: every other address leads back to the setup.
+    // The theme switch too: it saves to the account, which waits for the setup.
     $helpPage ??= null;
     $showHelp = $user->hasTwoStep() || ! $user->requiresTwoStep();
     $platformNavigation = $user->is_super_admin ? [
@@ -142,6 +143,9 @@
                         <a class="menu-item" href="{{ route('platform.activity') }}"><x-icon name="activity" />Activity log</a>
                         <a class="menu-item" href="{{ route('platform.ai') }}"><x-icon name="plug" />AI</a>
                         <a class="menu-item" href="{{ route('design') }}"><x-icon name="gear" />Design system</a>
+                    @endif
+                    @if ($showHelp)
+                        <x-theme-switch variant="menu" />
                     @endif
                     <form method="post" action="{{ route('sign-out') }}">
                         @csrf

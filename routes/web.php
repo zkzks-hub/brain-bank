@@ -29,6 +29,7 @@ use App\Http\Controllers\Platform\TrustedBrowserPolicyController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReviewSessionController;
 use App\Http\Controllers\SignInController;
+use App\Http\Controllers\ThemeController;
 use App\Http\Controllers\TwoStepChallengeController;
 use App\Http\Controllers\WorkspaceController;
 use Illuminate\Http\Request;
@@ -73,6 +74,9 @@ Route::get('/design', fn (Request $request) => $request->user()->is_super_admin 
 // sign-in pages only; any other help address sends them to sign in (HelpController).
 Route::get('/help', [HelpController::class, 'index'])->name('help');
 Route::get('/help/{page}', [HelpController::class, 'show'])->where('page', \App\Help\Manual::NAME)->name('help.show');
+
+// Light, dark or the device setting: kept on the account when signed in, in this browser always (App\Support\Theme).
+Route::put('/theme', ThemeController::class)->name('theme');
 
 Route::post('/sign-out', [SignInController::class, 'destroy'])->middleware('auth')->name('sign-out');
 

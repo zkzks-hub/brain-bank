@@ -53,6 +53,10 @@ $app = Application::configure(basePath: dirname(__DIR__))
         $middleware->prependToPriorityList(\Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class, TrustedBrowserSignIn::class);
         $middleware->api(append: [AccountGuard::class, ResolveWorkspace::class]);
 
+        // The theme cookie holds only light, dark or system, and is read before the
+        // session by the "updating" page (App\Support\Theme).
+        $middleware->encryptCookies(except: [\App\Support\Theme::COOKIE]);
+
         $middleware->alias(['super-admin' => EnsureSuperAdmin::class]);
 
         // Requests from a client site: rate limited per address, then the signature.
