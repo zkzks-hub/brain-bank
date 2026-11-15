@@ -35,7 +35,8 @@ not in the company log.
 - **Person**: one person, or Everyone (only when you can see more than yourself).
 - **Area**: Sign-in and security; People and departments; Company and
   contracts; Log opened and exported; AI providers, routing and caps; Site
-  connection and catalog.
+  connection and catalog; Knowledge desk (facts, cards and gaps, including
+  review decisions); Review sessions (when sessions start and end).
 - **From** and **To**: dates, inclusive.
 
 Press **Show**. **Clear** removes the filters.

@@ -27,6 +27,8 @@ class FactEvent extends Model
         'back_to_draft' => 'Sent back for review',
         'made_public' => 'Made public',
         'made_internal' => 'Kept internal',
+        'held_internal' => 'A reviewer asked to keep it internal',
+        'review_undone' => 'A review decision was undone',
     ];
 
     /** Fields the history shows before and after, with their labels. */

@@ -50,7 +50,7 @@ class Fact extends Model
 
     protected function casts(): array
     {
-        return ['compared' => 'array', 'changed_at' => 'datetime', 'reviewed_at' => 'datetime', 'sources' => 'integer', 'top_rank' => 'integer'];
+        return ['compared' => 'array', 'changed_at' => 'datetime', 'reviewed_at' => 'datetime', 'held_internal_at' => 'datetime', 'sources' => 'integer', 'top_rank' => 'integer'];
     }
 
     public function factSources(): HasMany

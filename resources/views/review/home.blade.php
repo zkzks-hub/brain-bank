@@ -1,0 +1,113 @@
+{{--
+    The review app's home (B2), phone first: what waits for me, up to three families to start with
+    (conflicts first, then the most cards), each with a time estimate and one button, and my week.
+    On the company's behalf (Super Admin, platform team): one form, with the reason asked once.
+--}}
+@extends('shell')
+
+@section('title', 'Review')
+
+@section('content')
+@php
+    $total = $suggestions['total'];
+    $topics = \App\Access\Permissions::GROUPS['topics'][2];
+    $cardsWord = fn (int $n) => number_format($n).' '.($n === 1 ? 'card' : 'cards');
+@endphp
+<div class="page-head">
+    <div class="stack-sm">
+        <h1>Review</h1>
+        <p class="muted measure">Short sessions: at most {{ \App\Knowledge\Review::MAX_CARDS }} cards or {{ \App\Knowledge\Review::MAX_SECONDS / 60 }} minutes. Stop whenever you like; what you skip waits for later.</p>
+    </div>
+</div>
+
+@if ($open)
+    <section class="card stack" aria-labelledby="going">
+        <h2 id="going">Your session is still open</h2>
+        <p class="muted">{{ $cardsWord($open->decided) }} so far{{ $open->family ? ' in '.$open->family->name : '' }}, about {{ max(1, $open->minutes()) }} min.</p>
+        <div class="cluster">
+            <a class="btn" href="{{ route('review.session', $open) }}">Go on<x-icon name="arrow-right" /></a>
+            <form method="post" action="{{ route('review.end', $open) }}">
+                @csrf
+                <button type="submit" class="btn btn-secondary">End it</button>
+            </form>
+        </div>
+    </section>
+@endif
+
+@if ($total === 0)
+    <section class="card empty" aria-labelledby="nothing">
+        <svg class="empty-art" viewBox="0 0 120 96" aria-hidden="true" focusable="false">
+            <rect class="drawer" x="14" y="8" width="92" height="38" rx="8"/>
+            <rect class="drawer" x="14" y="50" width="92" height="38" rx="8"/>
+            <rect class="pull" x="48" y="25" width="24" height="4" rx="2"/>
+            <rect class="pull pull-kept" x="48" y="67" width="24" height="4" rx="2"/>
+        </svg>
+        <h2 id="nothing">Nothing waits for you</h2>
+        <p class="muted measure">New cards come when the sources of a product family are read again, or when someone forwards a card to you.</p>
+    </section>
+@elseif ($onBehalf)
+    <form class="card stack" method="post" action="{{ route('review.start') }}" aria-labelledby="start">
+        @csrf
+        <div class="stack-sm">
+            <h2 id="start">Waiting: {{ $cardsWord($total) }}, about {{ $suggestions['minutes'] }} min</h2>
+            <p class="alert alert-info"><x-icon name="info" /><span>You review on {{ $company->name }}'s behalf. Your decisions say so, with the reason you give here.</span></p>
+        </div>
+        <fieldset class="choice-list">
+            <legend class="label">What to review</legend>
+            <label class="choice"><input type="radio" name="family" value="" @checked(old('family', '') === '')>Everything waiting ({{ $cardsWord($total) }})</label>
+            @foreach ($suggestions['families'] as $s)
+                <label class="choice"><input type="radio" name="family" value="{{ $s['family']->id }}" @checked((string) old('family') === (string) $s['family']->id)>{{ $s['family']->name }}: {{ $cardsWord($s['cards']) }}, about {{ $s['minutes'] }} min</label>
+            @endforeach
+        </fieldset>
+        <x-field name="reason" type="textarea" label="Why you review for the company" :required="true" :maxlength="\App\Knowledge\Review::BEHALF_MAX"
+            hint="For example: the team asked me to clear the conflicts before the pilot." />
+        <div><button type="submit" class="btn">Start a session<x-icon name="arrow-right" /></button></div>
+    </form>
+@else
+    <section class="card stack" aria-labelledby="waiting">
+        <div class="stack-sm">
+            <h2 id="waiting">Waiting for you: {{ $cardsWord($total) }}</h2>
+            <p class="muted">About {{ $suggestions['minutes'] }} min in all{{ $total > \App\Knowledge\Review::MAX_CARDS ? ', so a few sessions' : '' }}.</p>
+        </div>
+        <form method="post" action="{{ route('review.start') }}">
+            @csrf
+            <button type="submit" class="btn">Start with the first cards<x-icon name="arrow-right" /></button>
+        </form>
+    </section>
+
+    @if ($suggestions['families']->count() > 1 || ($suggestions['families']->count() === 1 && $suggestions['families'][0]['cards'] < $total))
+        <section class="stack" aria-labelledby="suggested">
+            <h2 id="suggested">Or pick a family</h2>
+            <ul class="list card">
+                @foreach ($suggestions['families'] as $s)
+                    <li class="row row-with-action">
+                        <div class="row-main">
+                            <span class="row-title">{{ $s['family']->name }}</span>
+                            <span class="row-meta">{{ $cardsWord($s['cards']) }}, about {{ $s['minutes'] }} min{{ $s['conflicts'] ? ' · '.$s['conflicts'].' where sources disagree' : '' }}</span>
+                            <span class="cluster">
+                                @foreach ($s['topics'] as $topic)
+                                    <span class="chip" title="{{ $topics[$topic] ?? '' }}">{{ $topic }}<span class="visually-hidden">: {{ $topics[$topic] ?? '' }}</span></span>
+                                @endforeach
+                            </span>
+                        </div>
+                        <form method="post" action="{{ route('review.start') }}">
+                            @csrf
+                            <input type="hidden" name="family" value="{{ $s['family']->id }}">
+                            <button type="submit" class="btn btn-secondary">Start<span class="visually-hidden"> with {{ $s['family']->name }}</span></button>
+                        </form>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
+@endif
+
+<section class="stack" aria-labelledby="week">
+    <h2 id="week">This week</h2>
+    <div class="tiles">
+        <div class="tile"><span class="tile-label"><x-icon name="clock" />Sessions</span><span class="stat-value">{{ $week['sessions'] }}</span></div>
+        <div class="tile"><span class="tile-label"><x-icon name="clock" />Minutes</span><span class="stat-value">{{ $week['minutes'] }}</span></div>
+        <div class="tile tile-wide"><span class="tile-label"><x-icon name="cards" />Cards decided</span><span class="stat-value">{{ $week['decided'] }}</span><span class="stat-note">Skips not counted</span></div>
+    </div>
+</section>
+@endsection

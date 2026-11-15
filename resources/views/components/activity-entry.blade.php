@@ -100,6 +100,14 @@
         'knowledge.gap_dismissed' => 'marked a gap as not a gap',
         'knowledge.gap_reopened' => 'opened a gap again',
         'knowledge.gaps_checked' => 'looked for gaps again',
+        'knowledge.card_approved' => 'approved a drafted answer',
+        'knowledge.card_corrected' => 'corrected a drafted answer',
+        'knowledge.card_rejected' => 'marked a drafted answer as not true',
+        'knowledge.card_internal' => 'kept a drafted answer internal',
+        'knowledge.card_forwarded' => 'forwarded a review card to a person',
+        'knowledge.card_decision_undone' => 'undid a review decision',
+        'review.session_started' => 'started a review session',
+        'review.session_ended' => 'ended a review session',
     ][$entry->action] ?? $entry->action;
     $labels = ['name' => 'Name', 'slug' => 'Short name', 'plan' => 'Plan', 'starts_on' => 'Starts on', 'ends_on' => 'Ends on',
         'status' => 'Status', 'source' => 'Source', 'contract_ref' => 'Reference', 'notes' => 'Notes',
@@ -116,7 +124,9 @@
         'site_url' => 'Site address', 'secret' => 'Secret', 'family' => 'Family', 'items' => 'Products', 'site_user' => 'Sent by', 'products' => 'Products', 'defects' => 'Defects',
         'queued' => 'Queued', 'busy' => 'Already in the queue', 'read' => 'Already read', 'sources' => 'Sources', 'same_as' => 'Same as',
         'questions' => 'Questions', 'changed' => $entry->action === 'knowledge.gaps_checked' ? 'Gaps changed' : 'Cards changed',
-        'assignee' => 'Given to', 'with_note' => 'With a note', 'cards' => 'Cards', 'gap' => 'Gap', 'families' => 'Families'];
+        'assignee' => 'Given to', 'with_note' => 'With a note', 'cards' => 'Cards', 'gap' => 'Gap', 'families' => 'Families',
+        'card' => 'Card', 'session' => 'Session', 'on_behalf' => 'On the company\'s behalf', 'minutes' => 'Minutes', 'ended' => 'Ended',
+        'decision' => 'Decision', 'with_reason' => 'With a reason', 'outcome' => 'Outcome'];
     $levels = \App\Models\Membership::LEVELS;
     $show = fn ($value, $field = null) => match (true) {
         $value === null || $value === '' || $value === [] => 'empty',

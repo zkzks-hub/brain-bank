@@ -153,6 +153,9 @@
             </form>
         @else
             <p class="muted">Internal: it is used inside the company and never shown to customers.</p>
+            @if ($holder)
+                <p class="alert alert-warning"><x-icon name="lock" /><span><strong>{{ $holder }} asked to keep this internal</strong> on {{ $fact->held_internal_at->format('j M Y') }}. The reason is in the history below. Making it public lifts the request; talk to them first.</span></p>
+            @endif
             @if ($canPublish && $settled)
                 <form method="post" action="{{ route('knowledge.facts.visibility', $fact->id) }}" class="stack-sm">
                     @csrf

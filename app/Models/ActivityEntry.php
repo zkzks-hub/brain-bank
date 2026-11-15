@@ -106,6 +106,7 @@ class ActivityEntry extends Model
             $subject instanceof AiBoost => 'ai_boost',
             $subject instanceof SiteConnector => 'site_connector',
             $subject instanceof CatalogExport => 'catalog_export',
+            $subject instanceof ReviewSession => 'review_session',
             default => strtolower(class_basename($subject)),
         };
     }
