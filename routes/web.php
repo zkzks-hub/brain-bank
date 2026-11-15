@@ -46,6 +46,7 @@ use App\Http\Controllers\SummaryController;
 use App\Http\Controllers\ThemeController;
 use App\Http\Controllers\TwoStepChallengeController;
 use App\Http\Controllers\WeeklyEmailController;
+use App\Http\Controllers\Work\DiscussionController;
 use App\Http\Controllers\Work\TaskController;
 use App\Http\Controllers\WorkspaceController;
 use Illuminate\Http\Request;
@@ -266,6 +267,14 @@ Route::middleware('auth')->controller(TaskController::class)->group(function () 
     Route::post('/tasks/{task}/give-back', 'giveBack')->whereNumber('task')->name('tasks.give-back');
     Route::post('/tasks/{task}/forward', 'forward')->whereNumber('task')->name('tasks.forward');
     Route::post('/tasks/{task}/assign', 'assign')->whereNumber('task')->name('tasks.assign');
+});
+
+// Discussion (S8 part 3, docs/WORK.md "Part 3"): the comment thread of a review card, a fact or a gap,
+// with mentions, for whoever sees the object.
+Route::middleware('auth')->controller(DiscussionController::class)->prefix('discussions')->name('discussions.')->group(function () {
+    Route::get('/{type}/{id}', 'show')->where('type', 'card|fact|gap')->whereNumber('id')->name('show');
+    Route::post('/{type}/{id}', 'store')->where('type', 'card|fact|gap')->whereNumber('id')->middleware('throttle:20,1')->name('store');
+    Route::post('/comments/{comment}/remove', 'remove')->whereNumber('comment')->name('remove');
 });
 
 // Platform: every account, and the whole activity log. Super Admin only.

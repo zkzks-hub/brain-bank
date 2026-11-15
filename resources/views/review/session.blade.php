@@ -93,6 +93,9 @@
                     <p class="hint">{{ $card->note }}</p>
                 @endif
             </div>
+            @if ($discussion)
+                <p>@include('work._discussion-link', ['plain' => true])</p>
+            @endif
 
             @if ($isAdded)
                 <section class="stack-sm" aria-labelledby="sources">

@@ -52,7 +52,7 @@ class GuestAccessTest extends TestCase
                 'api/connector/exports/{key}/files', 'api/connector/exports/{key}/files/check',
                 'api/connector/exports/{key}/finish', 'api/connector/ping', 'api/me', 'api/{fallbackPlaceholder}', 'board', 'boosts', 'boosts', 'boosts/{boost}/decline', 'boosts/{boost}/grant', 'boosts/{boost}/revoke', 'departments', 'departments', 'departments/new', 'departments/{department}',
                 'departments/{department}/edit', 'departments/{department}/restore', 'departments/{department}/retire',
-                'design', 'forgot-password', 'forgot-password', 'help', 'help/{page}',
+                'design', 'discussions/comments/{comment}/remove', 'discussions/{type}/{id}', 'discussions/{type}/{id}', 'forgot-password', 'forgot-password', 'help', 'help/{page}',
                 'invitation/{token}', 'invitation/{token}',
                 'knowledge/facts', 'knowledge/facts/bulk-approve', 'knowledge/facts/bulk/{batch}/undo', 'knowledge/facts/{fact}',
                 'knowledge/facts/{fact}/decision', 'knowledge/facts/{fact}/visibility',

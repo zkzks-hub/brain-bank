@@ -109,6 +109,7 @@ class ReviewController extends Controller
             'internalReasons' => Review::INTERNAL_REASONS,
             'given' => (int) $card->assignee_id === $user->id,
             'giver' => (int) $card->assignee_id === $user->id && $card->assigned_by ? User::query()->whereKey($card->assigned_by)->value('name') : null,
+            'discussion' => \App\Work\Discussions::linkFor($user, $company, $card),
         ] + $evidence);
     }
 

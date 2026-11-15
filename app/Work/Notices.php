@@ -8,6 +8,7 @@ use App\Mail\NoticesMail;
 use App\Models\ActivityEntry;
 use App\Models\AiBoost;
 use App\Models\Card;
+use App\Models\Comment;
 use App\Models\Membership;
 use App\Models\Notice;
 use App\Models\Task;
@@ -52,7 +53,7 @@ final class Notices
 
     /**
      * The kinds of notification: [what the person switches, who gets it, emailed].
-     * who: member (anyone in a company), ceo (CEOs; the Super Admin for some), super (the Super Admin).
+     * who: member (anyone in a company), any (anyone in a company, and the Super Admin), ceo (CEOs; the Super Admin for some), super (the Super Admin).
      * Not emailed: kinds that already have their own alert email.
      */
     public const TYPES = [
@@ -66,6 +67,8 @@ final class Notices
         'lockout' => ['Sign-in lockouts', 'super', false],
         'ai_cap' => ['AI spending caps reached or close', 'super', true],
         'job_failure' => ['Background work that failed or stopped', 'super', false],
+        'mention' => ['Someone mentions me in a discussion', 'member', true],
+        'discussion' => ['New comments in discussions I wrote in or was mentioned in', 'any', true],
     ];
 
     /** Seconds an instant email waits, so events of the same minute travel together. */
@@ -110,6 +113,7 @@ final class Notices
 
         return array_filter(self::TYPES, fn (array $type) => match ($type[1]) {
             'member' => $member,
+            'any' => $member || $user->is_super_admin,
             'ceo' => $ceo || $user->is_super_admin,
             'super' => $user->is_super_admin,
         });
@@ -155,7 +159,7 @@ final class Notices
     private static function write(ActivityEntry $entry): void
     {
         $action = (string) $entry->action;
-        if (! preg_match('/^(task|knowledge|ai|access)\./', $action)) {
+        if (! preg_match('/^(task|knowledge|ai|access|discussion)\./', $action)) {
             return;
         }
         $company = $entry->tenant_id ? Tenant::query()->find($entry->tenant_id) : null;
@@ -225,6 +229,23 @@ final class Notices
                         : 'Your AI boost request was declined';
                     self::notify([(int) $person], 'boost_answer', $company, $entry, $key, $title,
                         $boost->expires_at ? 'Until '.$boost->expires_at->format('j M Y, H:i').' UTC' : null, route('profile', absolute: false).'#my-ai');
+                }
+                break;
+
+            case $action === 'discussion.commented':
+                // Mentions first: a person told by name gets that notice, not also the reply one (one notice per person and key).
+                $comment = $entry->subject_type === 'comment' && $company
+                    ? Comment::query()->where('tenant_id', $company->id)->whereKey($entry->subject_id)->first() : null;
+                $subject = $comment ? Discussions::subject($company, $comment->subject_type, (int) $comment->subject_id) : null;
+                if ($comment && $subject) {
+                    [$mentioned, $others] = Discussions::audience($company, $comment, $subject);
+                    $who = User::query()->whereKey($comment->user_id)->value('name') ?? 'Someone';
+                    $on = mb_strtolower(Discussions::label($subject));
+                    $family = Discussions::families($company, $subject)->first()?->name;
+                    $body = 'On '.(preg_match('/^[aeiou]/', $on) ? 'an ' : 'a ').$on.($family ? ' · Family: '.$family : '');
+                    $link = route('discussions.show', [$comment->subject_type, $comment->subject_id], false).'#comment-'.$comment->id;
+                    self::notify($mentioned, 'mention', $company, $entry, $key, "{$who} mentioned you in a discussion", $body, $link);
+                    self::notify($others, 'discussion', $company, $entry, $key, "{$who} wrote in a discussion you take part in", $body, $link);
                 }
                 break;
 

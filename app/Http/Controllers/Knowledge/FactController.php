@@ -16,6 +16,7 @@ use App\Models\FactSource;
 use App\Models\Statement;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Work\Discussions;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -101,6 +102,7 @@ class FactController extends Controller
             'canDecide' => $user->holds('K1', $company),
             'canPublish' => $user->holds('K3', $company),
             'canBulk' => $user->holds('K2', $company),
+            'discussion' => Discussions::linkFor($user, $company, $fact),
         ]);
     }
 

@@ -32,6 +32,7 @@
             <span class="chip {{ $fact->visibility === 'public' ? 'chip-brass' : '' }}"><x-icon :name="$fact->visibility === 'public' ? 'users' : 'lock'" />{{ \App\Models\Fact::VISIBILITIES[$fact->visibility] ?? $fact->visibility }}</span>
         </div>
     </div>
+    @include('work._discussion-link')
 </div>
 
 @if ($fact->status === 'changed')
