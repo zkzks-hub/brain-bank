@@ -11,6 +11,7 @@ use App\Models\Draft;
 use App\Models\Fact;
 use App\Models\Gap;
 use App\Models\Tenant;
+use App\Models\TestQuestion;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -25,12 +26,14 @@ use Illuminate\Validation\ValidationException;
  *   passed the checks; an added answer someone found true fills it;
  * - no_source: a fact that no source backs any more (and nobody rejected);
  * - no_datasheet: a product with no stored datasheet. One that waits to be
- *   fetched is not a gap yet; one that failed or is not on the allowed list is.
+ *   fetched is not a gap yet; one that failed or is not on the allowed list is;
+ * - test: a test question (review app, part 3) whose latest rated answer was
+ *   wrong or incomplete, until a later answer to it is rated right.
  *
- * Kept in step after each build of the family's cards and each drafted
- * question: new gaps open, gaps that went away close, and a closed gap that
- * comes back opens again. A gap a person dismissed ("not a gap") stays
- * dismissed while it holds.
+ * Kept in step after each build of the family's cards, each drafted
+ * question and each test rating: new gaps open, gaps that went away close,
+ * and a closed gap that comes back opens again. A gap a person dismissed
+ * ("not a gap") stays dismissed while it holds.
  */
 final class Gaps
 {
@@ -107,7 +110,7 @@ final class Gaps
     /**
      * The gaps the family has now, by key.
      *
-     * @return array<string, array{kind: string, question: ?string, site_id: ?int, fact_id: ?int, detail: string}>
+     * @return array<string, array{kind: string, question: ?string, site_id: ?int, fact_id: ?int, test_case_id: ?int, detail: string}>
      */
     private static function wanted(CatalogFamily $family): array
     {
@@ -137,7 +140,7 @@ final class Gaps
                     continue;
                 }
                 $wanted[self::key('question', $family->id, $question)] = [
-                    'kind' => 'question', 'question' => $question, 'site_id' => null, 'fact_id' => null,
+                    'kind' => 'question', 'question' => $question, 'site_id' => null, 'fact_id' => null, 'test_case_id' => null,
                     'detail' => $missing !== '' ? mb_substr($missing, 0, 300) : 'No drafted answer passed the checks: the facts do not answer it yet.',
                 ];
             }
@@ -149,7 +152,7 @@ final class Gaps
             ->chunkById(1000, function ($facts) use (&$wanted, $family) {
                 foreach ($facts as $fact) {
                     $wanted[self::key('no_source', $family->id, $fact->id)] = [
-                        'kind' => 'no_source', 'question' => null, 'site_id' => (int) $fact->site_id, 'fact_id' => $fact->id,
+                        'kind' => 'no_source', 'question' => null, 'site_id' => (int) $fact->site_id, 'fact_id' => $fact->id, 'test_case_id' => null,
                         'detail' => mb_substr($fact->attribute.': '.$fact->current().'. '.(in_array($fact->status, Fact::SETTLED, true)
                             ? 'Your team relies on it, and no source says it any more.'
                             : 'No source says it any more.'), 0, 300),
@@ -169,9 +172,21 @@ final class Gaps
                 ? 'No datasheet is listed for this product.'
                 : 'Its datasheet could not be stored: '.$mine->map(fn ($s) => $s->host.' ('.strtolower(CatalogSource::STATUSES[$s->status] ?? $s->status).')')->unique()->implode(', ').'.';
             $wanted[self::key('no_datasheet', $family->id, $siteId)] = [
-                'kind' => 'no_datasheet', 'question' => null, 'site_id' => (int) $siteId, 'fact_id' => null, 'detail' => mb_substr($detail, 0, 300),
+                'kind' => 'no_datasheet', 'question' => null, 'site_id' => (int) $siteId, 'fact_id' => null, 'test_case_id' => null, 'detail' => mb_substr($detail, 0, 300),
             ];
         }
+
+        // Test questions whose latest rated answer was wrong or incomplete (review app, part 3).
+        TestQuestion::query()->where('tenant_id', $tenant)->where('catalog_family_id', $family->id)->whereNull('removed_at')
+            ->whereIn('rating', TestQuestion::NOT_RIGHT)->orderBy('id')->limit(1000)
+            ->get(['id', 'site_id', 'question', 'rating', 'note'])
+            ->each(function (TestQuestion $case) use (&$wanted, $family) {
+                $detail = 'A colleague asked "'.$case->question.'" and rated the answer '.strtolower(TestQuestion::RATINGS[$case->rating]).($case->note ? ': '.$case->note : '.');
+                $wanted[self::key('test', $family->id, $case->id)] = [
+                    'kind' => 'test', 'question' => null, 'site_id' => $case->site_id ? (int) $case->site_id : null, 'fact_id' => null,
+                    'test_case_id' => $case->id, 'detail' => mb_substr($detail, 0, 300),
+                ];
+            });
 
         return $wanted;
     }

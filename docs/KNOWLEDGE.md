@@ -714,3 +714,106 @@ the question gap closing and opening again with undo, waiting for AI,
 retries and failure, limits, losing R2, tenant isolation, the resume
 schedule. `GuestAccessTest` lists the new routes. Screens:
 `/mnt/project-files/design/s7-part2-screens/`.
+
+## Review app, part 3: Test (S7)
+
+System plan screen B6 (switch R3), architecture doc section 7 step 7 "Test
+me" and section 9, phone first, inside the current company. Help page:
+`docs/help/testing-the-advisor.md`.
+
+### Tables (migration `2026_11_15_001000_create_test_tables`)
+
+- `test_cases` (model `App\Models\TestQuestion`, not `TestCase`, so it never
+  clashes with the tests' base class): a customer question a person asked
+  about a family (optionally one product, `site_id`): `question` (at most
+  `Testing::QUESTION_MAX` 500), `asked_by`, the latest rated run's verdict
+  (`rating`, `note`, `rated_run_id`, `rated_at`), `runs`, `last_run_id`,
+  `removed_at` / `removed_by` (taken out of the test set). The regression
+  set the advisor (S11) must pass.
+- `test_runs`: one answer: `status` (`TestRun::STATUSES`: queued, running,
+  done, failed, waiting), `answered`, `handoff`, `sentences` (`[{text,
+  sources: [refs]}]` that passed the check), `removed` (`[{text, reason}]`),
+  `sources` (a snapshot of what the model was given: `ref`, `type` spec or
+  answer, `id`, `site_id`, `label`, `text`, `public`), `missing`, `rating`,
+  `note`, `rated_by`, `rated_at`, `cost`, `last_run`, `prompt_version`,
+  `attempts`, `next_at`, `error`, `done_at`.
+- `gaps` gains `test_case_id`. Rollback deletes test gaps and both tables.
+
+### Test (`App\Knowledge\Testing`)
+
+- Who: `canTest()` = an active member with R3 (CEO, Sales, Site Engineer,
+  Tech Support by default). `canSee()` adds the Super Admin inside the
+  company (reads only: the questions come from the company's people, on their
+  own AI settings). `Review::canOpen()` now includes R3.
+- `ask()` (10 to 500 characters, product of the family) and `again()` (any
+  R3 person; refused while the case has a busy run or was taken out), under
+  a lock on the person's row: at most `OPEN_MAX` (3) busy runs and `DAY_MAX`
+  (40) runs a day per person. Log `review.test_asked`. Dispatches
+  `AnswerTestQuestion`.
+- `sources()` (no AI): facts of the family's products with status approved
+  or corrected (only the chosen product's when one was chosen), and cards of
+  kind draft or added that are done with outcome approved, corrected or
+  internal. Scored by the question's words (`tokens()`: plain, stop words
+  out, a final s/es out) against the attribute and value (weight 2) and the
+  product name (1). A question that names products by code is about those
+  only. At most `MAX_FACTS` (30) facts and `MAX_ANSWERS` (10) answers, and at
+  least `MIN_ANSWERS` (4) answers even when no word matches (selection
+  knowledge). At most `CANDIDATES_MAX` (4,000) rows read. `public` is true
+  only for facts with visibility public; answers are staff only.
+- `step()`: as `Adding` (lock `testing:<tenant>`, `WINDOW` 5 s, `AI_BUDGET`
+  38 s, `ATTEMPTS` 3, `RETRY_MINUTES` 1; waiting when not routed, no consent,
+  capped or paused). No sources: done, not answered, no AI call. Otherwise
+  `TaskRunner::personal($membership, 'test_answer', ...)`.
+- `check()` (no AI): a sentence is kept when it names at least one source it
+  was given (unknown refs dropped) and every number in it is in its sources
+  (with the product name) or in the question; then `repeat`, then `extra`
+  past `MAX_SENTENCES` (8). Reasons: `Testing::REASONS`. Answered only when
+  the model said so and a sentence passed.
+- `rate()`: the person who asked that run, when done; a note (3 to 500) is
+  required for incomplete and wrong. The latest rated run is the case's
+  verdict. Log `review.test_rated` (before / after rating, `wrong_or_missing`).
+  Then `Gaps::family()`.
+- `remove()`: the asker only; waiting runs fail; log `review.test_removed`;
+  `Gaps::family()`.
+- Gaps: `Gaps::wanted()` adds kind `test` for each case not removed whose
+  rating is incomplete or wrong; it closes when a later run is rated right
+  or the case is taken out.
+- Job `AnswerTestQuestion` (unique per company for 60 s, 50 s limit).
+  Schedule `testing-resume` every minute: busy runs due and untouched for 50 s.
+
+### Prompt
+
+New task `test_answer` ("Answer a test question"), internal, personal,
+`resources/ai/tasks/test_answer/v1`: inputs `family`, `about`, `question`,
+`sources` (`[{id, kind, text}]`). Answer `{answered, sentences: [{text,
+sources}], missing, handoff}`. Kept apart from `answer`, which the public
+advisor will run on public facts only: Test reads internal knowledge, so it
+needs a provider allowed internal knowledge, and its routing must not move
+the advisor's.
+
+### Screens
+
+- `/review/families/{family}/test` (form for R3; the family's questions with
+  counts of each verdict), POST it.
+- `/review/tests` (Yours / Everyone's; the Super Admin sees everyone's).
+- `/review/tests/{case}` (`?run=` an earlier answer; while busy a meta
+  refresh every 4 s for the first 3 minutes, `?wait=off` stops it): the
+  question, the sentences with numbered citations and Staff only marks, the
+  handoff chip, what the check removed, the cited sources (fact links for
+  desk people), what was given but not used, the rating form, Ask again, Take
+  it out, all answers.
+- POST `/review/tests/{case}/again`, `/review/tests/{case}/remove`,
+  `/review/answers/{run}/rate`, `/review/answers/{run}/retry`.
+- Family summary: **Test** button (R3) and the verdict counts. Review home: a
+  Test section with the latest three questions. Knowledge desk gaps: the new
+  kind, a column, and a link to the test question for people who see tests.
+
+### Tests
+
+`tests/Feature/ReviewTestingTest.php` (8): who asks, sees and rates (R1,
+R2, R3, CEO, Super Admin, other companies), retrieval of checked knowledge
+only and the check of every sentence, a family with nothing checked answered
+without AI, rating and the gap it opens and closes, asking again by someone
+else, taking out, waiting for AI, retries, failure, limits, losing R3, the
+resume schedule, retrieval bounds, and fixed query counts. Screens:
+`/mnt/project-files/design/s7-part3-screens/`.

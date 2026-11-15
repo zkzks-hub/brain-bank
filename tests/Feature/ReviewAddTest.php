@@ -145,14 +145,18 @@ class ReviewAddTest extends TestCase
         $this->get(route('review.families'))->assertRedirect('/');
         $this->get(route('review.families.show', $family))->assertRedirect('/');
 
-        // Neither R1 nor R2: a website admin, a CEO, a member without a department.
-        foreach ([$this->member($company, department: 'Website Admin'), $this->ceo($company), $this->member($company)] as $user) {
+        // None of R1, R2, R3: a website admin, a member without a department.
+        foreach ([$this->member($company, department: 'Website Admin'), $this->member($company)] as $user) {
             $this->actingAs($user)->get(route('review'))->assertNotFound();
             $this->get(route('review.families'))->assertNotFound();
             $this->get(route('review.families.show', $family))->assertNotFound();
             $this->get(route('review.add', $family))->assertNotFound();
             $this->post(route('review.add.store', $family), ['text' => self::TEXT])->assertNotFound();
         }
+        // A CEO (R3 only, part 3) opens the summary to test, but does not add.
+        $this->actingAs($this->ceo($company))->get(route('review.families.show', $family))->assertOk()->assertDontSee('Add what you know');
+        $this->get(route('review.add', $family))->assertNotFound();
+        $this->post(route('review.add.store', $family), ['text' => self::TEXT])->assertNotFound();
 
         // R2 only: the home says how to add, the families, the summary and Add, but no review.
         $adder = $this->member($company, ['name' => 'Ada Adder'], permissions: ['R2']);

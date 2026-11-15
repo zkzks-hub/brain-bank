@@ -1,6 +1,7 @@
 {{--
     The review app's home (B2), phone first: what waits for me, up to three families to start with
-    (conflicts first, then the most cards), each with a time estimate and one button, and my week.
+    (conflicts first, then the most cards), each with a time estimate and one button, my latest
+    texts (R2) and test questions (R3), and my week.
     On the company's behalf (Super Admin, platform team): one form, with the reason asked once.
 --}}
 @extends('shell')
@@ -18,8 +19,10 @@
         <h1>Review</h1>
         @if ($canReview)
             <p class="muted measure">Short sessions: at most {{ \App\Knowledge\Review::MAX_CARDS }} cards or {{ \App\Knowledge\Review::MAX_SECONDS / 60 }} minutes. Stop whenever you like; what you skip waits for later.</p>
-        @else
+        @elseif ($canAdd)
             <p class="muted measure">Add what you know about the product families. A colleague reviews each statement before it counts.</p>
+        @else
+            <p class="muted measure">Test what the advisor would answer: ask a customer question about a product family and rate the answer.</p>
         @endif
     </div>
 </div>
@@ -40,8 +43,8 @@
 
 @if (! $canReview)
     <section class="card stack" aria-labelledby="add">
-        <h2 id="add">Add what you know</h2>
-        <p class="muted measure">Pick a family, see what is known and what is missing, and write what you know in your own words.</p>
+        <h2 id="add">{{ $canAdd ? 'Add what you know' : 'Test the advisor' }}</h2>
+        <p class="muted measure">{{ $canAdd ? 'Pick a family, see what is known and what is missing, and write what you know in your own words.' : 'Pick a family, see what is known, and ask a question a customer asked you.' }}</p>
         <div><a class="btn" href="{{ route('review.families') }}"><x-icon name="drawers" />Choose a family<x-icon name="arrow-right" /></a></div>
     </section>
 @elseif ($total === 0)
@@ -133,6 +136,29 @@
         <p><a href="{{ route('review.added') }}">All your texts</a></p>
     @endif
 </section>
+
+@if ($seesTests)
+<section class="stack" aria-labelledby="tests">
+    <div class="row">
+        <h2 id="tests">Test the advisor</h2>
+        <a class="btn btn-secondary btn-sm" href="{{ route('review.tests', $canTest ? [] : ['who' => 'all']) }}">{{ $canTest ? 'Your questions' : 'Test questions' }}<x-icon name="arrow-right" /></a>
+    </div>
+    <p class="muted measure">{{ $canTest ? 'Ask a real customer question on a family\'s page (Test) and rate the answer. Each question stays in the test set the advisor must pass.' : 'The customer questions the company\'s people asked to test the advisor, and how each answer was rated.' }}</p>
+    @if ($tests->isNotEmpty())
+        <ul class="list card" role="list" aria-label="Your latest test questions">
+            @foreach ($tests as $q)
+                <li class="row row-with-action">
+                    <div class="row-main">
+                        <a class="row-title" href="{{ route('review.tests.show', $q->id) }}">{{ $q->question }}</a>
+                        <span class="row-meta"><time datetime="{{ $q->created_at->toIso8601String() }}">{{ $q->created_at->format('j M, H:i') }}</time></span>
+                    </div>
+                    @include('review.test._state', ['status' => $q->lastRun?->status, 'rating' => $q->rating])
+                </li>
+            @endforeach
+        </ul>
+    @endif
+</section>
+@endif
 
 @if ($canReview)
 <section class="stack" aria-labelledby="week">

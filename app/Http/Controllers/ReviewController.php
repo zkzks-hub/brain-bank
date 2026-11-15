@@ -49,6 +49,9 @@ class ReviewController extends Controller
             'canReview' => $canReview,
             'canAdd' => \App\Knowledge\Adding::canAdd($user, $company),
             'texts' => \App\Knowledge\FamilySummary::texts($company->id, $user, null, 3),
+            'canTest' => $canTest = \App\Knowledge\Testing::canTest($user, $company),
+            'seesTests' => \App\Knowledge\Testing::canSee($user, $company),
+            'tests' => $canTest ? \App\Knowledge\Testing::questions($company->id, null, $user->id, 3) : collect(),
         ]);
     }
 

@@ -16,6 +16,7 @@ class Gap extends Model
         'question' => 'Question the facts cannot answer',
         'no_source' => 'Fact with no source left',
         'no_datasheet' => 'Product without a datasheet',
+        'test' => 'Test question not answered right',
     ];
 
     public const STATUSES = [
