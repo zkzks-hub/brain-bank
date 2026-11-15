@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Auth\SignIn;
+use App\Auth\TrustedBrowsers;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -12,6 +13,8 @@ use Symfony\Component\HttpFoundation\Response;
  * Account rules on every signed-in request (system plan 5.7):
  * - a disabled account is signed out at once;
  * - a session ends 12 hours (two-step accounts) or 14 days (members) after sign-in;
+ *   a session of a trusted browser lasts while the browser is trusted, and ends
+ *   at once when the trust ends (App\Auth\TrustedBrowsers);
  * - the Super Admin and CEOs must turn on two-step verification before anything else.
  */
 class AccountGuard
@@ -32,10 +35,18 @@ class AccountGuard
             $session->put(SignIn::SIGNED_IN_AT, $signedInAt = now()->getTimestamp());
         }
 
-        if (! $user->isActive() || now()->getTimestamp() - $signedInAt > SignIn::maxSeconds($user)) {
+        $browser = $session->get(TrustedBrowsers::SESSION);
+        $ended = $browser !== null
+            ? ! TrustedBrowsers::stillTrusted($user, (int) $browser)
+            : now()->getTimestamp() - $signedInAt > SignIn::maxSeconds($user);
+
+        if (! $user->isActive() || $ended) {
             Auth::guard('web')->logout();
             $session->invalidate();
             $session->regenerateToken();
+            if ($browser !== null) {
+                TrustedBrowsers::detach($request);
+            }
 
             return $this->stop($request, 401, 'Your session has ended. Sign in again.');
         }

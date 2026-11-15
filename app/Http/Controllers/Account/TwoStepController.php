@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Account;
 
 use App\Auth\RecoveryCodes;
 use App\Auth\Totp;
+use App\Auth\TrustedBrowsers;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityEntry;
 use Illuminate\Http\RedirectResponse;
@@ -93,6 +94,7 @@ class TwoStepController extends Controller
             ['password.current_password' => 'That is not your current password.']);
 
         $user->forceFill(['two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null, 'two_factor_last_step' => null])->save();
+        TrustedBrowsers::detach($request, passwordChecked: true); // the save forgot every trusted browser (User::booted); this session goes on
         ActivityEntry::record('access.two_step_disabled', subject: $user);
 
         return redirect()->route('account.security')->with('status', 'Two-step verification is off.');

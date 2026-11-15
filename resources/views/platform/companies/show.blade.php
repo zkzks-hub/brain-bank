@@ -126,6 +126,26 @@
             @endif
         </section>
 
+        <section class="card stack" aria-labelledby="trusted-browsers">
+            <div class="card-head">
+                <h2 id="trusted-browsers">Trusted browsers</h2>
+                <span @class(['chip', 'chip-success' => $company->trusted_browsers])>{{ $company->trusted_browsers ? 'Allowed' : 'Off' }}</span>
+            </div>
+            <p class="muted">Whether this company's people may trust a browser after the two-step code, so it signs them in by itself for up to {{ $trustDays }} {{ \Illuminate\Support\Str::plural('day', $trustDays) }} (the platform limit). Record the company's choice. Turning it off forgets their trusted browsers at once.</p>
+            <form class="stack" method="post" action="{{ route('platform.companies.trusted-browsers', $company) }}">
+                @csrf
+                @method('put')
+                <div class="choice-list">
+                    <input type="hidden" name="allowed" value="0">
+                    <label class="choice">
+                        <input type="checkbox" name="allowed" value="1" @checked($company->trusted_browsers)>
+                        <span class="row-main"><span class="row-title">People may trust their browsers</span><span class="row-meta">Someone in several companies can trust a browser only if every one of them allows it.</span></span>
+                    </label>
+                </div>
+                <div class="form-actions"><button type="submit" class="btn btn-secondary">Save</button></div>
+            </form>
+        </section>
+
         <section class="card stack" aria-labelledby="site">
             <div class="card-head">
                 <h2 id="site">Site connection</h2>

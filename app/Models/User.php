@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Auth\SignIn;
+use App\Auth\TrustedBrowsers;
 use App\Mail\PasswordResetLink;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -46,15 +47,28 @@ class User extends Authenticatable
      * Disable, never delete (system plan 5.7): a disabled account's sessions and
      * password links end at once. The AccountGuard middleware also signs it
      * out on its next request, whatever the session store.
+     *
+     * Trusted browsers (App\Auth\TrustedBrowsers) are forgotten whenever the
+     * password or two-step verification changes, or the account is disabled,
+     * whichever screen or command made the change.
      */
     protected static function booted(): void
     {
         static::updated(function (User $user) {
-            if ($user->wasChanged('status') && ! $user->isActive()) {
+            $disabled = $user->wasChanged('status') && ! $user->isActive();
+            if ($disabled) {
                 SignIn::endSessions($user);
                 DB::table('password_reset_tokens')->where('email', $user->email)->delete();
             }
+            if ($disabled || $user->wasChanged(['password', 'two_factor_secret', 'two_factor_confirmed_at'])) {
+                TrustedBrowsers::forgetAll($user);
+            }
         });
+    }
+
+    public function trustedBrowsers(): HasMany
+    {
+        return $this->hasMany(TrustedBrowser::class);
     }
 
     public function isActive(): bool

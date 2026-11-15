@@ -44,7 +44,7 @@ class GuestAccessTest extends TestCase
         $uris = collect(app('router')->getRoutes()->getRoutes())->map->uri();
 
         $this->assertSame(
-            ['/', 'account/password', 'account/security', 'account/sessions/end-others', 'account/two-step', 'account/two-step',
+            ['/', 'account/password', 'account/security', 'account/sessions/end-others', 'account/trusted-browsers', 'account/trusted-browsers/{browser}', 'account/two-step', 'account/two-step',
                 'account/two-step', 'account/two-step/recovery-codes', 'account/two-step/recovery-codes',
                 'activity', 'activity/export',
                 'api', 'api/connector/exports', 'api/connector/exports/{key}', 'api/connector/exports/{key}/chunks/{number}',
@@ -55,7 +55,7 @@ class GuestAccessTest extends TestCase
                 'invitation/{token}', 'invitation/{token}',
                 'people', 'people/{membership}', 'people/{membership}/department', 'people/{membership}/disable',
                 'people/{membership}/enable', 'people/{membership}/level', 'people/{membership}/permissions',
-                'platform/accounts', 'platform/accounts/{account}', 'platform/accounts/{account}/disable',
+                'platform/accounts', 'platform/accounts/trusted-browsers', 'platform/accounts/{account}', 'platform/accounts/{account}/disable',
                 'platform/accounts/{account}/enable', 'platform/accounts/{account}/reset-two-step',
                 'platform/activity', 'platform/activity/export',
                 'platform/ai', 'platform/ai', 'platform/ai/accounts', 'platform/ai/accounts/when-used', 'platform/ai/accounts/{membership}', 'platform/ai/accounts/{membership}',
@@ -74,7 +74,7 @@ class GuestAccessTest extends TestCase
                 'platform/companies/{company}/site/secret',
                 'platform/companies/{company}/sources', 'platform/companies/{company}/sources/hosts', 'platform/companies/{company}/sources/hosts/{host}',
                 'platform/companies/{company}/sources/{source}', 'platform/companies/{company}/sources/{source}/fetch',
-                'platform/companies/{company}/sources/{source}/snapshots/{snapshot}',
+                'platform/companies/{company}/sources/{source}/snapshots/{snapshot}', 'platform/companies/{company}/trusted-browsers',
                 'profile', 'profile/boost', 'reset-password', 'reset-password/{token}',
                 'review', 'review/restart', 'review/{card}', 'review/{card}/undo', 'sign-in', 'sign-in/code', 'sign-in/code',
                 'sign-out', 'workspace', '{fallbackPlaceholder}'],

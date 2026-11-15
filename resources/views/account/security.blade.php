@@ -94,7 +94,11 @@
             <h2 id="sessions">Where you are signed in</h2>
             <span class="muted">{{ $sessions->count() }}</span>
         </div>
-        <p class="hint">A session ends {{ $sessionHours >= 48 ? intdiv($sessionHours, 24).' days' : $sessionHours.' hours' }} after sign-in. This one started {{ $signedInAt->format('j M Y, H:i') }} UTC.</p>
+        @if ($trustedSession)
+            <p class="hint">This browser is trusted, so this session lasts until {{ $trustedSession->expires_at->format('j M Y, H:i') }} UTC. Others end {{ $sessionHours >= 48 ? intdiv($sessionHours, 24).' days' : $sessionHours.' hours' }} after sign-in.</p>
+        @else
+            <p class="hint">A session ends {{ $sessionHours >= 48 ? intdiv($sessionHours, 24).' days' : $sessionHours.' hours' }} after sign-in. This one started {{ $signedInAt->format('j M Y, H:i') }} UTC.</p>
+        @endif
         @if ($sessions->isEmpty())
             <p class="muted">Sessions are listed when they are kept in the database.</p>
         @else
@@ -116,6 +120,48 @@
             @csrf
             <button type="submit" class="btn btn-secondary"><x-icon name="sign-out" />Sign out everywhere else</button>
         </form>
+
+        <div class="stack-sm security-block">
+            <div class="card-head">
+                <h3 id="trusted-browsers">Trusted browsers</h3>
+                <span class="muted">{{ $trusted->count() }}</span>
+            </div>
+            <p class="hint">
+                @if ($trustDays)
+                    A trusted browser signs you in by itself, without your password or a code, for {{ $trustDays }} {{ \Illuminate\Support\Str::plural('day', $trustDays) }}. To trust one, tick "Trust this browser" after the code when you sign in.
+                @elseif (! $user->hasTwoStep())
+                    Turn on two-step verification to trust a browser.
+                @else
+                    Trusting browsers is turned off for your account.
+                @endif
+                Signing out on a browser, or changing your password, stops trusting it. <strong>Sign out everywhere else</strong> forgets all but this one.
+            </p>
+            @if ($trusted->isNotEmpty())
+                <ul class="list" aria-labelledby="trusted-browsers">
+                    @foreach ($trusted as $browser)
+                        <li class="row row-with-action">
+                            <span class="cluster">
+                                <x-icon :name="str_contains($browser->label, 'iPhone') || str_contains($browser->label, 'Android') ? 'phone' : 'device'" />
+                                <span class="row-main">
+                                    <span class="row-title">{{ $browser->label }}@if ($browser->id === $thisBrowser) <span class="chip chip-success">This browser</span>@endif</span>
+                                    <span class="row-meta">Trusted until {{ $browser->expires_at->format('j M Y') }} · {{ ! $browser->last_used_at ? 'not used yet' : ($browser->last_used_at->gt(now()->subMinute()) ? 'used just now' : 'last used '.$browser->last_used_at->diffForHumans()) }}{{ $browser->last_ip ? ' from '.$browser->last_ip : '' }}</span>
+                                </span>
+                            </span>
+                            <form method="post" action="{{ route('account.trusted-browsers.forget', $browser->id) }}">
+                                @csrf
+                                @method('delete')
+                                <button type="submit" class="btn btn-sm btn-ghost" aria-label="Forget {{ $browser->label }}{{ $browser->id === $thisBrowser ? ' (this browser)' : '' }}, trusted until {{ $browser->expires_at->format('j M Y') }}">Forget</button>
+                            </form>
+                        </li>
+                    @endforeach
+                </ul>
+                <form method="post" action="{{ route('account.trusted-browsers.forget-all') }}">
+                    @csrf
+                    @method('delete')
+                    <button type="submit" class="btn btn-secondary"><x-icon name="shield" />Forget all browsers</button>
+                </form>
+            @endif
+        </div>
     </section>
 </div>
 @endsection

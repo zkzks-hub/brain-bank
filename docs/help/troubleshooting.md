@@ -18,7 +18,9 @@ screens: []
 | The code is always wrong | Set your phone's date and time to automatic. Use the newest code. |
 | Lost phone | Sign in with a recovery code, then see [Two-step verification](two-step-verification.md#lost-your-phone). |
 | No recovery codes left | Ask the Super Admin to reset your two-step verification. |
-| "Your session has ended" | Sessions last 12 hours or 14 days. Sign in again. |
+| "Your session has ended" | Sessions last 12 hours or 14 days, or the browser's trust ended. Sign in again. |
+| Brain Bank asks for the code again on a trusted browser | Its trust ended: the days ran out, you signed out on it, you changed your password, or trust was turned off. See [When trust ends](trusted-browsers.md#when-trust-ends). Tick **Trust this browser** again. |
+| "Trust this browser" is not on the code page | Trusting is off for the platform or for one of your companies. Ask the Super Admin. |
 | The browser asks for a user name and password before the sign-in page | This is the site password of the installation. Use the one you were given. |
 | Invitation link "no longer works" | Ask for the invitation to be sent again. See [Joining by invitation](joining-by-invitation.md). |
 

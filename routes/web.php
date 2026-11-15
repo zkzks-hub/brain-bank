@@ -24,6 +24,7 @@ use App\Http\Controllers\Platform\CompanyController;
 use App\Http\Controllers\Platform\ContractController;
 use App\Http\Controllers\Platform\InvitationController as PlatformInvitationController;
 use App\Http\Controllers\Platform\SiteConnectorController;
+use App\Http\Controllers\Platform\TrustedBrowserPolicyController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReviewSessionController;
 use App\Http\Controllers\SignInController;
@@ -54,6 +55,8 @@ Route::middleware('auth')->prefix('account')->name('account.')->group(function (
     Route::get('/security', [SecurityController::class, 'show'])->name('security');
     Route::put('/password', [SecurityController::class, 'password'])->name('password');
     Route::post('/sessions/end-others', [SecurityController::class, 'endOtherSessions'])->name('sessions.end');
+    Route::delete('/trusted-browsers/{browser}', [SecurityController::class, 'forgetBrowser'])->whereNumber('browser')->name('trusted-browsers.forget');
+    Route::delete('/trusted-browsers', [SecurityController::class, 'forgetAllBrowsers'])->name('trusted-browsers.forget-all');
     Route::get('/two-step', [TwoStepController::class, 'show'])->name('two-step');
     Route::post('/two-step', [TwoStepController::class, 'store'])->name('two-step.store');
     Route::delete('/two-step', [TwoStepController::class, 'destroy'])->name('two-step.destroy');
@@ -123,6 +126,7 @@ Route::middleware(['auth', 'super-admin'])->prefix('platform')->name('platform.'
     Route::get('/accounts/{account}', [AccountController::class, 'show'])->whereNumber('account')->name('accounts.show');
     Route::post('/accounts/{account}/disable', [AccountController::class, 'disable'])->whereNumber('account')->name('accounts.disable');
     Route::post('/accounts/{account}/enable', [AccountController::class, 'enable'])->whereNumber('account')->name('accounts.enable');
+    Route::put('/accounts/trusted-browsers', [TrustedBrowserPolicyController::class, 'forPlatform'])->name('trusted-browsers');
     Route::post('/accounts/{account}/reset-two-step', [AccountController::class, 'resetTwoStep'])->whereNumber('account')->name('accounts.reset-two-step');
     Route::get('/activity', [PlatformActivityController::class, 'index'])->name('activity');
     Route::get('/activity/export', [PlatformActivityController::class, 'export'])->name('activity.export');
@@ -145,6 +149,7 @@ Route::middleware(['auth', 'super-admin'])->prefix('platform/companies')->name('
     Route::post('/{company}/invitations/{invitation}/resend', [PlatformInvitationController::class, 'resend'])->whereNumber(['company', 'invitation'])->name('invitations.resend');
     Route::delete('/{company}/invitations/{invitation}', [PlatformInvitationController::class, 'destroy'])->whereNumber(['company', 'invitation'])->name('invitations.destroy');
     Route::put('/{company}/ai-consent', [AiConsentController::class, 'update'])->whereNumber('company')->name('companies.ai-consent');
+    Route::put('/{company}/trusted-browsers', [TrustedBrowserPolicyController::class, 'forCompany'])->whereNumber('company')->name('companies.trusted-browsers');
 
     // The company's site connection and the catalog exports it pushed (docs/CONNECTOR.md).
     Route::get('/{company}/site', [SiteConnectorController::class, 'show'])->whereNumber('company')->name('companies.site');

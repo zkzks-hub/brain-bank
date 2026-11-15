@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Auth\SignIn;
+use App\Auth\TrustedBrowsers;
 use App\Models\ActivityEntry;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -92,12 +93,18 @@ class SignInController extends Controller
         return redirect()->intended('/');
     }
 
+    /** Signing out on a trusted browser also stops trusting it: the next visit asks for the password and code. */
     public function destroy(Request $request): RedirectResponse
     {
+        if ($browser = TrustedBrowsers::current($request, $request->user())) {
+            $browser->delete();
+            ActivityEntry::record('access.browser_forgotten', subject: $request->user(), after: ['device' => $browser->label]);
+        }
         ActivityEntry::record('access.signed_out');
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+        TrustedBrowsers::detach($request);
 
         return redirect('/');
     }

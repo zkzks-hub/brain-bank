@@ -19,6 +19,16 @@
         <p class="hint" id="code-hint">Lost your phone? Enter one of your recovery codes instead, like <span class="nowrap">ab12c-3de4f</span>.</p>
     </div>
 
+    @if ($trustDays)
+        <label class="choice">
+            <input type="checkbox" name="trust" value="1" aria-describedby="trust-hint" @checked(old('trust'))>
+            <span class="row-main">
+                <span class="row-title">Trust this browser for {{ $trustDays }} {{ \Illuminate\Support\Str::plural('day', $trustDays) }}</span>
+                <span class="row-meta" id="trust-hint">It signs you in by itself, without your password or a code. Only on a computer or phone that is yours.</span>
+            </span>
+        </label>
+    @endif
+
     <button type="submit" class="btn btn-block">Continue</button>
     <p class="hint"><a href="{{ url('/') }}">Back to sign in</a></p>
 </form>
