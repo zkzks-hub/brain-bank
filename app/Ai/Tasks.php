@@ -55,6 +55,18 @@ final class Tasks
             'data' => 'internal', 'version' => 'v1', 'inputs' => ['family', 'about', 'question', 'sources'], 'max_output_tokens' => 2500, 'effort' => 'standard',
             'personal' => true,
         ],
+        'chat_answer' => [
+            'label' => 'Answer in Ask',
+            'about' => 'Answers a question a person of the company asks in Ask, from the company\'s checked specifications and answers only, each sentence naming its sources, or says what is missing.',
+            'data' => 'internal', 'version' => 'v1', 'inputs' => ['families', 'conversation', 'question', 'sources'], 'max_output_tokens' => 2500, 'effort' => 'standard',
+            'personal' => true,
+        ],
+        'chat_general' => [
+            'label' => 'General answer in Ask',
+            'about' => 'Answers a question in Ask from general knowledge, when the company\'s knowledge has none and the company allows general answers. Shown as not from the knowledge base.',
+            'data' => 'internal', 'version' => 'v1', 'inputs' => ['conversation', 'question'], 'max_output_tokens' => 2000, 'effort' => 'light',
+            'personal' => true,
+        ],
     ];
 
     public static function exists(string $task): bool

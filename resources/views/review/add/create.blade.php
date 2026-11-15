@@ -1,7 +1,8 @@
 {{--
     Add (B5), phone first: what a person knows about a family, in their own words. AI splits it into
     statements in the background; the person checks them before anything goes for review.
-    Optional: one product of the family, one family question (sets the topic).
+    Optional: one product of the family, one family question (sets the topic). Opened from a question a
+    colleague sent from Ask ($asked), the text answers that question instead.
 --}}
 @extends('shell')
 
@@ -23,6 +24,10 @@
         <input type="hidden" name="comment" value="{{ $comment->id }}">
         <p class="alert alert-info"><x-icon name="chat" /><span>This starts from your comment in a discussion. Change it as you like: once you send it, the discussion shows that it was added to the knowledge.</span></p>
     @endif
+    @if ($asked)
+        <input type="hidden" name="asked" value="{{ $asked->id }}">
+        <div class="alert alert-info"><x-icon name="chat" /><span>A colleague asked this in Ask: <strong class="asked-question">{{ $asked->question }}</strong> Once a statement of your text is found true, the question is answered and they hear it.</span></div>
+    @else
     <div class="field">
         <label class="label" for="f-question">Which question does it answer <span class="muted">(optional)</span></label>
         <select class="input" id="f-question" name="question" @error('question') aria-invalid="true" aria-describedby="f-question-error" @enderror>
@@ -35,6 +40,7 @@
             <p class="field-error" id="f-question-error"><x-icon name="alert-circle" />{{ $message }}</p>
         @enderror
     </div>
+    @endif
 
     <div class="field">
         <label class="label" for="f-product">Which product <span class="muted">(optional)</span></label>

@@ -74,7 +74,7 @@ Which review cards reach this person.
 
 | Code | Permission |
 |---|---|
-| C1 | Use the AI chat |
+| C1 | Use the AI chat: [Ask](ask.md) |
 | C2 | Public room |
 | C3 | Private messages |
 | C4 | Assign tasks to other people |

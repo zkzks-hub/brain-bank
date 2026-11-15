@@ -35,7 +35,9 @@ Who may claim what:
   nobody in the company holds the topic, anyone who reviews cards. Never the
   person who added the statement.
 - **An open question**: someone who may add knowledge and holds its topic, or
-  anyone who adds knowledge when nobody holds it.
+  anyone who adds knowledge when nobody holds it. A question a colleague sent
+  from [Ask](ask.md) is in the topic "Questions customers ask" (T5) and shows
+  who asked it.
 - **A task forwarded to a department**: only that department's people who may
   answer it.
 
@@ -49,7 +51,7 @@ told someone claimed it a moment ago. The task moves to **Yours**:
 - **A question**: press **Answer it in your words**. It opens
   [Add](adding-knowledge.md) with the question chosen. A colleague checks what
   you add; when they find it true, the question closes and the task is done,
-  with your name.
+  with your name. For a question from Ask, the colleague who asked it hears it.
 
 A task you claimed is yours for **3 days**. With no answer by then it goes back
 to the open board for someone else. Adding an answer to a question you claimed

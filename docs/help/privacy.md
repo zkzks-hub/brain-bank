@@ -51,6 +51,10 @@ tracking or analytics cookies, and the screens load no outside scripts.
 - The **Super Admin**, who runs Brain Bank, sees every account and the whole
   log, to keep the platform safe and to help when something goes wrong.
 
+Your conversations in [Ask](ask.md) are the exception: only you see them, not
+the CEO and not the Super Admin, and they are not copied into the log. A
+question you send from Ask to the open board is shown there with your name.
+
 Nobody at Brain Bank sells your data or shares it for advertising.
 
 ## AI features

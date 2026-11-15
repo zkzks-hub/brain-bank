@@ -1,0 +1,13 @@
+{
+  "families": "Mount-On-Metal Tags",
+  "conversation": [
+    {"question": "What is the read range of the MT-100?", "answer": "The MT-100 reads up to 6 m."}
+  ],
+  "question": "And does it work outside in a Canadian winter?",
+  "sources": [
+    {"id": "s1", "kind": "specification", "text": "MT-100 Mount-on-metal tag: Read range: 6 m"},
+    {"id": "s2", "kind": "specification", "text": "MT-100 Mount-on-metal tag: Operating temperature: -40 to 85 °C"},
+    {"id": "s3", "kind": "specification", "text": "MT-100 Mount-on-metal tag: Ingress protection: IP68"},
+    {"id": "s4", "kind": "answer", "text": "Where it works best: the MT-100 is made for steel surfaces such as containers and racks."}
+  ]
+}
