@@ -434,7 +434,7 @@ class NotificationsTest extends TestCase
             ->assertSee('Daily digest')->assertSee('A task is given or forwarded to me')->assertDontSee('Sign-in lockouts')->assertDontSee('Someone asks for an AI boost');
         $this->put(route('profile.notifications'), ['notify_email' => 'sometimes'])->assertSessionHasErrors('notify_email');
         $this->put(route('profile.notifications'), ['notify_email' => 'weekly', 'notify' => ['task_mine', 'lockout']])->assertSessionHasErrors('notify.1');
-        $this->put(route('profile.notifications'), ['notify_email' => 'weekly', 'notify' => ['task_mine', 'task_news', 'boost_answer']])
+        $this->put(route('profile.notifications'), ['notify_email' => 'weekly', 'notify' => ['task_mine', 'task_news', 'boost_answer', 'mention', 'discussion']])
             ->assertRedirect(route('profile').'#notifications');
         $ena->refresh();
         $this->assertSame(['weekly', ['contribution']], [$ena->notify_email, $ena->notify_off]);

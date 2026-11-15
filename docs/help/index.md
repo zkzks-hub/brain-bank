@@ -57,6 +57,7 @@ The person who installs the connector plugin on a company's WordPress site
 
 - [Reviewing cards](reviewing-cards.md): what waits for you, short sessions on your phone, each decision, and undo
 - [The open board and your tasks](open-board.md): claim a card or a question nobody answered, pass it on, and the 3 day rule
+- [Discussions](discussions.md): talk about a card, a fact or an open question next to it, mention colleagues, and add a useful comment to the knowledge
 - [The weekly email](weekly-email.md): your waiting cards once a week, a link that signs you in once, the day and hour, turning it off
 - [Family summaries](family-summary.md): what is known about each family, its questions, what waits and the gaps
 - [Adding what you know](adding-knowledge.md): write it in your own words, check the statements, send them to a colleague

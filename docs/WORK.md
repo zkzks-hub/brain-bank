@@ -6,11 +6,12 @@ an object). Built in three parts, one pull request each:
 1. **Tasks, forward, open board, assignment** (built).
 2. **Notifications**: the bell, email right away or in daily / weekly digests,
    the weekly summary to the Super Admin and the CEO (plan 7). Built.
-3. Discussion threads on cards, facts and questions, with mentions. Not built yet.
+3. **Discussion**: threads on cards, facts and gaps (open questions), with mentions. Built.
 
 Help pages: `docs/help/open-board.md` (people who review or add),
 `docs/help/tasks.md` (CEO, Super Admin, C4), `docs/help/notifications.md`
-(everyone signed in), `docs/help/weekly-summary.md` (CEO, Super Admin).
+(everyone signed in), `docs/help/weekly-summary.md` (CEO, Super Admin),
+`docs/help/discussions.md` (everyone who reviews, adds, or works the desk).
 
 ## Part 1: tasks
 
@@ -157,7 +158,7 @@ Kinds with their own alert email (`lockout`, `job_failure`) are never mailed
 again. Titles and bodies hold no knowledge text: the family, the owner, the
 due date, "With a note".
 
-Mentions (part 3) and badges (S10) will add their kinds here.
+Part 3 added `mention` and `discussion` (below). Badges (S10) will add their kind here.
 
 ### The bell and opening a notice
 
@@ -230,3 +231,73 @@ pruning, board news, the weekly summary (numbers, notices, digest, pages, who
 may see them), settings and the stop link, a company left behind, the open
 redirect guard, constant queries on the bell list, and a notice that cannot be
 written.
+
+## Part 3: discussion (system plan 14.1, B10)
+
+### Tables (migration `2026_11_15_001400_create_discussion_tables`)
+
+- `comments`: `subject_type` `card` / `fact` / `gap` + `subject_id`, always in
+  the comment's company; `user_id`, `body` (plain text, at most
+  `Discussions::BODY_MAX` = 2000; null once removed), `removed_at`,
+  `removed_by`, `addition_id` (the Add text made from it). Index
+  `(tenant_id, subject_type, subject_id, id)`.
+- `comment_mentions`: the people a comment tells, unique per comment and person.
+
+### Rules (`App\Work\Discussions`)
+
+- **One thread per thing**: a card about a fact (conflict, claim) shares its
+  fact's thread (`Discussions::about`; `/discussions/card/{id}` redirects).
+  Drafted and added statements and gaps have their own.
+- **Who sees it** (`canSee`, `sees` for a membership without more queries): the
+  Super Admin in the company, CEOs, R1, K1 to K5, C4; for a gap also R2; for an
+  added statement also its author. Everyone else, another company's object, an
+  unknown kind: 404. Writing needs the same.
+- **Mentions**: ticked on the form, or `@Full Name` in the text (case does not
+  matter, longest names first, so `@Sam Lee` is not also `@Sam`). Only
+  `Discussions::people` (active members who see the thread; not the Super
+  Admin, not oneself); at most `MENTIONS_MAX` = 10. Anything else: a `mention`
+  error, nothing written.
+- **Writing** locks the author's user row; the same text from the same person
+  on the same thread within `REPEAT_SECONDS` (30) returns the earlier comment
+  (double press). Control characters are dropped, line breaks kept (rendered
+  escaped with `white-space: pre-wrap`). Route throttle 20 a minute.
+- **Log**: `discussion.commented` (subject `comment`, after: `on`, `family`,
+  `told`), `discussion.comment_removed` (`written_by`),
+  `discussion.comment_added`. Never the text. Area **Discussions**.
+- **Bell** (`Notices::write`, case `discussion.commented`): the people
+  mentioned get `mention` ("X mentioned you in a discussion"); the others in
+  the thread (earlier writers, earlier mentioned, the author of an added
+  statement; still able to see it; at most `REPLY_MAX` = 50) get `discussion`
+  ("X wrote in a discussion you take part in"). Same key, so one notice per
+  person; never the writer. Body: "On a review card · Family: ..." (no text).
+  Link `/discussions/{type}/{id}#comment-{id}`. `discussion` uses the new
+  audience `any` in `Notices::TYPES` (members and the Super Admin).
+- **Remove** (`remove`): the author, the company's CEOs, the Super Admin. The
+  row stays (who, when, who removed), the text goes. No editing.
+- **Add to the knowledge**: only the author, with R2 (`canAddAsKnowledge`).
+  The button opens Add (`/review/families/{family}/add?comment=`) with the
+  comment as its text and the gap's or draft's question and product. The Add
+  form checks the comment again (`forAdding`: theirs, not removed, not added,
+  the object still visible and in that family); after `Adding::create`,
+  `addedAsKnowledge` links it once (conditional update). A fact in several
+  families offers one button per family.
+
+### Screens
+
+- `/discussions/{card|fact|gap}/{id}` (B10): what it is about, the button to
+  where the reader works on it (the live task, the fact, their added text, the
+  gaps, the family), the newest `PAGE` (50) comments oldest first with
+  "Earlier comments" (`?before=`), the form with the people to tell.
+- Links with the count (`work._discussion-link`, `Discussions::linkFor`): the
+  task page, the fact page, the review session (under the card), each line of
+  Gaps (one grouped count query).
+
+### Tests
+
+`tests/Feature/DiscussionsTest.php` (7): a drafted answer's thread with ticked
+and written mentions, the notices (kinds, once, never the writer, no text,
+opening), refused mentions and a switched-off kind; a fact card sharing the
+fact's thread and every screen's link, who sees what (R2 on gaps only), other
+companies, the Super Admin; the author of an added statement; removing; Add
+from a comment (prefill, link once, someone else's comment ignored); limits,
+control characters, double press, escaping; paging and constant queries.

@@ -46,6 +46,8 @@ notifications are deleted after 90 days, unread ones after 180 days.
 | Someone asks for an AI boost | A person of your company asks for a boost | The CEOs (a CEO's request: the Super Admin) |
 | A task waits too long | A task was forwarded twice without an answer, is past its due date, or waited 7 days with one owner | The CEOs |
 | The weekly summary | On your weekly day: last week in numbers. See [The weekly summary](weekly-summary.md). | The CEOs, the Super Admin |
+| Someone mentions me in a discussion | A colleague tells you in a comment (ticked you, or wrote @ and your name). See [Discussions](discussions.md). | You |
+| New comments in discussions I wrote in or was mentioned in | Someone writes in a discussion where you wrote or were told before, or about a statement you added | You |
 <!-- only: super-admin -->
 
 The Super Admin is also told about:

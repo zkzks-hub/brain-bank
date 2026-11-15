@@ -1204,3 +1204,14 @@ select.input { appearance: auto; }
 
 /* Work routing (S8 part 1): a task's page */
 .task-title { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-semibold); line-height: 1.4; overflow-wrap: anywhere; }
+
+/* Discussion (S8 part 3): a comment thread */
+.list.card.discussion { padding: var(--space-2) var(--space-5); }
+.discussion > li { scroll-margin-block-start: var(--space-6); }
+.discussion > li:first-child { padding-block-start: var(--space-3); }
+.discussion > li:last-child { padding-block-end: var(--space-3); }
+.discussion > li:target { box-shadow: -3px 0 0 var(--color-primary); }
+.comment-body { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.comment-author { color: var(--color-text); }
+.choice-grid { display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }
+.discussion-link { display: inline-flex; align-items: center; gap: var(--space-2); }
