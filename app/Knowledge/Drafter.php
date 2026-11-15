@@ -296,11 +296,15 @@ final class Drafter
     public static function facts(int $tenant, int $exportId): array
     {
         $items = CatalogItem::query()->select('site_id')->where('tenant_id', $tenant)->where('catalog_export_id', $exportId);
-        $facts = Fact::query()->where('tenant_id', $tenant)->whereIn('site_id', $items)->whereIn('agreement', ['single', 'agree'])
-            ->whereExists(fn ($q) => $q->from('fact_sources')->whereColumn('fact_sources.fact_id', 'facts.id')
-                ->where('fact_sources.tenant_id', $tenant)->where('fact_sources.agrees', true))
-            ->orderByRaw("kind = 'spec'")->orderByRaw("agreement = 'agree' desc")->orderByDesc('top_rank')->orderBy('id')
-            ->limit(self::MAX_FACTS)->get(['id', 'site_id', 'kind', 'attribute', 'value', 'unit']);
+        // Facts the sources agree on, or a conflict a person settled; never one a person rejected.
+        // A correction is sent as the person's value, without a quote of the sources (which say something else).
+        $facts = Fact::query()->where('tenant_id', $tenant)->whereIn('site_id', $items)->where('status', '!=', 'rejected')
+            ->where(fn ($q) => $q->where('status', 'corrected')->orWhere(fn ($q) => $q
+                ->where(fn ($q) => $q->whereIn('agreement', ['single', 'agree'])->orWhere(fn ($q) => $q->where('agreement', 'conflict')->where('status', 'approved')))
+                ->whereExists(fn ($q) => $q->from('fact_sources')->whereColumn('fact_sources.fact_id', 'facts.id')
+                    ->where('fact_sources.tenant_id', $tenant)->where('fact_sources.agrees', true))))
+            ->orderByRaw("kind = 'spec'")->orderByRaw("status in ('approved', 'corrected') desc")->orderByRaw("agreement = 'agree' desc")->orderByDesc('top_rank')->orderBy('id')
+            ->limit(self::MAX_FACTS)->get(['id', 'site_id', 'kind', 'attribute', 'value', 'unit', 'own_value', 'own_unit', 'status']);
         if ($facts->isEmpty()) {
             return [];
         }
@@ -316,12 +320,14 @@ final class Drafter
         $out = [];
         foreach ($facts as $fact) {
             $quote = $quotes[$links[$fact->id]->statement_id ?? 0] ?? null;
-            if ($quote === null) {
+            if ($fact->status === 'corrected') {
+                $quote = 'Corrected by the company';
+            } elseif ($quote === null) {
                 continue; // no verified quote: never sent
             }
             $item = $codes[$fact->site_id] ?? null;
             $code = $item?->sku ?: '#'.$fact->site_id;
-            $says = $fact->attribute.': '.$fact->shown();
+            $says = $fact->attribute.': '.$fact->current();
             $quote = mb_substr(trim((string) preg_replace('/\s+/u', ' ', $quote)), 0, self::QUOTE_CHARS);
             $out['F'.$fact->id] = [
                 'fact_id' => $fact->id,

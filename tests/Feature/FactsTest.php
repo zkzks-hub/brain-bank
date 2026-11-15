@@ -299,13 +299,13 @@ class FactsTest extends TestCase
         $this->assertTrue($range->changed_at->greaterThan($before['read range']->changed_at));
         $this->assertSame(2, FactSource::query()->where('fact_id', $range->id)->count());
 
-        // The page drops its chip and colour: the draft goes, a reviewed fact stays for a person.
+        // The page drops its chip and colour: the draft goes, a reviewed fact stays for a person, who must look again.
         Fact::query()->whereKey($before['color']->id)->update(['status' => 'approved']);
         Statement::query()->whereIn('attribute', ['Chip', 'Colour'])->delete();
         CrossCheck::product($company->id, 3);
         $this->assertNull(Fact::query()->find($before['chip']->id));
         $kept = Fact::query()->find($before['color']->id);
-        $this->assertSame(['none', 'none', 0, 'approved'], [$kept->agreement, $kept->basis, $kept->sources, $kept->status]);
+        $this->assertSame(['none', 'none', 0, 'changed'], [$kept->agreement, $kept->basis, $kept->sources, $kept->status]);
         $this->assertSame(0, FactSource::query()->whereIn('fact_id', [$before['chip']->id, $before['color']->id])->count());
         $this->assertSame(0, CrossCheck::product($company->id, 3)['written'], 'a kept fact is not written again');
     }

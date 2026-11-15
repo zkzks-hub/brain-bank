@@ -946,6 +946,8 @@ select.input { appearance: auto; }
 /* Facts after the cross-check (platform/facts): one card per fact with its sources. */
 .fact-list { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
 .fact-list > li { min-inline-size: 0; overflow-wrap: anywhere; }
+/* Bulk approval: a tick box big enough to hit with a thumb (WCAG 2.2 target size). */
+.pick { inline-size: 1.5rem; block-size: 1.5rem; margin: 0; flex: none; accent-color: var(--color-primary); }
 
 /*
  * Help (docs/help, App\Help\Manual). Wide screens: the reader's pages in a

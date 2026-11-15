@@ -9,6 +9,7 @@ use App\Http\Controllers\Company\DepartmentController;
 use App\Http\Controllers\Company\PeopleController;
 use App\Http\Controllers\HelpController;
 use App\Http\Controllers\InvitationController;
+use App\Http\Controllers\Knowledge\FactController as DeskFactController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\Platform\AccountController;
 use App\Http\Controllers\Platform\ActivityController as PlatformActivityController;
@@ -136,6 +137,17 @@ Route::middleware('auth')->group(function () {
         Route::post('/{boost}/decline', 'decline')->whereNumber('boost')->name('.decline');
         Route::post('/{boost}/revoke', 'revoke')->whereNumber('boost')->name('.revoke');
     });
+});
+
+// The knowledge desk inside the current company (S6, docs/KNOWLEDGE.md "Knowledge desk"): the
+// Super Admin, CEOs and anyone with a knowledge switch (K1 to K5); everyone else gets "not found".
+Route::middleware('auth')->controller(DeskFactController::class)->prefix('knowledge/facts')->name('knowledge.facts')->group(function () {
+    Route::get('/', 'index');
+    Route::post('/bulk-approve', 'bulk')->name('.bulk');
+    Route::post('/bulk/{batch}/undo', 'undo')->name('.undo');
+    Route::get('/{fact}', 'show')->whereNumber('fact')->name('.show');
+    Route::post('/{fact}/decision', 'decide')->whereNumber('fact')->name('.decide');
+    Route::put('/{fact}/visibility', 'visibility')->whereNumber('fact')->name('.visibility');
 });
 
 // Platform: every account, and the whole activity log. Super Admin only.
