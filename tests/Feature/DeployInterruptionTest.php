@@ -170,10 +170,7 @@ class DeployInterruptionTest extends TestCase
         $this->artisan('brainbank:work')->assertSuccessful();
 
         $this->assertFileDoesNotExist($file, 'the next job waits for a run that starts on the new code');
-        $this->assertSame(1, DB::table('jobs')->count());
-
-        $this->artisan('brainbank:work')->assertSuccessful();
-        $this->assertFileExists($file);
-        @unlink($file);
+        $this->assertSame(1, DB::table('jobs')->count(), 'kept for the next run (its own process, on the new code)');
+        $this->assertSame(0, DB::table('failed_jobs')->count());
     }
 }
