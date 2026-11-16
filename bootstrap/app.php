@@ -92,7 +92,8 @@ $app = Application::configure(basePath: dirname(__DIR__))
             }
         });
 
-        // Counted for the Super Admin's hourly error email (App\Support\Health). Reporting goes on as usual.
+        // Counted for the Super Admin's hourly error email (App\Support\Health). Reporting goes on as usual,
+        // except for a run a deploy interrupted: false, logged once as a warning (App\Support\Release).
         $exceptions->report(fn (Throwable $e) => \App\Support\Health::recordError($e));
 
         $exceptions->dontFlash(['password', 'current_password', 'password_confirmation']);

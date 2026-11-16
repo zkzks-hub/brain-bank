@@ -256,17 +256,27 @@ final class Health
         return ['sent' => $sent, 'failed' => $failed];
     }
 
-    /** Called for every exception the app reports (bootstrap/app.php). Never throws. */
-    public static function recordError(Throwable $e): void
+    /**
+     * Called for every exception the app reports (bootstrap/app.php). Never
+     * throws. False when a deploy caused it (App\Support\Release): it is then
+     * logged as a warning and not counted, and Laravel does not log it again.
+     */
+    public static function recordError(Throwable $e): bool
     {
         try {
-            Cache::add(self::ERROR_COUNT, 0);
-            Cache::increment(self::ERROR_COUNT);
-
             // Route names, never paths: a path can hold an invitation or reset token.
             $route = app()->bound('request') ? request()->route() : null;
             $name = $route?->getName();
             $where = $route ? ($name && ! str_starts_with($name, 'generated::') ? $name : 'unnamed route') : (app()->runningInConsole() ? 'background' : 'web');
+
+            if (Release::interrupted($e)) {
+                Release::record($e, $where);
+
+                return false;
+            }
+
+            Cache::add(self::ERROR_COUNT, 0);
+            Cache::increment(self::ERROR_COUNT);
             $latest = (array) Cache::get(self::ERROR_LATEST, []);
             array_unshift($latest, [
                 'class' => class_basename($e),
@@ -278,6 +288,8 @@ final class Health
         } catch (Throwable) {
             // The cache is the database; when it is down the log has the error.
         }
+
+        return true;
     }
 
     /** Proof of life for an outside cron monitor (config brainbank.ping_url). */

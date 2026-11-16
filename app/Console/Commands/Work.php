@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Support\Deploy;
 use App\Support\Health;
+use App\Support\Release;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Queue;
@@ -22,7 +23,8 @@ use Illuminate\Support\Facades\Queue;
  * Each run also migrates a fresh deploy (App\Support\Deploy) and watches the
  * scheduler (App\Support\Health). While a deploy waits for its migrations
  * the run takes no job, and a deploy that lands during a run ends it after
- * the current job: new code never works a job on old tables.
+ * the current job: new code never works a job on old tables, and a run never
+ * works on with a mix of old and new code (App\Support\Release).
  */
 class Work extends Command
 {
@@ -65,9 +67,11 @@ class Work extends Command
         }
 
         // A deploy that lands during this run: finish the current job, take no other.
+        // New migrations, or new code without them: the next minute starts on the new code.
         $fingerprint = Deploy::fingerprint();
-        $landed = function () use ($fingerprint) {
-            if (Deploy::fingerprint() === $fingerprint) {
+        $release = Release::landedAt();
+        $landed = function () use ($fingerprint, $release) {
+            if (Deploy::fingerprint() === $fingerprint && Release::landedAt() === $release) {
                 return true;
             }
             $this->laravel['queue.worker']->shouldQuit = true;
