@@ -21,6 +21,7 @@ use App\Http\Controllers\Publish\PublishController;
 use App\Http\Controllers\Publish\SiteSyncController;
 use App\Http\Controllers\Knowledge\SourceController as DeskSourceController;
 use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\PilotController;
 use App\Http\Controllers\Platform\AccountController;
 use App\Http\Controllers\Platform\ActivityController as PlatformActivityController;
 use App\Http\Controllers\Platform\AiAccountController;
@@ -364,6 +365,19 @@ Route::middleware('auth')->controller(AdvisorTestController::class)->prefix('adv
     Route::get('/questions/{case}/edit', 'edit')->whereNumber('case')->name('.edit');
     Route::put('/questions/{case}', 'update')->whereNumber('case')->middleware('throttle:60,1')->name('.update');
     Route::delete('/questions/{case}', 'destroy')->whereNumber('case')->middleware('throttle:60,1')->name('.destroy');
+});
+
+// The pilot (S12, system plan section 17, docs/PILOT.md): a trial of the review work on one family with a few
+// people, its readiness and its results against the targets, for the company's CEOs and the Super Admin inside it.
+Route::middleware('auth')->controller(PilotController::class)->prefix('pilot')->name('pilot')->group(function () {
+    Route::get('/', 'index');
+    Route::get('/new', 'create')->name('.create');
+    Route::post('/', 'store')->middleware('throttle:20,1')->name('.store');
+    Route::get('/{pilot}', 'show')->whereNumber('pilot')->name('.show');
+    Route::get('/{pilot}/edit', 'edit')->whereNumber('pilot')->name('.edit');
+    Route::put('/{pilot}', 'update')->whereNumber('pilot')->middleware('throttle:20,1')->name('.update');
+    Route::post('/{pilot}/end', 'end')->whereNumber('pilot')->middleware('throttle:20,1')->name('.end');
+    Route::post('/{pilot}/cancel', 'cancel')->whereNumber('pilot')->middleware('throttle:20,1')->name('.cancel');
 });
 
 // Platform: every account, and the whole activity log. Super Admin only.

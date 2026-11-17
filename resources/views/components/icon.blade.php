@@ -17,6 +17,9 @@
     @case('tasks')
         <path d="M9 3.5h6V6H9z"/><path d="M15 4.75h3v15.75H6V4.75h3"/><path d="m9 13 2 2 4-4.5"/>
         @break
+    @case('flag')
+        <path d="M5.5 21V3.5"/><path d="M5.5 4.5h12l-2.5 4 2.5 4h-12"/>
+        @break
     @case('compass')
         <circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>
         @break

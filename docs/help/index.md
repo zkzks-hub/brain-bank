@@ -55,6 +55,7 @@ The person who installs the connector plugin on a company's WordPress site
 - [Boosts](boosts.md)
 - [Points and badges](points.md): what earns points and badges, every line and person of the company, taking a line back, the point values, the badge thresholds and the ranking switch
 - [Tasks for managers](tasks.md): every task, who has it and for how long, what waited too long, and giving a task with a due date
+- [Running a pilot](pilot.md): one family, one or two people, two weeks: what must be in place, the targets and the live results
 
 ## Reviewing cards, adding knowledge and testing (people who review, add or test)
 
