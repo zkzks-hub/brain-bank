@@ -166,7 +166,10 @@ jobs:
 
           # Without composer.json the hosting has nothing to run Composer on.
           git rm -q --cached composer.json
-          git add -f vendor bootstrap/cache/routes-v7.php
+          # A stamp that differs on every deploy, even a redeploy of the same
+          # commit: the app tells from it when a deploy landed (App\Support\Release).
+          echo "$(git rev-parse HEAD) run $GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT $(date -u +%Y-%m-%dT%H:%M:%SZ)" > bootstrap/cache/release
+          git add -f vendor bootstrap/cache/routes-v7.php bootstrap/cache/release
           tree=$(git write-tree)
           sha=$(git rev-parse HEAD)
           if [ -n "$REDEPLOY" ]; then message="Roll back to ${sha::7}"; else message="Deploy ${sha::7}"; fi

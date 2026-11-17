@@ -46,6 +46,13 @@ within 5 minutes and you get an email.
 You do nothing. Nothing is lost while the "updating" page shows: forms
 already sent are kept, and the site connector simply tries again later.
 
+While the server writes the new files (a few seconds), a background run that
+started in the same minute can find a file missing and stop. That is expected:
+the next minute runs the new code, and a job that stopped is tried again. It
+does not send an error email; `php artisan brainbank:check` shows it as a
+NOTE ("Deploys interrupted ... runs"). Only the same error with no update in
+the two minutes before it is a real problem, and that one is emailed.
+
 ### When an update does not finish
 
 If a database change fails, the site keeps showing "updating" and you get the

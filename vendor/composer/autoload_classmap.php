@@ -260,6 +260,7 @@ return array(
     'App\\Support\\Deploy' => $baseDir . '/app/Support/Deploy.php',
     'App\\Support\\Health' => $baseDir . '/app/Support/Health.php',
     'App\\Support\\PublicHost' => $baseDir . '/app/Support/PublicHost.php',
+    'App\\Support\\Release' => $baseDir . '/app/Support/Release.php',
     'App\\Support\\Retention' => $baseDir . '/app/Support/Retention.php',
     'App\\Support\\Theme' => $baseDir . '/app/Support/Theme.php',
     'App\\Tenancy\\Workspace' => $baseDir . '/app/Tenancy/Workspace.php',

@@ -193,6 +193,16 @@ Nothing to do. When a deploy brings migrations (`App\Support\Deploy`):
    php artisan migrate --force --isolated
    ```
 
+Every deploy, with or without migrations: Hostinger clones the branch
+afresh and writes the whole tree over a few seconds, so a cron run that started
+in that minute can find a code file missing or half written (`include(...):
+Failed to open stream`, a parse error, class not found). For 120 seconds after
+a deploy landed (`.git/HEAD` or `bootstrap/cache/release`, a stamp the Build
+workflow ships) such errors are logged as a warning, not emailed, and
+`brainbank:check` lists the last one (`App\Support\Release`). The worker also
+ends its run after the current job when a deploy lands, so the next minute
+starts on the new code.
+
 To migrate only by hand, set `BRAINBANK_AUTO_MIGRATE=false` in `.env`: the
 site then shows "updating" after such a deploy until you run the command, and
 you get an email saying so.

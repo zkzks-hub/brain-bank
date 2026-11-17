@@ -7,6 +7,7 @@ use App\Models\Membership;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Support\PublicHost;
+use App\Support\Release;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Str;
 
@@ -34,11 +35,14 @@ abstract class TestCase extends BaseTestCase
         parent::setUp();
         // No test looks up a real address: every host is public unless a test says otherwise.
         PublicHost::$resolver = fn (string $host) => ['93.184.216.34'];
+        // No deploy just landed unless a test says so (the checkout's .git/HEAD may be seconds old).
+        Release::$markers = [];
     }
 
     protected function tearDown(): void
     {
         PublicHost::$resolver = null;
+        Release::$markers = null;
         // A "Try" button sets a time limit for its page request (App\Ai\TryGuard). In one test
         // process that limit would count on through every later test and end the run part way.
         set_time_limit(0);

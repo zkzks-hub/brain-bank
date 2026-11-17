@@ -764,6 +764,7 @@ class ComposerStaticInita8557d8f4810c8a122d0fd0ab928feca
         'App\\Support\\Deploy' => __DIR__ . '/../..' . '/app/Support/Deploy.php',
         'App\\Support\\Health' => __DIR__ . '/../..' . '/app/Support/Health.php',
         'App\\Support\\PublicHost' => __DIR__ . '/../..' . '/app/Support/PublicHost.php',
+        'App\\Support\\Release' => __DIR__ . '/../..' . '/app/Support/Release.php',
         'App\\Support\\Retention' => __DIR__ . '/../..' . '/app/Support/Retention.php',
         'App\\Support\\Theme' => __DIR__ . '/../..' . '/app/Support/Theme.php',
         'App\\Tenancy\\Workspace' => __DIR__ . '/../..' . '/app/Tenancy/Workspace.php',

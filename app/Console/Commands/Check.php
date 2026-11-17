@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Auth\SignIn;
 use App\Models\User;
 use App\Support\Deploy;
+use App\Support\Release;
 use App\Support\Health;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
@@ -94,6 +95,12 @@ class Check extends Command
             $detail .= config('brainbank.auto_migrate') ? '; the next cron minute runs them' : '; automatic migration is off: php artisan migrate --force --isolated';
         }
         $this->check('Database matches the code (no migration waiting)', $pending === [], $detail);
+
+        // Expected: a cron run that started while a deploy wrote its files (App\Support\Release).
+        if ($last = Release::lastInterruption()) {
+            $this->line('<comment>NOTE</comment> Deploys interrupted '.$last['count'].' '.($last['count'] === 1 ? 'run' : 'runs').', the last at '.$last['at'].' ('.$last['where'].'): '.$last['error']
+                .'. Expected while a deploy writes its files; nothing to do unless it happens with no deploy.');
+        }
     }
 
     /** Where alert emails go (quality review M2), and the optional outside check. */
