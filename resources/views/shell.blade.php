@@ -62,6 +62,9 @@
         // Points (docs/REWARDS.md): every line of the company for its CEOs and the Super Admin; members open theirs from My profile.
         $user->managesPeopleIn($company)
             ? ['key' => 'points', 'label' => 'Points', 'icon' => 'award', 'url' => route('points'), 'phone' => 'spare'] : null,
+        // The pilot (docs/PILOT.md): a trial on one family and its results, for the company's CEOs and the Super Admin inside it.
+        ! $sample && \App\Pilot\Pilots::canSee($user, $company)
+            ? ['key' => 'pilot', 'label' => 'Pilot', 'icon' => 'flag', 'url' => route('pilot'), 'phone' => 'spare'] : null,
         // On phones Help is in the top bar, so the tab bar keeps its five places.
         ['key' => 'help', 'label' => 'Help', 'icon' => 'book', 'url' => route('help'), 'phone' => false],
     ]));

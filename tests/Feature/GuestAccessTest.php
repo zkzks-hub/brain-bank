@@ -75,6 +75,7 @@ class GuestAccessTest extends TestCase
                 'notifications', 'notifications/email/stop/{user}', 'notifications/email/stop/{user}', 'notifications/read', 'notifications/{notice}/open',
                 'people', 'people/{membership}', 'people/{membership}/department', 'people/{membership}/disable',
                 'people/{membership}/enable', 'people/{membership}/level', 'people/{membership}/permissions',
+                'pilot', 'pilot', 'pilot/new', 'pilot/{pilot}', 'pilot/{pilot}', 'pilot/{pilot}/cancel', 'pilot/{pilot}/edit', 'pilot/{pilot}/end',
                 'platform/accounts', 'platform/accounts/trusted-browsers', 'platform/accounts/{account}', 'platform/accounts/{account}/disable',
                 'platform/accounts/{account}/enable', 'platform/accounts/{account}/reset-two-step',
                 'platform/activity', 'platform/activity/export', 'platform/activity/summary',

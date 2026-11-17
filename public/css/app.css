@@ -1272,3 +1272,10 @@ select.input { appearance: auto; }
 .alert ul { padding-inline-start: var(--space-5); }
 .list.card.test-list { padding: var(--space-4) var(--space-5); }
 .gate-table tbody th[scope="row"] { min-inline-size: 12rem; }
+/* Pilot (S12): the people list keeps long email addresses inside a phone screen. */
+.pilot-people { min-inline-size: 0; }
+.pilot-people .choice { flex-wrap: wrap; }
+.pilot-people .choice .muted { overflow-wrap: anywhere; min-inline-size: 0; }
+.pilot-checks .row { justify-content: flex-start; align-items: flex-start; }
+.pilot-checks .row-main { flex: 1 1 auto; min-inline-size: 0; }
+.gate-table th .row-meta { display: block; margin-block-start: var(--space-1); font-weight: var(--weight-regular); max-inline-size: 26rem; }

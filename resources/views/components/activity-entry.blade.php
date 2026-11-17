@@ -171,6 +171,10 @@
         'advisor.test_stopped' => 'stopped a test run of the website advisor',
         'advisor.test_finished' => 'finished a test run of the website advisor',
         'advisor.test_failed' => 'stopped a test run of the website advisor: it could not go on',
+        'pilot.planned' => 'planned a pilot',
+        'pilot.changed' => 'changed a pilot',
+        'pilot.ended' => 'ended a pilot early',
+        'pilot.cancelled' => 'cancelled a pilot',
     ][$entry->action] ?? $entry->action;
     $labels = ['name' => 'Name', 'slug' => 'Short name', 'plan' => 'Plan', 'starts_on' => 'Starts on', 'ends_on' => 'Ends on',
         'status' => 'Status', 'source' => 'Source', 'contract_ref' => 'Reference', 'notes' => 'Notes',
@@ -203,6 +207,10 @@
         'fast' => 'Decided in under '.\App\Knowledge\Review::FAST_SECONDS.' seconds', 'line' => 'Line', 'rule' => 'For', 'points' => 'Points', 'badge' => 'Badge',
         'general_answers' => 'Answers from outside the knowledge base', 'answers' => 'Answers the question',
         'test runs' => 'Test runs', 'override' => 'Override, because', 'without a passing run' => 'Without a passing run'];
+    if (str_starts_with((string) $entry->action, 'pilot.')) {
+        $labels = ['pilot' => 'Pilot', 'family' => 'Family', 'from' => 'First day', 'to' => 'Last day', 'people' => 'People',
+            'targets' => 'Targets', 'aim' => 'What it wants to learn', 'ended' => 'Ended'] + $labels;
+    }
     if (str_starts_with((string) $entry->action, 'advisor.')) {
         $labels = ['enabled' => 'Answers on the site'] + array_map(fn (array $limit) => $limit[3], \App\Advisor\Settings::LIMITS)
             + ['cap' => 'Limit', 'limit' => 'Limit', 'used' => 'Used', 'test runs' => 'Test runs', 'override' => 'Override, because',
