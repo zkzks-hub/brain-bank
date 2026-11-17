@@ -87,4 +87,35 @@ final class Targets
     {
         return self::DEFAULTS[$key][5] === 'at_least' ? $measured >= $target : $measured <= $target;
     }
+
+    /** What was measured, as the pilot page and the report show it: "12 min", "48 s", "7.5%", or a dash. */
+    public static function measuredText(string $key, ?float $value): string
+    {
+        if ($value === null) {
+            return '–';
+        }
+
+        return match ($key) {
+            'minutes_week' => number_format($value).' min',
+            'seconds_card' => number_format($value).' s',
+            default => rtrim(rtrim(number_format($value, 1), '0'), '.').'%',
+        };
+    }
+
+    /** What a measure was counted from: "Over 42 decisions". */
+    public static function sampleText(string $key, int $n): string
+    {
+        $plural = fn (string $one, string $many) => number_format($n).' '.($n === 1 ? $one : $many);
+
+        return match ($key) {
+            'minutes_week' => $n === 0 ? 'No full week yet' : 'Lowest of any person in '.$plural('full week', 'full weeks'),
+            'seconds_card' => 'Over '.$plural('decision', 'decisions'),
+            'fast_share' => 'Of '.$plural('approval', 'approvals'),
+            'accuracy' => 'Of '.$plural('card', 'cards').' approved, corrected or marked not true',
+            'coverage' => 'Of '.$plural('fact', 'facts'),
+            'conflicts' => $n === 0 ? 'No conflict in this family' : 'Of '.$plural('conflict', 'conflicts'),
+            'test_right' => 'Of '.$plural('rated answer', 'rated answers'),
+            default => '',
+        };
+    }
 }

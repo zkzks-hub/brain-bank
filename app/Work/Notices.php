@@ -14,12 +14,15 @@ use App\Models\Comment;
 use App\Models\Gap;
 use App\Models\Membership;
 use App\Models\Notice;
+use App\Models\Pilot;
 use App\Models\PublishBatch;
 use App\Models\PublishPolicy;
 use App\Models\SiteBatch;
 use App\Models\Task;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Pilot\Decisions;
+use App\Pilot\Feedback;
 use App\Publishing\Batches;
 use App\Publishing\SiteSync;
 use Illuminate\Contracts\Pagination\Paginator;
@@ -83,6 +86,7 @@ final class Notices
         'site_batch' => ['A change batch waits to be applied on the company\'s site', 'website', true],
         'badge' => ['I earn a badge', 'member', true],
         'asked' => ['A question I sent from Ask to the open board is answered', 'member', true],
+        'pilot' => ['Pilots I take part in: when I am put in one, when its feedback opens, and its decision', 'member', true],
     ];
 
     /** Seconds an instant email waits, so events of the same minute travel together. */
@@ -181,7 +185,7 @@ final class Notices
     private static function write(ActivityEntry $entry): void
     {
         $action = (string) $entry->action;
-        if (! preg_match('/^(task|knowledge|ai|access|discussion|publish|sync|rewards)\./', $action)) {
+        if (! preg_match('/^(task|knowledge|ai|access|discussion|publish|sync|rewards|pilot)\./', $action)) {
             return;
         }
         $company = $entry->tenant_id ? Tenant::query()->find($entry->tenant_id) : null;
@@ -292,6 +296,29 @@ final class Notices
                     $badge = (string) (((array) $entry->after)['badge'] ?? 'a badge');
                     self::notify([(int) $entry->subject_id], 'badge', $company, $entry, $key, "You earned a badge: {$badge}",
                         'In '.$company->name, route('points', absolute: false).'#badges');
+                }
+                break;
+
+            case in_array($action, ['pilot.planned', 'pilot.changed'], true):
+                // The people of the pilot (docs/PILOT.md "Telling the people"): once each, when they are put in it.
+                // Everyone in it now is told with the same key, so a person told before is not told again.
+                $pilot = self::pilot($entry, $company);
+                if ($pilot && $pilot->isOpen()) {
+                    self::notify(Feedback::peopleIds($pilot), 'pilot', $company, $entry, 'pilot:'.$pilot->id.':in',
+                        'You are in a pilot: '.($pilot->family?->name ?? 'a family'),
+                        'From '.$pilot->starts_on->format('j M').' to '.$pilot->ends_on->format('j M Y').'. Review its cards as usual; at the end, three short questions.',
+                        route('pilot.feedback', $pilot->id, false));
+                }
+                break;
+
+            case in_array($action, ['pilot.cancelled', 'pilot.decided', 'pilot.decision_changed'], true):
+                $pilot = self::pilot($entry, $company);
+                if ($pilot) {
+                    $title = $action === 'pilot.cancelled'
+                        ? 'A pilot you were in is cancelled: '.($pilot->family?->name ?? 'a family')
+                        : 'The pilot you took part in is decided: '.Decisions::label($pilot->decision);
+                    self::notify(Feedback::peopleIds($pilot), 'pilot', $company, $entry, $key, $title, $pilot->title(),
+                        route('pilot.feedback', $pilot->id, false));
                 }
                 break;
 
@@ -506,6 +533,12 @@ final class Notices
     }
 
     // ------------------------------------------------------------------ inside
+
+    private static function pilot(ActivityEntry $entry, ?Tenant $company): ?Pilot
+    {
+        return $company && $entry->subject_type === 'pilot'
+            ? Pilot::query()->where('tenant_id', $company->id)->with('family:id,name')->find($entry->subject_id) : null;
+    }
 
     /** @return list<int> the company's active CEOs with active accounts */
     public static function ceos(Tenant $company): array

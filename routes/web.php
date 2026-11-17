@@ -378,6 +378,11 @@ Route::middleware('auth')->controller(PilotController::class)->prefix('pilot')->
     Route::put('/{pilot}', 'update')->whereNumber('pilot')->middleware('throttle:20,1')->name('.update');
     Route::post('/{pilot}/end', 'end')->whereNumber('pilot')->middleware('throttle:20,1')->name('.end');
     Route::post('/{pilot}/cancel', 'cancel')->whereNumber('pilot')->middleware('throttle:20,1')->name('.cancel');
+    Route::post('/{pilot}/decision', 'decide')->whereNumber('pilot')->middleware('throttle:20,1')->name('.decide');
+    Route::get('/{pilot}/report', 'report')->whereNumber('pilot')->name('.report');
+    // One of the pilot's people: what the pilot is, and the feedback at its end (docs/PILOT.md "Feedback").
+    Route::get('/{pilot}/feedback', 'feedback')->whereNumber('pilot')->name('.feedback');
+    Route::post('/{pilot}/feedback', 'saveFeedback')->whereNumber('pilot')->middleware('throttle:20,1')->name('.feedback.save');
 });
 
 // Platform: every account, and the whole activity log. Super Admin only.

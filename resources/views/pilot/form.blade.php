@@ -56,7 +56,7 @@
                     <select class="input" id="f-family" name="family" required aria-describedby="f-family-hint{{ $errors->has('family') ? ' f-family-error' : '' }}" @error('family') aria-invalid="true" @enderror>
                         <option value="">Choose a family</option>
                         @foreach ($families as $family)
-                            <option value="{{ $family->id }}" @selected((int) old('family') === $family->id)>{{ $family->name }}{{ $family->current_export_id ? '' : ' (no products sent yet)' }}</option>
+                            <option value="{{ $family->id }}" @selected((int) old('family', $fromFamily) === $family->id)>{{ $family->name }}{{ $family->current_export_id ? '' : ' (no products sent yet)' }}</option>
                         @endforeach
                     </select>
                     <p class="hint" id="f-family-hint">The family whose cards the pilot's people review. The plan recommends one with clear specifications and few products to start.</p>

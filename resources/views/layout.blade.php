@@ -1,6 +1,6 @@
 <!doctype html>
-{{-- Light, dark or system (App\Support\Theme), set on <html> by the server: nothing flashes before paint. --}}
-@php($pageTheme = \App\Support\Theme::forPage())
+{{-- Light, dark or system (App\Support\Theme), set on <html> by the server: nothing flashes before paint. A page meant for paper (a report) passes $forceTheme = "light". --}}
+@php($pageTheme = $forceTheme ?? \App\Support\Theme::forPage())
 <html lang="en" @if ($pageTheme !== 'system') data-theme="{{ $pageTheme }}" @endif>
 <head>
     <meta charset="utf-8">
