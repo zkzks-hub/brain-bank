@@ -36,6 +36,7 @@ final class LogFilter
         'rewards' => ['Points and badges', ['rewards.']],
         'ask' => ['Ask', ['ask.']],
         'advisor' => ['Website advisor', ['advisor.']],
+        'pilot' => ['Pilot', ['pilot.']],
     ];
 
     private function __construct(
