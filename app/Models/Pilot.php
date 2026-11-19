@@ -29,7 +29,7 @@ class Pilot extends Model
     protected function casts(): array
     {
         return ['starts_on' => 'immutable_date', 'ends_on' => 'immutable_date', 'targets' => 'array',
-            'ended_at' => 'immutable_datetime', 'cancelled_at' => 'immutable_datetime'];
+            'ended_at' => 'immutable_datetime', 'cancelled_at' => 'immutable_datetime', 'decided_at' => 'immutable_datetime'];
     }
 
     public function tenant(): BelongsTo
@@ -45,6 +45,11 @@ class Pilot extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function decider(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'decided_by');
     }
 
     public function people(): BelongsToMany

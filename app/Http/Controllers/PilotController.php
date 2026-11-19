@@ -5,12 +5,16 @@ namespace App\Http\Controllers;
 use App\Models\CatalogFamily;
 use App\Models\Pilot;
 use App\Models\Tenant;
+use App\Pilot\Decisions;
+use App\Pilot\Feedback;
 use App\Pilot\Pilots;
 use App\Pilot\Readiness;
 use App\Pilot\Results;
 use App\Pilot\Targets;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Carbon\CarbonImmutable;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -41,7 +45,16 @@ class PilotController extends Controller
             return redirect()->route('pilot.show', $open->id)->with('warning', 'This company already has a planned or running pilot. End or cancel it before planning another.');
         }
 
-        return view('pilot.form', $this->formData($company, null));
+        $data = $this->formData($company, null);
+        // "Plan the next pilot" after an extend decision: the same family, people and targets.
+        $from = $request->integer('from') > 0 ? Pilot::query()->where('tenant_id', $company->id)->find($request->integer('from')) : null;
+        if ($from) {
+            $data['chosen'] = array_values(array_intersect($from->people()->pluck('users.id')->map(fn ($id) => (int) $id)->all(), $data['candidates']->keys()->all()));
+            $data['targets'] = Targets::clean($from->targets);
+            $data['fromFamily'] = (int) $from->catalog_family_id;
+        }
+
+        return view('pilot.form', $data);
     }
 
     public function store(Request $request): RedirectResponse
@@ -62,7 +75,70 @@ class PilotController extends Controller
         return view('pilot.show', [
             'active' => 'pilot', 'company' => $company, 'pilot' => $record, 'results' => $results,
             'readiness' => in_array($results['state'], Pilot::OPEN, true) ? Readiness::for($record, $company) : null,
+            'feedback' => Feedback::summary($record), 'feedbackStatus' => Feedback::status($record),
+            'canPlanNext' => Pilots::open($company) === null,
         ]);
+    }
+
+    /** The report, for paper: the plan, the decision, the results and the feedback. */
+    public function report(Request $request, int $pilot): View|RedirectResponse
+    {
+        $company = $this->desk($request);
+        $record = $this->find($company, $pilot);
+        $record->loadMissing('creator:id,name', 'decider:id,name', 'people:id,name');
+        $results = Results::for($record);
+        if (! in_array($results['state'], ['running', 'ended'], true)) {
+            return redirect()->route('pilot.show', $record->id)->with('warning', 'A report is made once the pilot has started.');
+        }
+
+        return view('pilot.report', [
+            'company' => $company, 'pilot' => $record, 'results' => $results, 'forceTheme' => 'light',
+            'feedback' => Feedback::summary($record), 'feedbackStatus' => Feedback::status($record),
+            'printedAt' => CarbonImmutable::now($record->timezone),
+        ]);
+    }
+
+    /** Go, extend or no-go, with the reason (App\Pilot\Decisions). */
+    public function decide(Request $request, int $pilot): RedirectResponse
+    {
+        $company = $this->desk($request);
+        $record = $this->find($company, $pilot);
+        $data = $request->validate([
+            'decision' => ['required', 'string', Rule::in(array_keys(Decisions::DECISIONS))],
+            'reason' => ['required', 'string', 'min:'.Decisions::REASON_MIN, 'max:'.Decisions::REASON_MAX],
+        ], [
+            'decision.*' => 'Choose go, extend or no-go.',
+            'reason.*' => 'Write the reason in '.Decisions::REASON_MIN.' to '.number_format(Decisions::REASON_MAX).' characters.',
+        ]);
+        $changed = Decisions::decide($record, $company, $request->user(), $data['decision'], $data['reason']);
+
+        return redirect()->route('pilot.show', $record->id)->with('status', $changed ? 'Decision saved. It is in the activity log, and the pilot\'s people are told.' : 'Nothing changed.');
+    }
+
+    /** The pilot as one of its people sees it, with the feedback form at the end. */
+    public function feedback(Request $request, int $pilot): View
+    {
+        [$company, $record] = $this->mine($request, $pilot);
+
+        return view('pilot.feedback', [
+            'active' => 'review', 'company' => $company, 'pilot' => $record, 'state' => $record->state(),
+            'status' => Feedback::status($record), 'opensOn' => Feedback::opensOn($record), 'mine' => Feedback::of($record, $request->user()),
+        ]);
+    }
+
+    public function saveFeedback(Request $request, int $pilot): RedirectResponse
+    {
+        [$company, $record] = $this->mine($request, $pilot);
+        $rules = ['note' => ['nullable', 'string', 'max:'.Feedback::NOTE_MAX]];
+        $messages = ['note.*' => 'Keep the note to '.number_format(Feedback::NOTE_MAX).' characters.'];
+        foreach (Feedback::QUESTIONS as $key => [$question, $answers]) {
+            $rules[$key] = ['required', 'string', Rule::in(array_keys($answers))];
+            $messages[$key.'.*'] = 'Choose one answer.';
+        }
+        $data = $request->validate($rules, $messages);
+        $changed = Feedback::give($record, $company, $request->user(), $data);
+
+        return redirect()->route('pilot.feedback', $record->id)->with('status', $changed ? 'Thank you. Your answers are saved.' : 'Nothing changed.');
     }
 
     public function edit(Request $request, int $pilot): View|RedirectResponse
@@ -108,7 +184,7 @@ class PilotController extends Controller
     private function formData(Tenant $company, ?Pilot $pilot): array
     {
         $chosen = $pilot ? $pilot->people()->pluck('users.id')->map(fn ($id) => (int) $id)->all() : [];
-        $today = \Carbon\CarbonImmutable::now($pilot?->timezone ?? Pilots::timezone())->startOfDay();
+        $today = CarbonImmutable::now($pilot?->timezone ?? Pilots::timezone())->startOfDay();
 
         return [
             'active' => 'pilot', 'company' => $company, 'pilot' => $pilot,
@@ -117,6 +193,7 @@ class PilotController extends Controller
             'targets' => $pilot ? Targets::clean($pilot->targets) : Targets::defaults(),
             'startLocked' => $pilot !== null && $pilot->state() !== 'planned',
             'zone' => $pilot?->timezone ?? Pilots::timezone(),
+            'fromFamily' => null,
         ];
     }
 
@@ -163,6 +240,21 @@ class PilotController extends Controller
         abort_unless($pilot, 404);
 
         return $pilot;
+    }
+
+    /**
+     * A pilot the signed-in person takes part in, in the company they work in now; anyone else gets "not found".
+     *
+     * @return array{0: Tenant, 1: Pilot}
+     */
+    private function mine(Request $request, int $id): array
+    {
+        $company = $this->company();
+        abort_unless($company !== null, 404);
+        $pilot = $this->find($company, $id);
+        abort_unless(Feedback::takesPart($pilot, $request->user()), 404);
+
+        return [$company, $pilot];
     }
 
     private function desk(Request $request): Tenant

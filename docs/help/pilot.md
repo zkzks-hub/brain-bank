@@ -1,10 +1,10 @@
 ---
 title: Running a pilot
-summary: Try the review work on one family with one or two people for about two weeks, check that everything is in place before the first day, and follow the results against the targets that decide whether the next families follow.
+summary: Try the review work on one family with one or two people for about two weeks, check that everything is in place before the first day, follow the results against the targets, read what its people said, decide go, extend or no-go, and print the report.
 audience: [ceo, super-admin]
 section: company
 order: 60
-screens: [pilot, pilot.create, pilot.store, pilot.show, pilot.edit, pilot.update, pilot.end, pilot.cancel]
+screens: [pilot, pilot.create, pilot.store, pilot.show, pilot.edit, pilot.update, pilot.end, pilot.cancel, pilot.decide, pilot.report]
 ---
 
 # Running a pilot
@@ -33,6 +33,11 @@ Press **Plan a pilot** and choose:
 - **What the company wants to learn**: a short note, optional.
 
 A company has one pilot at a time. Days are the company's calendar days.
+
+The people you choose are told on the bell (and by email, as each of them
+chose) that they are in a pilot, with its family and days. People you add
+later are told when you add them. What they see is in
+[Taking part in a pilot](taking-part-in-a-pilot.md).
 
 ## Before the first day
 
@@ -87,3 +92,39 @@ While the pilot runs, the page counts live:
 - **End the pilot now**: a running pilot stops counting at that moment.
 - **Cancel the pilot**: only before its first day. It stays in the list as
   cancelled.
+
+## What its people said
+
+In the pilot's last 3 days, its people are told on the bell to answer three
+short questions: whether they finished a review session on a phone without
+anyone's help (the plan's test of the review app), how the work was, and
+whether it is worth doing for the next families, with an optional note. The
+pilot page shows how many gave each answer and each person's answers with
+their name, and who has not answered yet. They can change their answers until
+the decision is taken.
+
+## The decision
+
+Once the pilot has ended, the pilot page asks for the decision, for a CEO of
+the company or the Super Admin:
+
+- **Go**: the next families follow, the same way.
+- **Extend**: not decided yet; run another pilot first, longer or with other
+  people. The page then offers **Plan the next pilot** with the same family,
+  people and targets.
+- **No-go**: stop here; the next families do not go through the review work
+  as it is.
+
+Write why, in 10 to 1,000 characters, with the numbers that decided it. The
+decision goes into the activity log under **Pilot** with the reason and how
+many people answered, and the pilot's people are told. Deciding closes the
+feedback, so the page says who has not answered yet. **Change the decision**
+takes a new decision with a new reason; the log keeps both.
+
+## The report
+
+**Final report** (or **Report so far** while the pilot runs) opens the
+report on a page made for paper: the decision and its reason, the plan, the
+targets, each person's work, the family and what its people said. It is
+always light, also when you chose dark. Use the browser's **Print** (Ctrl+P,
+or Cmd+P on a Mac) to print it or save it as a PDF.

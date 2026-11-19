@@ -36,8 +36,42 @@ Admin inside the company (`App\Pilot\Pilots::canSee`); everyone else gets 404.
 - The family part (facts checked, conflicts settled, cards waiting, AI cost of
   extractions and drafts) is where the family stands now, whoever did the work.
 
-## Part 2 (next)
+## Part 2: feedback, decision, report, telling the people
 
-Short feedback from the pilot's people at the end (did a session on a phone go
-without help, plan S7 acceptance), the go / no-go / extend decision with its
-reason by a CEO or the Super Admin, logged, and a printable final report.
+| Piece | Where |
+|---|---|
+| Columns `pilots.decision`, `decision_reason`, `decided_by`, `decided_at`; table `pilot_feedback` (core) | `database/migrations/2026_11_17_000200_add_pilot_feedback_and_decision.php` |
+| Feedback | `App\Pilot\Feedback` (questions, window, who, save, summary, `askDue`), model `App\Models\PilotFeedback` |
+| Decision | `App\Pilot\Decisions` (go, extend, no_go; reason 10 to 1,000 characters) |
+| Screens | `pilot.feedback` / `pilot.feedback.save` (the pilot's people), `pilot.decide`, `pilot.report` (CEOs, Super Admin) |
+| Bell | notice kind `pilot` (`App\Work\Notices`): put in a pilot, feedback opens, cancelled, decided |
+| Schedule | `pilot-feedback`, hourly (`routes/console.php`) |
+| Log | `pilot.feedback_given`, `pilot.feedback_changed` (no answers in the log), `pilot.decided`, `pilot.decision_changed` (before and after) |
+| Help | `docs/help/pilot.md`, `docs/help/taking-part-in-a-pilot.md` |
+
+### Rules
+
+- **Feedback** opens on `Feedback::opensOn` (the last `OPEN_DAYS` = 3 days,
+  never before the first day) and stays open after the pilot ended until the
+  decision. Only the pilot's people with an active membership give it (404
+  for anyone else, the CEO and the Super Admin included: they read it on the
+  pilot page). One row per person; saving is locked on the pilot row, so a
+  decision taken at the same moment closes it cleanly. Three questions
+  (`Feedback::QUESTIONS`), the first being the plan's S7 acceptance (a review
+  session on a phone without help), and an optional note.
+- **Asking**: hourly, `Feedback::askDue` tells each person of an open,
+  undecided pilot whose last day is at most `ASK_DAYS` (30) ago and who has
+  not answered, once (`pilot:{id}:feedback`).
+- **Telling the people**: `pilot.planned` and `pilot.changed` tell everyone
+  in the pilot with one key per pilot (`pilot:{id}:in`), so a person is told
+  once, when put in it; `pilot.cancelled`, `pilot.decided` and
+  `pilot.decision_changed` tell them too. Never the person who acted; the
+  kind can be switched off on My profile.
+- **Decision**: only once the pilot has ended (not cancelled), by a CEO or
+  the Super Admin inside the company. A change is a new decision with its
+  reason; the log entry keeps the one it replaced. Extend offers
+  `pilot.create?from={id}` (same family, people still eligible, targets).
+- **Report**: running or ended pilots; a page of its own (`layout` with the
+  `body` section), always light (`$forceTheme`), with print rules in
+  `app.css` (`@media print`). Pages load no scripts, so printing is the
+  browser's own Print.
