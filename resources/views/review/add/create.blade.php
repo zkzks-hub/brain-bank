@@ -2,7 +2,9 @@
     Add (B5), phone first: what a person knows about a family, in their own words. AI splits it into
     statements in the background; the person checks them before anything goes for review.
     Optional: one product of the family, one family question (sets the topic). Opened from a question a
-    colleague sent from Ask ($asked), the text answers that question instead.
+    colleague sent from Ask ($asked), the text answers that question instead. Started from a comment in
+    a discussion ($comment) or from a message in Messages ($fromMessage), the text starts as that.
+    ($fromMessage and never $message: inside @error, $message is the error, and it is gone after it.)
 --}}
 @extends('shell')
 
@@ -23,6 +25,10 @@
     @if ($comment)
         <input type="hidden" name="comment" value="{{ $comment->id }}">
         <p class="alert alert-info"><x-icon name="chat" /><span>This starts from your comment in a discussion. Change it as you like: once you send it, the discussion shows that it was added to the knowledge.</span></p>
+    @endif
+    @if ($fromMessage)
+        <input type="hidden" name="message" value="{{ $fromMessage->id }}">
+        <p class="alert alert-info"><x-icon name="messages" /><span>This starts from your message in Messages. Change it as you like: once you send it, the message shows that it was added to the knowledge.</span></p>
     @endif
     @if ($asked)
         <input type="hidden" name="asked" value="{{ $asked->id }}">
@@ -57,7 +63,7 @@
 
     <div class="field">
         <label class="label" for="f-text">What you know</label>
-        <textarea class="input" id="f-text" name="text" rows="9" maxlength="{{ \App\Knowledge\Adding::TEXT_MAX }}" aria-describedby="f-text-hint{{ $errors->has('text') ? ' f-text-error' : '' }}" @error('text') aria-invalid="true" @enderror>{{ old('text', $comment?->body) }}</textarea>
+        <textarea class="input" id="f-text" name="text" rows="9" maxlength="{{ \App\Knowledge\Adding::TEXT_MAX }}" aria-describedby="f-text-hint{{ $errors->has('text') ? ' f-text-error' : '' }}" @error('text') aria-invalid="true" @enderror>{{ old('text', $comment?->body ?? $fromMessage?->body) }}</textarea>
         <p class="hint" id="f-text-hint">Facts, tips and limits from your own work: where the products work, where they do not, what customers ask. Up to {{ number_format(\App\Knowledge\Adding::TEXT_MAX) }} characters. Leave out prices, a customer's settings and system designs: they are not collected.</p>
         @error('text')
             <p class="field-error" id="f-text-error"><x-icon name="alert-circle" />{{ $message }}</p>

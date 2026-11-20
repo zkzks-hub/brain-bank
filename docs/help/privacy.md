@@ -55,6 +55,11 @@ Your conversations in [Ask](ask.md) are the exception: only you see them, not
 the CEO and not the Super Admin, and they are not copied into the log. A
 question you send from Ask to the open board is shown there with your name.
 
+Private messages in [Messages](messages.md) are the same: only the two people
+of a conversation read it. What you write in the company's room is read by
+everyone in the room. The log never holds the text of a message. Messages are
+deleted after the days your company chose (365 unless a CEO changed it).
+
 Nobody at Brain Bank sells your data or shares it for advertising.
 
 ## AI features

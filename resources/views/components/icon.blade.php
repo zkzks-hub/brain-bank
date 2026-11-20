@@ -26,6 +26,9 @@
     @case('chat')
         <path d="M4.5 5h15v10.5H10L5.5 19.5v-4h-1z"/><path d="M8.5 9h7M8.5 12h4.5"/>
         @break
+    @case('messages')
+        <path d="M3.5 4.5h11.5v8H8l-3 2.75V12.5H3.5z"/><path d="M18 9h2.5v8H19v2.75l-3-2.75H10.5v-1.5"/>
+        @break
     @case('alert-triangle')
         <path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.4v.01"/>
         @break

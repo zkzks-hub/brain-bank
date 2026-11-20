@@ -12,6 +12,7 @@ use App\Http\Controllers\Company\DepartmentController;
 use App\Http\Controllers\Company\PeopleController;
 use App\Http\Controllers\HelpController;
 use App\Http\Controllers\InvitationController;
+use App\Http\Controllers\MessagesController;
 use App\Http\Controllers\Knowledge\FactController as DeskFactController;
 use App\Http\Controllers\Knowledge\FamilyController as DeskFamilyController;
 use App\Http\Controllers\Knowledge\GapController;
@@ -383,6 +384,26 @@ Route::middleware('auth')->controller(PilotController::class)->prefix('pilot')->
     // One of the pilot's people: what the pilot is, and the feedback at its end (docs/PILOT.md "Feedback").
     Route::get('/{pilot}/feedback', 'feedback')->whereNumber('pilot')->name('.feedback');
     Route::post('/{pilot}/feedback', 'saveFeedback')->whereNumber('pilot')->middleware('throttle:20,1')->name('.feedback.save');
+});
+
+// Messages (S13, system plan 14.3 and B12, docs/MESSAGES.md): the company's room (CEOs, C2, the Super Admin inside the
+// company) and one-to-one private messages (CEOs and C3, the two people only). Off until a CEO or the Super Admin
+// switches it on. /news is what an open screen asks for every few seconds. It has no limiter (on the database cache
+// one adds ten statements to the twelve of a check, three of them writes), and its session is read and never written
+// (App\Http\Middleware\StartSession::READ_ONLY_ROUTES, by this route's name).
+// /add: the author of a message chooses the family it is about, and goes on to the review app's Add form with it.
+Route::middleware('auth')->controller(MessagesController::class)->prefix('messages')->name('messages')->group(function () {
+    // Numbers of at most 18 digits: a longer one is not an id, and is "not found" before it reaches the screen.
+    $id = '[0-9]{1,18}';
+    Route::get('/', 'index');
+    Route::post('/setting', 'setting')->middleware('throttle:20,1')->name('.setting');
+    Route::get('/room', 'room')->name('.room');
+    Route::post('/direct', 'start')->middleware('throttle:20,1')->name('.start');
+    Route::get('/{conversation}', 'show')->where('conversation', $id)->name('.show');
+    Route::post('/{conversation}', 'store')->where('conversation', $id)->middleware('throttle:messages-send')->name('.store');
+    Route::get('/{conversation}/news', 'news')->where('conversation', $id)->name('.news');
+    Route::post('/{conversation}/remove/{message}', 'remove')->where(['conversation' => $id, 'message' => $id])->middleware('throttle:messages-send')->name('.remove');
+    Route::get('/{conversation}/add/{message}', 'add')->where(['conversation' => $id, 'message' => $id])->name('.add');
 });
 
 // Platform: every account, and the whole activity log. Super Admin only.

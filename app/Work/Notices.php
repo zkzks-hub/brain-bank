@@ -2,6 +2,7 @@
 
 namespace App\Work;
 
+use App\Chat\Messages;
 use App\Jobs\SendNotices;
 use App\Knowledge\WeeklyEmails;
 use App\Mail\NoticesMail;
@@ -65,7 +66,8 @@ final class Notices
     /**
      * The kinds of notification: [what the person switches, who gets it, emailed].
      * who: member (anyone in a company), any (anyone in a company, and the Super Admin), ceo (CEOs; the Super Admin for some), super (the Super Admin),
-     * signer (people with K5), publisher (people with K4 or K5, and the Super Admin).
+     * signer (people with K5), publisher (people with K4 or K5, and the Super Admin),
+     * room and direct (people in a room, or with private messages, in a company that uses Messages; docs/MESSAGES.md).
      * Not emailed: kinds that already have their own alert email.
      */
     public const TYPES = [
@@ -87,6 +89,8 @@ final class Notices
         'badge' => ['I earn a badge', 'member', true],
         'asked' => ['A question I sent from Ask to the open board is answered', 'member', true],
         'pilot' => ['Pilots I take part in: when I am put in one, when its feedback opens, and its decision', 'member', true],
+        'chat_mention' => ['Someone mentions me in the room', 'room', true],
+        'chat_direct' => ['A private message, when I had read all the earlier ones', 'direct', true],
     ];
 
     /** Seconds an instant email waits, so events of the same minute travel together. */
@@ -129,16 +133,19 @@ final class Notices
         $ceo = $user->memberships()->where('status', 'active')->where('level', 'ceo')->exists();
         $member = $user->memberships()->where('status', 'active')->exists();
 
-        $mine = $user->memberships()->where('status', 'active')->get(['level', 'permissions', 'status']);
+        $mine = $user->memberships()->where('status', 'active')->get(['tenant_id', 'level', 'permissions', 'status']);
         $signer = $mine->contains(fn ($m) => $m->allows('K5'));
         $publisher = $user->is_super_admin || $mine->contains(fn ($m) => $m->allows('K4') || $m->allows('K5'));
         $website = $mine->contains(fn ($m) => $m->allows('W2'));
+        $chat = $mine->filter(fn ($m) => Messages::on((int) $m->tenant_id));
 
         return array_filter(self::TYPES, fn (array $type) => match ($type[1]) {
             'member' => $member,
             'signer' => $signer,
             'publisher' => $publisher,
             'website' => $website,
+            'room' => $chat->contains(fn ($m) => Messages::inRoom($m)),
+            'direct' => $chat->contains(fn ($m) => Messages::hasDirect($m)),
             'any' => $member || $user->is_super_admin,
             'ceo' => $ceo || $user->is_super_admin,
             'super' => $user->is_super_admin,

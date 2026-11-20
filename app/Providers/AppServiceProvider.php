@@ -53,5 +53,9 @@ class AppServiceProvider extends ServiceProvider
         // the visitor, the conversation and the company's day have their own limits (App\Advisor\Advisor).
         RateLimiter::for('advisor', fn (Request $request) => Limit::perMinute(600)->by('advisor|'.$request->ip())
             ->response(fn (Request $request, array $headers) => response()->json(['error' => 'rate_limited'], 429, $headers)));
+        // Messages (docs/MESSAGES.md): sending and removing have their own count per person. The check an open screen
+        // makes every few seconds has no limiter: on the database cache one costs ten statements a request, three of
+        // them writes, next to the twelve reads of the check itself.
+        RateLimiter::for('messages-send', fn (Request $request) => Limit::perMinute(30)->by('messages-send|'.($request->user()?->id ?: $request->ip())));
     }
 }

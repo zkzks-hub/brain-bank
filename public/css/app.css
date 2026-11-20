@@ -1245,6 +1245,34 @@ select.input { appearance: auto; }
 .asked-question { overflow-wrap: anywhere; }
 .list.card.ask-list { padding: var(--space-4) var(--space-5); }
 
+/* Messages (S13, docs/MESSAGES.md): the room and private conversations. Own messages carry a quiet mark on their side. */
+.messages > li { min-inline-size: 0; }
+.message-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-3); min-block-size: 2rem; }
+.message-head .row-meta { margin: 0; }
+.message-actions { gap: var(--space-1) var(--space-2); }
+.message-own { box-shadow: inset 3px 0 0 var(--color-border-control); margin-inline-start: calc(-1 * var(--space-3)); padding-inline-start: var(--space-3); }
+.discussion > li.message-own:target { box-shadow: inset 3px 0 0 var(--color-primary); }
+.messages-status { margin: 0; }
+.messages[hidden], .empty[hidden] { display: none; }
+/* The form of a conversation: the page's script brings it to the end of the screen, above the tab bar on phones. */
+.messages-write { scroll-margin-block-end: calc(var(--bar-height) + var(--space-5) + env(safe-area-inset-bottom, 0px)); }
+/* The unread count next to Messages: in the side rail and the account menu, on the tab bar's icon, and on the account picture on phones. */
+.nav-count, .tab-count, .menu-count {
+    min-inline-size: 1.25rem; padding-inline: 0.3rem; border-radius: var(--radius-pill);
+    font-size: var(--text-xs); font-weight: var(--weight-semibold); line-height: 1.25rem; text-align: center;
+}
+.nav-count { margin-inline-start: auto; color: var(--color-panel); background: var(--color-on-panel); }
+.menu-item .nav-count, .tab-count, .menu-count { color: var(--color-on-primary); background: var(--color-primary); }
+.tab-icon { position: relative; }
+.tab-count { position: absolute; inset-block-start: -0.25rem; inset-inline-end: 0.25rem; box-shadow: 0 0 0 2px var(--color-surface); }
+.account-menu > .menu-trigger { position: relative; }
+.menu-count { position: absolute; inset-block-start: 0; inset-inline-start: 1.75rem; box-shadow: 0 0 0 2px var(--color-surface); }
+.nav-count[hidden], .tab-count[hidden], .menu-count[hidden] { display: none; }
+@media (min-width: 60rem) {
+    .messages-write { scroll-margin-block-end: var(--space-5); }
+    .menu-count { display: none; } /* the side rail shows it */
+}
+
 /* Website advisor (docs/ADVISOR.md) */
 .field-grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
 .advisor-row { flex-wrap: wrap; align-items: flex-start; }
