@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'brain-bank/app',
-        'pretty_version' => 'dev-39776b9279f581947517ebd9a160655af0be8a90',
-        'version' => 'dev-39776b9279f581947517ebd9a160655af0be8a90',
-        'reference' => '39776b9279f581947517ebd9a160655af0be8a90',
+        'pretty_version' => 'dev-e747765127942dfd9253ebe50c669ec926c60d54',
+        'version' => 'dev-e747765127942dfd9253ebe50c669ec926c60d54',
+        'reference' => 'e747765127942dfd9253ebe50c669ec926c60d54',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -20,9 +20,9 @@
             'dev_requirement' => false,
         ),
         'brain-bank/app' => array(
-            'pretty_version' => 'dev-39776b9279f581947517ebd9a160655af0be8a90',
-            'version' => 'dev-39776b9279f581947517ebd9a160655af0be8a90',
-            'reference' => '39776b9279f581947517ebd9a160655af0be8a90',
+            'pretty_version' => 'dev-e747765127942dfd9253ebe50c669ec926c60d54',
+            'version' => 'dev-e747765127942dfd9253ebe50c669ec926c60d54',
+            'reference' => 'e747765127942dfd9253ebe50c669ec926c60d54',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

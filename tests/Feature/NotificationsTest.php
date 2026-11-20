@@ -320,9 +320,10 @@ class NotificationsTest extends TestCase
     {
         $company = $this->company();
         $eli = $this->engineer($company, 'Eli Engineer');
-        $notice = Notice::query()->create(['user_id' => $eli->id, 'tenant_id' => $company->id, 'type' => 'task_mine', 'key' => 'k1',
-            'title' => 'One', 'link' => '/board', 'mail' => 'waiting', 'created_at' => now()]);
+        // The clock first: a notice written at the real date would outlive the clean-up below once that date is past Monday.
         $this->at(self::MONDAY_8_TORONTO);
+        $notice = Notice::query()->create(['user_id' => $eli->id, 'tenant_id' => $company->id, 'type' => 'task_mine', 'key' => 'k1',
+            'title' => 'One', 'link' => '/board', 'mail' => 'waiting', 'created_at' => now()->subMinute()]);
         $row = NoticeDigest::query()->create(['user_id' => $eli->id, 'period' => '2026-11-16', 'status' => 'queued']);
 
         Mail::shouldReceive('to')->andThrow(new \RuntimeException('SMTP down'));
@@ -434,7 +435,7 @@ class NotificationsTest extends TestCase
             ->assertSee('Daily digest')->assertSee('A task is given or forwarded to me')->assertDontSee('Sign-in lockouts')->assertDontSee('Someone asks for an AI boost');
         $this->put(route('profile.notifications'), ['notify_email' => 'sometimes'])->assertSessionHasErrors('notify_email');
         $this->put(route('profile.notifications'), ['notify_email' => 'weekly', 'notify' => ['task_mine', 'lockout']])->assertSessionHasErrors('notify.1');
-        $this->put(route('profile.notifications'), ['notify_email' => 'weekly', 'notify' => ['task_mine', 'task_news', 'boost_answer', 'mention', 'discussion', 'badge', 'asked']])
+        $this->put(route('profile.notifications'), ['notify_email' => 'weekly', 'notify' => ['task_mine', 'task_news', 'boost_answer', 'mention', 'discussion', 'badge', 'asked', 'pilot']])
             ->assertRedirect(route('profile').'#notifications');
         $ena->refresh();
         $this->assertSame(['weekly', ['contribution']], [$ena->notify_email, $ena->notify_off]);

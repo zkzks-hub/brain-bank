@@ -175,6 +175,10 @@
         'pilot.changed' => 'changed a pilot',
         'pilot.ended' => 'ended a pilot early',
         'pilot.cancelled' => 'cancelled a pilot',
+        'pilot.decided' => 'decided on a pilot',
+        'pilot.decision_changed' => 'changed the decision on a pilot',
+        'pilot.feedback_given' => 'gave feedback on a pilot',
+        'pilot.feedback_changed' => 'changed their feedback on a pilot',
     ][$entry->action] ?? $entry->action;
     $labels = ['name' => 'Name', 'slug' => 'Short name', 'plan' => 'Plan', 'starts_on' => 'Starts on', 'ends_on' => 'Ends on',
         'status' => 'Status', 'source' => 'Source', 'contract_ref' => 'Reference', 'notes' => 'Notes',
@@ -209,7 +213,8 @@
         'test runs' => 'Test runs', 'override' => 'Override, because', 'without a passing run' => 'Without a passing run'];
     if (str_starts_with((string) $entry->action, 'pilot.')) {
         $labels = ['pilot' => 'Pilot', 'family' => 'Family', 'from' => 'First day', 'to' => 'Last day', 'people' => 'People',
-            'targets' => 'Targets', 'aim' => 'What it wants to learn', 'ended' => 'Ended'] + $labels;
+            'targets' => 'Targets', 'aim' => 'What it wants to learn', 'ended' => 'Ended', 'decision' => 'Decision', 'reason' => 'Why',
+            'feedback' => 'Feedback'] + $labels;
     }
     if (str_starts_with((string) $entry->action, 'advisor.')) {
         $labels = ['enabled' => 'Answers on the site'] + array_map(fn (array $limit) => $limit[3], \App\Advisor\Settings::LIMITS)

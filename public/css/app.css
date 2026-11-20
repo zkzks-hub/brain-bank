@@ -1279,3 +1279,40 @@ select.input { appearance: auto; }
 .pilot-checks .row { justify-content: flex-start; align-items: flex-start; }
 .pilot-checks .row-main { flex: 1 1 auto; min-inline-size: 0; }
 .gate-table th .row-meta { display: block; margin-block-start: var(--space-1); font-weight: var(--weight-regular); max-inline-size: 26rem; }
+
+/* Pilot, part 2: the feedback, the decision and the report (docs/PILOT.md) */
+.pilot-decision { border-inline-start: 4px solid var(--color-accent); }
+.pilot-counts { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; padding: 0; list-style: none; }
+.pilot-answer .row-main { flex: 1 1 auto; min-inline-size: 0; }
+.report-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4);
+    max-inline-size: 60rem; margin-inline: auto; padding: var(--space-4) var(--space-4) 0; }
+.report-bar .hint { margin: 0; }
+.report { max-inline-size: 60rem; margin-inline: auto; padding: var(--space-5) var(--space-4) var(--space-6); }
+.report-head { padding-block-end: var(--space-4); border-block-end: var(--border-width) solid var(--color-border); }
+.report-head h1 { margin: 0; overflow-wrap: anywhere; }
+.report-section { min-inline-size: 0; }
+.report-section h2 { margin: 0; }
+.report-facts { display: grid; gap: var(--space-2); margin: 0; }
+.report-facts > div { display: grid; grid-template-columns: minmax(8rem, 14rem) 1fr; gap: var(--space-3); padding-block: var(--space-1);
+    border-block-end: var(--border-width) solid var(--color-border); }
+.report-facts dt { font-weight: var(--weight-semibold); }
+.report-facts dd { margin: 0; overflow-wrap: anywhere; }
+.report-foot { padding-block-start: var(--space-4); border-block-start: var(--border-width) solid var(--color-border); }
+@media (max-width: 30rem) {
+    .report-facts > div { grid-template-columns: 1fr; gap: 0; }
+}
+
+@media print {
+    @page { margin: 14mm; }
+    :root { --color-bg: #FFFFFF; --color-surface: #FFFFFF; --color-surface-sunken: #FFFFFF; }
+    body { background: #FFFFFF; font-size: 10.5pt; }
+    .no-print, .skip-link { display: none !important; }
+    .report { max-inline-size: none; padding: 0; }
+    .table-wrap { overflow: visible; border: 0; }
+    .table { font-size: 9pt; }
+    .table th, .table td { padding-block: 0.2rem; }
+    .report-facts > div, .table tr, .pilot-answer, .added-text { break-inside: avoid; }
+    .report-section h2 { break-after: avoid; }
+    .chip { border: 1px solid currentColor; }
+    a { color: inherit; text-decoration: none; }
+}

@@ -34,6 +34,14 @@ Schedule::call(fn () => \App\Support\Cleanup::run())
     ->when($ready)
     ->withoutOverlapping(10);
 
+// A pilot's feedback has opened (its last days, or it ended): its people who have
+// not answered are told once (docs/PILOT.md "Feedback"). A few small queries.
+Schedule::call(fn () => \App\Pilot\Feedback::askDue())
+    ->hourly()
+    ->name('pilot-feedback')
+    ->when($ready)
+    ->withoutOverlapping(10);
+
 // Site connector clean-up (docs/CONNECTOR.md): request ids older than the
 // signature window are forgotten, and exports with no chunk for a day fail.
 Schedule::call(fn () => \App\Connector\Housekeeping::run())

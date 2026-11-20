@@ -55,7 +55,7 @@ The person who installs the connector plugin on a company's WordPress site
 - [Boosts](boosts.md)
 - [Points and badges](points.md): what earns points and badges, every line and person of the company, taking a line back, the point values, the badge thresholds and the ranking switch
 - [Tasks for managers](tasks.md): every task, who has it and for how long, what waited too long, and giving a task with a due date
-- [Running a pilot](pilot.md): one family, one or two people, two weeks: what must be in place, the targets and the live results
+- [Running a pilot](pilot.md): one family, one or two people, two weeks: what must be in place, the targets, the live results, what its people said, the decision and the printable report
 
 ## Reviewing cards, adding knowledge and testing (people who review, add or test)
 
@@ -66,6 +66,7 @@ The person who installs the connector plugin on a company's WordPress site
 - [Family summaries](family-summary.md): what is known about each family, its questions, what waits and the gaps
 - [Adding what you know](adding-knowledge.md): write it in your own words, check the statements, send them to a colleague
 - [Testing the advisor](testing-the-advisor.md): ask a real customer question, see the answer with its sources, and rate it
+- [Taking part in a pilot](taking-part-in-a-pilot.md): what a pilot asks of you, what your CEO sees, the three short questions at its end, and the decision
 - [Ask](ask.md): ask about the products, get an answer from checked knowledge with its sources, and send a question it cannot answer to the open board
 
 ## Knowledge desk (people with a knowledge switch, CEO and Super Admin)
