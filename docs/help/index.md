@@ -68,6 +68,7 @@ The person who installs the connector plugin on a company's WordPress site
 - [Testing the advisor](testing-the-advisor.md): ask a real customer question, see the answer with its sources, and rate it
 - [Taking part in a pilot](taking-part-in-a-pilot.md): what a pilot asks of you, what your CEO sees, the three short questions at its end, and the decision
 - [Ask](ask.md): ask about the products, get an answer from checked knowledge with its sources, and send a question it cannot answer to the open board
+- [Messages](messages.md): one room for the company and private messages between two colleagues, what is unread, mentions, and who reads what
 
 ## Knowledge desk (people with a knowledge switch, CEO and Super Admin)
 

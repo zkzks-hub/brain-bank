@@ -75,8 +75,8 @@ Which review cards reach this person.
 | Code | Permission |
 |---|---|
 | C1 | Use the AI chat: [Ask](ask.md) |
-| C2 | Public room |
-| C3 | Private messages |
+| C2 | Public room: the company's room in [Messages](messages.md), once a CEO switched Messages on |
+| C3 | Private messages with colleagues who have them too, in [Messages](messages.md) |
 | C4 | Assign tasks to other people |
 
 C4 gives review cards to one person on the [review queue](knowledge-queue.md), and opens [Tasks](tasks.md) to give any task to a person or a department with a due date.

@@ -50,6 +50,8 @@ notifications are deleted after 90 days, unread ones after 180 days.
 | New comments in discussions I wrote in or was mentioned in | Someone writes in a discussion where you wrote or were told before, or about a statement you added | You |
 | A policy table or publish batch waits for my signature | A new version of the policy table, or a publish batch, waits to be signed. See [Publishing](publishing.md). | People with K5 |
 | Publish batches I prepared, signed or rolled back | A batch you worked on is published, rolled back, or could not be | People with K4 or K5 (and the Super Admin when one fails) |
+| Someone mentions me in the room | A colleague writes @ and your name in the room. See [Messages](messages.md). | You |
+| A private message, when I had read all the earlier ones | A colleague writes to you and you had nothing unread in that conversation; further messages do not ring until you read them | You |
 | Pilots I take part in | You are put in a pilot, its feedback opens (three short questions), it is cancelled, or its decision is taken. See [Taking part in a pilot](taking-part-in-a-pilot.md). | The pilot's people |
 <!-- only: super-admin -->
 

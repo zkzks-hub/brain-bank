@@ -18,7 +18,7 @@ Direction **Vault**, chosen on 14 Nov 2026: deep green for actions, brass for wh
 
 ## Rules
 
-- **No inline styles and no scripts.** The Content-Security-Policy allows stylesheets and fonts from this site only, so `style="…"` is blocked. Dynamic widths (bars, charts) are drawn in SVG with attributes, as in `.meter`.
+- **No inline styles and no scripts.** The Content-Security-Policy allows stylesheets and fonts from this site only, so `style="…"` is blocked. The one exception is a conversation in Messages (`docs/MESSAGES.md`): those two pages load `public/js/messages.js` from this site to show new messages without a reload, and work without it. Dynamic widths (bars, charts) are drawn in SVG with attributes, as in `.meter`.
 - **Themes.** Light by default, dark when the device asks for it. `data-theme="light"` or `data-theme="dark"` on `<html>` forces one. Each person picks Light, Dark or System (`components/theme-switch`, `App\Support\Theme`): kept on the account, and in the `bb_theme` cookie for the sign-in screens. The server writes `data-theme` into the page, so there is no script and no flash. Components use tokens, so they need no dark rules of their own.
 - **Contrast.** Text 4.5:1 or more, input borders and focus rings 3:1 or more, in both themes. Brass `#C9973F` is a fill and icon colour on light surfaces; brass words use `--color-accent-text`.
 - **Status** is always icon + word + colour (`.chip-*`, `.alert-*`), never colour alone. Success green is a yellower green than the brand green on purpose.

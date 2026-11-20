@@ -37,6 +37,7 @@ final class LogFilter
         'ask' => ['Ask', ['ask.']],
         'advisor' => ['Website advisor', ['advisor.']],
         'pilot' => ['Pilot', ['pilot.']],
+        'chat' => ['Messages', ['chat.']],
     ];
 
     private function __construct(

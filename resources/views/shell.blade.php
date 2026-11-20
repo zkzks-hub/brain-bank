@@ -32,6 +32,9 @@
         // Ask (docs/ASK.md): the company's people with C1; CEOs and the Super Admin also open it for its setting.
         ! $sample && (\App\Knowledge\Ask::canUse($user, $company) || \App\Knowledge\Ask::canSetGeneral($user, $company))
             ? ['key' => 'ask', 'label' => 'Ask', 'icon' => 'chat', 'url' => route('ask'), 'phone' => 'spare'] : null,
+        // Messages (docs/MESSAGES.md): the room and private messages, for the people who have them once the company switched them on, and for the CEOs and the Super Admin who switch them on. $unread: one capped count.
+        ! $sample && \App\Chat\Messages::canOpen($user, $company)
+            ? ['key' => 'messages', 'label' => 'Messages', 'icon' => 'messages', 'url' => route('messages'), 'phone' => 'spare', 'unread' => \App\Chat\Messages::unread($user, $company)] : null,
         // The knowledge desk (families, their sources, facts, the review queue, gaps): only for people who may open it (App\Knowledge\FactDesk::canSee).
         ...(! $company || \App\Knowledge\FactDesk::canSee($user, $company) ? [
             ['key' => 'families', 'label' => 'Families', 'icon' => 'drawers', 'url' => $company ? route('knowledge.families') : null, 'phone' => true],
@@ -81,6 +84,9 @@
         }
         $menuNavigation[] = $item;
     }
+    // Messages outside the tab bar (it is full): its unread count shows on the account picture on phones, where the menu holds it.
+    $messagesItem = collect($navigation)->firstWhere('key', 'messages');
+    $messagesInMenu = $messagesItem && ! collect($tabs)->contains('key', 'messages') ? $messagesItem : null;
     $helpPage ??= null;
     $showHelp = $user->hasTwoStep() || ! $user->requiresTwoStep();
     $platformNavigation = $user->is_super_admin ? [
@@ -98,7 +104,7 @@
                 @foreach ($navigation as $item)
                     <li>
                         @if ($item['url'])
-                            <a class="nav-item" href="{{ $item['url'] }}" @if ($active === $item['key']) aria-current="page" @endif><x-icon :name="$item['icon']" />{{ $item['label'] }}</a>
+                            <a class="nav-item" href="{{ $item['url'] }}" @if ($active === $item['key']) aria-current="page" @endif><x-icon :name="$item['icon']" />{{ $item['label'] }}@include('messages._count', ['item' => $item, 'class' => 'nav-count'])</a>
                         @else
                             <span class="nav-item" aria-disabled="true"><x-icon :name="$item['icon']" />{{ $item['label'] }}<span class="nav-soon">Soon</span></span>
                         @endif
@@ -171,6 +177,9 @@
                 <summary class="menu-trigger">
                     <span class="avatar" aria-hidden="true">{{ $user->initials() }}</span>
                     <span class="menu-name">{{ $user->name }}</span>
+                    @if ($messagesInMenu)
+                        @include('messages._count', ['item' => $messagesInMenu, 'class' => 'menu-count', 'words' => 'unread messages'])
+                    @endif
                     <x-icon name="chevron-down" />
                 </summary>
                 <div class="menu-panel">
@@ -184,7 +193,7 @@
                     <a class="menu-item" href="{{ route('profile') }}" @if ($active === 'profile') aria-current="page" @endif><x-icon name="award" />My profile</a>
                     <a class="menu-item" href="{{ route('account.security') }}" @if ($active === 'security') aria-current="page" @endif><x-icon name="shield" />Security</a>
                     @foreach ($menuNavigation as $item)
-                        <a class="menu-item" href="{{ $item['url'] }}" @if ($active === $item['key']) aria-current="page" @endif><x-icon :name="$item['icon']" />{{ $item['label'] }}</a>
+                        <a class="menu-item" href="{{ $item['url'] }}" @if ($active === $item['key']) aria-current="page" @endif><x-icon :name="$item['icon']" />{{ $item['label'] }}@include('messages._count', ['item' => $item, 'class' => 'nav-count'])</a>
                     @endforeach
                     @if ($showHelp)
                         <a class="menu-item" href="{{ route('help') }}" @if ($active === 'help') aria-current="page" @endif><x-icon name="book" />Help</a>
@@ -233,7 +242,7 @@
     <nav class="tabbar" aria-label="Main">
         <ul>
             @foreach ($tabs as $item)
-                <li><a class="tab" href="{{ $item['url'] }}" @if ($active === $item['key']) aria-current="page" @endif><span class="tab-icon"><x-icon :name="$item['icon']" /></span>{{ $item['label'] }}</a></li>
+                <li><a class="tab" href="{{ $item['url'] }}" @if ($active === $item['key']) aria-current="page" @endif><span class="tab-icon"><x-icon :name="$item['icon']" />@include('messages._count', ['item' => $item, 'class' => 'tab-count'])</span>{{ $item['label'] }}</a></li>
             @endforeach
         </ul>
     </nav>
