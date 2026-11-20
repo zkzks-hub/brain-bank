@@ -7,8 +7,12 @@
 | refuses to run anywhere but APP_ENV=local, and in databases that already
 | hold a company or an account.
 |
+|   BRAIN_BANK_PRIVATE=/path/to/private php artisan db:wipe --database=public --force
 |   BRAIN_BANK_PRIVATE=/path/to/private php artisan migrate:fresh --force
 |   BRAIN_BANK_PRIVATE=/path/to/private php tests/browser/seed.php
+|
+| (migrate:fresh empties the core database only, so the public one is emptied
+| first.)
 */
 
 use App\Chat\Messages;
@@ -29,9 +33,14 @@ if (! app()->environment('local')) {
     exit(1);
 }
 if (Tenant::query()->exists() || User::query()->exists()) {
-    fwrite(STDERR, "Refused: these databases already hold companies or accounts. Run migrate:fresh on the local databases first.\n");
+    fwrite(STDERR, "Refused: these databases already hold companies or accounts. Empty the local databases first (the two commands above).\n");
     exit(1);
 }
+// A failure on the way (a database that was not emptied, a missing table) ends as an error, never as "seeded".
+set_exception_handler(function (Throwable $e) {
+    fwrite(STDERR, "The seed failed and may have written a part of it. Empty the local databases and run it again.\n".$e->getMessage()."\n");
+    exit(1);
+});
 
 $company = Tenant::create(['name' => 'Acme Sensors', 'slug' => 'acme-sensors']);
 Department::createDefaults($company);

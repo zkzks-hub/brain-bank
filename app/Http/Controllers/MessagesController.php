@@ -30,7 +30,11 @@ use Illuminate\View\View;
  *   screen shows, as JSON, for the screen's own check every
  *   Messages::POLL_SECONDS seconds. What it brings is marked as read only
  *   for the page's own script (the X-Requested-With header), never for a
- *   link opened from elsewhere.
+ *   link opened from elsewhere. The request reads the session and never
+ *   writes it (App\Http\Middleware\StartSession), and when nothing is new
+ *   it writes nothing to the database either. It has no limiter: on the
+ *   database cache one adds ten statements to the twelve of a check, three
+ *   of them writes.
  * - /messages/{conversation}/add/{message}: the author of a message who adds
  *   knowledge (R2) chooses the family it is about, and goes on to the Add
  *   form with the message as its text.
@@ -176,9 +180,9 @@ class MessagesController extends Controller
     {
         [$company, $conversation] = $this->conversation($request, $conversation);
         $user = $request->user();
+        $now = now()->getTimestamp();
         $after = $this->number($request, 'after') ?? 0;
         // The time of the screen's last check, never older than a day and never ahead of now.
-        $now = now()->getTimestamp();
         $since = $this->number($request, 'since');
         $since = $since === null ? null : min($now, max($now - 86400, $since));
         $news = Messages::news($conversation, $after, $since);
@@ -192,6 +196,7 @@ class MessagesController extends Controller
         if ($news['messages']->isEmpty() && $news['removed'] === [] && $request->query('unread') === (string) $unread) {
             return response()->noContent();
         }
+        $canAdd = Adding::canAdd($user, $company);
 
         return response()->json([
             'last' => $last,
@@ -200,8 +205,7 @@ class MessagesController extends Controller
             'count' => $news['messages']->count(),
             'from' => $news['messages']->map(fn ($m) => $m->author?->is_super_admin ? 'the Super Admin' : ($m->author?->name ?? 'a former colleague'))->unique()->values()->all(),
             'html' => $news['more'] ? '' : $news['messages']->map(fn ($m) => view('messages._message', [
-                'message' => $m, 'conversation' => $conversation, 'company' => $company, 'user' => $user,
-                'canAdd' => Adding::canAdd($user, $company),
+                'message' => $m, 'conversation' => $conversation, 'company' => $company, 'user' => $user, 'canAdd' => $canAdd,
             ])->render())->implode(''),
             'removed' => $news['removed'],
             'unread' => $unread,
@@ -244,7 +248,7 @@ class MessagesController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
-        $before = $this->number($request, 'before');
+        $before = $this->number($request, 'before') ?: null; // "before 0" is no earlier page: the newest one
         $page = Messages::page($conversation, $before);
         $newest = $before === null;
         // The last message this page shows: what the person has read, and where the page's script asks on from.

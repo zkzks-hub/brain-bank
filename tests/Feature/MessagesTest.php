@@ -9,16 +9,21 @@ use App\Models\Addition;
 use App\Models\ChatConversation;
 use App\Models\ChatMessage;
 use App\Models\Notice;
+use App\Models\Setting;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Support\Cleanup;
 use App\Tenancy\Workspace;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Testing\TestResponse;
 use Illuminate\Validation\ValidationException;
+use RuntimeException;
 use Tests\Support\BuildsKnowledge;
 use Tests\TestCase;
 
@@ -68,6 +73,27 @@ class MessagesTest extends TestCase
     protected function news(User $user, ChatConversation $conversation, int $after, array $more = [])
     {
         return $this->actingAs($user)->getJson(route('messages.news', array_merge([$conversation->id, 'after' => $after], $more)), ['X-Requested-With' => 'XMLHttpRequest']);
+    }
+
+    /**
+     * One request as the server gets it from a browser. There every request is a new PHP process, which knows of the
+     * session only what is stored for the browser's cookie. (In a test the session object lives on between requests,
+     * so what a request left in it without saving would be seen by the next one.) $cookie is the browser's session
+     * cookie, kept from one request to the next. The test sets the session driver before its first request.
+     */
+    protected function fromBrowser(?string &$cookie, Closure $request): TestResponse
+    {
+        $session = $this->app['session']->driver();
+        $session->flush();
+        $session->setExists(false);
+        $this->app['auth']->forgetGuards();
+        $this->app['cookie']->flushQueuedCookies();
+        $this->defaultCookies = $cookie === null ? [] : [config('session.cookie') => $cookie];
+        $this->withCredentials(); // a check sends the cookie as a page does
+        $response = $request();
+        $cookie = $response->getCookie(config('session.cookie'))?->getValue() ?? $cookie;
+
+        return $response;
     }
 
     public function test_messages_are_off_until_a_ceo_or_the_super_admin_switches_them_on_and_the_switch_is_logged(): void
@@ -374,6 +400,18 @@ class MessagesTest extends TestCase
         $this->actingAs($rob)->post('/messages/'.$long, ['body' => 'x'])->assertStatus(405);
         $this->actingAs($rob)->post('/messages/'.$room->id.'/remove/'.$long)->assertStatus(405);
         $this->actingAs($rob)->get(route('messages.room', ['before' => $long]))->assertOk();
+
+        // More unread than the count shows: "99+" in the menu and on the Messages page, and no more messages are read than that.
+        ChatMessage::query()->insert(array_map(fn (int $i) => ['tenant_id' => $company->id, 'conversation_id' => $room->id, 'user_id' => $sam->id,
+            'body' => 'More '.$i, 'created_at' => now(), 'updated_at' => now()], range(1, 120)));
+        $room->forceFill(['last_message_id' => ChatMessage::query()->max('id')])->save();
+        $this->assertSame([Messages::COUNT_MAX + 1, [$room->id => Messages::COUNT_MAX + 1]], [Messages::unread($rob, $company), Messages::unreadIn($rob, $company, [$room->id])]);
+        $this->actingAs($rob)->get(route('messages'))->assertOk()->assertSee('99+ unread')->assertSee('<span aria-hidden="true" data-count>99+</span>', false);
+        // Each conversation has its own count; one's own messages are in none (Sam wrote them all), and nothing new is no count at all.
+        $this->assertSame([$room->id => Messages::COUNT_MAX + 1, $direct->id => 3], Messages::unreadIn($ena, $company, [$room->id, $direct->id]));
+        $this->assertSame([[], []], [Messages::unreadIn($sam, $company, [$room->id, $direct->id]), Messages::unreadIn($ena, $company, [])]);
+        $this->actingAs($ena)->get(route('messages.show', $direct->id))->assertOk();
+        $this->assertSame([$room->id => Messages::COUNT_MAX + 1], Messages::unreadIn($ena, $company, [$room->id, $direct->id]));
     }
 
     public function test_messages_are_removed_by_their_author_and_in_the_room_by_a_ceo_and_open_screens_hear_of_it(): void
@@ -467,6 +505,8 @@ class MessagesTest extends TestCase
         // Earlier messages: no script-driven checking there, and reading them marks nothing.
         $this->actingAs($ena)->get(route('messages.room', ['before' => $first + 3]))->assertOk()
             ->assertSee('Message number 3&lt;', false)->assertDontSee('Message number 4&lt;', false)->assertSee('Go to the newest')->assertDontSee('data-news', false);
+        // "Before 0" is no earlier page: the newest one, with its check.
+        $this->actingAs($ena)->get(route('messages.room', ['before' => 0]))->assertOk()->assertSee('data-news', false)->assertDontSee('Go to the newest');
 
         // A conversation takes one message at a time (its row is locked before the message is written), so ids
         // follow the order in which messages become visible and an open screen never misses one.
@@ -487,6 +527,83 @@ class MessagesTest extends TestCase
         $this->say($ena, $room, 'One too many')->assertStatus(429);
         $this->news($ena, $room, 0)->assertOk();
         $this->say($sam, $room, 'Sam has his own count.')->assertRedirect();
+
+        // The check has no limit of its own: counting it in the database would nearly double what it costs. More of
+        // them in a minute than the sixty it was once held to are answered every time.
+        $last = (int) ChatMessage::query()->max('id');
+        $this->news($ena, $room, $last)->assertOk(); // Sam's line
+        for ($i = 0; $i < 70; $i++) {
+            $this->news($ena, $room, $last, ['unread' => 0])->assertNoContent();
+        }
+    }
+
+    public function test_a_check_reads_the_session_and_never_writes_it_so_a_form_keeps_its_error_and_what_was_typed(): void
+    {
+        // As on the server: sessions in the database, 14 days of idle time. (No clean-up of old sessions by chance here,
+        // and the clock stands still between the steps, so the times that are compared below are exact.)
+        config(['session.driver' => 'database', 'session.lifetime' => 20160, 'session.lottery' => [0, 100]]);
+        $this->freezeSecond();
+        $company = $this->chatCompany();
+        $sam = $this->chatter($company, 'Sam Lee');
+        $room = Messages::room($company);
+        $last = (int) Messages::send($company, $sam, $room, 'First.')->id;
+        $cookie = null;
+        $check = function () use (&$cookie, $room, $last) {
+            return $this->fromBrowser($cookie, fn () => $this->getJson(route('messages.news', [$room->id, 'after' => $last, 'unread' => 0]), ['X-Requested-With' => 'XMLHttpRequest']));
+        };
+        $page = function () use (&$cookie) {
+            return $this->fromBrowser($cookie, fn () => $this->get(route('messages.room')));
+        };
+        $stored = function () use (&$cookie) {
+            return DB::table('sessions')->where('id', $cookie)->first();
+        };
+        $this->fromBrowser($cookie, fn () => $this->post('/sign-in', ['email' => $sam->email, 'password' => 'password']))->assertRedirect('/');
+        $page()->assertOk()->assertSee('First.');
+
+        // A message that is refused comes back with its error and its text. The page the person just left is still
+        // checking, and so is any other window with a conversation: such a check lands between the form and the page
+        // that follows it. Laravel keeps a form's error for one request only, and a check must not be that request.
+        $long = str_repeat('a', Messages::BODY_MAX).'!';
+        $this->fromBrowser($cookie, fn () => $this->from(route('messages.room'))->post(route('messages.store', $room->id), ['body' => $long]))
+            ->assertRedirect(route('messages.room'));
+        $before = $stored();
+        $this->assertNotNull($before);
+        $this->travel(10)->minutes();
+        DB::enableQueryLog();
+        $check()->assertNoContent();
+        $queries = collect(DB::getQueryLog())->pluck('query');
+        DB::disableQueryLog();
+        DB::flushQueryLog();
+        // It read the session and wrote nothing at all: not the session, and nothing else.
+        $this->assertTrue($queries->contains(fn (string $q) => str_starts_with($q, 'select ') && str_contains($q, '`sessions`')));
+        $this->assertSame([], $queries->reject(fn (string $q) => str_starts_with($q, 'select '))->values()->all());
+        // The stored session is the same to the letter, and so is the time it was last used: a check is not use.
+        $this->assertEquals($before, $stored());
+        $check()->assertNoContent();
+        $page()->assertOk()->assertSee('A message can have at most 2,000 characters.')->assertSee($long);
+        $this->assertSame($before->last_activity + 600, $stored()->last_activity, 'Opening a page is use.');
+        // Shown once, as ever: the page itself used them up.
+        $page()->assertOk()->assertDontSee('A message can have at most 2,000 characters.')->assertDontSee($long);
+
+        // The line that says what was done is kept the same way.
+        $this->fromBrowser($cookie, fn () => $this->post(route('messages.remove', [$room->id, $last])))->assertRedirect();
+        $check()->assertOk()->assertJsonPath('removed', [$last]);
+        $page()->assertOk()->assertSee('Message removed.');
+        $page()->assertOk()->assertDontSee('Message removed.');
+
+        // Signing out does not wait for the session to be saved. A member's session ends 14 days after the sign-in,
+        // at the next request, a check too: the stored session is deleted at once and the browser is a guest from then on.
+        $this->travel(7)->days();
+        $page()->assertOk();
+        $this->travel(7)->days();
+        $old = $cookie;
+        $check()->assertUnauthorized()->assertExactJson(['message' => 'Your session has ended. Sign in again.']);
+        $this->assertNotSame($old, $cookie);
+        $this->assertSame(0, DB::table('sessions')->count());
+        $page()->assertRedirect('/');
+        $cookie = $old;
+        $page()->assertRedirect('/');
+        $this->assertGuest();
     }
 
     public function test_times_show_in_the_readers_own_time_zone(): void
@@ -624,6 +741,45 @@ class MessagesTest extends TestCase
         $this->assertSame([0, 1], [ChatMessage::query()->where('tenant_id', $company->id)->count(), ChatMessage::query()->where('tenant_id', $other->id)->count()]);
     }
 
+    public function test_a_failing_statement_of_the_clean_up_is_reported_keeps_the_log_true_and_does_not_stop_the_other_companies(): void
+    {
+        Exceptions::fake();
+        $at = fn (string $utc) => $this->travelTo(CarbonImmutable::parse($utc, 'UTC'));
+        $at('2025-06-01 12:00:00');
+        $company = $this->chatCompany();
+        $other = $this->chatCompany('Other Ltd');
+        $sam = $this->chatter($company, 'Sam Lee');
+        $olive = $this->chatter($other, 'Olive Other');
+        $room = Messages::room($company);
+        foreach (range(1, 3) as $i) {
+            Messages::send($company, $sam, $room, 'Old line '.$i.' for @Sam Lee.');
+        }
+        Messages::send($other, $olive, Messages::room($other), 'An old line of the other company.');
+        $at('2026-11-20 15:30:00');
+
+        // The second statement that deletes Acme's messages fails (a busy table), once.
+        $statements = 0;
+        DB::connection()->beforeExecuting(function (string $query, array $bindings) use (&$statements, $company) {
+            if (str_starts_with($query, 'delete from `chat_messages`') && (int) $bindings[0] === $company->id && ++$statements === 2) {
+                throw new RuntimeException('The table is busy.');
+            }
+        });
+        $this->assertSame(3, Messages::prune(2, 5));
+        Exceptions::assertReported(fn (RuntimeException $e) => $e->getMessage() === 'The table is busy.');
+        Exceptions::assertReportedCount(1);
+        // Acme: two are gone and logged, the third waits for the next run, and the room still has its last message.
+        // The other company was not held up.
+        $this->assertSame([1, 0], [ChatMessage::query()->where('tenant_id', $company->id)->count(), ChatMessage::query()->where('tenant_id', $other->id)->count()]);
+        $this->assertSame([$company->id => 2, $other->id => 1], ActivityEntry::query()->where('action', 'chat.messages_deleted')->orderBy('tenant_id')->get()
+            ->mapWithKeys(fn (ActivityEntry $entry) => [(int) $entry->tenant_id => $entry->after['deleted']])->all());
+        $this->assertNotNull($room->refresh()->last_message_id);
+        // The next run takes up the rest.
+        $this->assertSame(1, Messages::prune(2, 5));
+        $this->assertSame([0, null, 3], [ChatMessage::query()->where('tenant_id', $company->id)->count(), $room->refresh()->last_message_id,
+            ActivityEntry::query()->where('action', 'chat.messages_deleted')->count()]);
+        Exceptions::assertReportedCount(1);
+    }
+
     public function test_a_ceo_sets_how_long_messages_are_kept_and_a_shorter_period_asks_before_it_deletes(): void
     {
         $company = $this->chatCompany();
@@ -650,6 +806,16 @@ class MessagesTest extends TestCase
             $save($ceo, ['messages' => 'on', 'days' => $days])->assertRedirect(route('messages').'#switch')
                 ->assertSessionHasErrors(['days' => 'Write a whole number of days, between 30 and 3,650.']);
         }
+        $this->assertSame(365, Messages::keepDays($company));
+        // A setting that holds anything but a whole number from the least on (written by hand) is read on the safe side,
+        // since deleting is final: the period of the start, never the shortest one. A number above the most is the most.
+        foreach ([['ninety', 365], ['90', 365], ['', 365], [0, 365], [-90, 365], [29, 365], [90.5, 365], [true, 365], [[90], 365],
+            [30, 30], [90, 90], [3650, 3650], [99999, 3650]] as [$stored, $read]) {
+            Setting::put('chat.keep.'.$company->id, $stored);
+            $this->assertSame($read, Messages::keepDays($company), 'A setting of '.json_encode($stored));
+        }
+        Setting::query()->whereKey('chat.keep.'.$company->id)->delete();
+        Setting::forget();
         $this->assertSame(365, Messages::keepDays($company));
         // Without the field (an older form), the period stays.
         $save($ceo, ['messages' => 'on'])->assertSessionHas('status', 'Nothing changed.');
@@ -737,6 +903,12 @@ class MessagesTest extends TestCase
             ->assertSee('returnable crates.</textarea>', false)->assertSee('name="message" value="'.$message->id.'"', false);
         $this->actingAs($rae)->get($add)->assertOk()->assertDontSee('returnable crates')->assertDontSee('name="message"', false);
         $this->actingAs($ena)->get($add.'&message[]=1')->assertOk();
+        // A text that is refused comes back with its error and what was written: started from the message, and on the plain Add form.
+        $this->actingAs($ena)->followingRedirects()->from($add)->post(route('review.add.store', $tags), ['text' => '', 'message' => $message->id])
+            ->assertOk()->assertSee('Write what you know, in your own words.')->assertSee('name="message" value="'.$message->id.'"', false);
+        $this->actingAs($ena)->followingRedirects()->from(route('review.add', $tags))->post(route('review.add.store', $tags), ['text' => ''])
+            ->assertOk()->assertSee('Write what you know, in your own words.')->assertDontSee('name="message"', false);
+        $this->assertSame(0, Addition::query()->count());
 
         // Sent: an added text like any other, linked to the message, logged without its text.
         $this->actingAs($rae)->post(route('review.add.store', $tags), ['text' => 'Retailers buy it for crates as well.', 'message' => $message->id])->assertRedirect();

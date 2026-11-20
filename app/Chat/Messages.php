@@ -21,6 +21,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\HtmlString;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 /**
  * Messages (S13, system plan 14.3 and B12; docs/MESSAGES.md): one room for
@@ -121,10 +122,18 @@ final class Messages
 
     // ------------------------------------------------------------------ how long messages are kept
 
-    /** Days the company keeps a message: KEEP_DAYS[0] until a CEO or the Super Admin chose another period. */
+    /**
+     * Days the company keeps a message: KEEP_DAYS[0] until a CEO or the Super
+     * Admin chose another period. Only a whole number from the least on is a
+     * choice (the form writes nothing else). A setting that holds anything
+     * else is read on the safe side, since deleting is final: the period of
+     * the start, never the shortest one.
+     */
     public static function keepDays(Tenant|int $company): int
     {
-        return max(self::KEEP_DAYS[1], min(self::KEEP_DAYS[2], (int) Setting::get(self::key($company, 'keep'), self::KEEP_DAYS[0])));
+        $days = Setting::get(self::key($company, 'keep'));
+
+        return is_int($days) && $days >= self::KEEP_DAYS[1] ? min($days, self::KEEP_DAYS[2]) : self::KEEP_DAYS[0];
     }
 
     /**
@@ -185,6 +194,9 @@ final class Messages
      * leaves the list, and the company's log gets one line: how many, never
      * what. In batches ($batch messages a statement), a limited number
      * ($batches) for a company in one run: the rest goes in the next run.
+     * A statement that fails (a busy table) is reported and ends that
+     * company's turn: what was deleted before it is still logged, the other
+     * companies go on, and the next run takes up the rest.
      */
     public static function prune(?int $batch = null, ?int $batches = null): int
     {
@@ -197,23 +209,28 @@ final class Messages
             $days = self::keepDays($tenant);
             $before = self::keptSince($tenant, $days);
             $gone = 0;
-            $done = false;
-            for ($i = 0; $i < $batches && ! $done; $i++) {
-                $ids = DB::table('chat_messages')->where('tenant_id', $tenant)->where('created_at', '<', $before)
-                    ->orderBy('created_at')->limit($batch)->pluck('id')->all();
-                if ($ids !== []) {
-                    DB::transaction(function () use ($tenant, $ids) {
-                        DB::table('chat_mentions')->where('tenant_id', $tenant)->whereIn('message_id', $ids)->delete();
-                        DB::table('chat_messages')->where('tenant_id', $tenant)->whereIn('id', $ids)->delete();
-                    });
-                    $gone += count($ids);
+            try {
+                $done = false;
+                for ($i = 0; $i < $batches && ! $done; $i++) {
+                    $ids = DB::table('chat_messages')->where('tenant_id', $tenant)->where('created_at', '<', $before)
+                        ->orderBy('created_at')->limit($batch)->pluck('id')->all();
+                    if ($ids !== []) {
+                        // Three tries: a message sent at the same moment can make the database ask for the statement again.
+                        DB::transaction(function () use ($tenant, $ids) {
+                            DB::table('chat_mentions')->where('tenant_id', $tenant)->whereIn('message_id', $ids)->delete();
+                            DB::table('chat_messages')->where('tenant_id', $tenant)->whereIn('id', $ids)->delete();
+                        }, 3);
+                        $gone += count($ids);
+                    }
+                    $done = count($ids) < $batch;
                 }
-                $done = count($ids) < $batch;
-            }
-            if ($done) {
-                // Every message before that moment is gone: a conversation whose last one was among them is empty.
-                DB::table('chat_conversations')->where('tenant_id', $tenant)->where('last_message_at', '<', $before)
-                    ->update(['last_message_id' => null, 'last_message_at' => null]);
+                if ($done) {
+                    // Every message before that moment is gone: a conversation whose last one was among them is empty.
+                    DB::table('chat_conversations')->where('tenant_id', $tenant)->where('last_message_at', '<', $before)
+                        ->update(['last_message_id' => null, 'last_message_at' => null]);
+                }
+            } catch (Throwable $e) {
+                report($e);
             }
             if ($gone === 0) {
                 continue;
@@ -477,18 +494,20 @@ final class Messages
         }
         $parts = [];
         $bindings = [];
-        $unreadOf = 'join chat_messages m on m.tenant_id = c.tenant_id and m.conversation_id = c.id and m.id > coalesce(cm.last_read_id, 0)'
+        $unreadOf = 'chat_messages m on m.tenant_id = c.tenant_id and m.conversation_id = c.id and m.id > coalesce(cm.last_read_id, 0)'
             .' and m.user_id <> ? and m.removed_at is null';
         if ($room) {
             $parts[] = '(select 1 from chat_conversations c'
-                .' left join chat_members cm on cm.tenant_id = c.tenant_id and cm.conversation_id = c.id and cm.user_id = ? '
-                .$unreadOf.' where c.tenant_id = ? and c.pair_key = ? and c.last_message_id > coalesce(cm.last_read_id, 0) and c.id <> ? limit '.(self::COUNT_MAX + 1).')';
+                .' left join chat_members cm on cm.tenant_id = c.tenant_id and cm.conversation_id = c.id and cm.user_id = ?'
+                .' join '.$unreadOf.' where c.tenant_id = ? and c.pair_key = ? and c.last_message_id > coalesce(cm.last_read_id, 0) and c.id <> ? limit '.(self::COUNT_MAX + 1).')';
             array_push($bindings, $user->id, $user->id, $company->id, 'room', (int) $except);
         }
         if ($direct) {
+            // straight_join: always from the person's own conversations (a few), never from all the company's
+            // (measured: the database chose the second in a company with many conversations, 60 times slower).
             $parts[] = '(select 1 from chat_members cm'
-                .' join chat_conversations c on c.id = cm.conversation_id and c.tenant_id = cm.tenant_id and c.kind = ? and c.last_message_id > cm.last_read_id '
-                .$unreadOf.' where cm.tenant_id = ? and cm.user_id = ? and c.id <> ? limit '.(self::COUNT_MAX + 1).')';
+                .' straight_join chat_conversations c on c.id = cm.conversation_id and c.tenant_id = cm.tenant_id and c.kind = ? and c.last_message_id > cm.last_read_id'
+                .' straight_join '.$unreadOf.' where cm.tenant_id = ? and cm.user_id = ? and c.id <> ? limit '.(self::COUNT_MAX + 1).')';
             array_push($bindings, 'direct', $user->id, $company->id, $user->id, (int) $except);
         }
         $n = (int) DB::selectOne('select count(*) as n from ('.implode(' union all ', $parts).') t', $bindings)->n;
@@ -508,16 +527,26 @@ final class Messages
             return [];
         }
         $marks = implode(',', array_fill(0, count($ids), '?'));
-        // Conversations with nothing new are left out before any message is read.
-        $rows = DB::select('select c.id, count(*) as n from chat_conversations c'
+        // How far the person read each conversation that has something new: the others are left out before any message is read.
+        $behind = DB::select('select c.id, coalesce(cm.last_read_id, 0) as read_id from chat_conversations c'
             .' left join chat_members cm on cm.tenant_id = c.tenant_id and cm.conversation_id = c.id and cm.user_id = ?'
-            .' join chat_messages m on m.tenant_id = c.tenant_id and m.conversation_id = c.id and m.id > coalesce(cm.last_read_id, 0)'
-            .' and m.user_id <> ? and m.removed_at is null'
-            .' where c.tenant_id = ? and c.id in ('.$marks.') and c.last_message_id > coalesce(cm.last_read_id, 0) group by c.id',
-            [$user->id, $user->id, $company->id, ...array_map('intval', $ids)]);
+            .' where c.tenant_id = ? and c.id in ('.$marks.') and c.last_message_id > coalesce(cm.last_read_id, 0)',
+            [$user->id, $company->id, ...array_map('intval', $ids)]);
+        if ($behind === []) {
+            return [];
+        }
+        // Then at most COUNT_MAX + 1 messages of each are read, from where the person stopped (someone who never
+        // opened a room of 200,000 messages reads 100 of them, not all).
+        $parts = [];
+        $bindings = [];
+        foreach ($behind as $row) {
+            $parts[] = '(select '.(int) $row->id.' as id from chat_messages m where m.tenant_id = ? and m.conversation_id = ? and m.id > ?'
+                .' and m.user_id <> ? and m.removed_at is null limit '.(self::COUNT_MAX + 1).')';
+            array_push($bindings, $company->id, (int) $row->id, (int) $row->read_id, $user->id);
+        }
         $counts = [];
-        foreach ($rows as $row) {
-            $counts[(int) $row->id] = min((int) $row->n, self::COUNT_MAX + 1);
+        foreach (DB::select('select id, count(*) as n from ('.implode(' union all ', $parts).') t group by id', $bindings) as $row) {
+            $counts[(int) $row->id] = (int) $row->n;
         }
 
         return $counts;

@@ -161,7 +161,8 @@ in minutes. The app ends sessions 12 hours after sign-in for the Super Admin
 and CEOs and 14 days after sign-in for members, so members stay signed in on
 their phones only if this is long enough: set `SESSION_LIFETIME=20160`
 (14 days). With 120 everyone is signed out after 2 idle hours, which is safe
-but stricter.
+but stricter. A conversation in Messages that is only open and checking for
+new messages counts as idle (docs/MESSAGES.md).
 
 **10. Visitor addresses (before the site password comes off).** Sign-in
 limits count attempts per visitor address, so the app must see real

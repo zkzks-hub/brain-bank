@@ -73,6 +73,9 @@ async function shot(page, name) {
 }
 
 async function check(page, name) {
+    // Right after a switch to dark, a button still fades from its light colour (0.12 s) under text that is dark
+    // already: nobody reads that moment, and it must not be measured. Wait until nothing moves.
+    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => null))));
     const sideways = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     if (sideways > 0) problems.push(name + ' scrolls sideways by ' + sideways + ' px');
     if (!axeSource) return;

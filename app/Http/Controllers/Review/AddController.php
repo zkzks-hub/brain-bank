@@ -56,7 +56,7 @@ class AddController extends Controller
             'question' => is_string($question) && Questions::exists($question) ? $question : '',
             'product' => ctype_digit((string) $request->query('product')) ? (int) $request->query('product') : null,
             'comment' => $comment,
-            'message' => $message,
+            'fromMessage' => $message, // not "message": @error keeps its own $message in a view
             'asked' => $asked,
         ]);
     }

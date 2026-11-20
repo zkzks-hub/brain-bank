@@ -129,6 +129,31 @@ class TrustedBrowsersTest extends TestCase
         $this->travelBack();
     }
 
+    public function test_a_check_that_a_page_makes_by_itself_signs_nobody_in(): void
+    {
+        $user = $this->admin();
+        $cookie = $this->signInAndTrust($user);
+        $key = TrustedBrowser::sole()->token_hash;
+        $signIns = ActivityEntry::where('action', 'access.signed_in')->count();
+
+        // The session is gone, and a conversation that was left open asks for news. Such a request never saves its
+        // session (App\Http\Middleware\StartSession): a sign-in there would not last, and would change the key of
+        // the browser at every check. So it is answered as a guest: no sign-in, no new key, nothing in the log.
+        $this->comeBack($cookie);
+        $this->withCredentials(); // the page's script sends the cookies of the browser
+        $response = $this->getJson(route('messages.news', [1, 'after' => 0]), ['X-Requested-With' => 'XMLHttpRequest'])->assertUnauthorized();
+        $this->assertGuest();
+        $this->assertNull($response->getCookie(TrustedBrowsers::COOKIE, decrypt: false), 'the key stays as it is');
+        $this->assertSame($key, TrustedBrowser::sole()->token_hash);
+        $this->assertSame($signIns, ActivityEntry::where('action', 'access.signed_in')->count());
+
+        // The page, loaded again, signs in as ever.
+        $this->comeBack($cookie);
+        $this->get('/')->assertOk()->assertSee('Dashboard');
+        $this->assertAuthenticatedAs($user);
+        $this->assertNotSame($key, TrustedBrowser::sole()->token_hash);
+    }
+
     public function test_a_link_to_any_page_opens_that_page_on_a_trusted_browser(): void
     {
         $user = $this->admin();

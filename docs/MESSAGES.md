@@ -1,7 +1,7 @@
 # Messages: the room and private messages (S13)
 
 System plan 14.3 (public room and private messages) and B12, switches C2 and
-C3. Built in two parts, one pull request each:
+C3. Built in two parts:
 
 1. **The room, private messages, unread counts, the check of open screens,
    the company switch** (built).
@@ -100,8 +100,15 @@ Help page: `docs/help/messages.md`. Rules: `App\Chat\Messages`. Screens:
   opened the room counts from its start) and the person's private
   conversations (from `chat_members`). Own and removed messages do not count;
   `last_message_id > last_read_id` skips conversations with nothing new before
-  any message is read.
-- `unreadIn(...)`: per conversation, for the Messages page.
+  any message is read. The private part is written with `straight_join`, so
+  the database always starts from the person's own conversations: left to
+  choose, it started from all the company's once there were many (measured
+  on 220,000 messages and 20,300 conversations: 38 ms a page against 0.6 ms).
+- `unreadIn(...)`: per conversation, for the Messages page, in two
+  statements: how far the person read each conversation that has something
+  new, then at most `COUNT_MAX + 1` messages of each from there. A person who
+  never opened a room of 200,000 messages reads 100 of them, not all (0.2 ms
+  against 330 ms).
 - Read: opening the newest page of a conversation (up to the last message
   that page shows), and each check of an open screen that brought messages.
 - Where it shows (`messages._count`): next to Messages in the side rail and
@@ -111,9 +118,7 @@ Help page: `docs/help/messages.md`. Rules: `App\Chat\Messages`. Screens:
 
 ## The check of open screens
 
-`GET /messages/{conversation}/news?after=ID&since=TIME&unread=N` (limiter
-`messages-news`, 60 a minute per person, apart from `messages-send`, 30 a
-minute):
+`GET /messages/{conversation}/news?after=ID&since=TIME&unread=N`:
 
 - What it brings is marked as read only for the page's own script (the
   `X-Requested-With` header, which another site cannot send): the address
@@ -138,8 +143,59 @@ tells screen readers through a polite live region; replaces removed messages;
 and updates every `[data-messages-unread]` count in the navigation. Opened
 without a place to go to, the page starts at its end, the form on screen.
 
-The session has an absolute end (docs: `AccountGuard`), so an open screen
-never keeps a sign-in alive past it.
+### The check never writes the session
+
+`App\Http\Middleware\StartSession` takes the place of Laravel's session
+middleware in the `web` and `api` groups (`bootstrap/app.php`). It is the
+same, except that the routes in `READ_ONLY_ROUTES` (`messages.news`) read the
+session and do not save it.
+
+Why: Laravel saves the whole session at the end of every request, and with
+it uses up what is kept for one request only: the error of a form, what was
+typed into it, the line that says what was saved. A check that lands between
+a form and the page that follows it took those away (reproduced over HTTP:
+the error and the typed text were gone; by chance about one refused form in
+a hundred while a conversation is open, more on a slow connection, and the
+conversation's own form is one of them). A check that started before the
+form also wrote its older copy of the session over the newer one.
+
+What follows from it:
+
+- **A check is not use.** The idle time of a session (`SESSION_LIFETIME`)
+  runs on while a page only checks; sending a message or opening a page is
+  use. With the 14 days of the setup guide nobody notices; with 120, reading
+  one conversation for two hours without doing anything else ends the
+  session. The end of a session after 12 hours or 14 days is `AccountGuard`'s
+  as before, so an open screen never keeps a sign-in alive.
+- **A check signs nobody in.** `TrustedBrowserSignIn` leaves these routes
+  out: the sign-in would not be saved, and the key of the browser would
+  change at every check. A guest's check is answered 401, the page says that
+  the sign-in ended, and loading it again signs the trusted browser in.
+- **Signing out does not wait for the save.** A session that ended is
+  deleted from storage at once (`invalidate`), on a check too.
+- Nothing a check puts into the session is kept: do not make it remember
+  anything there.
+
+### No limiter, and what one check costs
+
+Sending and removing have the limiter `messages-send` (30 a minute per
+person). The check has none. On the database cache, as on the server,
+Laravel's limiter costs 10 statements a request, 3 of them writes (one in a
+transaction, on a locked row), next to the 12 reads of the check itself. The
+script asks one check at a time, at most every 5 seconds a screen, and the
+pages around it cost more than a check (the room about 22 statements, the
+dashboard about 20), with no limiter either.
+
+Measured on MariaDB with database sessions and the database cache, a check
+that brings nothing is 12 statements, all of them reads: 5 that every
+signed-in request makes (the session, the account, the two-step rule, the
+person's companies, the contract), 4 for who may read (the conversation, the
+switch, the membership, its department) and 3 for what is new (the messages,
+the removals, the unread count). As first built it was 23 statements with 4
+writes: the limiter, and the session saved at every check. A hundred open
+screens are about 500 checks a minute. (Laravel clears expired sessions on 2
+requests in 100, by chance, and a check can be one of them: that statement
+is the framework's, as on every request.)
 
 ## Screens
 
@@ -161,7 +217,11 @@ in Settings"; the acceptance of S13: "follow the retention rule".
 
 - **The period**: days per company, `Setting` key `chat.keep.{tenant}`,
   `KEEP_DAYS` = 365 at the start, 30 at least, 3,650 at most. For the room
-  and private messages alike. `keepDays($company)`.
+  and private messages alike. `keepDays($company)`: only a whole number from
+  the least on counts as a choice (the form writes nothing else). A setting
+  that holds anything else, written by hand, is read as the 365 days of the
+  start (a number above the most as the most), never as the shortest period:
+  deleting is final.
 - **Who sets it**: the people who switch Messages on (`canSwitch`), in the
   same form (`POST /messages/setting`, field `days`; without the field the
   period stays). `keep(...)` logs `chat.kept_changed` with before and after.
@@ -182,6 +242,11 @@ in Settings"; the acceptance of S13: "follow the retention rule".
   written with its message); a conversation whose last message is gone gets
   `last_message_id` null, so it leaves the list (the pair can start it
   again). Removed messages (rows without text) go the same way.
+- **When a statement fails** (a busy table): the delete is tried three times
+  when the database asks for it again; any other failure is reported (the
+  alert email of the server) and ends that company's turn. What was deleted
+  before it is still written in the log, the other companies go on, and the
+  next run takes up the rest.
 - Because the moment moves once a day, the first run after midnight does the
   work and writes **one line in the company's log** (`chat.messages_deleted`,
   actor system: `deleted` = how many, `older_than` = the period), and the
@@ -226,16 +291,23 @@ app, part 2"), as a comment in a discussion does (docs/WORK.md "Part 3").
 
 ## Tests
 
-`tests/Feature/MessagesTest.php` (12; the last 3 are part 2: the nightly
-deletion by each company's period, its line in the log and the batches; the
-setting, its limits, the question before a shorter period deletes; adding a
-message to the knowledge through Add, for its author only, once). Part 1 (9): off until switched on, and the log; who
+`tests/Feature/MessagesTest.php` (14; the last 4 are part 2: the nightly
+deletion by each company's period, its line in the log and the batches; a
+statement of the clean-up that fails; the setting, its limits, a setting
+that is no number, the question before a shorter period deletes; adding a
+message to the knowledge through Add, for its author only, once, and the Add
+form coming back with an error). Part 1 (10): off until switched on, and the log; who
 is in the room, escaping and links; mentions and the bell (read once the
 message is on screen); private messages for the two people only, one ring
 until read, a closed conversation; unread counts, where they show, and what an
 open screen is sent; removing, open screens hearing of it, and the bell going
-quiet; limits, paging, the order of ids and constant queries; times in the
-reader's time zone; the script policy.
+quiet; limits, paging, the order of ids and constant queries; the check and
+the session (with sessions in the database and every request starting from
+what is stored, as on the server: a form keeps its error, its text and its
+"saved" line across checks, a check writes nothing, is not use, and an ended
+session is signed out by a check too); times in the reader's time zone; the
+script policy. `tests/Feature/TrustedBrowsersTest.php`: a check signs no
+trusted browser in.
 
 ### Browser check
 
@@ -249,11 +321,15 @@ settings with the question before a shorter period deletes, and (with
 `axe-core` next to it) accessibility and sideways scrolling at 1280, 390 and
 320 px, light and dark.
 
+    BRAIN_BANK_PRIVATE=/path/to/private php artisan db:wipe --database=public --force
     BRAIN_BANK_PRIVATE=/path/to/private php artisan migrate:fresh --force
     BRAIN_BANK_PRIVATE=/path/to/private php tests/browser/seed.php
     BRAIN_BANK_PRIVATE=/path/to/private php artisan serve --port=8123
     node tests/browser/messages.js http://127.0.0.1:8123
 
-`seed.php` writes accounts with a known password. It refuses to run unless
-`APP_ENV=local`, and in databases that already hold a company or an account. Run the check again after any change to `messages.js`, the
-conversation page or the `/news` answer.
+`migrate:fresh` empties the core database only, hence the first line for the
+public one. `seed.php` writes accounts with a known password. It refuses to
+run unless `APP_ENV=local`, and in databases that already hold a company or
+an account, and it ends with an error when a step fails. Run the check again
+after any change to `messages.js`, the conversation page, the `/news` answer
+or the Add form.
