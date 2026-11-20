@@ -5,16 +5,21 @@ namespace Tests\Feature;
 use App\Chat\Messages;
 use App\Http\Middleware\SecurityHeaders;
 use App\Models\ActivityEntry;
+use App\Models\Addition;
 use App\Models\ChatConversation;
 use App\Models\ChatMessage;
 use App\Models\Notice;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Support\Cleanup;
 use App\Tenancy\Workspace;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Validation\ValidationException;
+use Tests\Support\BuildsKnowledge;
 use Tests\TestCase;
 
 /**
@@ -24,10 +29,13 @@ use Tests\TestCase;
  * counts; what an open screen is sent every few seconds, within the 15
  * seconds of the plan; mentions and the bell without message text; removing;
  * the one script and its policy; tenant isolation, limits and constant
- * queries.
+ * queries. Part 2: how long messages are kept (the company's period, the
+ * nightly deletion and its line in the log, the question before a shorter
+ * period deletes), and the author adding a message to the knowledge.
  */
 class MessagesTest extends TestCase
 {
+    use BuildsKnowledge;
     use RefreshDatabase;
 
     protected function setUp(): void
@@ -539,5 +547,236 @@ class MessagesTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('~https?://|eval\(|innerHTML|document\.write~', $script);
         // The same page without the script still works: a plain link checks again.
         $this->assertStringContainsString('href="'.route('messages.room').'#write" data-messages-check', $page);
+    }
+
+    public function test_messages_past_the_companys_period_are_deleted_once_a_day_and_the_log_says_how_many(): void
+    {
+        $at = fn (string $utc) => $this->travelTo(CarbonImmutable::parse($utc, 'UTC'));
+        $at('2026-11-20 15:30:00'); // 10:30 in Toronto, Brain Bank's time zone
+        $company = $this->chatCompany();
+        $other = $this->chatCompany('Other Ltd');
+        $ceo = $this->ceo($company, ['name' => 'Cleo Ceo']);
+        $sam = $this->chatter($company, 'Sam Lee');
+        $ena = $this->chatter($company, 'Ena Engineer');
+        $olive = $this->chatter($other, 'Olive Other');
+        $room = Messages::room($company);
+        $private = Messages::direct($company, $sam, $ena->id);
+        $write = function (string $utc, User $who, ChatConversation $in, string $text) use ($at, $company, $other): ChatMessage {
+            $at($utc);
+
+            return Messages::send((int) $in->tenant_id === $company->id ? $company : $other, $who, $in, $text);
+        };
+        // Acme keeps messages for 60 days, the other company for ten years.
+        $this->assertSame([365, 365], [Messages::keepDays($company), Messages::keepDays($other)]);
+        $this->assertTrue(Messages::keep($ceo, $company, 60));
+        $this->assertTrue(Messages::keep($this->ceo($other, ['name' => 'Otto Other']), $other, 3650));
+        // On 20 Nov 2026, 60 days end at the start of 21 Sep in Toronto, which was on summer time then: 04:00 UTC.
+        $write('2026-08-01 12:00:00', $sam, $private, 'Old private line about the Sudbury quote.');
+        $write('2026-09-20 12:00:00', $ena, $room, 'Old room line for @Sam Lee about torque.');
+        $write('2026-09-21 03:59:59', $ena, $room, 'One second before that day starts.');
+        $first = $write('2026-09-21 04:00:00', $ena, $room, 'The first second of that day.');
+        $write('2026-09-20 12:00:00', $olive, Messages::room($other), 'An old line of the other company.');
+        $recent = $write('2026-11-19 12:00:00', $sam, $room, 'A line of yesterday.');
+        $at('2026-11-20 15:30:00');
+        $notice = Notice::query()->where('user_id', $sam->id)->where('type', 'chat_mention')->sole();
+        $this->assertSame([null, 'waiting', 1], [$notice->read_at, $notice->mail, DB::table('chat_mentions')->count()]);
+
+        $this->assertSame(3, Cleanup::run()['messages']);
+        $this->assertSame([$first->id, $recent->id], ChatMessage::query()->where('tenant_id', $company->id)->orderBy('id')->pluck('id')->all());
+        $this->assertSame([1, 0], [ChatMessage::query()->where('tenant_id', $other->id)->count(), DB::table('chat_mentions')->count()]);
+        // Nobody is called to a message that is gone.
+        $this->assertSame([true, 'none'], [$notice->refresh()->read_at !== null, $notice->mail]);
+        // The room goes on from its newest message; the private conversation is empty and leaves the list.
+        $this->assertSame([$recent->id, null, null], [(int) $room->refresh()->last_message_id, $private->refresh()->last_message_id, $private->last_message_at]);
+        $this->assertCount(0, Messages::conversations($ena, $company));
+        $this->assertSame([1, 0], [Messages::unread($ena, $company), Messages::unread($sam, $company)]);
+        $this->actingAs($ena)->get(route('messages'))->assertOk()->assertDontSee(route('messages.show', $private->id), false);
+        $this->actingAs($ena)->get(route('messages.room'))->assertOk()->assertSee('The first second of that day.')->assertDontSee('One second before');
+        // One line in the company's log, by nobody: how many, never what. None in the other company's.
+        $entry = ActivityEntry::query()->where('action', 'chat.messages_deleted')->sole();
+        $this->assertSame([$company->id, null, 'system', ['deleted' => 3, 'older_than' => '60 days']],
+            [(int) $entry->tenant_id, $entry->user_id, $entry->actor, $entry->after]);
+        $this->assertStringNotContainsString('torque', json_encode($entry->getAttributes()));
+        $this->actingAs($ceo)->get(route('activity', ['area' => 'chat']))->assertOk()
+            ->assertSee('deleted the messages past the time the company keeps them')->assertSee('Messages deleted')->assertSee('Older than');
+
+        // The rest of that day finds nothing. The next day in Toronto, the period has moved by a day.
+        $at('2026-11-21 04:30:00');
+        $this->assertSame(0, Messages::prune());
+        $at('2026-11-21 05:30:00');
+        $this->assertSame(1, Messages::prune());
+        $this->assertSame([$recent->id], ChatMessage::query()->where('tenant_id', $company->id)->pluck('id')->all());
+        $this->assertSame(2, ActivityEntry::query()->where('action', 'chat.messages_deleted')->count());
+
+        // A long backlog goes in batches, a limited number a run: the rest follows in the next run.
+        foreach (range(1, 5) as $i) {
+            $write('2024-01-0'.$i.' 12:00:00', $sam, $private, 'Backlog line '.$i.'.');
+        }
+        $at('2026-11-21 05:30:00');
+        $this->assertSame(4, Messages::prune(2, 2));
+        $this->assertNotNull($private->refresh()->last_message_id);
+        $this->assertSame(1, Messages::prune(2, 2));
+        $this->assertSame([null, 0], [$private->refresh()->last_message_id, Messages::prune(2, 2)]);
+        // Switched off, the messages are kept and still follow the period.
+        Messages::switch($ceo, $company, false);
+        $at('2027-11-21 05:30:00');
+        $this->assertSame(1, Messages::prune());
+        $this->assertSame([0, 1], [ChatMessage::query()->where('tenant_id', $company->id)->count(), ChatMessage::query()->where('tenant_id', $other->id)->count()]);
+    }
+
+    public function test_a_ceo_sets_how_long_messages_are_kept_and_a_shorter_period_asks_before_it_deletes(): void
+    {
+        $company = $this->chatCompany();
+        $other = $this->chatCompany('Other Ltd');
+        $ceo = $this->ceo($company, ['name' => 'Cleo Ceo']);
+        $sam = $this->chatter($company, 'Sam Lee');
+        $room = Messages::room($company);
+        $save = fn (User $who, array $data) => $this->actingAs($who)->from(route('messages'))->post(route('messages.setting'), $data);
+
+        // Everyone reads how long messages are kept; the people who decide have the field.
+        $this->actingAs($sam)->get(route('messages'))->assertOk()->assertSee('Messages are kept for 365 days, then deleted.')->assertDontSee('name="days"', false);
+        $this->actingAs($sam)->get(route('messages.room'))->assertOk()->assertSee('Messages are kept for 365 days, then deleted.');
+        $this->actingAs($ceo)->get(route('messages'))->assertOk()->assertSee('Days a message is kept')->assertSee('name="days" value="365"', false);
+        $save($sam, ['messages' => 'on', 'days' => 90])->assertNotFound();
+        try {
+            Messages::keep($sam, $company, 90);
+            $this->fail('A member changed the period.');
+        } catch (ValidationException $e) {
+            $this->assertSame('Only a CEO or the Super Admin decides this.', $e->errors()['days'][0]);
+        }
+
+        // A whole number between the limits.
+        foreach (['29', '3651', '90.5', 'ninety', '-90'] as $days) {
+            $save($ceo, ['messages' => 'on', 'days' => $days])->assertRedirect(route('messages').'#switch')
+                ->assertSessionHasErrors(['days' => 'Write a whole number of days, between 30 and 3,650.']);
+        }
+        $this->assertSame(365, Messages::keepDays($company));
+        // Without the field (an older form), the period stays.
+        $save($ceo, ['messages' => 'on'])->assertSessionHas('status', 'Nothing changed.');
+
+        // Longer: saved and logged.
+        $save($ceo, ['messages' => 'on', 'days' => 400])->assertRedirect(route('messages'))->assertSessionHas('status', 'Messages are kept for 400 days now.');
+        $entry = ActivityEntry::query()->where('action', 'chat.kept_changed')->sole();
+        $this->assertSame([$ceo->id, ['kept_for' => '365 days'], ['kept_for' => '400 days']], [(int) $entry->user_id, $entry->before, $entry->after]);
+        $this->assertSame([400, 365], [Messages::keepDays($company), Messages::keepDays($other)]);
+
+        // Shorter, and messages would go: the screen says how many and asks. Nothing changes until the person says yes to that number.
+        $this->travel(-100)->days();
+        Messages::send($company, $sam, $room, 'A line of a hundred days ago.');
+        $this->travelBack();
+        Messages::send($company, $sam, $room, 'A line of today.');
+        $this->actingAs($ceo)->followingRedirects()->from(route('messages'))->post(route('messages.setting'), ['messages' => 'on', 'days' => 90])->assertOk()
+            ->assertSee('Keeping messages for 90 days deletes 1 message of Acme Sensors that is older, at the next clean-up (within the hour). Deleted messages cannot be brought back.')
+            ->assertSee('name="sure" value="90"', false)->assertSee('name="days" value="90"', false);
+        $save($ceo, ['messages' => 'on', 'days' => 60, 'sure' => '90'])->assertRedirect(route('messages').'#sure')->assertSessionHasErrors('sure');
+        $save($ceo, ['messages' => 'on', 'days' => 90, 'sure' => 'yes'])->assertSessionHasErrors('sure');
+        $this->assertSame([400, 0], [Messages::keepDays($company), Messages::prune()]);
+        $save($ceo, ['messages' => 'on', 'days' => 90, 'sure' => '90'])->assertSessionHasNoErrors()->assertSessionHas('status', 'Messages are kept for 90 days now.');
+        $this->assertSame([90, 1, 1], [Messages::keepDays($company), Messages::prune(), ChatMessage::query()->where('tenant_id', $company->id)->count()]);
+        // Shorter with nothing to delete, and the switch with it in one save: no question.
+        $save($ceo, ['messages' => 'off', 'days' => 60])->assertSessionHasNoErrors()
+            ->assertSessionHas('status', 'Messages are off for Acme Sensors. The messages are kept. Messages are kept for 60 days now.');
+        $this->assertSame([false, 60], [Messages::on($company), Messages::keepDays($company)]);
+
+        // The Super Admin inside the company decides too. The other company's period never moved.
+        $admin = User::factory()->create(['is_super_admin' => true, 'two_factor_secret' => \App\Auth\Totp::newSecret(), 'two_factor_confirmed_at' => now()]);
+        $this->actingAs($admin)->withSession([Workspace::SESSION_KEY => $company->id])->from(route('messages'))
+            ->post(route('messages.setting'), ['messages' => 'on', 'days' => 3650])->assertSessionHas('status', 'Messages are on for Acme Sensors. Messages are kept for 3,650 days now.');
+        $this->assertSame([3650, 365, 4], [Messages::keepDays($company), Messages::keepDays($other), ActivityEntry::query()->where('action', 'chat.kept_changed')->count()]);
+        $this->flushSession();
+        $this->actingAs($ceo)->get(route('activity', ['area' => 'chat']))->assertOk()->assertSee('changed how long messages are kept')->assertSee('Kept for');
+    }
+
+    public function test_the_author_adds_a_message_to_the_knowledge_through_add_and_it_goes_for_review(): void
+    {
+        Queue::fake();
+        $company = $this->chatCompany();
+        $other = $this->chatCompany('Other Ltd');
+        $tags = $this->family($company, [10 => ['MT-100 tag', 'MT-100']]);
+        $readers = $this->family($company, [20 => ['RD-5 reader', 'RD-5']], 'readers');
+        $theirs = $this->family($other, [30 => ['Other tag', 'OT-1']]);
+        $ena = $this->chatter($company, 'Ena Engineer', ['C2', 'C3', 'R2']);
+        $rae = $this->chatter($company, 'Rae Reviewer', ['C2', 'C3', 'R2']);
+        $sam = $this->chatter($company, 'Sam Lee');
+        $olive = $this->chatter($other, 'Olive Other', ['C2', 'C3', 'R2']);
+        $room = Messages::room($company);
+        $this->say($ena, $room, 'Logistics firms buy the MT-100 for returnable crates.');
+        $message = ChatMessage::query()->sole();
+        $choose = route('messages.add', [$room->id, $message->id]);
+        $add = route('review.add', ['family' => $tags->id, 'message' => $message->id]);
+
+        // The button is on the author's own message only, and only for someone who adds knowledge (R2).
+        $this->actingAs($ena)->get(route('messages.room'))->assertOk()->assertSee($choose, false)->assertSee('Add to the knowledge');
+        $this->actingAs($rae)->get(route('messages.room'))->assertOk()->assertDontSee('Add to the knowledge');
+        $this->actingAs($sam)->get(route('messages.room'))->assertOk()->assertDontSee('Add to the knowledge');
+        $this->say($sam, $room, 'Sam knows something too.');
+        $sams = ChatMessage::query()->where('user_id', $sam->id)->sole();
+        $this->actingAs($sam)->get(route('messages.room'))->assertOk()->assertDontSee('Add to the knowledge');
+        // An open screen of the author gets the button with a new message; nobody else's does.
+        $this->assertStringContainsString($choose, $this->news($ena, $room, 0)->assertOk()->json('html'));
+        $this->assertStringNotContainsString('Add to the knowledge', $this->news($rae, $room, 0)->assertOk()->json('html'));
+
+        // The family is chosen first: a message has none. Only the company's families that have products.
+        $this->actingAs($ena)->get($choose)->assertOk()->assertSee('Add your message to the knowledge')->assertSee('returnable crates.')
+            ->assertSee('<option value="'.$tags->id.'">Tags</option>', false)->assertSee('<option value="'.$readers->id.'">Readers</option>', false)
+            ->assertDontSee('value="'.$theirs->id.'"', false);
+        $this->actingAs($ena)->get($choose.'?family='.$tags->id)->assertRedirect($add);
+        foreach (['', 'tags', (string) $theirs->id, '99999999999999999999'] as $family) {
+            $this->actingAs($ena)->get($choose.'?family='.$family)->assertOk()->assertSee('Choose a family from the list.');
+        }
+        // Not someone else's message, not from another conversation, not without R2, not from another company.
+        $this->actingAs($rae)->get($choose)->assertNotFound();
+        $this->actingAs($sam)->get(route('messages.add', [$room->id, $sams->id]))->assertNotFound();
+        $this->actingAs($olive)->get($choose)->assertNotFound();
+        $private = Messages::direct($company, $ena, $sam->id);
+        $this->actingAs($ena)->get(route('messages.add', [$private->id, $message->id]))->assertNotFound();
+        $this->actingAs($ena)->get(route('messages.add', [$room->id, '99999999999999999999']))->assertNotFound();
+
+        // The Add form opens with the message as its text, for its author only.
+        $this->actingAs($ena)->get($add)->assertOk()->assertSee('This starts from your message in Messages.')
+            ->assertSee('returnable crates.</textarea>', false)->assertSee('name="message" value="'.$message->id.'"', false);
+        $this->actingAs($rae)->get($add)->assertOk()->assertDontSee('returnable crates')->assertDontSee('name="message"', false);
+        $this->actingAs($ena)->get($add.'&message[]=1')->assertOk();
+
+        // Sent: an added text like any other, linked to the message, logged without its text.
+        $this->actingAs($rae)->post(route('review.add.store', $tags), ['text' => 'Retailers buy it for crates as well.', 'message' => $message->id])->assertRedirect();
+        $this->assertNull($message->refresh()->addition_id);
+        $this->actingAs($ena)->post(route('review.add.store', $tags), ['text' => 'Logistics firms buy the MT-100 for returnable crates.', 'message' => $message->id])->assertRedirect();
+        $addition = Addition::query()->where('user_id', $ena->id)->sole();
+        $this->assertSame($addition->id, (int) $message->refresh()->addition_id);
+        $entry = ActivityEntry::query()->where('action', 'chat.message_added')->sole();
+        $this->assertSame([$ena->id, $company->id, null], [(int) $entry->user_id, (int) $entry->tenant_id, $entry->after]);
+        $this->assertStringNotContainsString('crates', json_encode($entry->getAttributes()));
+        // The message shows it to everyone in the room; the author has the link to the text. The button is gone.
+        $this->actingAs($ena)->get(route('messages.room'))->assertOk()->assertSee('Added to the knowledge')
+            ->assertSee(route('review.added.show', $addition), false)->assertDontSee($choose, false);
+        $this->actingAs($sam)->get(route('messages.room'))->assertOk()->assertSee('Added to the knowledge')->assertDontSee(route('review.added.show', $addition), false);
+        // Once only: a second text from the same message is a plain text, and the page to choose a family is gone.
+        $this->actingAs($ena)->post(route('review.add.store', $tags), ['text' => 'Retailers also rent the crates out.', 'message' => $message->id])->assertRedirect();
+        $this->assertSame($addition->id, (int) $message->refresh()->addition_id);
+        $this->actingAs($ena)->get($choose)->assertNotFound();
+
+        // A private message of hers too; the other person sees that it was added, and cannot add it.
+        $this->say($ena, $private, 'The MT-100 needs the 4 mm spacer on curved steel.');
+        $hers = ChatMessage::query()->where('conversation_id', $private->id)->sole();
+        $this->actingAs($ena)->get(route('messages.show', $private->id))->assertOk()->assertSee(route('messages.add', [$private->id, $hers->id]), false);
+        $this->actingAs($sam)->get(route('messages.show', $private->id))->assertOk()->assertDontSee('Add to the knowledge');
+        $this->actingAs($ena)->get(route('messages.add', [$private->id, $hers->id]).'?family='.$readers->id)
+            ->assertRedirect(route('review.add', ['family' => $readers->id, 'message' => $hers->id]));
+        // A removed message cannot be added, by its page or by the form.
+        $this->actingAs($ena)->post(route('messages.remove', [$private->id, $hers->id]))->assertSessionHas('status', 'Message removed.');
+        $this->actingAs($ena)->get(route('messages.add', [$private->id, $hers->id]))->assertNotFound();
+        $this->actingAs($ena)->post(route('review.add.store', $readers), ['text' => 'The MT-100 needs the 4 mm spacer on curved steel.', 'message' => $hers->id])->assertRedirect();
+        $this->assertNull($hers->refresh()->addition_id);
+        // Removed after it was added: the text of the Add stays, the mark goes with the message.
+        $this->actingAs($ena)->post(route('messages.remove', [$room->id, $message->id]))->assertSessionHas('status', 'Message removed.');
+        $this->actingAs($sam)->get(route('messages.room'))->assertOk()->assertDontSee('Added to the knowledge');
+        $this->assertSame(3, Addition::query()->where('user_id', $ena->id)->count());
+
+        // One family in the company: nothing to choose, straight to the Add form.
+        $this->say($olive, Messages::room($other), 'Our tag reads through 3 mm of plastic.');
+        $olives = ChatMessage::query()->where('user_id', $olive->id)->sole();
+        $this->actingAs($olive)->get(route('messages.add', [Messages::room($other)->id, $olives->id]))
+            ->assertRedirect(route('review.add', ['family' => $theirs->id, 'message' => $olives->id]));
     }
 }

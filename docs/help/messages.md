@@ -1,10 +1,10 @@
 ---
 title: Messages
-summary: One room for the company and private messages between two colleagues, for quick questions; what is unread, mentions, links to Brain Bank pages, and who reads what.
+summary: One room for the company and private messages between two colleagues, for quick questions; what is unread, mentions, links to Brain Bank pages, who reads what, how long messages are kept, and adding a message to the knowledge.
 audience: [member, ceo, super-admin]
 section: review
 order: 47
-screens: [messages, messages.setting, messages.room, messages.start, messages.show, messages.store, messages.news, messages.remove]
+screens: [messages, messages.setting, messages.room, messages.start, messages.show, messages.store, messages.news, messages.remove, messages.add]
 ---
 
 # Messages
@@ -92,9 +92,39 @@ Messages are company records, like everything in Brain Bank. Do not write
 system designs, a customer's details or passwords here.
 
 **Nothing written here goes into the knowledge base by itself.** When
-something is worth keeping, add it with
-[Adding what you know](adding-knowledge.md), or write it in the
-[discussion](discussions.md) of the card or the fact it is about.
+something you wrote is worth keeping, add it to the knowledge (below), or
+write it in the [discussion](discussions.md) of the card or the fact it is
+about.
+
+## Add a message to the knowledge
+
+When you have the permission to add knowledge (**R2 Add statements**), your
+own messages have the button **Add to the knowledge**.
+
+1. Press it and choose the product family your message is about. With one
+   family in the company there is nothing to choose.
+2. The form of [Adding what you know](adding-knowledge.md) opens with your
+   message as its text. Change it as you like, and press **Split into
+   statements**.
+3. From there it is a text like any other you add: you check the statements,
+   and a colleague reviews the ones you keep.
+
+The message then shows **Added to the knowledge** to everyone who reads the
+conversation, and **See your text** to you. A message is added once. Only
+the person who wrote a message can add it, because what is added carries the
+name of the person who knows it: ask your colleague to add theirs.
+
+## How long messages are kept
+
+Messages are kept for the number of days your company chose, **365 days**
+unless a CEO changed it. The Messages page and every conversation say how
+many. Older messages are deleted every night, in the room and in private
+conversations, for everyone, and cannot be brought back. A private
+conversation whose messages are all gone leaves your list; you can start it
+again.
+
+A text you added to the knowledge from a message stays: it is part of the
+knowledge, not of Messages.
 
 ## Remove a message
 
@@ -130,7 +160,22 @@ At the bottom of **Messages**, under **Messages for your company**, choose
    messages.
 
 Choosing **Off** hides Messages from everyone but the CEOs and keeps the
-messages: switching on again brings them back.
+messages: switching on again brings them back. While Messages are off, the
+messages still follow the days below.
+
+## Choosing how long messages are kept
+
+In the same place, write the number of days in **Days a message is kept**
+(30 to 3,650) and press **Save**. It applies to the room and to private
+messages, and the change is written in the activity log.
+
+- Every night Brain Bank deletes the messages that are older, counted in full
+  days. The activity log gets one line that says how many were deleted,
+  never what they said.
+- **A shorter period deletes older messages within the hour.** When your
+  number would delete messages, Brain Bank first says how many and asks you
+  to tick **Yes, delete them**. Nothing changes until you do.
+- Deleted messages cannot be brought back.
 
 A company's chat tool may already do this job. Messages earns its place when
 your people should ask about products next to the knowledge, with links to
@@ -138,8 +183,9 @@ the fact or the task they mean.
 
 ## In the activity log
 
-The activity log records switching Messages on or off, and a message in the
-room removed by someone other than its author. It never holds the text of a
-message, and it does not record who wrote to whom. Filter by the area
-**Messages**.
+The activity log records switching Messages on or off, a change of the days
+messages are kept, how many messages the nightly clean-up deleted, a message
+in the room removed by someone other than its author, and that someone added
+a message of theirs to the knowledge. It never holds the text of a message,
+and it does not record who wrote to whom. Filter by the area **Messages**.
 <!-- /only -->

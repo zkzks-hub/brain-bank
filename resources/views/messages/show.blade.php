@@ -29,6 +29,7 @@
             @else
                 Only you and {{ $name }} read this conversation.
             @endif
+            Messages are kept for {{ \App\Chat\Messages::daysText($keepDays) }}, then deleted.
         </p>
     </div>
 </div>

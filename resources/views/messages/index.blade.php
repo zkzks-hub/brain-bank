@@ -1,7 +1,8 @@
 {{--
     Messages (B12, system plan 14.3; docs/MESSAGES.md), phone first: the room, the person's private
     conversations with what is unread, and starting a conversation. For the company's CEOs and the
-    Super Admin: the switch (off until one of them switches Messages on) and who has which permission.
+    Super Admin: the switch (off until one of them switches Messages on), who has which permission, and
+    how many days messages are kept (a shorter period that would delete messages asks first).
 --}}
 @extends('shell')
 
@@ -11,7 +12,7 @@
 <div class="page-head">
     <div class="stack-sm">
         <h1>Messages</h1>
-        <p class="muted measure">One room for {{ $company->name }} and private messages between two colleagues, for quick questions. Text only. Nothing written here goes into the knowledge base by itself.</p>
+        <p class="muted measure">One room for {{ $company->name }} and private messages between two colleagues, for quick questions. Text only. Nothing written here goes into the knowledge base by itself. Messages are kept for {{ \App\Chat\Messages::daysText($keepDays) }}, then deleted.</p>
     </div>
 </div>
 
@@ -108,13 +109,22 @@
         @if ($on)
             <p class="muted">Now: {{ trans_choice('{0} nobody is|{1} :n person is|[2,*] :n people are', $roomPeople, ['n' => $roomPeople]) }} in the room, and {{ trans_choice('{0} nobody has|{1} :n person has|[2,*] :n people have', $directPeople, ['n' => $directPeople]) }} private messages. <a href="{{ route('people') }}">Open People</a></p>
         @endif
-        <form class="stack" method="post" action="{{ route('messages.setting') }}">
+        <form class="stack" method="post" action="{{ route('messages.setting') }}" novalidate>
             @csrf
             <fieldset class="choice-list" @error('messages') aria-invalid="true" @enderror>
                 <legend class="label">Messages</legend>
                 <label class="choice"><input type="radio" name="messages" value="off" @checked(! $on)>Off: no room and no private messages</label>
                 <label class="choice"><input type="radio" name="messages" value="on" @checked($on)>On: the room and private messages, for the people who have the permission</label>
             </fieldset>
+            <x-field name="days" label="Days a message is kept" type="number" :value="$keepDays" :required="true" inputmode="numeric" step="1"
+                min="{{ \App\Chat\Messages::KEEP_DAYS[1] }}" max="{{ \App\Chat\Messages::KEEP_DAYS[2] }}"
+                hint="Between {{ number_format(\App\Chat\Messages::KEEP_DAYS[1]) }} and {{ number_format(\App\Chat\Messages::KEEP_DAYS[2]) }} days, for the room and the private messages. Older messages are deleted every night, for everyone, and cannot be brought back. The activity log keeps how many were deleted, never what they said." />
+            @error('sure')
+                <div class="stack-sm" id="sure">
+                    <p class="alert alert-warning" role="alert"><x-icon name="alert-triangle" /><span>{{ $message }}</span></p>
+                    <label class="choice"><input type="checkbox" name="sure" value="{{ old('days') }}">Yes, delete them: keep messages for {{ \App\Chat\Messages::daysText((int) old('days')) }}</label>
+                </div>
+            @enderror
             <div><button type="submit" class="btn btn-secondary"><x-icon name="check" />Save</button></div>
         </form>
     </section>

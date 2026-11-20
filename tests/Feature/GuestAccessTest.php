@@ -73,7 +73,7 @@ class GuestAccessTest extends TestCase
                 'knowledge/sources', 'knowledge/sources/hosts', 'knowledge/sources/hosts/{host}', 'knowledge/sources/{source}',
                 'knowledge/sources/{source}/fetch', 'knowledge/sources/{source}/snapshots/{snapshot}',
                 'messages', 'messages/direct', 'messages/room', 'messages/setting', 'messages/{conversation}', 'messages/{conversation}',
-                'messages/{conversation}/news', 'messages/{conversation}/remove/{message}',
+                'messages/{conversation}/add/{message}', 'messages/{conversation}/news', 'messages/{conversation}/remove/{message}',
                 'notifications', 'notifications/email/stop/{user}', 'notifications/email/stop/{user}', 'notifications/read', 'notifications/{notice}/open',
                 'people', 'people/{membership}', 'people/{membership}/department', 'people/{membership}/disable',
                 'people/{membership}/enable', 'people/{membership}/level', 'people/{membership}/permissions',

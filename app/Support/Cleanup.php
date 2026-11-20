@@ -10,8 +10,9 @@ use Illuminate\Support\Facades\DB;
  * connector rate limits, old locks), which Laravel only deletes when the same
  * key is read again, failed jobs older than FAILED_JOB_HOURS (quality
  * review M3), and network addresses and browsers in the activity log older
- * than the privacy limit (App\Support\Retention, review M6), and old
- * notifications (App\Work\Notices::prune). Works in batches
+ * than the privacy limit (App\Support\Retention, review M6), old
+ * notifications (App\Work\Notices::prune), and messages past their company's
+ * period (App\Chat\Messages::prune, docs/MESSAGES.md). Works in batches
  * so no single statement holds a table long.
  */
 final class Cleanup
@@ -22,7 +23,7 @@ final class Cleanup
 
     private const MAX_BATCHES = 20;
 
-    /** @return array{cache: int, locks: int, addresses: int, notices: int, advisor: int} */
+    /** @return array{cache: int, locks: int, addresses: int, notices: int, advisor: int, messages: int} */
     public static function run(): array
     {
         $store = config('cache.stores.database');
@@ -35,7 +36,9 @@ final class Cleanup
         return ['cache' => $cache, 'locks' => $locks, 'addresses' => Retention::run(),
             'notices' => \App\Work\Notices::prune(),
             // Advisor conversations past their retention (docs/ADVISOR.md); the public database may be out of reach.
-            'advisor' => rescue(fn () => \App\Advisor\Records::prune(), 0)];
+            'advisor' => rescue(fn () => \App\Advisor\Records::prune(), 0),
+            // Messages past their company's period (docs/MESSAGES.md "How long messages are kept").
+            'messages' => \App\Chat\Messages::prune()];
     }
 
     private static function expired($table, int $now): int

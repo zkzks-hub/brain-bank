@@ -5,20 +5,25 @@
  * without a reload (the plan's acceptance for S13), with the rest of what the
  * page's script does: the half-written message kept, the unread count, a
  * removed message, pausing without use, a server that cannot be reached, a
- * sign-in that ended, and the page without scripts. With axe-core installed
- * next to it (npm install axe-core) it also checks each screen for
- * accessibility problems and sideways scrolling.
+ * sign-in that ended, and the page without scripts. Then part 2: a message on
+ * its way into the knowledge (the family chooser, the Add form), the buttons
+ * of a removed message, and the CEO's settings with the question before a
+ * shorter period deletes. With axe-core installed next to it (npm install
+ * axe-core) it also checks each screen for accessibility problems and
+ * sideways scrolling.
  *
  *   php artisan serve --port=8123        (local databases, seeded by seed.php)
  *   node tests/browser/messages.js [http://127.0.0.1:8123] [folder for screenshots]
  */
 const { chromium } = require('playwright');
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
 const base = (process.argv[2] || 'http://127.0.0.1:8123').replace(/\/$/, '');
 const shots = process.argv[3] ? path.resolve(process.argv[3]) + path.sep : null;
 const password = 'correct horse battery 1';
+const ceoKey = 'BRAINBANKBROWSERCHECKSECRETAAAAA'; // the CEO's two-step key, as seed.php writes it
 let axeSource = null;
 try {
     axeSource = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
@@ -29,7 +34,16 @@ const problems = [];
 const status = (page) => page.locator('[data-messages-status]').textContent();
 const waitStatus = (page, pattern) => page.waitForFunction((source) => new RegExp(source).test(document.querySelector('[data-messages-status]').textContent), pattern.source, { timeout: 20000 });
 
-async function signIn(browser, email, options) {
+/** The six digits an authenticator app shows now for a two-step key (RFC 6238: SHA-1, 30 seconds). */
+function twoStepCode(key) {
+    const bits = key.split('').map((c) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c).toString(2).padStart(5, '0')).join('');
+    const step = Buffer.alloc(8);
+    step.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));
+    const hash = crypto.createHmac('sha1', Buffer.from(bits.match(/.{8}/g).map((b) => parseInt(b, 2)))).update(step).digest();
+    return String((hash.readUInt32BE(hash[19] & 15) & 0x7fffffff) % 1000000).padStart(6, '0');
+}
+
+async function signIn(browser, email, options, key) {
     const context = await browser.newContext(options);
     const page = await context.newPage();
     page.on('console', (m) => {
@@ -40,6 +54,10 @@ async function signIn(browser, email, options) {
     await page.fill('#email', email);
     await page.fill('#password', password);
     await Promise.all([page.waitForNavigation(), page.click('button[type=submit]')]);
+    if (key) {
+        await page.fill('#code', twoStepCode(key));
+        await Promise.all([page.waitForNavigation(), page.click('button[type=submit]')]);
+    }
     return page;
 }
 
@@ -77,7 +95,7 @@ async function check(page, name) {
     console.log('1. Unread counts');
     const rail = sam.locator('.rail [data-messages-unread] [data-count]').first();
     console.log('  Sam, side menu:', await rail.textContent());
-    if ((await rail.textContent()) !== '4') problems.push('Sam should start with 4 unread');
+    if ((await rail.textContent()) !== '5') problems.push('Sam should start with 5 unread');
     await sam.goto(base + '/messages');
     await shot(sam, 'index-member-1280-light');
     await check(sam, 'Messages, desktop');
@@ -199,6 +217,73 @@ async function check(page, name) {
     await send(page, 'Sent without scripts.');
     if ((await page.locator('[data-message]').count()) !== count + 1) problems.push('sending without scripts did not add the message');
     console.log('  sent, now at', page.url());
+
+    console.log('10. A message into the knowledge, and the buttons of a removed message');
+    await sam.emulateMedia({ colorScheme: 'light' });
+    await sam.goto(base + '/messages/room');
+    await send(sam, 'The MT-100 reads 8 m on steel when it sits on the 4 mm spacer.');
+    await waitStatus(sam, /every 12 seconds/);
+    const mine = sam.locator('[data-message].message-own').last();
+    const mineId = await mine.getAttribute('data-message');
+    const add = mine.locator('[data-actions] a', { hasText: 'Add to the knowledge' });
+    if ((await add.count()) !== 1) problems.push('no Add to the knowledge on the author\'s own message');
+    await shot(sam, 'room-own-message-1280-light');
+    const chooser = await sam.context().newPage();
+    await chooser.goto(base + '/messages/room');
+    await Promise.all([chooser.waitForNavigation(), chooser.locator('#m-' + mineId + ' [data-actions] a').click()]);
+    await shot(chooser, 'add-1280-light');
+    await check(chooser, 'Add your message to the knowledge, desktop');
+    await chooser.selectOption('#f-family', { label: 'UHF tags' });
+    await Promise.all([chooser.waitForNavigation(), chooser.click('form[method=get] button[type=submit]')]);
+    const started2 = await chooser.inputValue('#f-text').catch(() => null);
+    console.log('  the Add form opens at', chooser.url().replace(base, ''), 'with:', JSON.stringify(started2));
+    if (!/\/review\/families\/\d+\/add\?message=\d+$/.test(chooser.url()) || started2 !== 'The MT-100 reads 8 m on steel when it sits on the 4 mm spacer.') problems.push('the Add form did not open with the message');
+    await check(chooser, 'The Add form from a message, desktop');
+    await chooser.setViewportSize({ width: 390, height: 844 });
+    await chooser.goBack();
+    await shot(chooser, 'add-390-light');
+    await check(chooser, 'Add your message to the knowledge, phone');
+    await chooser.setViewportSize({ width: 320, height: 640 });
+    await chooser.goto(base + '/messages/room');
+    await check(chooser, 'The room with the buttons of own messages, 320 px');
+    await chooser.setViewportSize({ width: 1280, height: 800 });
+    // Removed in another window: the open screen takes the buttons away with the text.
+    await Promise.all([chooser.waitForNavigation(), chooser.locator('#m-' + mineId + ' [data-remove] button').click()]);
+    await sam.waitForFunction((id) => /Removed\./.test(document.getElementById('m-' + id).textContent), mineId, { timeout: 20000 });
+    const left = await sam.locator('#m-' + mineId + ' [data-actions], #m-' + mineId + ' [data-with-text]').count();
+    console.log('  buttons left on the removed message of the open screen:', left);
+    if (left) problems.push('a removed message kept its buttons on an open screen');
+    await chooser.close();
+
+    console.log('11. The settings: how long messages are kept');
+    const cleo = await signIn(browser, 'cleo@example.test', { viewport: { width: 390, height: 844 }, deviceScaleFactor: shots ? 2 : 1 }, ceoKey);
+    await cleo.goto(base + '/messages');
+    console.log('  kept for:', await cleo.inputValue('#f-days'), 'days');
+    await shot(cleo, 'settings-390-light');
+    await check(cleo, 'Messages with the settings, phone');
+    await cleo.fill('#f-days', '30');
+    await Promise.all([cleo.waitForNavigation(), cleo.click('form[action$="/messages/setting"] button[type=submit]')]);
+    const asked = (await cleo.locator('#sure [role=alert]').innerText().catch(() => '')).trim();
+    console.log('  a shorter period asks first:', JSON.stringify(asked));
+    if (!/deletes 1 message of Acme Sensors/.test(asked) || !/#sure$/.test(cleo.url())) problems.push('a shorter period did not ask before it deletes');
+    const onScreen = await cleo.evaluate(() => { const r = document.getElementById('sure').getBoundingClientRect(); return r.top >= 0 && r.top < window.innerHeight; });
+    if (!onScreen) problems.push('the question is not on screen after the save');
+    await shot(cleo, 'settings-sure-390-light');
+    await check(cleo, 'The question before a shorter period deletes, phone');
+    await cleo.setViewportSize({ width: 320, height: 640 });
+    await check(cleo, 'The question, 320 px');
+    await cleo.setViewportSize({ width: 1280, height: 800 });
+    await cleo.emulateMedia({ colorScheme: 'dark' });
+    await shot(cleo, 'settings-sure-1280-dark');
+    await check(cleo, 'The question, desktop, dark');
+    await cleo.emulateMedia({ colorScheme: 'light' });
+    await cleo.check('#sure input[name=sure]');
+    await Promise.all([cleo.waitForNavigation(), cleo.click('form[action$="/messages/setting"] button[type=submit]')]);
+    const saved = (await cleo.locator('[role=status]').first().innerText().catch(() => '')).trim();
+    console.log('  after yes:', JSON.stringify(saved), 'and the field says', await cleo.inputValue('#f-days'));
+    if ((await cleo.inputValue('#f-days')) !== '30') problems.push('the shorter period was not saved after yes');
+    await shot(cleo, 'settings-1280-light');
+    await check(cleo, 'Messages with the settings, desktop');
 
     await browser.close();
     console.log(problems.length ? '\nPROBLEMS\n' + problems.join('\n') : '\nNo problems.');

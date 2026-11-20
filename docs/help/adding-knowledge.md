@@ -22,6 +22,9 @@ and Tech Support departments have it by default.
 
 Open a family (**Review**, **All families**, then the family) and press
 **Add what you know**, or **Answer** next to one of the family questions.
+You can also start from something you already wrote: **Add to the knowledge**
+under your comment in a [discussion](discussions.md), or on your message in
+[Messages](messages.md). The form then opens with that text.
 
 - **Which question does it answer**: one of the eight family questions, or
   **Anything about the family**. A question sets the topic of your statements.

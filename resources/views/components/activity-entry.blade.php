@@ -181,6 +181,9 @@
         'pilot.feedback_changed' => 'changed their feedback on a pilot',
         'chat.switched' => 'switched Messages on or off',
         'chat.message_removed' => 'removed a message of someone else in the room',
+        'chat.message_added' => 'added a message of theirs to the knowledge, for review',
+        'chat.kept_changed' => 'changed how long messages are kept',
+        'chat.messages_deleted' => 'deleted the messages past the time the company keeps them',
     ][$entry->action] ?? $entry->action;
     $labels = ['name' => 'Name', 'slug' => 'Short name', 'plan' => 'Plan', 'starts_on' => 'Starts on', 'ends_on' => 'Ends on',
         'status' => 'Status', 'source' => 'Source', 'contract_ref' => 'Reference', 'notes' => 'Notes',
@@ -219,7 +222,7 @@
             'feedback' => 'Feedback'] + $labels;
     }
     if (str_starts_with((string) $entry->action, 'chat.')) {
-        $labels = ['messages' => 'Messages', 'in' => 'In'] + $labels;
+        $labels = ['messages' => 'Messages', 'in' => 'In', 'kept_for' => 'Kept for', 'deleted' => 'Messages deleted', 'older_than' => 'Older than'] + $labels;
     }
     if (str_starts_with((string) $entry->action, 'advisor.')) {
         $labels = ['enabled' => 'Answers on the site'] + array_map(fn (array $limit) => $limit[3], \App\Advisor\Settings::LIMITS)

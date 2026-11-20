@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Review;
 
+use App\Chat\Messages;
 use App\Http\Controllers\Controller;
 use App\Knowledge\Adding;
 use App\Knowledge\FamilySummary;
@@ -42,6 +43,8 @@ class AddController extends Controller
         $question = $request->query('question');
         // Started from a comment of theirs in a discussion (docs/WORK.md "Part 3"): the text starts as the comment.
         $comment = Discussions::forAdding($company, $request->user(), $request->query('comment'), $family);
+        // Started from a message of theirs in Messages (docs/MESSAGES.md "Part 2"): the text starts as the message.
+        $message = $comment ? null : Messages::forAdding($company, $request->user(), $request->query('message'));
         // Opened from a question sent from Ask (docs/ASK.md): the text answers it.
         $asked = $this->asked($company, $family, $request->query('asked'));
 
@@ -53,6 +56,7 @@ class AddController extends Controller
             'question' => is_string($question) && Questions::exists($question) ? $question : '',
             'product' => ctype_digit((string) $request->query('product')) ? (int) $request->query('product') : null,
             'comment' => $comment,
+            'message' => $message,
             'asked' => $asked,
         ]);
     }
@@ -66,6 +70,7 @@ class AddController extends Controller
             'question' => ['nullable', 'string', 'max:32'],
             'product' => ['nullable', 'integer'],
             'comment' => ['nullable', 'integer'],
+            'message' => ['nullable', 'integer'],
             'asked' => ['nullable', 'integer'],
         ], ['text.required' => 'Write what you know, in your own words.', 'text.max' => 'The text can have at most '.number_format(Adding::TEXT_MAX).' characters.']);
         $asked = isset($data['asked']) ? AskedQuestion::query()->where('tenant_id', $company->id)->find((int) $data['asked']) : null;
@@ -76,6 +81,8 @@ class AddController extends Controller
             ($data['question'] ?? '') === '' ? null : $data['question'], $data['text'], $asked);
         if (isset($data['comment']) && Discussions::forAdding($company, $user, $data['comment'], $family)) {
             Discussions::addedAsKnowledge($company, $user, (int) $data['comment'], $addition->id);
+        } elseif (isset($data['message']) && Messages::forAdding($company, $user, (string) $data['message'])) {
+            Messages::addedAsKnowledge($company, $user, (int) $data['message'], $addition->id);
         }
 
         return redirect()->route('review.added.show', $addition);

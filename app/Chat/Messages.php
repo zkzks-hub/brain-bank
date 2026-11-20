@@ -2,6 +2,7 @@
 
 namespace App\Chat;
 
+use App\Knowledge\Adding;
 use App\Knowledge\WeeklyEmails;
 use App\Models\ActivityEntry;
 use App\Models\ChatConversation;
@@ -32,7 +33,11 @@ use Illuminate\Validation\ValidationException;
  *   the company. Private messages: CEOs and people with C3, with each other.
  *   The Super Admin has none, and cannot open anyone's: only the two people
  *   of a private conversation read it.
- * - Nothing here reaches the knowledge by itself.
+ * - Nothing here reaches the knowledge by itself. The author of a message
+ *   who adds knowledge (R2) can start an Add text from it, which goes through
+ *   the usual review.
+ * - Messages are kept for the company's period (KEEP_DAYS), then deleted:
+ *   every night, with one line in the company's log that says how many.
  * - Messages are not edited. The author can remove their own; in the room a
  *   CEO or the Super Admin can remove anyone's, and that is logged without
  *   the text. The activity log never holds message text.
@@ -74,6 +79,14 @@ final class Messages
     /** Private conversations on the Messages page. */
     public const LIST_MAX = 50;
 
+    /** Days a company keeps a message: at the start, the least, the most. */
+    public const KEEP_DAYS = [365, 30, 3650];
+
+    /** Messages one clean-up statement deletes, and statements a company gets in one run: the rest goes in the next hour. */
+    private const PRUNE_BATCH = 2000;
+
+    private const PRUNE_BATCHES = 25;
+
     // ------------------------------------------------------------------ the switch
 
     /** The company uses Messages (off unless a CEO or the Super Admin switched it on). */
@@ -104,6 +117,117 @@ final class Messages
         });
 
         return true;
+    }
+
+    // ------------------------------------------------------------------ how long messages are kept
+
+    /** Days the company keeps a message: KEEP_DAYS[0] until a CEO or the Super Admin chose another period. */
+    public static function keepDays(Tenant|int $company): int
+    {
+        return max(self::KEEP_DAYS[1], min(self::KEEP_DAYS[2], (int) Setting::get(self::key($company, 'keep'), self::KEEP_DAYS[0])));
+    }
+
+    /**
+     * Messages written before this moment are past the period: the start of
+     * the day, that many days ago, in Brain Bank's time zone. So the moment
+     * moves once a day, and a company's old messages go in one run a night.
+     */
+    public static function keptSince(Tenant|int $company, ?int $days = null): CarbonInterface
+    {
+        return now(self::zone(null))->startOfDay()->subDays($days ?? self::keepDays($company))->utc();
+    }
+
+    /** How many of the company's messages a period of $days would delete at the next clean-up. */
+    public static function olderThan(Tenant $company, int $days): int
+    {
+        return ChatMessage::query()->where('tenant_id', $company->id)->where('created_at', '<', self::keptSince($company, $days))->count();
+    }
+
+    /** "365 days". */
+    public static function daysText(int $days): string
+    {
+        return number_format($days).' '.($days === 1 ? 'day' : 'days');
+    }
+
+    /**
+     * Change how long the company keeps its messages (logged). A shorter
+     * period deletes at the next clean-up: the screen asks first.
+     *
+     * @throws ValidationException
+     */
+    public static function keep(User $user, Tenant $company, int $days): bool
+    {
+        if (! self::canSwitch($user, $company)) {
+            self::fail('days', 'Only a CEO or the Super Admin decides this.');
+        }
+        if ($days < self::KEEP_DAYS[1] || $days > self::KEEP_DAYS[2]) {
+            self::fail('days', 'Choose between '.number_format(self::KEEP_DAYS[1]).' and '.number_format(self::KEEP_DAYS[2]).' days.');
+        }
+        $was = self::keepDays($company);
+        if ($was === $days) {
+            return false;
+        }
+        DB::transaction(function () use ($user, $company, $days, $was) {
+            Setting::put(self::key($company, 'keep'), $days);
+            ActivityEntry::record('chat.kept_changed', $company, $company, before: ['kept_for' => self::daysText($was)],
+                after: ['kept_for' => self::daysText($days)], actor: $user);
+        });
+
+        return true;
+    }
+
+    /**
+     * Delete the messages past each company's period (hourly, with
+     * App\Support\Cleanup; the period ends at the start of a day, so the
+     * first run after midnight in Brain Bank's time zone does the work and
+     * the others find nothing). Their mentions go with them, the bell's
+     * notices about them are read, a conversation left without messages
+     * leaves the list, and the company's log gets one line: how many, never
+     * what. In batches ($batch messages a statement), a limited number
+     * ($batches) for a company in one run: the rest goes in the next run.
+     */
+    public static function prune(?int $batch = null, ?int $batches = null): int
+    {
+        $batch ??= self::PRUNE_BATCH;
+        $batches ??= self::PRUNE_BATCHES;
+        $deleted = 0;
+        $tenants = DB::table('chat_conversations')->whereNotNull('last_message_id')->distinct()->pluck('tenant_id');
+        foreach ($tenants as $tenant) {
+            $tenant = (int) $tenant;
+            $days = self::keepDays($tenant);
+            $before = self::keptSince($tenant, $days);
+            $gone = 0;
+            $done = false;
+            for ($i = 0; $i < $batches && ! $done; $i++) {
+                $ids = DB::table('chat_messages')->where('tenant_id', $tenant)->where('created_at', '<', $before)
+                    ->orderBy('created_at')->limit($batch)->pluck('id')->all();
+                if ($ids !== []) {
+                    DB::transaction(function () use ($tenant, $ids) {
+                        DB::table('chat_mentions')->where('tenant_id', $tenant)->whereIn('message_id', $ids)->delete();
+                        DB::table('chat_messages')->where('tenant_id', $tenant)->whereIn('id', $ids)->delete();
+                    });
+                    $gone += count($ids);
+                }
+                $done = count($ids) < $batch;
+            }
+            if ($done) {
+                // Every message before that moment is gone: a conversation whose last one was among them is empty.
+                DB::table('chat_conversations')->where('tenant_id', $tenant)->where('last_message_at', '<', $before)
+                    ->update(['last_message_id' => null, 'last_message_at' => null]);
+            }
+            if ($gone === 0) {
+                continue;
+            }
+            // A notice is written with its message: the ones from before that moment call to messages that are gone.
+            self::quiet(Notice::query()->where('tenant_id', $tenant)->where('created_at', '<', $before));
+            if ($company = Tenant::query()->find($tenant)) {
+                ActivityEntry::record('chat.messages_deleted', $company, $company,
+                    after: ['deleted' => $gone, 'older_than' => self::daysText($days)], kind: 'system');
+            }
+            $deleted += $gone;
+        }
+
+        return $deleted;
     }
 
     // ------------------------------------------------------------------ who
@@ -515,6 +639,53 @@ final class Messages
         });
     }
 
+    // ------------------------------------------------------------------ into the knowledge
+
+    /**
+     * The author may add their message to the knowledge when they add
+     * knowledge (R2): once, and not a removed one. Nobody adds someone else's
+     * message: what is added carries the name of the person who knows it.
+     */
+    public static function canAddAsKnowledge(ChatMessage $message, User $user, Tenant $company): bool
+    {
+        return ! $message->isRemoved() && $message->addition_id === null && (int) $message->user_id === $user->id
+            && Adding::canAdd($user, $company);
+    }
+
+    /**
+     * The message the author may start an Add text from: theirs, in the
+     * company, in a conversation they still open, not removed and not added
+     * yet. Anything else is null.
+     */
+    public static function forAdding(Tenant $company, User $user, mixed $messageId): ?ChatMessage
+    {
+        if (! (is_int($messageId) || is_string($messageId)) || ! ctype_digit((string) $messageId) || strlen((string) $messageId) > 18) {
+            return null;
+        }
+        $message = ChatMessage::query()->where('tenant_id', $company->id)->whereKey((int) $messageId)->first();
+        if (! $message || ! self::canAddAsKnowledge($message, $user, $company) || ! self::find($user, $company, (int) $message->conversation_id)) {
+            return null;
+        }
+
+        return $message;
+    }
+
+    /**
+     * The author added their message to the knowledge as $additionId (the
+     * Add form). Once only; a removed message cannot be. Logged without the
+     * text and without the conversation.
+     */
+    public static function addedAsKnowledge(Tenant $company, User $user, int $messageId, int $additionId): bool
+    {
+        $done = ChatMessage::query()->where('tenant_id', $company->id)->whereKey($messageId)->where('user_id', $user->id)
+            ->whereNull('removed_at')->whereNull('addition_id')->update(['addition_id' => $additionId, 'updated_at' => now()]);
+        if ($done) {
+            ActivityEntry::record('chat.message_added', $company, ChatMessage::query()->find($messageId), actor: $user);
+        }
+
+        return $done > 0;
+    }
+
     // ------------------------------------------------------------------ showing
 
     /**
@@ -591,9 +762,10 @@ final class Messages
         ]);
     }
 
-    private static function key(Tenant|int $company): string
+    /** The Setting key of a company: "on" (the switch) or "keep" (days a message is kept). */
+    private static function key(Tenant|int $company, string $what = 'on'): string
     {
-        return 'chat.on.'.($company instanceof Tenant ? $company->id : $company);
+        return 'chat.'.$what.'.'.($company instanceof Tenant ? $company->id : $company);
     }
 
     private static function fail(string $field, string $message): never

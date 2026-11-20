@@ -5,7 +5,8 @@ C3. Built in two parts, one pull request each:
 
 1. **The room, private messages, unread counts, the check of open screens,
    the company switch** (built).
-2. **Retention, turning a message into a statement** (next).
+2. **How long messages are kept, adding a message to the knowledge** (built;
+   "Part 2" below).
 
 Help page: `docs/help/messages.md`. Rules: `App\Chat\Messages`. Screens:
 `App\Http\Controllers\MessagesController`, `resources/views/messages/`.
@@ -14,7 +15,8 @@ Help page: `docs/help/messages.md`. Rules: `App\Chat\Messages`. Screens:
 
 - **Off by default.** A company has no Messages until one of its CEOs or the
   Super Admin switches them on (`Setting` key `chat.on.{tenant}`, logged as
-  `chat.switched`). Off hides everything and keeps the rows.
+  `chat.switched`). Off hides everything and keeps the rows (for as long as
+  the company keeps messages, part 2).
 - **Who.** The room: the Super Admin inside the company, CEOs, C2. Private
   messages: CEOs and C3, with each other. No department starts with C2 or C3:
   the CEO gives them in People.
@@ -22,11 +24,15 @@ Help page: `docs/help/messages.md`. Rules: `App\Chat\Messages`. Screens:
   CEO, not the Super Admin: there is no path, as for Ask conversations
   (docs/ASK.md). The Super Admin has no private messages.
 - **The log never holds message text**, and sending is not logged at all (who
-  wrote to whom is not in the log). Logged: the switch, and a room message
+  wrote to whom is not in the log). Logged: the switch, a room message
   removed by someone other than its author (`chat.message_removed`, with the
-  author's name). Area **Messages** (`chat.`).
+  author's name), and in part 2 the period (`chat.kept_changed`), how many
+  messages a night's clean-up deleted (`chat.messages_deleted`) and a message
+  added to the knowledge by its author (`chat.message_added`). Area
+  **Messages** (`chat.`).
 - **Nothing reaches the knowledge by itself.** The banner on every
-  conversation says so.
+  conversation says so. The author of a message can add it through Add
+  (part 2).
 - **One script.** The hosting cannot hold live connections, so an open
   conversation asks for news every `POLL_SECONDS` (12). A page reload would
   lose a half-written message, so this is the one place Brain Bank runs a
@@ -46,8 +52,9 @@ Help page: `docs/help/messages.md`. Rules: `App\Chat\Messages`. Screens:
   private conversation, written when it starts; a person's room row is written
   the first time they read the room.
 - `chat_messages`: `body` (plain text, at most `BODY_MAX` = 2000; null once
-  removed), `removed_at`, `removed_by`, `addition_id` (part 2). Indexes
-  `(tenant_id, conversation_id, id)` and `(tenant_id, created_at)` (retention).
+  removed), `removed_at`, `removed_by`, `addition_id` (the Add text made from
+  it, part 2). Indexes `(tenant_id, conversation_id, id)` and
+  `(tenant_id, created_at)` (the nightly deletion, part 2).
 - `chat_mentions`: the people a room message tells.
 
 ## Rules (`App\Chat\Messages`)
@@ -141,10 +148,88 @@ never keeps a sign-in alive past it.
   Super Admin the switch with how many people have C2 and C3.
 - `/messages/room`, `/messages/{conversation}`: newest `PAGE` (50) messages,
   oldest first, "Earlier messages" (`?before=`; no checking there), the form.
+- Part 2: the days messages are kept in the settings of `/messages`, and
+  `/messages/{conversation}/add/{message}` (the family of a message that goes
+  into the knowledge).
+
+## Part 2: how long messages are kept, and adding a message to the knowledge
+
+### How long messages are kept
+
+System plan 14.3: "Messages are company records with a retention period set
+in Settings"; the acceptance of S13: "follow the retention rule".
+
+- **The period**: days per company, `Setting` key `chat.keep.{tenant}`,
+  `KEEP_DAYS` = 365 at the start, 30 at least, 3,650 at most. For the room
+  and private messages alike. `keepDays($company)`.
+- **Who sets it**: the people who switch Messages on (`canSwitch`), in the
+  same form (`POST /messages/setting`, field `days`; without the field the
+  period stays). `keep(...)` logs `chat.kept_changed` with before and after.
+- **A shorter period deletes, so the screen asks first**: when `days` is less
+  than the period and `olderThan($company, $days)` finds messages, the form
+  comes back with how many and a checkbox `sure` whose value is that number
+  of days. Nothing is saved until `sure` equals `days`, so a yes given for
+  one number never covers another.
+- **The moment** (`keptSince`): the start of the day, that many days ago, in
+  Brain Bank's time zone (`BRAINBANK_TIMEZONE`), so it moves once a day (also
+  across a change of the clocks).
+- **Deleting** (`prune()`, hourly with `App\Support\Cleanup`, key `messages`
+  of its result): per company with messages, rows of `chat_messages` with
+  `created_at` before that moment, by the `(tenant_id, created_at)` index, in
+  batches of 2,000 and at most 25 batches a run (the rest goes in the next
+  hour). With them: their `chat_mentions`; the bell's unread notices about
+  them are read and not emailed (found by company, kind and time: a notice is
+  written with its message); a conversation whose last message is gone gets
+  `last_message_id` null, so it leaves the list (the pair can start it
+  again). Removed messages (rows without text) go the same way.
+- Because the moment moves once a day, the first run after midnight does the
+  work and writes **one line in the company's log** (`chat.messages_deleted`,
+  actor system: `deleted` = how many, `older_than` = the period), and the
+  other runs of the day find nothing. Never the text.
+- Off does not stop it: hidden messages still follow the period.
+- Read positions (`chat_members.last_read_id`) stay: ids only grow, so the
+  unread counts stay right.
+- A deleted message's Add text stays: it is knowledge, with its own copy.
+- An open screen keeps showing a deleted message until its next load (the
+  check tells of removed messages, and these rows are gone).
+- Shown: on the Messages page and at the top of every conversation
+  ("Messages are kept for 365 days, then deleted.").
+
+### Adding a message to the knowledge
+
+System plan 14.3: "A message can be turned into a statement, which then goes
+through review." It reuses the review app's Add (docs/KNOWLEDGE.md "Review
+app, part 2"), as a comment in a discussion does (docs/WORK.md "Part 3").
+
+- **Who** (`canAddAsKnowledge`): the message's author, with R2
+  (`Adding::canAdd`), once, and not a removed message. Nobody adds someone
+  else's message: what is added carries the name of the person who knows it.
+- **The button** "Add to the knowledge" is on the author's own messages (the
+  page and the `/news` answer render the same `messages._message`; the
+  controller passes `canAdd` once).
+- **The family**: a message has none, so `GET /messages/{conversation}/add/{message}`
+  (`messages.add`) lists the company's families that have products.
+  `?family=ID` goes on to `review.add` with `message=ID`; with one family it
+  goes on at once. "Not found" for anyone but the author, a message of
+  another conversation, a removed or already added message.
+- **The Add form** (`Review\AddController`): `Messages::forAdding` gives the
+  message (the author's, in a conversation they still open), its text fills
+  the form and a hidden `message` field goes with it. After `Adding::create`,
+  `addedAsKnowledge` sets `chat_messages.addition_id` (once) and logs
+  `chat.message_added` (the person and that it happened, never the text or
+  the conversation).
+- **Shown**: "Added to the knowledge" on the message for everyone who reads
+  the conversation, "See your text" for the author. Open screens see it at
+  their next load (the check brings new and removed messages only).
+- The page's script takes the buttons (`data-actions`) and that mark
+  (`data-with-text`) away with the text when a message is removed.
 
 ## Tests
 
-`tests/Feature/MessagesTest.php` (9): off until switched on, and the log; who
+`tests/Feature/MessagesTest.php` (12; the last 3 are part 2: the nightly
+deletion by each company's period, its line in the log and the batches; the
+setting, its limits, the question before a shorter period deletes; adding a
+message to the knowledge through Add, for its author only, once). Part 1 (9): off until switched on, and the log; who
 is in the room, escaping and links; mentions and the bell (read once the
 message is on screen); private messages for the two people only, one ring
 until read, a closed conversation; unread counts, where they show, and what an
@@ -157,10 +242,12 @@ reader's time zone; the script policy.
 The script itself is checked in a real browser, by hand (the test suite has
 none): `tests/browser/messages.js` signs two people in and checks that a
 message reaches the other's open screen within 15 seconds without a reload,
-the half-written message, the unread counts, a removed message, pausing and
-starting again, a server that cannot be reached, a sign-in that ended, the
-page without scripts, and (with `axe-core` next to it) accessibility and
-sideways scrolling at 1280, 390 and 320 px, light and dark.
+the half-written message, the unread counts, a removed message (its buttons
+go with it), pausing and starting again, a server that cannot be reached, a
+sign-in that ended, the page without scripts, the family chooser and the
+settings with the question before a shorter period deletes, and (with
+`axe-core` next to it) accessibility and sideways scrolling at 1280, 390 and
+320 px, light and dark.
 
     BRAIN_BANK_PRIVATE=/path/to/private php artisan migrate:fresh --force
     BRAIN_BANK_PRIVATE=/path/to/private php tests/browser/seed.php

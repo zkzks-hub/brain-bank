@@ -83,9 +83,10 @@
             words.textContent = 'Removed.';
             note.appendChild(words);
             body.parentNode.replaceChild(note, body);
-            var form = item.querySelector('[data-remove]');
-            if (form) {
-                form.parentNode.removeChild(form);
+            // What goes with the text: the message's buttons, and the mark that it was added to the knowledge.
+            var gone = item.querySelectorAll('[data-actions], [data-with-text]');
+            for (var j = 0; j < gone.length; j++) {
+                gone[j].parentNode.removeChild(gone[j]);
             }
         }
     }
