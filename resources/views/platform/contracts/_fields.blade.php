@@ -19,6 +19,11 @@
     <x-field name="ends_on" label="Ends on" type="date" :value="$contract?->ends_on?->format('Y-m-d')"
         hint="Last day of access. Leave empty for no end date." />
 </div>
+<div class="form-row">
+    <x-field name="margin_percent" label="Margin (%)" type="number" :value="$contract?->margin_percent !== null ? \App\Billing\Pricing::plain((float) $contract->margin_percent) : null"
+        min="{{ \App\Billing\Pricing::MIN_MARGIN }}" max="{{ \App\Billing\Pricing::MAX_MARGIN }}" step="0.01" inputmode="decimal"
+        hint="Added on top of the cost of this contract's usage. Leave empty for the platform default ({{ \App\Billing\Pricing::label(\App\Billing\Pricing::platformMargin()) }}). Never shown to the company." />
+</div>
 @if ($withStatus)
     <fieldset class="choice-list" @error('status') aria-invalid="true" @enderror>
         <legend class="label">Status</legend>

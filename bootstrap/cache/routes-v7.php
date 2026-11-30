@@ -13,7 +13,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::F7YIm3ajsR7PhPc6',
+            '_route' => 'generated::2Bk2dfZhoJY3ZnRd',
           ),
           1 => NULL,
           2 => 
@@ -33,7 +33,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::kv4b8k2jA0UQgVV6',
+            '_route' => 'generated::gpGAEo0U5N5KIBsI',
           ),
           1 => NULL,
           2 => 
@@ -893,6 +893,26 @@ app('router')->setCompiledRoutes(
           2 => 
           array (
             'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/usage' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'usage',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
           ),
           3 => NULL,
           4 => false,
@@ -1782,6 +1802,45 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
+      '/platform/billing' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.billing',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/platform/billing/settings' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.billing.settings',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'PUT' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
       '/platform/ai' => 
       array (
         0 => 
@@ -1979,7 +2038,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::fIJRnroIea1x9CRU',
+            '_route' => 'generated::fIlISjpns7l6twFA',
           ),
           1 => NULL,
           2 => 
@@ -1999,7 +2058,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::QZa1q5yz0lyrwkQv',
+            '_route' => 'generated::NMC7OaU4IXnhyMV6',
           ),
           1 => NULL,
           2 => 
@@ -2018,7 +2077,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::8h6N9wpLSQ7x4CKH',
+            '_route' => 'generated::IFUwB1z8wdSnPmWN',
           ),
           1 => NULL,
           2 => 
@@ -2037,7 +2096,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::Z65RfaoAXg7Gfhe9',
+            '_route' => 'generated::k96zRdZiFZLsMZef',
           ),
           1 => NULL,
           2 => 
@@ -2056,7 +2115,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::0CvqSJyvE4vkY4ND',
+            '_route' => 'generated::HB6W1nl9qLEH4UVg',
           ),
           1 => NULL,
           2 => 
@@ -2073,7 +2132,7 @@ app('router')->setCompiledRoutes(
     ),
     2 => 
     array (
-      0 => '{^(?|/re(?|set\\-password/([^/]++)(*:35)|view/(?|sessions/(?|([0-9]+)(*:70)|([0-9]+)/cards/([0-9]+)(*:100)|([0-9]+)/decisions/([0-9]+)/undo(*:140)|([0-9]+)/end(*:160))|families/(?|([0-9]+)(*:189)|([0-9]+)/add(?|(*:212))|([0-9]+)/test(?|(*:237)))|a(?|dded/(?|([0-9]+)(*:267)|([0-9]+)/send(*:288)|([0-9]+)/discard(*:312)|([0-9]+)/again(*:334))|nswers/(?|([0-9]+)/rate(*:366)|([0-9]+)/retry(*:388)))|tests/(?|([0-9]+)(*:415)|([0-9]+)/again(*:437)|([0-9]+)/remove(*:460))))|/invitation/([^/]++)(?|(*:494))|/si(?|gn\\-in/link/([^/]++)(?|(*:532))|te\\-sync/batches/([0-9]+)(*:566))|/weekly\\-email/stop/([0-9]+)(?|(*:606))|/notifications/(?|email/stop/([0-9]+)(?|(*:655))|([0-9]+)/open(*:677))|/a(?|ccount/trusted\\-browsers/([0-9]+)(*:724)|sk/(?|([0-9]+)(?|(*:749))|([0-9]+)/delete(*:773)|a(?|nswers/(?|([0-9]+)/general(*:811)|([0-9]+)/board(*:833)|([0-9]+)/retry(*:855))|sked/([0-9]+)/withdraw(*:886)))|dvisor/(?|conversations/([0-9]+)(*:928)|tests/(?|runs/(?|([0-9]+)(*:961)|([0-9]+)/stop(*:982))|questions/(?|([0-9]+)/edit(*:1017)|([0-9]+)(?|(*:1037)))))|pi/(?|connector/(?|advisor/conversations/([A-Za-z0-9]{32})/(?|messages(*:1120)|feedback(*:1137)|brief(*:1151)|lead(*:1164))|exports/(?|([A-Za-z0-9-]{8,36})(*:1205)|([A-Za-z0-9-]{8,36})/chunks/([0-9]+)(*:1250)|([A-Za-z0-9-]{8,36})/finish(*:1286)|([A-Za-z0-9-]{8,36})/files/check(*:1327)|([A-Za-z0-9-]{8,36})/files(*:1362))|site\\-batches/(?|([0-9]+)(*:1397)|([0-9]+)/start(*:1420)|([0-9]+)/items(*:1443)|([0-9]+)/finish(*:1467)))|(.*)(*:1482)))|/help/([a-z0-9]+(?:-[a-z0-9]+)*)(*:1525)|/p(?|eople/(?|([0-9]+)(*:1556)|([0-9]+)/department(*:1584)|([0-9]+)/permissions(*:1613)|([0-9]+)/level(*:1636)|([0-9]+)/disable(*:1661)|([0-9]+)/enable(*:1685))|oints/([0-9]+)/take\\-back(*:1720)|ublish/(?|policy/(?|([0-9]+)/sign(*:1762)|([0-9]+)/discard(*:1787))|batches/(?|([0-9]+)(*:1816)|([0-9]+)/sign(*:1838)|([0-9]+)/discard(*:1863)|([0-9]+)/retry(*:1886)|([0-9]+)/roll\\-back(*:1914)))|ilot/(?|([0-9]+)(*:1941)|([0-9]+)/edit(*:1963)|([0-9]+)(*:1980)|([0-9]+)/end(*:2001)|([0-9]+)/cancel(*:2025)|([0-9]+)/decision(*:2051)|([0-9]+)/report(*:2075)|([0-9]+)/feedback(?|(*:2104)))|latform/(?|a(?|ccounts/(?|([0-9]+)(*:2149)|([0-9]+)/disable(*:2174)|([0-9]+)/enable(*:2198)|([0-9]+)/reset\\-two\\-step(*:2232))|i/(?|([0-9]+)(*:2255)|([0-9]+)/edit(*:2277)|([0-9]+)(*:2294)|([0-9]+)/test(*:2316)|([0-9]+)/models/new(*:2344)|([0-9]+)/models(*:2368)|([0-9]+)/models/([0-9]+)/edit(*:2406)|([0-9]+)/models/([0-9]+)(*:2439)|tasks/(?|(extract_statements|draft_selection_knowledge|restate_correction|split_added_text|answer|test_answer|chat_answer|chat_general|advisor_answer)(?|(*:2601))|(extract_statements|draft_selection_knowledge|restate_correction|split_added_text|answer|test_answer|chat_answer|chat_general|advisor_answer)/try(*:2756))|accounts/(?|([0-9]+)(?|(*:2789))|([0-9]+)/try(*:2811))|departments/([0-9]+)(?|(*:2844))))|companies/(?|([0-9]+)(*:2877)|([0-9]+)/edit(*:2899)|([0-9]+)(*:2916)|([0-9]+)/contracts/new(*:2947)|([0-9]+)/contracts(*:2974)|([0-9]+)/contracts/([0-9]+)/edit(*:3015)|([0-9]+)/contracts/([0-9]+)(*:3051)|([0-9]+)/invitations/new(*:3084)|([0-9]+)/invitations(*:3113)|([0-9]+)/invitations/([0-9]+)/resend(*:3158)|([0-9]+)/invitations/([0-9]+)(*:3196)|([0-9]+)/ai\\-consent(*:3225)|([0-9]+)/trusted\\-browsers(*:3260)|([0-9]+)/site(?|(*:3285))|([0-9]+)/site/secret(*:3315)|([0-9]+)/site/exports/([0-9]+)(*:3354)|([0-9]+)/families(*:3380)|([0-9]+)/families/([0-9]+)(*:3415)|([0-9]+)/families/([0-9]+)/check(*:3456)|([0-9]+)/families/([0-9]+)/defects\\.csv(*:3504)|([0-9]+)/families/([0-9]+)/sources(*:3547)|([0-9]+)/families/([0-9]+)/extract(*:3590)|([0-9]+)/families/([0-9]+)/statements(*:3636)|([0-9]+)/families/([0-9]+)/facts(*:3677)|([0-9]+)/families/([0-9]+)/facts/check(*:3724)|([0-9]+)/attribute\\-names(*:3758)|([0-9]+)/attribute\\-names/([0-9]+)(*:3801)|([0-9]+)/families/([0-9]+)/cards(*:3842)|([0-9]+)/families/([0-9]+)/cards/draft(*:3889)|([0-9]+)/families/([0-9]+)/cards/build(*:3936)|([0-9]+)/sources(*:3961)|([0-9]+)/sources/hosts(*:3992)|([0-9]+)/sources/hosts/([0-9]+)(*:4032)|([0-9]+)/sources/([0-9]+)(*:4066)|([0-9]+)/sources/([0-9]+)/fetch(*:4106)|([0-9]+)/sources/([0-9]+)/snapshots/([0-9]+)(*:4159))))|/d(?|epartments/(?|([0-9]+)/edit(*:4203)|([0-9]+)(*:4220)|([0-9]+)/retire(*:4244)|([0-9]+)/restore(*:4269))|iscussions/(?|(card|fact|gap)/([0-9]+)(?|(*:4320))|comments/([0-9]+)/remove(*:4354)))|/boosts/(?|([0-9]+)/grant(*:4390)|([0-9]+)/decline(*:4415)|([0-9]+)/revoke(*:4439))|/knowledge/(?|fa(?|cts/(?|bulk/([^/]++)/undo(*:4493)|([0-9]+)(*:4510)|([0-9]+)/decision(*:4536)|([0-9]+)/visibility(*:4564))|milies/(?|([0-9]+)(*:4592)|([0-9]+)/check(*:4615)|([0-9]+)/defects\\.csv(*:4645)|([0-9]+)/sources(*:4670)|([0-9]+)/extract(*:4695)|([0-9]+)/statements(*:4723)|([0-9]+)/cards(*:4746)|([0-9]+)/cards/draft(*:4775)|([0-9]+)/cards/build(*:4804)))|sources/(?|hosts/([0-9]+)(*:4840)|([0-9]+)(*:4857)|([0-9]+)/fetch(*:4880)|([0-9]+)/snapshots/([0-9]+)(*:4916))|gaps/(?|([0-9]+)/dismiss(*:4950)|([0-9]+)/reopen(*:4974)))|/tasks/(?|([0-9]+)(*:5003)|([0-9]+)/claim(*:5026)|([0-9]+)/give\\-back(*:5054)|([0-9]+)/forward(*:5079)|([0-9]+)/assign(*:5103))|/((?!api(?:/|$)).*)(*:5132))/?$}sDu',
+      0 => '{^(?|/re(?|set\\-password/([^/]++)(*:35)|view/(?|sessions/(?|([0-9]+)(*:70)|([0-9]+)/cards/([0-9]+)(*:100)|([0-9]+)/decisions/([0-9]+)/undo(*:140)|([0-9]+)/end(*:160))|families/(?|([0-9]+)(*:189)|([0-9]+)/add(?|(*:212))|([0-9]+)/test(?|(*:237)))|a(?|dded/(?|([0-9]+)(*:267)|([0-9]+)/send(*:288)|([0-9]+)/discard(*:312)|([0-9]+)/again(*:334))|nswers/(?|([0-9]+)/rate(*:366)|([0-9]+)/retry(*:388)))|tests/(?|([0-9]+)(*:415)|([0-9]+)/again(*:437)|([0-9]+)/remove(*:460))))|/invitation/([^/]++)(?|(*:494))|/si(?|gn\\-in/link/([^/]++)(?|(*:532))|te\\-sync/batches/([0-9]+)(*:566))|/weekly\\-email/stop/([0-9]+)(?|(*:606))|/notifications/(?|email/stop/([0-9]+)(?|(*:655))|([0-9]+)/open(*:677))|/a(?|ccount/trusted\\-browsers/([0-9]+)(*:724)|sk/(?|([0-9]+)(?|(*:749))|([0-9]+)/delete(*:773)|a(?|nswers/(?|([0-9]+)/general(*:811)|([0-9]+)/board(*:833)|([0-9]+)/retry(*:855))|sked/([0-9]+)/withdraw(*:886)))|dvisor/(?|conversations/([0-9]+)(*:928)|tests/(?|runs/(?|([0-9]+)(*:961)|([0-9]+)/stop(*:982))|questions/(?|([0-9]+)/edit(*:1017)|([0-9]+)(?|(*:1037)))))|pi/(?|connector/(?|advisor/conversations/([A-Za-z0-9]{32})/(?|messages(*:1120)|feedback(*:1137)|brief(*:1151)|lead(*:1164))|exports/(?|([A-Za-z0-9-]{8,36})(*:1205)|([A-Za-z0-9-]{8,36})/chunks/([0-9]+)(*:1250)|([A-Za-z0-9-]{8,36})/finish(*:1286)|([A-Za-z0-9-]{8,36})/files/check(*:1327)|([A-Za-z0-9-]{8,36})/files(*:1362))|site\\-batches/(?|([0-9]+)(*:1397)|([0-9]+)/start(*:1420)|([0-9]+)/items(*:1443)|([0-9]+)/finish(*:1467)))|(.*)(*:1482)))|/help/([a-z0-9]+(?:-[a-z0-9]+)*)(*:1525)|/p(?|eople/(?|([0-9]+)(*:1556)|([0-9]+)/department(*:1584)|([0-9]+)/permissions(*:1613)|([0-9]+)/level(*:1636)|([0-9]+)/disable(*:1661)|([0-9]+)/enable(*:1685))|oints/([0-9]+)/take\\-back(*:1720)|ublish/(?|policy/(?|([0-9]+)/sign(*:1762)|([0-9]+)/discard(*:1787))|batches/(?|([0-9]+)(*:1816)|([0-9]+)/sign(*:1838)|([0-9]+)/discard(*:1863)|([0-9]+)/retry(*:1886)|([0-9]+)/roll\\-back(*:1914)))|ilot/(?|([0-9]+)(*:1941)|([0-9]+)/edit(*:1963)|([0-9]+)(*:1980)|([0-9]+)/end(*:2001)|([0-9]+)/cancel(*:2025)|([0-9]+)/decision(*:2051)|([0-9]+)/report(*:2075)|([0-9]+)/feedback(?|(*:2104)))|latform/(?|a(?|ccounts/(?|([0-9]+)(*:2149)|([0-9]+)/disable(*:2174)|([0-9]+)/enable(*:2198)|([0-9]+)/reset\\-two\\-step(*:2232))|i/(?|([0-9]+)(*:2255)|([0-9]+)/edit(*:2277)|([0-9]+)(*:2294)|([0-9]+)/test(*:2316)|([0-9]+)/models/new(*:2344)|([0-9]+)/models(*:2368)|([0-9]+)/models/([0-9]+)/edit(*:2406)|([0-9]+)/models/([0-9]+)(*:2439)|tasks/(?|(extract_statements|draft_selection_knowledge|restate_correction|split_added_text|answer|test_answer|chat_answer|chat_general|advisor_answer)(?|(*:2601))|(extract_statements|draft_selection_knowledge|restate_correction|split_added_text|answer|test_answer|chat_answer|chat_general|advisor_answer)/try(*:2756))|accounts/(?|([0-9]+)(?|(*:2789))|([0-9]+)/try(*:2811))|departments/([0-9]+)(?|(*:2844))))|companies/(?|([0-9]+)(*:2877)|([0-9]+)/edit(*:2899)|([0-9]+)(*:2916)|([0-9]+)/contracts/new(*:2947)|([0-9]+)/contracts(*:2974)|([0-9]+)/contracts/([0-9]+)/edit(*:3015)|([0-9]+)/contracts/([0-9]+)(*:3051)|([0-9]+)/invitations/new(*:3084)|([0-9]+)/invitations(*:3113)|([0-9]+)/invitations/([0-9]+)/resend(*:3158)|([0-9]+)/invitations/([0-9]+)(*:3196)|([0-9]+)/ai\\-consent(*:3225)|([0-9]+)/trusted\\-browsers(*:3260)|([0-9]+)/site(?|(*:3285))|([0-9]+)/site/secret(*:3315)|([0-9]+)/site/exports/([0-9]+)(*:3354)|([0-9]+)/families(*:3380)|([0-9]+)/families/([0-9]+)(*:3415)|([0-9]+)/families/([0-9]+)/check(*:3456)|([0-9]+)/families/([0-9]+)/defects\\.csv(*:3504)|([0-9]+)/families/([0-9]+)/sources(*:3547)|([0-9]+)/families/([0-9]+)/extract(*:3590)|([0-9]+)/families/([0-9]+)/statements(*:3636)|([0-9]+)/families/([0-9]+)/facts(*:3677)|([0-9]+)/families/([0-9]+)/facts/check(*:3724)|([0-9]+)/attribute\\-names(*:3758)|([0-9]+)/attribute\\-names/([0-9]+)(*:3801)|([0-9]+)/families/([0-9]+)/cards(*:3842)|([0-9]+)/families/([0-9]+)/cards/draft(*:3889)|([0-9]+)/families/([0-9]+)/cards/build(*:3936)|([0-9]+)/sources(*:3961)|([0-9]+)/sources/hosts(*:3992)|([0-9]+)/sources/hosts/([0-9]+)(*:4032)|([0-9]+)/sources/([0-9]+)(*:4066)|([0-9]+)/sources/([0-9]+)/fetch(*:4106)|([0-9]+)/sources/([0-9]+)/snapshots/([0-9]+)(*:4159))|billing/(?|([0-9]+)(*:4188)|([0-9]+)/invoices(*:4214)|([0-9]+)/invoices/([0-9]+)(*:4249)|([0-9]+)/invoices/([0-9]+)/csv(*:4288)|([0-9]+)/invoices/([0-9]+)/paid(*:4328)|([0-9]+)/invoices/([0-9]+)/cancel(*:4370))))|/d(?|epartments/(?|([0-9]+)/edit(*:4414)|([0-9]+)(*:4431)|([0-9]+)/retire(*:4455)|([0-9]+)/restore(*:4480))|iscussions/(?|(card|fact|gap)/([0-9]+)(?|(*:4531))|comments/([0-9]+)/remove(*:4565)))|/boosts/(?|([0-9]+)/grant(*:4601)|([0-9]+)/decline(*:4626)|([0-9]+)/revoke(*:4650))|/usage/invoices/(?|([0-9]+)(*:4687)|([0-9]+)/csv(*:4708))|/knowledge/(?|fa(?|cts/(?|bulk/([^/]++)/undo(*:4762)|([0-9]+)(*:4779)|([0-9]+)/decision(*:4805)|([0-9]+)/visibility(*:4833))|milies/(?|([0-9]+)(*:4861)|([0-9]+)/check(*:4884)|([0-9]+)/defects\\.csv(*:4914)|([0-9]+)/sources(*:4939)|([0-9]+)/extract(*:4964)|([0-9]+)/statements(*:4992)|([0-9]+)/cards(*:5015)|([0-9]+)/cards/draft(*:5044)|([0-9]+)/cards/build(*:5073)))|sources/(?|hosts/([0-9]+)(*:5109)|([0-9]+)(*:5126)|([0-9]+)/fetch(*:5149)|([0-9]+)/snapshots/([0-9]+)(*:5185))|gaps/(?|([0-9]+)/dismiss(*:5219)|([0-9]+)/reopen(*:5243)))|/tasks/(?|([0-9]+)(*:5272)|([0-9]+)/claim(*:5295)|([0-9]+)/give\\-back(*:5323)|([0-9]+)/forward(*:5348)|([0-9]+)/assign(*:5372))|/((?!api(?:/|$)).*)(*:5401))/?$}sDu',
     ),
     3 => 
     array (
@@ -3024,7 +3083,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::NzqUSFCKYPmaq6W8',
+            '_route' => 'generated::1UNH4atdahFw6nmd',
           ),
           1 => 
           array (
@@ -3046,7 +3105,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::eZpQ0BZtoqxCUil6',
+            '_route' => 'generated::LpC5tbQNae2xYe3R',
           ),
           1 => 
           array (
@@ -3068,7 +3127,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::6zcLfqZHvSAFlFmi',
+            '_route' => 'generated::vJsffP2MAe5MBMSP',
           ),
           1 => 
           array (
@@ -3090,7 +3149,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::EnWF0FVtfsGNOEbY',
+            '_route' => 'generated::hcvMdRUkcjqMRVf5',
           ),
           1 => 
           array (
@@ -3112,7 +3171,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::oCWC6gT7iuAdVEEz',
+            '_route' => 'generated::cdcJ2i7Q7QenFFWi',
           ),
           1 => 
           array (
@@ -3135,7 +3194,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::6c5T1lQkD7WxlijG',
+            '_route' => 'generated::M3CvRmdafIgWvWTn',
           ),
           1 => 
           array (
@@ -3158,7 +3217,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::Dm4yMgctOzW4EV5t',
+            '_route' => 'generated::fBSJ9DgdhMEZyGeh',
           ),
           1 => 
           array (
@@ -3180,7 +3239,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::askjUNETLyAU6UlW',
+            '_route' => 'generated::YeGaPzdhnHNWSgoo',
           ),
           1 => 
           array (
@@ -3202,7 +3261,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::QnCT6tNyWbRN49om',
+            '_route' => 'generated::o85p1lLauiGyHZWa',
           ),
           1 => 
           array (
@@ -3224,7 +3283,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::vgk2raOHiGUxisZX',
+            '_route' => 'generated::R4c9HEa51G4GcR87',
           ),
           1 => 
           array (
@@ -3247,7 +3306,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::ShJEBpJgQ1xtjVJX',
+            '_route' => 'generated::1qdDlCfOMQ5Hsk55',
           ),
           1 => 
           array (
@@ -3269,7 +3328,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::unhMYdxUNG6MF9EY',
+            '_route' => 'generated::XdQW7A5hIRNfzNuO',
           ),
           1 => 
           array (
@@ -3291,7 +3350,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::ramX8U2GLYCSMLTp',
+            '_route' => 'generated::jk0jCRc5HW8yUw1x',
           ),
           1 => 
           array (
@@ -3313,7 +3372,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::c22XvhjZhtAewIdn',
+            '_route' => 'generated::XD8gLXZAcJg5Qpgd',
           ),
           1 => 
           array (
@@ -5152,7 +5211,146 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4203 => 
+      4188 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.billing.show',
+          ),
+          1 => 
+          array (
+            0 => 'company',
+          ),
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => true,
+          6 => NULL,
+        ),
+      ),
+      4214 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.billing.issue',
+          ),
+          1 => 
+          array (
+            0 => 'company',
+          ),
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      4249 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.billing.invoices.show',
+          ),
+          1 => 
+          array (
+            0 => 'company',
+            1 => 'invoice',
+          ),
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => true,
+          6 => NULL,
+        ),
+      ),
+      4288 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.billing.invoices.csv',
+          ),
+          1 => 
+          array (
+            0 => 'company',
+            1 => 'invoice',
+          ),
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      4328 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.billing.invoices.paid',
+          ),
+          1 => 
+          array (
+            0 => 'company',
+            1 => 'invoice',
+          ),
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      4370 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'platform.billing.invoices.void',
+          ),
+          1 => 
+          array (
+            0 => 'company',
+            1 => 'invoice',
+          ),
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      4414 => 
       array (
         0 => 
         array (
@@ -5175,7 +5373,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4220 => 
+      4431 => 
       array (
         0 => 
         array (
@@ -5197,7 +5395,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4244 => 
+      4455 => 
       array (
         0 => 
         array (
@@ -5219,7 +5417,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4269 => 
+      4480 => 
       array (
         0 => 
         array (
@@ -5241,7 +5439,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4320 => 
+      4531 => 
       array (
         0 => 
         array (
@@ -5285,7 +5483,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4354 => 
+      4565 => 
       array (
         0 => 
         array (
@@ -5307,7 +5505,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4390 => 
+      4601 => 
       array (
         0 => 
         array (
@@ -5329,7 +5527,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4415 => 
+      4626 => 
       array (
         0 => 
         array (
@@ -5351,7 +5549,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4439 => 
+      4650 => 
       array (
         0 => 
         array (
@@ -5373,7 +5571,53 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4493 => 
+      4687 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'usage.invoices.show',
+          ),
+          1 => 
+          array (
+            0 => 'invoice',
+          ),
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => true,
+          6 => NULL,
+        ),
+      ),
+      4708 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'usage.invoices.csv',
+          ),
+          1 => 
+          array (
+            0 => 'invoice',
+          ),
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      4762 => 
       array (
         0 => 
         array (
@@ -5395,7 +5639,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4510 => 
+      4779 => 
       array (
         0 => 
         array (
@@ -5418,7 +5662,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4536 => 
+      4805 => 
       array (
         0 => 
         array (
@@ -5440,7 +5684,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4564 => 
+      4833 => 
       array (
         0 => 
         array (
@@ -5462,7 +5706,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4592 => 
+      4861 => 
       array (
         0 => 
         array (
@@ -5485,7 +5729,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4615 => 
+      4884 => 
       array (
         0 => 
         array (
@@ -5507,7 +5751,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4645 => 
+      4914 => 
       array (
         0 => 
         array (
@@ -5530,7 +5774,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4670 => 
+      4939 => 
       array (
         0 => 
         array (
@@ -5552,7 +5796,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4695 => 
+      4964 => 
       array (
         0 => 
         array (
@@ -5574,7 +5818,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4723 => 
+      4992 => 
       array (
         0 => 
         array (
@@ -5597,7 +5841,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4746 => 
+      5015 => 
       array (
         0 => 
         array (
@@ -5620,7 +5864,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4775 => 
+      5044 => 
       array (
         0 => 
         array (
@@ -5642,7 +5886,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4804 => 
+      5073 => 
       array (
         0 => 
         array (
@@ -5664,7 +5908,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4840 => 
+      5109 => 
       array (
         0 => 
         array (
@@ -5686,7 +5930,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4857 => 
+      5126 => 
       array (
         0 => 
         array (
@@ -5709,7 +5953,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4880 => 
+      5149 => 
       array (
         0 => 
         array (
@@ -5731,7 +5975,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4916 => 
+      5185 => 
       array (
         0 => 
         array (
@@ -5755,7 +5999,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4950 => 
+      5219 => 
       array (
         0 => 
         array (
@@ -5777,7 +6021,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      4974 => 
+      5243 => 
       array (
         0 => 
         array (
@@ -5799,7 +6043,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      5003 => 
+      5272 => 
       array (
         0 => 
         array (
@@ -5822,7 +6066,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      5026 => 
+      5295 => 
       array (
         0 => 
         array (
@@ -5844,7 +6088,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      5054 => 
+      5323 => 
       array (
         0 => 
         array (
@@ -5866,7 +6110,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      5079 => 
+      5348 => 
       array (
         0 => 
         array (
@@ -5888,7 +6132,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      5103 => 
+      5372 => 
       array (
         0 => 
         array (
@@ -5910,13 +6154,13 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      5132 => 
+      5401 => 
       array (
         0 => 
         array (
           0 => 
           array (
-            '_route' => 'generated::W4mw13JoVuc9mPPU',
+            '_route' => 'generated::06cPsOgvK2QPJOEz',
           ),
           1 => 
           array (
@@ -5948,7 +6192,7 @@ app('router')->setCompiledRoutes(
   ),
   'attributes' => 
   array (
-    'generated::F7YIm3ajsR7PhPc6' => 
+    'generated::2Bk2dfZhoJY3ZnRd' => 
     array (
       'methods' => 
       array (
@@ -5966,13 +6210,13 @@ app('router')->setCompiledRoutes(
         'uses' => 'O:55:"Laravel\\SerializableClosure\\UnsignedSerializableClosure":1:{s:12:"serializable";O:46:"Laravel\\SerializableClosure\\Serializers\\Native":5:{s:3:"use";a:0:{}s:8:"function";s:129:"fn (\\Illuminate\\Http\\Request $request) => [
         \'id\' => $request->user()->id,
         \'name\' => $request->user()->name,
-    ]";s:5:"scope";s:37:"Illuminate\\Routing\\RouteFileRegistrar";s:4:"this";N;s:4:"self";s:32:"00000000000004690000000000000000";}}',
+    ]";s:5:"scope";s:37:"Illuminate\\Routing\\RouteFileRegistrar";s:4:"this";N;s:4:"self";s:32:"00000000000004740000000000000000";}}',
         'namespace' => NULL,
         'prefix' => 'api',
         'where' => 
         array (
         ),
-        'as' => 'generated::F7YIm3ajsR7PhPc6',
+        'as' => 'generated::2Bk2dfZhoJY3ZnRd',
       ),
       'fallback' => false,
       'defaults' => 
@@ -5988,7 +6232,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::kv4b8k2jA0UQgVV6' => 
+    'generated::gpGAEo0U5N5KIBsI' => 
     array (
       'methods' => 
       array (
@@ -6008,13 +6252,13 @@ app('router')->setCompiledRoutes(
         array (
           0 => 'api',
         ),
-        'uses' => 'O:55:"Laravel\\SerializableClosure\\UnsignedSerializableClosure":1:{s:12:"serializable";O:46:"Laravel\\SerializableClosure\\Serializers\\Native":5:{s:3:"use";a:0:{}s:8:"function";s:45:"fn () => \\abort(\\auth()->check() ? 404 : 401)";s:5:"scope";s:37:"Illuminate\\Routing\\RouteFileRegistrar";s:4:"this";N;s:4:"self";s:32:"000000000000046b0000000000000000";}}',
+        'uses' => 'O:55:"Laravel\\SerializableClosure\\UnsignedSerializableClosure":1:{s:12:"serializable";O:46:"Laravel\\SerializableClosure\\Serializers\\Native":5:{s:3:"use";a:0:{}s:8:"function";s:45:"fn () => \\abort(\\auth()->check() ? 404 : 401)";s:5:"scope";s:37:"Illuminate\\Routing\\RouteFileRegistrar";s:4:"this";N;s:4:"self";s:32:"00000000000004760000000000000000";}}',
         'namespace' => NULL,
         'prefix' => 'api',
         'where' => 
         array (
         ),
-        'as' => 'generated::kv4b8k2jA0UQgVV6',
+        'as' => 'generated::gpGAEo0U5N5KIBsI',
       ),
       'fallback' => false,
       'defaults' => 
@@ -6030,7 +6274,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::c22XvhjZhtAewIdn' => 
+    'generated::XD8gLXZAcJg5Qpgd' => 
     array (
       'methods' => 
       array (
@@ -6044,13 +6288,13 @@ app('router')->setCompiledRoutes(
         array (
           0 => 'api',
         ),
-        'uses' => 'O:55:"Laravel\\SerializableClosure\\UnsignedSerializableClosure":1:{s:12:"serializable";O:46:"Laravel\\SerializableClosure\\Serializers\\Native":5:{s:3:"use";a:0:{}s:8:"function";s:45:"fn () => \\abort(\\auth()->check() ? 404 : 401)";s:5:"scope";s:37:"Illuminate\\Routing\\RouteFileRegistrar";s:4:"this";N;s:4:"self";s:32:"000000000000046e0000000000000000";}}',
+        'uses' => 'O:55:"Laravel\\SerializableClosure\\UnsignedSerializableClosure":1:{s:12:"serializable";O:46:"Laravel\\SerializableClosure\\Serializers\\Native":5:{s:3:"use";a:0:{}s:8:"function";s:45:"fn () => \\abort(\\auth()->check() ? 404 : 401)";s:5:"scope";s:37:"Illuminate\\Routing\\RouteFileRegistrar";s:4:"this";N;s:4:"self";s:32:"00000000000004790000000000000000";}}',
         'namespace' => NULL,
         'prefix' => 'api',
         'where' => 
         array (
         ),
-        'as' => 'generated::c22XvhjZhtAewIdn',
+        'as' => 'generated::XD8gLXZAcJg5Qpgd',
       ),
       'fallback' => true,
       'defaults' => 
@@ -7363,7 +7607,7 @@ app('router')->setCompiledRoutes(
           0 => 'web',
           1 => 'auth',
         ),
-        'uses' => 'O:55:"Laravel\\SerializableClosure\\UnsignedSerializableClosure":1:{s:12:"serializable";O:46:"Laravel\\SerializableClosure\\Serializers\\Native":5:{s:3:"use";a:0:{}s:8:"function";s:106:"fn (\\Illuminate\\Http\\Request $request) => $request->user()->is_super_admin ? \\view(\'design\') : \\abort(404)";s:5:"scope";s:37:"Illuminate\\Routing\\RouteFileRegistrar";s:4:"this";N;s:4:"self";s:32:"00000000000004750000000000000000";}}',
+        'uses' => 'O:55:"Laravel\\SerializableClosure\\UnsignedSerializableClosure":1:{s:12:"serializable";O:46:"Laravel\\SerializableClosure\\Serializers\\Native":5:{s:3:"use";a:0:{}s:8:"function";s:106:"fn (\\Illuminate\\Http\\Request $request) => $request->user()->is_super_admin ? \\view(\'design\') : \\abort(404)";s:5:"scope";s:37:"Illuminate\\Routing\\RouteFileRegistrar";s:4:"this";N;s:4:"self";s:32:"00000000000004800000000000000000";}}',
         'namespace' => NULL,
         'prefix' => '',
         'where' => 
@@ -9391,6 +9635,122 @@ app('router')->setCompiledRoutes(
       'wheres' => 
       array (
         'boost' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'usage' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'usage',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\UsageController@index',
+        'controller' => 'App\\Http\\Controllers\\UsageController@index',
+        'as' => 'usage',
+        'namespace' => NULL,
+        'prefix' => '/usage',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'usage.invoices.show' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'usage/invoices/{invoice}',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\UsageController@invoice',
+        'controller' => 'App\\Http\\Controllers\\UsageController@invoice',
+        'as' => 'usage.invoices.show',
+        'namespace' => NULL,
+        'prefix' => '/usage',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'invoice' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'usage.invoices.csv' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'usage/invoices/{invoice}/csv',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\UsageController@csv',
+        'controller' => 'App\\Http\\Controllers\\UsageController@csv',
+        'as' => 'usage.invoices.csv',
+        'namespace' => NULL,
+        'prefix' => '/usage',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'invoice' => '[0-9]+',
       ),
       'bindingFields' => 
       array (
@@ -15021,6 +15381,328 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
+    'platform.billing' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'platform/billing',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\BillingController@index',
+        'controller' => 'App\\Http\\Controllers\\Platform\\BillingController@index',
+        'as' => 'platform.billing',
+        'namespace' => NULL,
+        'prefix' => '/platform/billing',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.billing.settings' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'PUT',
+      ),
+      'uri' => 'platform/billing/settings',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+          3 => 'throttle:20,1',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\BillingController@settings',
+        'controller' => 'App\\Http\\Controllers\\Platform\\BillingController@settings',
+        'as' => 'platform.billing.settings',
+        'namespace' => NULL,
+        'prefix' => '/platform/billing',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.billing.show' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'platform/billing/{company}',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\BillingController@show',
+        'controller' => 'App\\Http\\Controllers\\Platform\\BillingController@show',
+        'as' => 'platform.billing.show',
+        'namespace' => NULL,
+        'prefix' => '/platform/billing',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'company' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.billing.issue' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'platform/billing/{company}/invoices',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+          3 => 'throttle:20,1',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\BillingController@issue',
+        'controller' => 'App\\Http\\Controllers\\Platform\\BillingController@issue',
+        'as' => 'platform.billing.issue',
+        'namespace' => NULL,
+        'prefix' => '/platform/billing',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'company' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.billing.invoices.show' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'platform/billing/{company}/invoices/{invoice}',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\BillingController@invoice',
+        'controller' => 'App\\Http\\Controllers\\Platform\\BillingController@invoice',
+        'as' => 'platform.billing.invoices.show',
+        'namespace' => NULL,
+        'prefix' => '/platform/billing',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'company' => '[0-9]+',
+        'invoice' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.billing.invoices.csv' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'platform/billing/{company}/invoices/{invoice}/csv',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\BillingController@csv',
+        'controller' => 'App\\Http\\Controllers\\Platform\\BillingController@csv',
+        'as' => 'platform.billing.invoices.csv',
+        'namespace' => NULL,
+        'prefix' => '/platform/billing',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'company' => '[0-9]+',
+        'invoice' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.billing.invoices.paid' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'platform/billing/{company}/invoices/{invoice}/paid',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+          3 => 'throttle:20,1',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\BillingController@paid',
+        'controller' => 'App\\Http\\Controllers\\Platform\\BillingController@paid',
+        'as' => 'platform.billing.invoices.paid',
+        'namespace' => NULL,
+        'prefix' => '/platform/billing',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'company' => '[0-9]+',
+        'invoice' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'platform.billing.invoices.void' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'platform/billing/{company}/invoices/{invoice}/cancel',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'super-admin',
+          3 => 'throttle:20,1',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Platform\\BillingController@void',
+        'controller' => 'App\\Http\\Controllers\\Platform\\BillingController@void',
+        'as' => 'platform.billing.invoices.void',
+        'namespace' => NULL,
+        'prefix' => '/platform/billing',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+        'company' => '[0-9]+',
+        'invoice' => '[0-9]+',
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
     'platform.ai' => 
     array (
       'methods' => 
@@ -16041,7 +16723,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::W4mw13JoVuc9mPPU' => 
+    'generated::06cPsOgvK2QPJOEz' => 
     array (
       'methods' => 
       array (
@@ -16055,13 +16737,13 @@ app('router')->setCompiledRoutes(
         array (
           0 => 'web',
         ),
-        'uses' => 'O:55:"Laravel\\SerializableClosure\\UnsignedSerializableClosure":1:{s:12:"serializable";O:46:"Laravel\\SerializableClosure\\Serializers\\Native":5:{s:3:"use";a:0:{}s:8:"function";s:56:"fn () => \\auth()->check() ? \\abort(404) : \\redirect(\'/\')";s:5:"scope";s:37:"Illuminate\\Routing\\RouteFileRegistrar";s:4:"this";N;s:4:"self";s:32:"000000000000049d0000000000000000";}}',
+        'uses' => 'O:55:"Laravel\\SerializableClosure\\UnsignedSerializableClosure":1:{s:12:"serializable";O:46:"Laravel\\SerializableClosure\\Serializers\\Native":5:{s:3:"use";a:0:{}s:8:"function";s:56:"fn () => \\auth()->check() ? \\abort(404) : \\redirect(\'/\')";s:5:"scope";s:37:"Illuminate\\Routing\\RouteFileRegistrar";s:4:"this";N;s:4:"self";s:32:"00000000000004a80000000000000000";}}',
         'namespace' => NULL,
         'prefix' => '',
         'where' => 
         array (
         ),
-        'as' => 'generated::W4mw13JoVuc9mPPU',
+        'as' => 'generated::06cPsOgvK2QPJOEz',
       ),
       'fallback' => true,
       'defaults' => 
@@ -16078,7 +16760,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::fIJRnroIea1x9CRU' => 
+    'generated::fIlISjpns7l6twFA' => 
     array (
       'methods' => 
       array (
@@ -16099,7 +16781,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::fIJRnroIea1x9CRU',
+        'as' => 'generated::fIlISjpns7l6twFA',
       ),
       'fallback' => false,
       'defaults' => 
@@ -16115,7 +16797,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::QZa1q5yz0lyrwkQv' => 
+    'generated::NMC7OaU4IXnhyMV6' => 
     array (
       'methods' => 
       array (
@@ -16135,7 +16817,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::QZa1q5yz0lyrwkQv',
+        'as' => 'generated::NMC7OaU4IXnhyMV6',
       ),
       'fallback' => false,
       'defaults' => 
@@ -16151,7 +16833,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::NzqUSFCKYPmaq6W8' => 
+    'generated::1UNH4atdahFw6nmd' => 
     array (
       'methods' => 
       array (
@@ -16171,7 +16853,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::NzqUSFCKYPmaq6W8',
+        'as' => 'generated::1UNH4atdahFw6nmd',
       ),
       'fallback' => false,
       'defaults' => 
@@ -16188,7 +16870,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::eZpQ0BZtoqxCUil6' => 
+    'generated::LpC5tbQNae2xYe3R' => 
     array (
       'methods' => 
       array (
@@ -16208,7 +16890,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::eZpQ0BZtoqxCUil6',
+        'as' => 'generated::LpC5tbQNae2xYe3R',
       ),
       'fallback' => false,
       'defaults' => 
@@ -16225,7 +16907,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::6zcLfqZHvSAFlFmi' => 
+    'generated::vJsffP2MAe5MBMSP' => 
     array (
       'methods' => 
       array (
@@ -16245,7 +16927,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::6zcLfqZHvSAFlFmi',
+        'as' => 'generated::vJsffP2MAe5MBMSP',
       ),
       'fallback' => false,
       'defaults' => 
@@ -16262,7 +16944,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::EnWF0FVtfsGNOEbY' => 
+    'generated::hcvMdRUkcjqMRVf5' => 
     array (
       'methods' => 
       array (
@@ -16282,7 +16964,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::EnWF0FVtfsGNOEbY',
+        'as' => 'generated::hcvMdRUkcjqMRVf5',
       ),
       'fallback' => false,
       'defaults' => 
@@ -16299,7 +16981,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::8h6N9wpLSQ7x4CKH' => 
+    'generated::IFUwB1z8wdSnPmWN' => 
     array (
       'methods' => 
       array (
@@ -16319,7 +17001,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::8h6N9wpLSQ7x4CKH',
+        'as' => 'generated::IFUwB1z8wdSnPmWN',
       ),
       'fallback' => false,
       'defaults' => 
@@ -16335,7 +17017,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::Z65RfaoAXg7Gfhe9' => 
+    'generated::k96zRdZiFZLsMZef' => 
     array (
       'methods' => 
       array (
@@ -16355,7 +17037,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::Z65RfaoAXg7Gfhe9',
+        'as' => 'generated::k96zRdZiFZLsMZef',
       ),
       'fallback' => false,
       'defaults' => 
@@ -16371,7 +17053,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::oCWC6gT7iuAdVEEz' => 
+    'generated::cdcJ2i7Q7QenFFWi' => 
     array (
       'methods' => 
       array (
@@ -16392,7 +17074,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::oCWC6gT7iuAdVEEz',
+        'as' => 'generated::cdcJ2i7Q7QenFFWi',
       ),
       'fallback' => false,
       'defaults' => 
@@ -16409,7 +17091,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::6c5T1lQkD7WxlijG' => 
+    'generated::M3CvRmdafIgWvWTn' => 
     array (
       'methods' => 
       array (
@@ -16429,7 +17111,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::6c5T1lQkD7WxlijG',
+        'as' => 'generated::M3CvRmdafIgWvWTn',
       ),
       'fallback' => false,
       'defaults' => 
@@ -16447,7 +17129,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::Dm4yMgctOzW4EV5t' => 
+    'generated::fBSJ9DgdhMEZyGeh' => 
     array (
       'methods' => 
       array (
@@ -16467,7 +17149,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::Dm4yMgctOzW4EV5t',
+        'as' => 'generated::fBSJ9DgdhMEZyGeh',
       ),
       'fallback' => false,
       'defaults' => 
@@ -16484,7 +17166,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::askjUNETLyAU6UlW' => 
+    'generated::YeGaPzdhnHNWSgoo' => 
     array (
       'methods' => 
       array (
@@ -16504,7 +17186,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::askjUNETLyAU6UlW',
+        'as' => 'generated::YeGaPzdhnHNWSgoo',
       ),
       'fallback' => false,
       'defaults' => 
@@ -16521,7 +17203,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::QnCT6tNyWbRN49om' => 
+    'generated::o85p1lLauiGyHZWa' => 
     array (
       'methods' => 
       array (
@@ -16541,7 +17223,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::QnCT6tNyWbRN49om',
+        'as' => 'generated::o85p1lLauiGyHZWa',
       ),
       'fallback' => false,
       'defaults' => 
@@ -16558,7 +17240,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::0CvqSJyvE4vkY4ND' => 
+    'generated::HB6W1nl9qLEH4UVg' => 
     array (
       'methods' => 
       array (
@@ -16579,7 +17261,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::0CvqSJyvE4vkY4ND',
+        'as' => 'generated::HB6W1nl9qLEH4UVg',
       ),
       'fallback' => false,
       'defaults' => 
@@ -16595,7 +17277,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::vgk2raOHiGUxisZX' => 
+    'generated::R4c9HEa51G4GcR87' => 
     array (
       'methods' => 
       array (
@@ -16616,7 +17298,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::vgk2raOHiGUxisZX',
+        'as' => 'generated::R4c9HEa51G4GcR87',
       ),
       'fallback' => false,
       'defaults' => 
@@ -16633,7 +17315,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::ShJEBpJgQ1xtjVJX' => 
+    'generated::1qdDlCfOMQ5Hsk55' => 
     array (
       'methods' => 
       array (
@@ -16653,7 +17335,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::ShJEBpJgQ1xtjVJX',
+        'as' => 'generated::1qdDlCfOMQ5Hsk55',
       ),
       'fallback' => false,
       'defaults' => 
@@ -16670,7 +17352,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::unhMYdxUNG6MF9EY' => 
+    'generated::XdQW7A5hIRNfzNuO' => 
     array (
       'methods' => 
       array (
@@ -16690,7 +17372,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::unhMYdxUNG6MF9EY',
+        'as' => 'generated::XdQW7A5hIRNfzNuO',
       ),
       'fallback' => false,
       'defaults' => 
@@ -16707,7 +17389,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::ramX8U2GLYCSMLTp' => 
+    'generated::jk0jCRc5HW8yUw1x' => 
     array (
       'methods' => 
       array (
@@ -16727,7 +17409,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::ramX8U2GLYCSMLTp',
+        'as' => 'generated::jk0jCRc5HW8yUw1x',
       ),
       'fallback' => false,
       'defaults' => 

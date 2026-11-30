@@ -64,6 +64,7 @@ class CompanyController extends Controller
 
             $contract = $company->subscriptions()->create(ContractController::fields($data) + ['status' => 'active', 'source' => 'offline']);
             ActivityEntry::record('contract.created', $company, $contract, after: ContractController::summary($contract));
+            ContractController::recordMargin($company, $contract, null);
 
             return $company;
         });

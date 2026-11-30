@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Platform;
 
+use App\Billing\Pricing;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityEntry;
 use App\Models\Subscription;
@@ -42,6 +43,7 @@ class ContractController extends Controller
         DB::transaction(function () use ($company, $contract) {
             $contract->save();
             ActivityEntry::record('contract.created', $company, $contract, after: self::summary($contract));
+            self::recordMargin($company, $contract, null);
         });
 
         return redirect()->route('platform.companies.show', $company)->with('status', 'Contract added.');
@@ -66,13 +68,22 @@ class ContractController extends Controller
         $contract->fill(self::fields($data) + ['status' => $data['status']]);
         $this->refuseOverlap($company, $contract);
 
+        $marginBefore = $contract->isDirty('margin_percent') ? $contract->getOriginal('margin_percent') : false;
         [$before, $after] = ActivityEntry::changes($contract, redact: ['notes']);
-        if ($after) {
-            DB::transaction(function () use ($company, $contract, $before, $after) {
+        // The margin is the platform's business: its change goes to the platform log, never the company's.
+        unset($before['margin_percent'], $after['margin_percent']);
+        if ($after || $marginBefore !== false) {
+            DB::transaction(function () use ($company, $contract, $before, $after, $marginBefore) {
                 $contract->save();
-                ActivityEntry::record('contract.updated', $company, $contract, $before, $after);
+                if ($after) {
+                    ActivityEntry::record('contract.updated', $company, $contract, $before, $after);
+                }
+                if ($marginBefore !== false) {
+                    self::recordMargin($company, $contract, $marginBefore);
+                }
             });
         }
+        $after = $after || $marginBefore !== false;
 
         return redirect()->route('platform.companies.show', $company)->with('status', $after ? 'Contract saved.' : 'Nothing changed.');
     }
@@ -92,6 +103,7 @@ class ContractController extends Controller
                 }
             }],
             'contract_ref' => ['nullable', 'string', 'max:120'],
+            'margin_percent' => ['nullable', 'numeric', 'min:'.Pricing::MIN_MARGIN, 'max:'.Pricing::MAX_MARGIN, 'decimal:0,2'],
             'notes' => ['nullable', 'string', 'max:2000'],
         ] + ($withStatus ? ['status' => ['required', Rule::in(Subscription::STATUSES)]] : []);
     }
@@ -104,6 +116,7 @@ class ContractController extends Controller
             'starts_on' => $data['starts_on'],
             'ends_on' => $data['ends_on'] ?? null,
             'contract_ref' => filled($data['contract_ref'] ?? null) ? trim($data['contract_ref']) : null,
+            'margin_percent' => is_numeric($data['margin_percent'] ?? null) ? round((float) $data['margin_percent'], 2) : null,
             'notes' => filled($data['notes'] ?? null) ? trim($data['notes']) : null,
         ];
     }
@@ -119,6 +132,20 @@ class ContractController extends Controller
             'source' => $contract->source,
             'contract_ref' => $contract->contract_ref,
         ];
+    }
+
+    /**
+     * A contract's own margin, set or changed: written to the platform log (no company), so the
+     * company's CEOs, who read its log, never see it. $before false: nothing to record.
+     */
+    public static function recordMargin(Tenant $company, Subscription $contract, mixed $before): void
+    {
+        if ($before === null && $contract->margin_percent === null) {
+            return;
+        }
+        $label = fn ($value) => $value === null ? 'platform default' : Pricing::label((float) $value);
+        ActivityEntry::record('billing.contract_margin_changed', null, $contract,
+            ['company' => $company->name, 'margin' => $label($before)], ['company' => $company->name, 'margin' => $label($contract->margin_percent)]);
     }
 
     /** Plans already used, then two common names, for the plan field's suggestions. */
