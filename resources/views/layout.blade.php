@@ -23,6 +23,7 @@
         <link rel="stylesheet" href="{{ asset($sheet) }}?v={{ filemtime(public_path($sheet)) }}">
     @endforeach
     @yield('head')
+    @stack('scripts')
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>

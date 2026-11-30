@@ -150,6 +150,9 @@
     @case('arrow-left')
         <path d="M19 12H5M11 6l-6 6 6 6"/>
         @break
+    @case('play')
+        <circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/>
+        @break
     @case('pause')
         <circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>
         @break

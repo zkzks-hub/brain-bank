@@ -18,7 +18,9 @@ Direction **Vault**, chosen on 14 Nov 2026: deep green for actions, brass for wh
 
 ## Rules
 
-- **No inline styles and no scripts.** The Content-Security-Policy allows stylesheets and fonts from this site only, so `style="…"` is blocked. Dynamic widths (bars, charts) are drawn in SVG with attributes, as in `.meter`.
+- **No inline styles.** The Content-Security-Policy allows stylesheets and fonts from this site only, so `style="…"` is blocked. Dynamic widths (bars, charts) are drawn in SVG with attributes, as in `.meter`.
+- **Scripts only add to a page that works without them.** A script is a file of this site in `public/js`, loaded with `<x-script src="js/…" />`, which carries the response's nonce: the policy runs no other script (`script-src 'nonce-…'`, no inline code, no `eval`), and `connect-src 'self'` lets it ask this site only. Today there is one: `public/js/live.js`, the live parts of a page (step 4 of the family page asks for news every 10 seconds while AI reads; without scripts that page reloads itself every 30 seconds). Menus, the theme and forms stay script-free.
+- **Motion is calm and optional.** Animations are slow and soft (the "brain at work", `components/thinking`) and stop under `prefers-reduced-motion: reduce`; the words next to them always say what is happening.
 - **Themes.** Light by default, dark when the device asks for it. `data-theme="light"` or `data-theme="dark"` on `<html>` forces one. Each person picks Light, Dark or System (`components/theme-switch`, `App\Support\Theme`): kept on the account, and in the `bb_theme` cookie for the sign-in screens. The server writes `data-theme` into the page, so there is no script and no flash. Components use tokens, so they need no dark rules of their own.
 - **Contrast.** Text 4.5:1 or more, input borders and focus rings 3:1 or more, in both themes. Brass `#C9973F` is a fill and icon colour on light surfaces; brass words use `--color-accent-text`.
 - **Status** is always icon + word + colour (`.chip-*`, `.alert-*`), never colour alone. Success green is a yellower green than the brand green on purpose.

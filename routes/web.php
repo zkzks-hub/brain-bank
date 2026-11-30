@@ -275,6 +275,9 @@ Route::middleware('auth')->controller(DeskFamilyController::class)->prefix('know
     Route::post('/{family}/sources', 'sources')->whereNumber('family')->name('.sources');
     Route::post('/{family}/extract', 'extract')->whereNumber('family')->name('.extract');
     Route::get('/{family}/statements', 'statements')->whereNumber('family')->name('.statements');
+    Route::get('/{family}/live', 'live')->whereNumber('family')->name('.live');
+    Route::post('/{family}/reading/pause', 'pause')->whereNumber('family')->name('.reading.pause');
+    Route::post('/{family}/reading/resume', 'resume')->whereNumber('family')->name('.reading.resume');
     Route::get('/{family}/cards', 'cards')->whereNumber('family')->name('.cards');
     Route::post('/{family}/cards/draft', 'draft')->whereNumber('family')->name('.cards.draft');
     Route::post('/{family}/cards/build', 'build')->whereNumber('family')->name('.cards.build');
@@ -443,6 +446,9 @@ Route::middleware(['auth', 'super-admin'])->prefix('platform/companies')->name('
     // Statements read from the family's sources, and the quote check (docs/KNOWLEDGE.md).
     Route::post('/{company}/families/{family}/extract', [StatementController::class, 'extract'])->whereNumber(['company', 'family'])->name('companies.families.extract');
     Route::get('/{company}/families/{family}/statements', [StatementController::class, 'index'])->whereNumber(['company', 'family'])->name('companies.families.statements');
+    Route::get('/{company}/families/{family}/live', [CatalogFamilyController::class, 'live'])->whereNumber(['company', 'family'])->name('companies.families.live');
+    Route::post('/{company}/families/{family}/reading/pause', [StatementController::class, 'pause'])->whereNumber(['company', 'family'])->name('companies.families.reading.pause');
+    Route::post('/{company}/families/{family}/reading/resume', [StatementController::class, 'resume'])->whereNumber(['company', 'family'])->name('companies.families.reading.resume');
 
     // Facts: the cross-check of the statements, and the company's attribute names (docs/KNOWLEDGE.md, part 2).
     Route::get('/{company}/families/{family}/facts', [FactController::class, 'index'])->whereNumber(['company', 'family'])->name('companies.families.facts');

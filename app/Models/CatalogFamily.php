@@ -26,7 +26,7 @@ class CatalogFamily extends Model
 
     protected function casts(): array
     {
-        return ['checked_at' => 'datetime', 'sources_at' => 'datetime', 'defect_counts' => 'array', 'defects' => 'integer', 'products_with_defects' => 'integer'];
+        return ['checked_at' => 'datetime', 'sources_at' => 'datetime', 'reading_paused_at' => 'datetime', 'defect_counts' => 'array', 'defects' => 'integer', 'products_with_defects' => 'integer'];
     }
 
     public function tenant(): BelongsTo
@@ -73,6 +73,12 @@ class CatalogFamily extends Model
     public function checkIsStuck(): bool
     {
         return self::busy($this->check_status) && $this->isStale();
+    }
+
+    /** Someone stopped the reading of this family's sources (step 4) and nobody resumed it yet. */
+    public function readingIsPaused(): bool
+    {
+        return $this->reading_paused_at !== null;
     }
 
     /** The sources are being listed and the listing is not yet taken as stuck. */

@@ -4,7 +4,7 @@ summary: Your company's product families, where each one is in the pipeline, its
 audience: [member, ceo, super-admin]
 section: knowledge
 order: 20
-screens: [knowledge.families, knowledge.families.show, knowledge.families.check, knowledge.families.csv, knowledge.families.sources, knowledge.families.extract, knowledge.families.statements, knowledge.families.cards, knowledge.families.cards.draft, knowledge.families.cards.build]
+screens: [knowledge.families, knowledge.families.show, knowledge.families.check, knowledge.families.csv, knowledge.families.sources, knowledge.families.extract, knowledge.families.live, knowledge.families.reading.pause, knowledge.families.reading.resume, knowledge.families.statements, knowledge.families.cards, knowledge.families.cards.draft, knowledge.families.cards.build]
 ---
 
 # Product families on the knowledge desk
@@ -60,10 +60,16 @@ Six steps, each with its state. A step that is complete has a tick.
    manufacturer pages are stored, waiting, failed or not on the allowed list.
    **Open the sources** shows them; **List again** (K1) lists the sources of
    the current export again.
-4. **Statements from the sources**: how many sources are read, how many
-   statements passed the quote check, and the AI cost so far. **Read the
+4. **Statements from the sources**: how many sources are read, with a
+   progress bar, and how many statements passed the quote check. **Read the
    sources** (K1) reads the ones not read yet. It uses AI, so it runs only when
    someone presses it. **Open the statements** lists them.
+
+   While AI reads, the step shows **Reading now** with a small brain whose
+   folds light up, and updates by itself every few seconds; you do not need to
+   reload the page. **Stop reading** (K1) holds the reading: the source being
+   read is saved first and nothing that was read is lost. **Resume reading**
+   goes on from where it stopped. Both are in the activity log.
 5. **Facts: sources compared**: how many facts the statements make, and where
    sources disagree. **Open the facts** opens the facts of this family on the
    desk, where you decide on them (see [Facts on the knowledge desk](knowledge-facts.md)).
