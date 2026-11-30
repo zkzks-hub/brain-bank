@@ -111,6 +111,11 @@ jobs:
           docker run --rm -v "$PWD/connector/wordpress:/src:ro" php:7.4-cli \
             sh -c 'find /src/brain-bank-connector -name "*.php" -print0 | xargs -0 -n1 php -l'
 
+      # The admin screen's buttons (Send, Start again, Apply, Undo) start their
+      # first request. The PHP end to end run does not click them.
+      - name: Admin screen buttons
+        run: node connector/wordpress/tests/admin-js.mjs
+
       - name: PHP extensions
         run: php -v | head -1 && php -m | grep -qi mysqli && php -m | grep -qi sodium
 
