@@ -85,6 +85,8 @@ class GuestAccessTest extends TestCase
                 'platform/ai/tasks/{task}', 'platform/ai/tasks/{task}/try', 'platform/ai/usage', 'platform/ai/{provider}', 'platform/ai/{provider}',
                 'platform/ai/{provider}/edit', 'platform/ai/{provider}/models', 'platform/ai/{provider}/models/new',
                 'platform/ai/{provider}/models/{model}', 'platform/ai/{provider}/models/{model}/edit', 'platform/ai/{provider}/test',
+                'platform/billing', 'platform/billing/settings', 'platform/billing/{company}', 'platform/billing/{company}/invoices', 'platform/billing/{company}/invoices/{invoice}',
+                'platform/billing/{company}/invoices/{invoice}/cancel', 'platform/billing/{company}/invoices/{invoice}/csv', 'platform/billing/{company}/invoices/{invoice}/paid',
                 'platform/companies', 'platform/companies', 'platform/companies/new', 'platform/companies/{company}',
                 'platform/companies/{company}', 'platform/companies/{company}/ai-consent', 'platform/companies/{company}/attribute-names', 'platform/companies/{company}/attribute-names/{name}', 'platform/companies/{company}/contracts', 'platform/companies/{company}/contracts/new',
                 'platform/companies/{company}/contracts/{contract}', 'platform/companies/{company}/contracts/{contract}/edit',
@@ -108,7 +110,7 @@ class GuestAccessTest extends TestCase
                 'review/families', 'review/families/{family}', 'review/families/{family}/add', 'review/families/{family}/add', 'review/families/{family}/test', 'review/families/{family}/test',
                 'review/sessions', 'review/sessions/{session}', 'review/sessions/{session}/cards/{card}', 'review/sessions/{session}/decisions/{review}/undo', 'review/sessions/{session}/end',
                 'review/tests', 'review/tests/{case}', 'review/tests/{case}/again', 'review/tests/{case}/remove', 'sign-in', 'sign-in/code', 'sign-in/code',
-                'sign-in/link/{token}', 'sign-in/link/{token}', 'sign-out', 'site-sync', 'site-sync/batches/{batch}', 'site-sync/full', 'tasks', 'tasks/{task}', 'tasks/{task}/assign', 'tasks/{task}/claim', 'tasks/{task}/forward', 'tasks/{task}/give-back', 'theme', 'weekly-email/stop/{user}', 'weekly-email/stop/{user}', 'workspace', '{fallbackPlaceholder}'],
+                'sign-in/link/{token}', 'sign-in/link/{token}', 'sign-out', 'site-sync', 'site-sync/batches/{batch}', 'site-sync/full', 'tasks', 'tasks/{task}', 'tasks/{task}/assign', 'tasks/{task}/claim', 'tasks/{task}/forward', 'tasks/{task}/give-back', 'theme', 'usage', 'usage/invoices/{invoice}', 'usage/invoices/{invoice}/csv', 'weekly-email/stop/{user}', 'weekly-email/stop/{user}', 'workspace', '{fallbackPlaceholder}'],
             $uris->sort()->values()->all(),
         );
     }

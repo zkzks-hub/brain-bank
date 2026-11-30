@@ -75,7 +75,7 @@ differs**. Letters, digits, decimal points and signs are never ignored:
 ## The statements page
 
 - **Sources read**, **Statements kept**, **Dropped** and **AI cost** for the
-  family. The AI cost is shown to the Super Admin only. The family page also shows the share that passed the quote check.
+  family. The Super Admin sees the AI cost; the company's people see **Usage**, its price. The family page also shows the share that passed the quote check.
 - **Sources not read**: readings that failed, that had nothing to read, or
   that wait for AI, each with the reason and a link to the source.
 - **Kept** and **Dropped** tabs. Under Dropped, one tab per reason:

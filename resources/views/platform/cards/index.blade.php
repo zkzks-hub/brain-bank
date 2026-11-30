@@ -60,7 +60,7 @@
                 @if ($draft->found)
                     · {{ number_format($draft->kept) }} of {{ number_format($draft->found) }} answers kept
                 @endif
-                · {{ number_format($draft->facts) }} facts sent with each question @if (auth()->user()->is_super_admin)· AI cost ${{ number_format((float) $draft->cost, 2) }}@endif
+                · {{ number_format($draft->facts) }} facts sent with each question · @if (auth()->user()->is_super_admin)AI cost ${{ number_format((float) $draft->cost, 2) }}@else usage ${{ number_format(\App\Billing\Pricing::price($company, (float) $draft->cost), 2) }}@endif
                 @if ($draft->finished_at)
                     · finished {{ $draft->finished_at->format('j M Y, H:i') }} UTC
                 @endif

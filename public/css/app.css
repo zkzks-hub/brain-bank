@@ -1344,3 +1344,19 @@ select.input { appearance: auto; }
     .chip { border: 1px solid currentColor; }
     a { color: inherit; text-decoration: none; }
 }
+
+/* Usage and invoices (docs/BILLING.md) */
+.invoice-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--space-4); }
+.invoice-title { text-align: end; }
+.invoice-title p { margin: 0; }
+.invoice-address { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.invoice-lines tfoot th, .invoice-lines tfoot td { border-block-start: 2px solid var(--color-border); font-weight: var(--weight-semibold); }
+.invoice-actions { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+.invoice-actions h3 { margin: 0; }
+.report-note { max-inline-size: 60rem; margin: var(--space-3) auto 0; }
+@media (max-width: 30rem) {
+    .invoice-title { text-align: start; }
+}
+@media print {
+    .invoice-lines tfoot th, .invoice-lines tfoot td { border-block-start: 1.5pt solid #000; }
+}

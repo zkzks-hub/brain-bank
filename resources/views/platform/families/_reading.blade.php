@@ -3,7 +3,7 @@
     Drawn on the page and again for its live updates (CatalogFamilyController::live, public/js/live.js),
     so it takes all it shows from its parameters: $company, $family, $export, $reading
     (Extractor::summary), $progress (App\Knowledge\ReadingProgress::of) and $canRun (K1).
-    The AI cost is for the Super Admin only.
+    The AI cost is for the Super Admin; the company's people see its price, "Usage" (docs/BILLING.md).
 --}}
 @php
     $progress ??= \App\Knowledge\ReadingProgress::of($family, $reading);
@@ -40,7 +40,7 @@
         @else
             {{ number_format($progress['done']) }} of {{ number_format($progress['total']) }} {{ $progress['total'] === 1 ? 'source' : 'sources' }} read{{ $left ? ', '.number_format($left).($paused ? ' left' : ' in the queue') : '' }}{{ $failed ? ', '.number_format($failed).' failed' : '' }}{{ $progress['unread'] ? ', '.number_format($progress['unread']).' not read yet' : '' }}.
             @if ($reading['found'] > 0)
-                {{ number_format($reading['verified']) }} of {{ number_format($reading['found']) }} statements passed the quote check ({{ round(100 * $reading['verified'] / $reading['found']) }}%).@if (auth()->user()?->is_super_admin) AI cost so far: ${{ number_format($reading['cost'], 2) }}.@endif
+                {{ number_format($reading['verified']) }} of {{ number_format($reading['found']) }} statements passed the quote check ({{ round(100 * $reading['verified'] / $reading['found']) }}%). @if (auth()->user()->is_super_admin)AI cost so far: ${{ number_format($reading['cost'], 2) }}.@else Usage so far: ${{ number_format(\App\Billing\Pricing::price($company, (float) $reading['cost']), 2) }}.@endif
             @endif
             @if ($paused)
                 Stopped {{ $family->reading_paused_at->format('j M Y, H:i') }} UTC. What was read is kept; Resume reading goes on from there.

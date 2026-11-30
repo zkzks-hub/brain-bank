@@ -13,6 +13,7 @@
     $state = $results['state'];
     $final = $state === 'ended';
     $f = $results['family'];
+    $f['price'] = \App\Billing\Pricing::price($company, (float) $f['cost']); // the company's price, never the cost (docs/BILLING.md)
     $plural = fn (int $n, string $one, string $many) => number_format($n).' '.($n === 1 ? $one : $many);
 @endphp
 <div class="report-bar no-print">
@@ -80,7 +81,7 @@
             <div><dt>Facts checked</dt><dd>{{ number_format($f['checked']) }} of {{ number_format($f['facts']) }}</dd></div>
             <div><dt>Conflicts settled</dt><dd>{{ number_format($f['settled']) }} of {{ number_format($f['conflicts']) }}</dd></div>
             <div><dt>Cards waiting</dt><dd>{{ number_format($f['waiting']) }}</dd></div>
-            <div><dt>AI cost of the family so far</dt><dd>${{ number_format($f['cost'], 2) }}{{ $f['products'] > 0 ? ' · $'.number_format($f['cost'] / $f['products'], 3).' a product' : '' }}{{ $f['checked'] > 0 ? ' · $'.number_format($f['cost'] / $f['checked'], 3).' a checked fact' : '' }}</dd></div>
+            <div><dt>Usage of the family so far</dt><dd>${{ number_format($f['price'], 2) }}{{ $f['products'] > 0 ? ' · $'.number_format($f['price'] / $f['products'], 3).' a product' : '' }}{{ $f['checked'] > 0 ? ' · $'.number_format($f['price'] / $f['checked'], 3).' a checked fact' : '' }}</dd></div>
             <div><dt>Test questions by the pilot's people</dt><dd>{{ number_format($results['tests']['asked']) }} asked, {{ number_format($results['tests']['rated']) }} rated, {{ number_format($results['tests']['right']) }} right</dd></div>
         </dl>
     </section>

@@ -26,7 +26,7 @@ use Tests\TestCase;
  * "Live progress" and "Stop and resume"): the progress bar and "brain at
  * work", the live updates (CatalogFamilyController::live, public/js/live.js),
  * the script allowed by nonce only, Stop and Resume reading, and the AI cost
- * kept for the Super Admin.
+ * for the Super Admin (the company sees its price).
  */
 class ReadingProgressTest extends TestCase
 {
@@ -191,21 +191,25 @@ class ReadingProgressTest extends TestCase
         $this->get(route('knowledge.families.show', $empty->id))->assertOk()->assertSee('Nothing to read yet')->assertDontSee('role="progressbar"', false);
     }
 
-    public function test_the_ai_cost_is_for_the_super_admin_only(): void
+    public function test_the_ai_cost_is_for_the_super_admin_and_the_company_sees_its_price(): void
     {
         $company = $this->company();
         $family = $this->underWay($company);
+        $price = '$'.number_format(\App\Billing\Pricing::price($company, 1.2345), 2);
 
         foreach ([$this->editor($company), $this->viewer($company), $this->ceo($company)] as $person) {
             $this->actingAs($person);
-            $this->get(route('knowledge.families.show', $family->id))->assertOk()->assertSee('3 of 4 statements passed')->assertDontSee('AI cost')->assertDontSee('$1.23');
+            $this->get(route('knowledge.families.show', $family->id))->assertOk()->assertSee('3 of 4 statements passed')
+                ->assertDontSee('AI cost')->assertSee("Usage so far: {$price}.");
             $this->getJson(route('knowledge.families.live', $family->id))->assertOk()
-                ->assertJsonPath('parts.reading', fn ($html) => ! str_contains($html, 'AI cost') && ! str_contains($html, '$1.23'));
-            $this->get(route('knowledge.families.statements', $family->id))->assertOk()->assertDontSee('AI cost')->assertDontSee('$1.23');
+                ->assertJsonPath('parts.reading', fn ($html) => ! str_contains($html, 'AI cost') && str_contains($html, "Usage so far: {$price}."));
+            $this->get(route('knowledge.families.statements', $family->id))->assertOk()->assertDontSee('AI cost');
         }
 
         $this->actingAs(User::factory()->superAdmin()->create());
-        $this->get(route('platform.companies.families.show', [$company, $family->id]))->assertSee('AI cost so far: $1.23.');
+        $this->get(route('platform.companies.families.show', [$company, $family->id]))->assertSee('AI cost so far: $1.23.')->assertDontSee('Usage so far');
+        $this->getJson(route('platform.companies.families.live', [$company, $family->id]))
+            ->assertJsonPath('parts.reading', fn ($html) => str_contains($html, 'AI cost so far: $1.23.'));
         $this->get(route('platform.companies.families.statements', [$company, $family->id]))->assertSee('AI cost')->assertSee('$1.23');
     }
 

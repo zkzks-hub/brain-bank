@@ -101,8 +101,9 @@ quote check does not rely on the model following any of it.
 ### Screens (Super Admin)
 
 - Family page, step 4 (`resources/views/platform/families/_reading.blade.php`):
-  progress, pass rate, cost (Super Admin only, as on the statements and cards
-  pages: the company's people never see the platform's AI cost), **Read the
+  progress, pass rate, cost (the AI cost for the Super Admin; the company's
+  people see its price, Usage, as on the statements and cards pages:
+  docs/BILLING.md), **Read the
   sources** (POST `/platform/companies/{id}/families/{family}/extract`),
   **Stop reading** and **Resume reading**.
 - `/platform/companies/{id}/families/{family}/statements`: totals, sources not

@@ -50,8 +50,8 @@ Three steps, each with its state:
    for this family; **List again** lists the sources of the current export
    again. See [Sources and allowed hosts](sources.md).
 4. **Statements from the sources**: how many stored sources are read, how many
-   statements passed the quote check, and the AI cost so far (shown to you
-   only, never to the company's people). **Read the sources** reads the ones
+   statements passed the quote check, and the AI cost so far (the company's
+   people see its price, Usage, instead). **Read the sources** reads the ones
    not read yet; **Open the statements** lists them. While AI reads, the step
    updates by itself, and **Stop reading** and **Resume reading** hold and
    continue it. See [Statements and the quote check](statements.md).

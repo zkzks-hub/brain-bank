@@ -53,6 +53,7 @@ The person who installs the connector plugin on a company's WordPress site
 - [Activity log](activity-log.md)
 - [The weekly summary](weekly-summary.md): last week in numbers: sign-ins, sessions, cards by person, lockouts, fast approvals
 - [Boosts](boosts.md)
+- [Usage and invoices](usage-and-invoices.md): what your company's work adds up to each month, by kind of work and by person, and its invoices to print or download
 - [Points and badges](points.md): what earns points and badges, every line and person of the company, taking a line back, the point values, the badge thresholds and the ranking switch
 - [Tasks for managers](tasks.md): every task, who has it and for how long, what waited too long, and giving a task with a due date
 - [Running a pilot](pilot.md): one family, one or two people, two weeks: what must be in place, the targets, the live results, what its people said, the decision and the printable report
@@ -87,6 +88,7 @@ The person who installs the connector plugin on a company's WordPress site
 - [Super Admin checklist](super-admin-checklist.md)
 - [Running the server](running-the-server.md): updates, cron, alert emails, the server check, roll back
 - [Companies and contracts](companies-and-contracts.md)
+- [Billing](billing.md): your margin, each company's month at cost and at its price, issuing invoices, marking them paid or cancelling them
 - [Inviting people](inviting-people.md)
 - [Accounts](platform-accounts.md)
 - [Trusted browsers: days and company choice](trusted-browsers.md#for-the-super-admin-how-many-days)
