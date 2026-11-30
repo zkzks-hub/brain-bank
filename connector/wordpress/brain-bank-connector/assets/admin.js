@@ -199,10 +199,11 @@
 		if ( ! target.closest || busy ) {
 			return;
 		}
-		var run = target.closest( '.bbc-sync-run' );
-		if ( run ) {
-			if ( run.getAttribute( 'data-mode' ) !== 'undo' || window.confirm( format( cfg.text.confirmUndo, [ run.getAttribute( 'data-number' ) ] ) ) ) {
-				sync( run );
+		// Not named "run": a var of that name in this handler would hide run() below (0.5.0 bug: Send did nothing).
+		var batchButton = target.closest( '.bbc-sync-run' );
+		if ( batchButton ) {
+			if ( batchButton.getAttribute( 'data-mode' ) !== 'undo' || window.confirm( format( cfg.text.confirmUndo, [ batchButton.getAttribute( 'data-number' ) ] ) ) ) {
+				sync( batchButton );
 			}
 			return;
 		}

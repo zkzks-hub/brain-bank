@@ -83,7 +83,7 @@ switch ( $argv[1] ) {
 		$want    = array( 'mount-on-metal-tags' => 225, 'high-temperature-tags' => 18, 'fixed-readers' => 1 );
 		foreach ( $want as $family => $count ) {
 			$export = $latest->get( $family );
-			$check( $export && (int) $export->items_received === $count && '0.5.0' === $export->plugin_version, "$family: $count products received from plugin 0.5.0", $export ? $export->items_received . ' from ' . $export->plugin_version : 'no complete export' );
+			$check( $export && (int) $export->items_received === $count && '0.5.1' === $export->plugin_version, "$family: $count products received from plugin 0.5.1", $export ? $export->items_received . ' from ' . $export->plugin_version : 'no complete export' );
 		}
 		$ids      = $latest->pluck( 'id' )->all();
 		$statuses = DB::table( 'catalog_items' )->where( 'tenant_id', $company->id )->whereIn( 'catalog_export_id', $ids )->distinct()->pluck( 'status' )->all();
@@ -135,8 +135,8 @@ switch ( $argv[1] ) {
 		$company = Tenant::where( 'slug', $slug )->firstOrFail();
 		$want    = isset( $argv[2] ) ? $argv[2] : 'applied';
 		$batch   = \App\Models\SiteBatch::where( 'tenant_id', $company->id )->whereIn( 'status', array( 'applied', 'undone' ) )->orderByDesc( 'updated_at' )->orderByDesc( 'id' )->first();
-		$check( $batch && $want === $batch->status && 'admin' === ( 'undone' === $want ? $batch->undo_user : $batch->site_user ) && '0.5.0' === $batch->plugin_version,
-			"the latest change batch is $want on the site by admin with plugin 0.5.0", $batch ? "{$batch->number} {$batch->status} {$batch->site_user} {$batch->plugin_version}" : 'none' );
+		$check( $batch && $want === $batch->status && 'admin' === ( 'undone' === $want ? $batch->undo_user : $batch->site_user ) && '0.5.1' === $batch->plugin_version,
+			"the latest change batch is $want on the site by admin with plugin 0.5.1", $batch ? "{$batch->number} {$batch->status} {$batch->site_user} {$batch->plugin_version}" : 'none' );
 		$record = DB::table( 'site_products' )->where( 'tenant_id', $company->id )->where( 'missing', false )->orderBy( 'site_id' )->get()
 			->map( fn ( $p ) => implode( ', ', array_map( fn ( $f ) => $f['attribute'] . ': ' . $f['value'], json_decode( $p->facts, true ) ) ) )->all();
 		echo '  record: ', json_encode( $record ), "\n";
