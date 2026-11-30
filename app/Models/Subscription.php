@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * place access is read from (docs/TENANCY.md): a company has access on a day
  * when one of its contracts is active and its dates cover that day.
  */
-#[Fillable(['tenant_id', 'plan', 'starts_on', 'ends_on', 'status', 'source', 'contract_ref', 'external_ref', 'notes'])]
+#[Fillable(['tenant_id', 'plan', 'starts_on', 'ends_on', 'status', 'source', 'contract_ref', 'margin_percent', 'external_ref', 'notes'])]
 class Subscription extends Model
 {
     public const STATUSES = ['active', 'suspended', 'ended'];
@@ -22,7 +22,7 @@ class Subscription extends Model
 
     protected function casts(): array
     {
-        return ['starts_on' => 'date', 'ends_on' => 'date'];
+        return ['starts_on' => 'date', 'ends_on' => 'date', 'margin_percent' => 'decimal:2'];
     }
 
     public function tenant(): BelongsTo

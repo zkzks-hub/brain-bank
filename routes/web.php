@@ -37,6 +37,7 @@ use App\Http\Controllers\Platform\CatalogFamilyController;
 use App\Http\Controllers\Platform\CatalogSourceController;
 use App\Http\Controllers\Platform\CompanyController;
 use App\Http\Controllers\Platform\ContractController;
+use App\Http\Controllers\Platform\BillingController;
 use App\Http\Controllers\Platform\FactController;
 use App\Http\Controllers\Platform\InvitationController as PlatformInvitationController;
 use App\Http\Controllers\Platform\SiteConnectorController;
@@ -54,6 +55,7 @@ use App\Http\Controllers\SummaryController;
 use App\Http\Controllers\ThemeController;
 use App\Http\Controllers\TwoStepChallengeController;
 use App\Http\Controllers\WeeklyEmailController;
+use App\Http\Controllers\UsageController;
 use App\Http\Controllers\Work\DiscussionController;
 use App\Http\Controllers\Work\TaskController;
 use App\Http\Controllers\WorkspaceController;
@@ -216,6 +218,14 @@ Route::middleware('auth')->group(function () {
         Route::post('/{boost}/decline', 'decline')->whereNumber('boost')->name('.decline');
         Route::post('/{boost}/revoke', 'revoke')->whereNumber('boost')->name('.revoke');
     });
+});
+
+// Usage and invoices (docs/BILLING.md): the company's month at its price and its invoices, for its CEOs and the
+// Super Admin inside it. Anyone else gets "not found".
+Route::middleware('auth')->controller(UsageController::class)->prefix('usage')->name('usage')->group(function () {
+    Route::get('/', 'index');
+    Route::get('/invoices/{invoice}', 'invoice')->whereNumber('invoice')->name('.invoices.show');
+    Route::get('/invoices/{invoice}/csv', 'csv')->whereNumber('invoice')->name('.invoices.csv');
 });
 
 // Ask (S10 part 3, docs/ASK.md): a person's own conversations with the company's knowledge, for the company's
@@ -452,6 +462,18 @@ Route::middleware(['auth', 'super-admin'])->prefix('platform/companies')->name('
     Route::get('/{company}/sources/{source}', [CatalogSourceController::class, 'show'])->whereNumber(['company', 'source'])->name('companies.sources.show');
     Route::post('/{company}/sources/{source}/fetch', [CatalogSourceController::class, 'fetch'])->whereNumber(['company', 'source'])->name('companies.sources.fetch');
     Route::get('/{company}/sources/{source}/snapshots/{snapshot}', [CatalogSourceController::class, 'download'])->whereNumber(['company', 'source', 'snapshot'])->name('companies.sources.download');
+});
+
+// Platform: billing (docs/BILLING.md). Super Admin only; anyone else gets "not found".
+Route::middleware(['auth', 'super-admin'])->prefix('platform/billing')->name('platform.billing')->controller(BillingController::class)->group(function () {
+    Route::get('/', 'index');
+    Route::put('/settings', 'settings')->middleware('throttle:20,1')->name('.settings');
+    Route::get('/{company}', 'show')->whereNumber('company')->name('.show');
+    Route::post('/{company}/invoices', 'issue')->whereNumber('company')->middleware('throttle:20,1')->name('.issue');
+    Route::get('/{company}/invoices/{invoice}', 'invoice')->whereNumber(['company', 'invoice'])->name('.invoices.show');
+    Route::get('/{company}/invoices/{invoice}/csv', 'csv')->whereNumber(['company', 'invoice'])->name('.invoices.csv');
+    Route::post('/{company}/invoices/{invoice}/paid', 'paid')->whereNumber(['company', 'invoice'])->middleware('throttle:20,1')->name('.invoices.paid');
+    Route::post('/{company}/invoices/{invoice}/cancel', 'void')->whereNumber(['company', 'invoice'])->middleware('throttle:20,1')->name('.invoices.void');
 });
 
 // Platform: AI providers and their models (system plan 8.5). Super Admin only.

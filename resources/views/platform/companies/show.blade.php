@@ -57,6 +57,7 @@
                         <div><dt>Days left</dt><dd>{{ $contract->daysLeft($today) }}</dd></div>
                     @endif
                     <div><dt>Reference</dt><dd>{{ $contract->contract_ref ?? '—' }}</dd></div>
+                    <div><dt>Margin</dt><dd>{{ $contract->margin_percent !== null ? \App\Billing\Pricing::label((float) $contract->margin_percent) : 'Platform default ('.\App\Billing\Pricing::label(\App\Billing\Pricing::platformMargin()).')' }} · <a href="{{ route('platform.billing.show', $company) }}">Billing</a></dd></div>
                     <div><dt>Source</dt><dd>Offline</dd></div>
                 </dl>
                 @if ($contract->notes)

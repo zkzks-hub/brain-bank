@@ -16,7 +16,7 @@
             <p class="muted measure">
                 Started <time datetime="{{ $conversation->started_at->toIso8601String() }}">{{ $conversation->started_at->format('j M Y, H:i') }}</time> UTC
                 @if ($conversation->page) on {{ preg_replace('#^https?://#', '', $conversation->page) }}@endif.
-                {{ number_format($conversation->turns) }} {{ $conversation->turns === 1 ? 'question' : 'questions' }}@if ($showCost), ${{ number_format($conversation->cost, 4) }}@endif.
+                {{ number_format($conversation->turns) }} {{ $conversation->turns === 1 ? 'question' : 'questions' }}@if ($showCost), ${{ number_format(\App\Billing\Pricing::price($company, (float) $conversation->cost), 4) }}@endif.
             </p>
             <p class="cluster">
                 <span class="chip"><x-icon name="chat" />Reference {{ \App\Advisor\Advisor::ref($conversation) }}</span>
@@ -82,7 +82,7 @@
                             @endforeach
                         </p>
                     @endif
-                    <p class="row-meta"><time datetime="{{ $m->created_at->toIso8601String() }}">{{ $m->created_at->format('j M Y, H:i') }}</time> UTC @if ($m->ms) · {{ number_format($m->ms / 1000, 1) }} s @endif @if ($showCost) · ${{ number_format($m->cost, 4) }} @endif</p>
+                    <p class="row-meta"><time datetime="{{ $m->created_at->toIso8601String() }}">{{ $m->created_at->format('j M Y, H:i') }}</time> UTC @if ($m->ms) · {{ number_format($m->ms / 1000, 1) }} s @endif @if ($showCost) · ${{ number_format(\App\Billing\Pricing::price($company, (float) $m->cost), 4) }} @endif</p>
 
                     @if ((array) $m->sources !== [])
                         <details class="disclosure ask-sources">
