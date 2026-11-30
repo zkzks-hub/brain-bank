@@ -133,12 +133,64 @@ final class Extractor
         }
     }
 
-    /** The next reading to work on: one already started first, then the oldest queued that is due. */
+    /**
+     * The next reading to work on: one already started first, then the oldest
+     * queued that is due. Readings of the products of a family whose reading is
+     * stopped are left where they are (pause()); asked before every step, so a
+     * stop takes effect once the part being read is saved.
+     */
     public static function next(int $tenant): ?Extraction
     {
+        $paused = CatalogFamily::query()->where('tenant_id', $tenant)->whereNotNull('reading_paused_at')
+            ->whereNotNull('current_export_id')->pluck('current_export_id');
+
         return Extraction::query()->where('tenant_id', $tenant)->whereIn('status', ['running', 'queued'])
             ->where(fn ($q) => $q->whereNull('next_at')->orWhere('next_at', '<=', now()))
+            ->when($paused->isNotEmpty(), fn ($q) => $q->whereNotIn('site_id', CatalogItem::query()->select('site_id')
+                ->where('tenant_id', $tenant)->whereIn('catalog_export_id', $paused)))
             ->orderByRaw("status = 'running' desc")->orderBy('id')->first();
+    }
+
+    /**
+     * Stop the reading of a family's sources. Nothing is undone: the part being
+     * read when it stops is saved, done readings stay done, and the rest stay
+     * queued until resume(). Returns false when it was already stopped.
+     */
+    public static function pause(CatalogFamily $family, User $user): bool
+    {
+        $stopped = CatalogFamily::query()->whereKey($family->id)->whereNull('reading_paused_at')
+            ->update(['reading_paused_at' => now(), 'reading_paused_by' => $user->id]) === 1;
+        $family->refresh();
+        if ($stopped) {
+            ActivityEntry::record('knowledge.reading_paused', $family->tenant, $family, after: ['family' => $family->name], actor: $user);
+        }
+
+        return $stopped;
+    }
+
+    /**
+     * Let the reading of a family's sources go on from where it stopped: the
+     * family is no longer held, then as Read the sources (queueFamily): new
+     * sources are queued, failed and waiting readings are tried again.
+     * Returns null when it was not stopped.
+     *
+     * @return array{queued: int, busy: int, read: int, sources: int}|null
+     */
+    public static function resume(CatalogFamily $family, User $user): ?array
+    {
+        $resumed = CatalogFamily::query()->whereKey($family->id)->whereNotNull('reading_paused_at')
+            ->update(['reading_paused_at' => null, 'reading_paused_by' => null]) === 1;
+        $family->refresh();
+        if (! $resumed) {
+            return null;
+        }
+        $counts = self::queueFamily($family, $user);
+        ActivityEntry::record('knowledge.reading_resumed', $family->tenant, $family, after: $counts + ['family' => $family->name], actor: $user);
+        if ($counts['queued'] > 0 || $counts['busy'] > 0) {
+            \App\Jobs\ExtractStatements::dispatch($family->tenant_id);
+        }
+
+        return $counts;
     }
 
     /**

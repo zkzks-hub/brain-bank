@@ -24,7 +24,10 @@
         <div class="card stat"><span class="stat-note">Sources read</span><span class="stat-value">{{ number_format(($states['done'] ?? 0) + ($states['skipped'] ?? 0)) }}</span><span class="stat-note">of {{ number_format($summary['sources']) }} stored</span></div>
         <div class="card stat"><span class="stat-note">Statements kept</span><span class="stat-value">{{ number_format($summary['verified']) }}</span><span class="stat-note">quote verified</span></div>
         <div class="card stat"><span class="stat-note">Dropped</span><span class="stat-value">{{ number_format($summary['dropped']) }}</span><span class="stat-note">{{ $summary['found'] ? round(100 * $summary['dropped'] / $summary['found']).'% of those found' : 'none yet' }}</span></div>
-        <div class="card stat"><span class="stat-note">AI cost</span><span class="stat-value">${{ number_format($summary['cost'], 2) }}</span><span class="stat-note">for this family's readings</span></div>
+        @if (auth()->user()->is_super_admin)
+            {{-- The platform's own cost: the Super Admin's, never the company's people (they see their invoice). --}}
+            <div class="card stat"><span class="stat-note">AI cost</span><span class="stat-value">${{ number_format($summary['cost'], 2) }}</span><span class="stat-note">for this family's readings</span></div>
+        @endif
     </div>
 
     @if ($attention->isNotEmpty())

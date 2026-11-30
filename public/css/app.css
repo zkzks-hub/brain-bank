@@ -959,6 +959,34 @@ select.input { appearance: auto; }
 .steps > li.step-done { border-inline-start-color: var(--color-primary); }
 .steps > li form { justify-self: start; margin-block-start: var(--space-1); }
 .step-title { font-weight: var(--weight-semibold); }
+.steps > li .reading-actions { justify-self: start; gap: var(--space-2); }
+.steps > li .reading-actions form { margin-block-start: var(--space-1); }
+
+/* Step 4 while AI reads (platform/families/_reading, components/thinking): the progress bar and
+   the "brain at work". Calm: slow, soft, and still when the device asks for reduced motion. */
+.reading-now { display: inline-flex; align-items: center; gap: var(--space-2); margin-block: var(--space-1); }
+.reading-paused { color: var(--color-text-muted); }
+.reading-bar { display: block; max-inline-size: 28rem; margin-block: var(--space-1); }
+.thinking { flex: none; inline-size: 2.5rem; block-size: 2.5rem; overflow: visible; }
+.thinking-halo { fill: var(--color-primary-soft); }
+.thinking-lobe { fill: none; stroke: var(--color-primary); stroke-width: 2; stroke-linejoin: round; }
+.thinking-fold { fill: none; stroke: var(--color-primary); stroke-width: 2; stroke-linecap: round; }
+.thinking-spark { fill: var(--color-accent); opacity: 0; }
+.reading-paused .thinking-lobe, .reading-paused .thinking-fold { stroke: var(--color-text-muted); }
+.reading-paused .thinking-halo { fill: var(--color-surface-sunken, var(--color-border)); opacity: 0.5; }
+.thinking.is-busy .thinking-halo { transform-origin: 24px 24px; animation: thinking-breathe 3.2s ease-in-out infinite; }
+.thinking.is-busy .thinking-fold { stroke-dasharray: 9; animation: thinking-trace 3.2s ease-in-out infinite; }
+.thinking.is-busy .thinking-spark { animation: thinking-spark 3.2s ease-in-out infinite; }
+.thinking.is-busy .thinking-fold-2, .thinking.is-busy .thinking-spark-2 { animation-delay: 0.8s; }
+.thinking.is-busy .thinking-fold-3, .thinking.is-busy .thinking-spark-3 { animation-delay: 1.6s; }
+.thinking.is-busy .thinking-fold-4, .thinking.is-busy .thinking-spark-4 { animation-delay: 2.4s; }
+@keyframes thinking-breathe { 0%, 100% { transform: scale(0.9); opacity: 0.55; } 50% { transform: scale(1); opacity: 1; } }
+@keyframes thinking-trace { 0%, 100% { stroke: var(--color-primary); stroke-dashoffset: 0; } 40% { stroke: var(--color-accent); stroke-dashoffset: 18; } }
+@keyframes thinking-spark { 0%, 60%, 100% { opacity: 0; } 25% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+    .thinking.is-busy .thinking-halo, .thinking.is-busy .thinking-fold, .thinking.is-busy .thinking-spark { animation: none; }
+    .thinking.is-busy .thinking-spark-1 { opacity: 1; }
+}
 .product-list > li { min-inline-size: 0; }
 .defects { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .defects > li { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); font-size: var(--text-sm); min-inline-size: 0; }

@@ -101,13 +101,55 @@ quote check does not rely on the model following any of it.
 ### Screens (Super Admin)
 
 - Family page, step 4 (`resources/views/platform/families/_reading.blade.php`):
-  progress, pass rate, cost, **Read the sources** (POST
-  `/platform/companies/{id}/families/{family}/extract`).
+  progress, pass rate, cost (Super Admin only, as on the statements and cards
+  pages: the company's people never see the platform's AI cost), **Read the
+  sources** (POST `/platform/companies/{id}/families/{family}/extract`),
+  **Stop reading** and **Resume reading**.
 - `/platform/companies/{id}/families/{family}/statements`: totals, sources not
   read (failed / skipped / waiting with the reason), Kept and Dropped tabs with
   one tab per reason, filters by kind and product, keyset pagination (50).
   Only statements of the latest snapshot of each source are shown.
 - Log action: `knowledge.extraction_requested` (counts, family).
+
+### Live progress
+
+While readings of the family are queued or under way, step 4 shows a
+progress bar (sources read of stored, `role="progressbar"`), the "brain at
+work" (`components/thinking`, still under reduced motion) and updates by
+itself. `App\Knowledge\ReadingProgress::of()` says where the reading stands
+(`none`, `paused`, `waiting`, `reading`, `done`, `ended`) and whether the page
+should keep asking (`live`: work is left and nothing holds it).
+
+- `GET …/families/{family}/live` (desk and platform, same access as the page)
+  answers JSON: `live`, `every` (seconds, 10), `phase`, `message`, and `parts`:
+  the steps that change, drawn by the page's own partials. `public/js/live.js`
+  asks every 10 seconds while the tab is visible, changes only the nodes that
+  differ (focus and the animation stay), reads the message out in a polite
+  live region only when the phase changes, waits longer after each error,
+  and stops when `live` is false, after six errors, or when the sign-in ended.
+- To follow another step (the defect report, the snapshots), add its partial
+  to `parts` with `data-live-part="name"` on its root element and widen `live`.
+- Without scripts the page carries `<noscript><meta http-equiv="refresh"
+  content="30"></noscript>` while `live`.
+
+### Stop and resume
+
+**Stop reading** (K1 on the desk, the Super Admin on the platform; POST
+`…/reading/pause`) sets `catalog_families.reading_paused_at` and `_by`.
+`Extractor::next()` then skips readings of the products of that family's
+current export, so the worker finishes and saves the part it is on and takes
+no new step; done readings, parts already read and queued readings stay as
+they are. The page shows **Stopped**, stops asking for news, and offers
+**Resume reading** instead of Stop and Read the sources; Read the sources
+while stopped is refused with a message.
+
+**Resume reading** (POST `…/reading/resume`) clears the flag, then does what
+Read the sources does (`queueFamily`: new sources queued, failed and waiting
+readings tried again) and queues a round of work. A product in two families
+is held while either is stopped. This is not a cap: a cap of 0 makes readings
+**wait for AI** and logs a blocked call; a stop logs nothing in the AI ledger.
+Log actions: `knowledge.reading_paused`, `knowledge.reading_resumed` (counts).
+Tests: `tests/Feature/ReadingProgressTest.php`.
 
 ### Tests
 

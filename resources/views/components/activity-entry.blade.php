@@ -84,6 +84,8 @@
         'catalog.source_host_added' => 'added a host to the allowed source list',
         'catalog.source_host_removed' => 'removed a host from the allowed source list',
         'knowledge.extraction_requested' => 'asked to read the sources of a product family',
+        'knowledge.reading_paused' => 'stopped reading the sources of a product family',
+        'knowledge.reading_resumed' => 'resumed reading the sources of a product family',
         'knowledge.crosscheck_requested' => 'asked to cross-check the facts of a product family again',
         'knowledge.attribute_name_added' => 'added an attribute name to the company\'s list',
         'knowledge.attribute_name_removed' => 'removed an attribute name from the company\'s list',

@@ -9,6 +9,7 @@ use App\Http\Controllers\Platform\CatalogSourceController;
 use App\Http\Controllers\Platform\StatementController;
 use App\Knowledge\FactDesk;
 use App\Models\Tenant;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -24,8 +25,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * the desk); this controller only says who may do what:
  * - see: the Super Admin with the company open, the company's CEOs and anyone
  *   with a knowledge switch (FactDesk::canSee);
- * - run a step of the pipeline (check, list sources, read them, draft, build
- *   the cards): K1, "Edit facts and sources";
+ * - run a step of the pipeline (check, list sources, read them, stop and
+ *   resume the reading, draft, build the cards): K1, "Edit facts and sources";
  * - download the defect report: K1, or M4 "Export data".
  * Everyone else gets "not found".
  */
@@ -64,6 +65,21 @@ class FamilyController extends Controller
     public function extract(Request $request, int $family): RedirectResponse
     {
         return app(StatementController::class)->extract($request, $this->desk($request, 'K1'), $family);
+    }
+
+    public function live(Request $request, int $family): JsonResponse
+    {
+        return app(CatalogFamilyController::class)->live($request, $this->desk($request), $family);
+    }
+
+    public function pause(Request $request, int $family): RedirectResponse
+    {
+        return app(StatementController::class)->pause($request, $this->desk($request, 'K1'), $family);
+    }
+
+    public function resume(Request $request, int $family): RedirectResponse
+    {
+        return app(StatementController::class)->resume($request, $this->desk($request, 'K1'), $family);
     }
 
     public function cards(Request $request, int $family): View

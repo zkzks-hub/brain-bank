@@ -89,6 +89,10 @@ class StatementController extends Controller
             return $back->with('status', 'No complete export of this family yet. Send it from the site first.');
         }
 
+        if ($family->readingIsPaused()) {
+            return $back->with('status', 'Reading is stopped. Press Resume reading to go on.');
+        }
+
         $counts = Extractor::queueFamily($family, $request->user());
         Extractor::requested($family, $counts, $request->user());
 
@@ -98,6 +102,30 @@ class StatementController extends Controller
                 .' queued to be read. Statements appear as each one is read, a few a minute.',
             $counts['busy'] > 0 => 'Reading is already under way: '.number_format($counts['busy']).' '.($counts['busy'] === 1 ? 'source' : 'sources').' left.',
             default => 'Every stored source is read. A source is read again when a new copy of it is stored.',
+        });
+    }
+
+    /** Stop reading the family's sources: the part being read is saved, the rest waits for Resume. */
+    public function pause(Request $request, Tenant $company, int $family): RedirectResponse
+    {
+        $family = CatalogFamily::query()->where('tenant_id', $company->id)->findOrFail($family);
+
+        return redirect(Screens::route('families.show', $company, $family->id))->with('status', Extractor::pause($family, $request->user())
+            ? 'Reading stopped. The source being read is saved first; nothing that was read is lost. Press Resume reading to go on.'
+            : 'Reading was already stopped.');
+    }
+
+    /** Go on reading the family's sources from where it stopped. */
+    public function resume(Request $request, Tenant $company, int $family): RedirectResponse
+    {
+        $family = CatalogFamily::query()->where('tenant_id', $company->id)->findOrFail($family);
+        $counts = Extractor::resume($family, $request->user());
+
+        return redirect(Screens::route('families.show', $company, $family->id))->with('status', match (true) {
+            $counts === null => 'Reading was not stopped.',
+            $counts['queued'] + $counts['busy'] > 0 => 'Reading goes on: '.number_format($counts['queued'] + $counts['busy']).' '
+                .($counts['queued'] + $counts['busy'] === 1 ? 'source' : 'sources').' left. This step shows the progress as it happens.',
+            default => 'Reading resumed. Every stored source is read.',
         });
     }
 

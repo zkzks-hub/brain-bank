@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Platform;
 
 use App\Catalog\Sources;
 use App\Http\Controllers\Controller;
+use App\Knowledge\Extractor;
+use App\Knowledge\ReadingProgress;
 use App\Knowledge\Screens;
 use App\Jobs\CheckFamily;
 use App\Models\ActivityEntry;
@@ -11,6 +13,7 @@ use App\Models\CatalogDefect;
 use App\Models\CatalogFamily;
 use App\Models\CatalogItem;
 use App\Models\Tenant;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -72,12 +75,41 @@ class CatalogFamilyController extends Controller
             'defects' => $defects,
             'statuses' => $statuses,
             'sources' => $export ? Sources::summary($company->id, $export->id) : [],
-            'reading' => $export ? \App\Knowledge\Extractor::summary($company->id, $export->id) : null,
+            'reading' => $reading = $export ? Extractor::summary($company->id, $export->id) : null,
+            'progress' => ReadingProgress::of($family, $reading),
             'facts' => $export ? \App\Knowledge\CrossCheck::summary($company->id, $export->id) : null,
             'cards' => $export ? \App\Knowledge\Cards::summary($company->id, $family->id) : null,
             'draftState' => \App\Models\Draft::query()->where('tenant_id', $company->id)->where('catalog_family_id', $family->id)->first(),
             'kind' => $kind,
             'only' => $only,
+        ]);
+    }
+
+    /**
+     * News of the family's pipeline for the open page (public/js/live.js):
+     * the steps that change while work runs, drawn by the same views as the
+     * page, and whether to keep asking. Today step 4, the reading; the defect
+     * report and the snapshots can join as more parts (docs/KNOWLEDGE.md "Live progress").
+     */
+    public function live(Request $request, Tenant $company, int $family): JsonResponse
+    {
+        $family = CatalogFamily::query()->where('tenant_id', $company->id)->with('currentExport')->findOrFail($family);
+        $export = $family->currentExport;
+        $reading = $export ? Extractor::summary($company->id, $export->id) : null;
+        $progress = ReadingProgress::of($family, $reading);
+        $user = $request->user();
+
+        return response()->json([
+            'live' => $progress['live'],
+            'every' => ReadingProgress::EVERY,
+            'phase' => $progress['phase'],
+            'message' => $progress['message'],
+            'parts' => [
+                'reading' => view('platform.families._reading', [
+                    'company' => $company, 'family' => $family, 'export' => $export, 'reading' => $reading,
+                    'progress' => $progress, 'canRun' => $user->holds('K1', $company),
+                ])->render(),
+            ],
         ]);
     }
 

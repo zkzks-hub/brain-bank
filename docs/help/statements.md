@@ -4,7 +4,7 @@ summary: Reading a family's sources with AI, how every statement is checked agai
 audience: [super-admin]
 section: catalog
 order: 60
-screens: [platform.companies.families.extract, platform.companies.families.statements]
+screens: [platform.companies.families.extract, platform.companies.families.live, platform.companies.families.reading.pause, platform.companies.families.reading.resume, platform.companies.families.statements]
 ---
 
 # Statements and the quote check
@@ -46,10 +46,21 @@ manufacturer pages) that it has not read yet:
    Everything else is **dropped**, with the reason. A dropped statement never
    moves on, so a statement the AI made up cannot reach the company's facts.
 
-Reading runs in the background, a few parts a minute, and the page shows the
-progress. Pressing the button again only reads what is new: a source is read
-again when a new copy of it is stored (the site sends the family again, or a
-manufacturer page changed).
+Reading runs in the background, a few parts a minute. The family page shows
+the progress as it happens: a progress bar, **Reading now** with a small brain
+at work, and the counts update by themselves. Pressing the button again only
+reads what is new: a source is read again when a new copy of it is stored (the
+site sends the family again, or a manufacturer page changed).
+
+## Stop and resume
+
+**Stop reading** on the family page holds the family's reading, for example
+to look at the first statements before spending more. The part being read
+finishes and is saved; nothing that was read is lost, and no AI request is
+made while it is stopped. **Resume reading** goes on from where it stopped,
+and also queues sources stored since. This is better than setting the cap of
+Extract statements to 0, which makes every reading of every family wait for
+AI.
 
 ## What "word for word" means
 
@@ -64,7 +75,7 @@ differs**. Letters, digits, decimal points and signs are never ignored:
 ## The statements page
 
 - **Sources read**, **Statements kept**, **Dropped** and **AI cost** for the
-  family. The family page also shows the share that passed the quote check.
+  family. The AI cost is shown to the Super Admin only. The family page also shows the share that passed the quote check.
 - **Sources not read**: readings that failed, that had nothing to read, or
   that wait for AI, each with the reason and a link to the source.
 - **Kept** and **Dropped** tabs. Under Dropped, one tab per reason:
