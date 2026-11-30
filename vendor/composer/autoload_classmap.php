@@ -167,6 +167,7 @@ return array(
     'App\\Knowledge\\Questions' => $baseDir . '/app/Knowledge/Questions.php',
     'App\\Knowledge\\Queue' => $baseDir . '/app/Knowledge/Queue.php',
     'App\\Knowledge\\QuoteCheck' => $baseDir . '/app/Knowledge/QuoteCheck.php',
+    'App\\Knowledge\\ReadingProgress' => $baseDir . '/app/Knowledge/ReadingProgress.php',
     'App\\Knowledge\\Review' => $baseDir . '/app/Knowledge/Review.php',
     'App\\Knowledge\\Routing' => $baseDir . '/app/Knowledge/Routing.php',
     'App\\Knowledge\\Screens' => $baseDir . '/app/Knowledge/Screens.php',

@@ -671,6 +671,7 @@ class ComposerStaticInita8557d8f4810c8a122d0fd0ab928feca
         'App\\Knowledge\\Questions' => __DIR__ . '/../..' . '/app/Knowledge/Questions.php',
         'App\\Knowledge\\Queue' => __DIR__ . '/../..' . '/app/Knowledge/Queue.php',
         'App\\Knowledge\\QuoteCheck' => __DIR__ . '/../..' . '/app/Knowledge/QuoteCheck.php',
+        'App\\Knowledge\\ReadingProgress' => __DIR__ . '/../..' . '/app/Knowledge/ReadingProgress.php',
         'App\\Knowledge\\Review' => __DIR__ . '/../..' . '/app/Knowledge/Review.php',
         'App\\Knowledge\\Routing' => __DIR__ . '/../..' . '/app/Knowledge/Routing.php',
         'App\\Knowledge\\Screens' => __DIR__ . '/../..' . '/app/Knowledge/Screens.php',

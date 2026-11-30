@@ -7,6 +7,16 @@
 
 @section('title', $family->name.' · Families')
 
+@if ($progress['live'])
+    {{-- While work runs: news every few seconds by script (public/js/live.js); without scripts the page reloads itself. --}}
+    @push('scripts')
+        <x-script src="js/live.js" />
+    @endpush
+    @section('head')
+        <noscript><meta http-equiv="refresh" content="{{ \App\Knowledge\ReadingProgress::RELOAD }}"></noscript>
+    @endsection
+@endif
+
 @section('content')
 @php
     $kinds = \App\Models\CatalogDefect::KINDS;
@@ -58,8 +68,10 @@
     @endif
 @endif
 
-<section class="card stack" aria-labelledby="pipeline">
+<section class="card stack" aria-labelledby="pipeline" @if ($progress['live']) data-live-url="{{ \App\Knowledge\Screens::route('families.live', $company, [$family->id]) }}" data-live-every="{{ \App\Knowledge\ReadingProgress::EVERY }}" data-live-phase="{{ $progress['phase'] }}" data-live-status="pipeline-news" @endif>
     <h2 id="pipeline">Pipeline</h2>
+    {{-- Read out when a step changes state (finished, stopped, waits for AI), not at every count. --}}
+    <p class="visually-hidden" id="pipeline-news" role="status" aria-live="polite"></p>
     <ol class="steps">
         <li class="{{ $export ? 'step-done' : '' }}">
             <span class="step-title">1. Export from the site</span>
@@ -126,7 +138,7 @@
                 </form>
             @endif
         </li>
-        @include('platform.families._reading', ['reading' => $reading])
+        @include('platform.families._reading', ['reading' => $reading, 'progress' => $progress])
         @include('platform.families._facts', ['facts' => $facts])
         @include('platform.families._cards', ['cards' => $cards, 'draftState' => $draftState])
     </ol>
