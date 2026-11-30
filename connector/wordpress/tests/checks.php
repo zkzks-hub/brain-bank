@@ -98,7 +98,7 @@ update_option(
 check( bbc_is_configured() && bbc_setting( 'secret' ) === $secret, 'a connection saved by 0.2.0 still works' );
 check( false === bbc_settings_raw()['send_hidden'], 'products visitors cannot see are off after the upgrade' );
 $header = get_file_data( BBC_FILE, array( 'Version' => 'Version' ) );
-check( '0.5.0' === BBC_VERSION && BBC_VERSION === $header['Version'], 'version 0.5.0 in the header and the constant' );
+check( '0.5.1' === BBC_VERSION && BBC_VERSION === $header['Version'], 'version 0.5.1 in the header and the constant' );
 check( 'tab' === bbc_setting( 'display' ), 'after the upgrade, applied public facts show in a product tab' );
 
 // A family with one product of each kind of status.
@@ -356,7 +356,7 @@ $answers = array(
 $view = bbc_sync_start( 7, 'apply' );
 check( is_array( $view ) && 'pages' === $view['step'] && 3 === $view['total'], 'Apply starts the batch in Brain Bank and keeps its place', is_wp_error( $view ) ? $view->get_error_message() : '' );
 $sent_start = $GLOBALS['bbc_check_bodies']['POST /api/connector/site-batches/7/start'];
-check( 'apply' === $sent_start['mode'] && '0.5.0' === $sent_start['plugin_version'] && '' !== $sent_start['site_user'], 'the start names the mode, the plugin version and the site user' );
+check( 'apply' === $sent_start['mode'] && '0.5.1' === $sent_start['plugin_version'] && '' !== $sent_start['site_user'], 'the start names the mode, the plugin version and the site user' );
 $view = bbc_sync_page();
 check( is_array( $view ) && 'finish' === $view['step'] && 3 === $view['done'], 'one page writes every product of a small batch' );
 $shown = bbc_product_facts( $pub );

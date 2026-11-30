@@ -25,7 +25,7 @@ if ( PHP_SAPI !== 'cli' || empty( $argv[3] ) ) {
 $_SERVER['HTTP_HOST'] = '127.0.0.1';
 require rtrim( $argv[1], '/' ) . '/wp-load.php';
 if ( ! function_exists( 'bbc_advisor_relay' ) ) {
-	exit( "The Brain Bank Connector plugin 0.5.0 is not active on this site.\n" );
+	exit( "The Brain Bank Connector plugin 0.5.1 is not active on this site.\n" );
 }
 $site = rtrim( $argv[2], '/' );
 $mode = $argv[3];

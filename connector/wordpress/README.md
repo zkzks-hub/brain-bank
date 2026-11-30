@@ -141,6 +141,13 @@ also after an upgrade). **See what is sent** on a family row shows the exact
 item for its first product, and the meta keys left out (names only), without
 sending anything. Product counts on the screen are refreshed every 5 minutes.
 
+## Upgrade to 0.5.1
+
+Fixes **Send** and **Start again** on the family rows, which did nothing in
+0.5.0 (the browser console showed "run is not a function"). Nothing else
+changes. Plugins, Add New, Upload Plugin, the 0.5.1 zip, then **Replace
+current with uploaded**: the saved connection and settings stay.
+
 ## Upgrade to 0.5.0
 
 Plugins, Add New, Upload Plugin, the 0.5.0 zip, then **Replace current with

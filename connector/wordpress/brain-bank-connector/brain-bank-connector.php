@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Brain Bank Connector
  * Description:       Sends the product catalog, one family at a time, to Brain Bank over signed requests, then each product's page and PDFs. Shows the public facts Brain Bank prepares on product pages, after a person applies each change batch; the latest one can be undone. Adds a chat box that answers visitors from those public facts and hands them to the site's own enquiry form.
- * Version:           0.5.0
+ * Version:           0.5.1
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Text Domain:       brain-bank-connector
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BBC_VERSION', '0.5.0' );
+define( 'BBC_VERSION', '0.5.1' );
 define( 'BBC_FILE', __FILE__ );
 define( 'BBC_DIR', plugin_dir_path( __FILE__ ) );
 
