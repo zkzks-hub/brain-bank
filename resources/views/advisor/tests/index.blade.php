@@ -142,7 +142,7 @@
                         @endforeach
                         <th scope="col" class="num">Buyer questions answered</th>
                         <th scope="col" class="num">Seconds, average · slowest</th>
-                        @if ($showCost)<th scope="col" class="num">Cost $</th>@endif
+                        @if ($showCost)<th scope="col" class="num">Usage $</th>@endif
                         <th scope="col">Result</th>
                     </tr>
                 </thead>
@@ -158,7 +158,7 @@
                             @endforeach
                             <td class="num">{{ number_format($r->gates['answered'] ?? 0) }} of {{ number_format($r->gates['sets']['buyer'] ?? 0) }}</td>
                             <td class="num">{{ $r->seconds() !== null ? number_format($r->seconds(), 1) : '–' }} · {{ number_format($r->ms_max / 1000, 1) }}</td>
-                            @if ($showCost)<td class="num">{{ number_format($r->cost, 4) }}</td>@endif
+                            @if ($showCost)<td class="num">{{ number_format(\App\Billing\Pricing::price($company, (float) $r->cost), 4) }}</td>@endif
                             <td>@include('advisor.tests._verdict', ['run' => $r])</td>
                         </tr>
                     @endforeach

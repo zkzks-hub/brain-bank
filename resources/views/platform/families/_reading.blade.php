@@ -15,7 +15,7 @@
         @else
             {{ number_format($done) }} of {{ number_format($reading['sources']) }} {{ $reading['sources'] === 1 ? 'source' : 'sources' }} read{{ $left ? ', '.number_format($left).' in the queue' : '' }}{{ ($states['failed'] ?? 0) ? ', '.number_format($states['failed']).' failed' : '' }}{{ $reading['unread'] ? ', '.number_format($reading['unread']).' not read yet' : '' }}.
             @if ($reading['found'] > 0)
-                {{ number_format($reading['verified']) }} of {{ number_format($reading['found']) }} statements passed the quote check ({{ round(100 * $reading['verified'] / $reading['found']) }}%). AI cost so far: ${{ number_format($reading['cost'], 2) }}.
+                {{ number_format($reading['verified']) }} of {{ number_format($reading['found']) }} statements passed the quote check ({{ round(100 * $reading['verified'] / $reading['found']) }}%). @if (auth()->user()->is_super_admin)AI cost so far: ${{ number_format($reading['cost'], 2) }}.@else Usage so far: ${{ number_format(\App\Billing\Pricing::price($company, (float) $reading['cost']), 2) }}.@endif
             @endif
             @if ($states['waiting'] ?? 0)
                 <strong>{{ number_format($states['waiting']) }} waiting for AI.</strong> See why on the statements page, fix it, then press Read the sources.

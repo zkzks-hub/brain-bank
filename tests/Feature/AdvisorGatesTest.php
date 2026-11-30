@@ -519,9 +519,9 @@ class AdvisorGatesTest extends TestCase
         // A run's page: CEOs see costs and can stop; M3 reads it. Another company's run: not found.
         $this->goodModel();
         [$run] = TestRuns::start($company, $ceo, AiModel::query()->with('provider')->first(), 'light');
-        $this->actingAs($ceo)->get(route('advisor.tests'))->assertOk()->assertSee('Run the test set')->assertSee('Latest run of each setup')->assertSee('Cost $');
+        $this->actingAs($ceo)->get(route('advisor.tests'))->assertOk()->assertSee('Run the test set')->assertSee('Latest run of each setup')->assertSee('Usage $');
         $this->actingAs($ceo)->get(route('advisor.tests.run', $run->id))->assertOk()->assertSee('The gates')->assertSee('Products fit')->assertSee('Too few questions to pass');
-        $this->actingAs($viewer)->get(route('advisor.tests.run', ['run' => $run->id, 'show' => 'failed']))->assertOk()->assertDontSee('Cost $')->assertSee('Questions and answers');
+        $this->actingAs($viewer)->get(route('advisor.tests.run', ['run' => $run->id, 'show' => 'failed']))->assertOk()->assertDontSee('Usage $')->assertSee('Questions and answers');
         $this->actingAs($viewer)->post(route('advisor.tests.stop', $run->id))->assertNotFound();
         [$other] = $this->setUpCompany('Other Co');
         $this->actingAs($this->ceo($other))->get(route('advisor.tests.run', $run->id))->assertNotFound();

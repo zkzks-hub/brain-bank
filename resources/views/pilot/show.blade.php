@@ -105,13 +105,13 @@
 
 <section class="stack" aria-labelledby="family">
     <h2 id="family">The family now</h2>
-    @php $f = $results['family']; @endphp
+    @php $f = $results['family']; $f['price'] = \App\Billing\Pricing::price($company, (float) $f['cost']); @endphp
     <div class="stat-grid" role="group" aria-label="{{ $pilot->family?->name ?? 'The family' }} now">
         <div class="card stat"><span class="stat-note">Facts checked</span><span class="stat-value">{{ number_format($f['checked']) }}</span><span class="stat-of">of {{ number_format($f['facts']) }}</span></div>
         <div class="card stat"><span class="stat-note">Conflicts settled</span><span class="stat-value">{{ number_format($f['settled']) }}</span><span class="stat-of">of {{ number_format($f['conflicts']) }}</span></div>
         <div class="card stat"><span class="stat-note">Cards waiting</span><span class="stat-value">{{ number_format($f['waiting']) }}</span></div>
-        <div class="card stat"><span class="stat-note">AI cost of the family so far</span><span class="stat-value">${{ number_format($f['cost'], 2) }}</span>
-            <span class="stat-of">{{ $f['products'] > 0 ? '$'.number_format($f['cost'] / $f['products'], 3).' a product' : 'No products yet' }}{{ $f['checked'] > 0 ? ' · $'.number_format($f['cost'] / $f['checked'], 3).' a checked fact' : '' }}</span></div>
+        <div class="card stat"><span class="stat-note">Usage of the family so far</span><span class="stat-value">${{ number_format($f['price'], 2) }}</span>
+            <span class="stat-of">{{ $f['products'] > 0 ? '$'.number_format($f['price'] / $f['products'], 3).' a product' : 'No products yet' }}{{ $f['checked'] > 0 ? ' · $'.number_format($f['price'] / $f['checked'], 3).' a checked fact' : '' }}</span></div>
     </div>
     @if ($state === 'running' || $state === 'ended')
         <p class="hint measure">Test questions about the family asked by the pilot's people: {{ number_format($results['tests']['asked']) }}, rated {{ number_format($results['tests']['rated']) }}, right {{ number_format($results['tests']['right']) }}.</p>

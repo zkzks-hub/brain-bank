@@ -76,7 +76,7 @@
             {{ number_format($score['answered']) }} of {{ number_format($score['sets']['buyer']) }} buyer questions answered from the public copy.
             {{ number_format($score['errors']) }} {{ $score['errors'] === 1 ? 'question' : 'questions' }} the model could not answer (each counts as failed).
             {{ $run->seconds() !== null ? number_format($run->seconds(), 1).' s on average, '.number_format($run->ms_max / 1000, 1).' s the slowest.' : '' }}
-            @if ($showCost) Cost ${{ number_format($run->cost, 4) }}.@endif
+            @if ($showCost) Usage ${{ number_format(\App\Billing\Pricing::price($company, (float) $run->cost), 4) }}.@endif
         </p>
     </section>
 @endif
@@ -103,7 +103,7 @@
                             @if ((array) $r->right_products !== []) · right products: {{ collect($r->right_products)->map(fn ($id) => $names[(int) $id] ?? '#'.$id)->implode(', ') }}@endif
                             @if ($r->must_hand_over) · must be handed to the team @endif
                             @if ($r->ms) · {{ number_format($r->ms / 1000, 1) }} s @endif
-                            @if ($showCost && $r->cost > 0) · ${{ number_format($r->cost, 4) }} @endif
+                            @if ($showCost && $r->cost > 0) · ${{ number_format(\App\Billing\Pricing::price($company, (float) $r->cost), 4) }} @endif
                         </span>
                         @if ($r->status === 'queued')
                             <p class="muted">{{ $run->busy() ? 'Waiting to be answered.' : 'Not answered: the run ended first.' }}</p>

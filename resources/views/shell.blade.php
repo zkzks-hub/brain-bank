@@ -59,6 +59,9 @@
             ? ['key' => 'people', 'label' => 'People', 'icon' => 'users', 'url' => route('people'), 'phone' => true] : null,
         $user->managesPeopleIn($company)
             ? ['key' => 'boosts', 'label' => 'Boosts', 'icon' => 'bolt', 'url' => route('boosts'), 'phone' => 'spare'] : null,
+        // Usage and invoices (docs/BILLING.md): the company's month at its price, for its CEOs and the Super Admin inside it.
+        ! $sample && $user->managesPeopleIn($company)
+            ? ['key' => 'usage', 'label' => 'Usage', 'icon' => 'wallet', 'url' => route('usage'), 'phone' => 'spare'] : null,
         // Points (docs/REWARDS.md): every line of the company for its CEOs and the Super Admin; members open theirs from My profile.
         $user->managesPeopleIn($company)
             ? ['key' => 'points', 'label' => 'Points', 'icon' => 'award', 'url' => route('points'), 'phone' => 'spare'] : null,
@@ -88,6 +91,7 @@
         ['key' => 'accounts', 'label' => 'Accounts', 'icon' => 'users', 'url' => route('platform.accounts')],
         ['key' => 'platform-activity', 'label' => 'Activity log', 'icon' => 'activity', 'url' => route('platform.activity')],
         ['key' => 'ai', 'label' => 'AI', 'icon' => 'plug', 'url' => route('platform.ai')],
+        ['key' => 'billing', 'label' => 'Billing', 'icon' => 'wallet', 'url' => route('platform.billing')],
     ] : [];
 @endphp
 <div class="shell">
@@ -194,6 +198,7 @@
                         <a class="menu-item" href="{{ route('platform.accounts') }}"><x-icon name="users" />Accounts</a>
                         <a class="menu-item" href="{{ route('platform.activity') }}"><x-icon name="activity" />Activity log</a>
                         <a class="menu-item" href="{{ route('platform.ai') }}"><x-icon name="plug" />AI</a>
+                        <a class="menu-item" href="{{ route('platform.billing') }}"><x-icon name="wallet" />Billing</a>
                         <a class="menu-item" href="{{ route('design') }}"><x-icon name="gear" />Design system</a>
                     @endif
                     @if ($showHelp)
