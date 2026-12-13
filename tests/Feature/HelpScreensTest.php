@@ -70,7 +70,15 @@ class HelpScreensTest extends TestCase
         $this->get('/help/getting-started')->assertRedirect('/');
         $this->get('/help/no-such-page')->assertRedirect('/');
         $this->get('/help/People')->assertRedirect('/');
-        $this->get('/help/../SETUP')->assertRedirect('/');
+
+        // A path with "../" never reaches a file outside the manual. Since symfony/routing 7.4.26
+        // the cached router refuses such paths outright (405), the plain router sends them to
+        // sign in; either way an existing file and a missing one get the same answer.
+        $escape = $this->get('/help/../SETUP');
+        $missing = $this->get('/help/../no-such-file');
+        $this->assertNotSame(200, $escape->getStatusCode());
+        $this->assertSame($missing->getStatusCode(), $escape->getStatusCode());
+        $escape->assertDontSee('brain-bank-private');
     }
 
     public function test_a_guest_who_signs_in_from_a_help_link_lands_on_that_page(): void
